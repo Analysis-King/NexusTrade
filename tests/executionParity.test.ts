@@ -82,6 +82,12 @@ const CASES: Array<{
     params: { max_position_pct: 50, leverage: 3, exit_on_opposite_signal: false },
   },
   {
+    name: 'Donchian momentum, risk sizing 1% per trade (F1-2)',
+    strategy: 'donchian_momentum.py',
+    candles: ZEC,
+    params: { position_sizing: 'risk', risk_per_trade_pct: 1, leverage: 3 },
+  },
+  {
     name: 'RSI mean reversion, exits at the next open (close_next_open)',
     strategy: 'rsi_mean_reversion.py',
     candles: TRX,

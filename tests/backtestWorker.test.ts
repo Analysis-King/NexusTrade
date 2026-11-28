@@ -571,12 +571,15 @@ def on_candle(candle, portfolio, config):
       ]
     );
 
+    // R'nin birimi giristeki risk (100 - 95) x 1 adet; SL sonradan 104'e tasinsa da degismez.
     expect(result.trades).toMatchObject([
       {
         side: 'long',
         reason: 'sl',
         slPrice: 104,
         pnlPct: 4,
+        riskAmount: 5,
+        rMultiple: 0.8,
       },
     ]);
   });

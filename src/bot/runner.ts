@@ -714,7 +714,11 @@ export class BotRunner extends EventEmitter {
       takeProfitPrice: opened.tp ?? undefined,
       meta: {
         ...(opened.meta ?? {}),
-        paperCore: { entryTime: opened.entry_time, notional: opened.notional },
+        paperCore: {
+          entryTime: opened.entry_time,
+          notional: opened.notional,
+          riskAmount: opened.risk_amount ?? null,
+        },
       },
       mode: 'paper',
       clientOrderId: `paper-${randomUUID()}`,
@@ -749,6 +753,8 @@ export class BotRunner extends EventEmitter {
           slPrice: closed.slPrice,
           tpPrice: closed.tpPrice,
           coreTradeId: closed.id,
+          riskAmount: closed.riskAmount ?? null,
+          rMultiple: closed.rMultiple ?? null,
         },
       },
       mode: 'paper',
@@ -909,6 +915,8 @@ export class BotRunner extends EventEmitter {
       stop_loss_target_ratio: this.config.risk.stopLossTargetRatio ?? 0.2,
       max_position_usd: this.config.risk.maxPositionUsd,
       leverage: this.config.risk.leverage ?? 1,
+      position_sizing: this.config.risk.positionSizing ?? 'notional',
+      risk_per_trade_pct: this.config.risk.riskPerTradePct ?? 1,
     };
   }
 

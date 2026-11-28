@@ -88,6 +88,9 @@ export interface PaperCorePosition {
   entry_fee: number;
   sl: number | null;
   tp: number | null;
+  /** Giristeki SL ve risk (F1-2); F1-2 oncesi acilan pozisyonlarda yok. */
+  initial_sl?: number | null;
+  risk_amount?: number | null;
   meta: Record<string, unknown>;
 }
 
@@ -108,6 +111,9 @@ export interface PaperCoreTrade {
   pnlPct: number;
   accountReturnPct: number;
   feePaid: number;
+  /** Giristeki risk ve net kar / risk (F1-2); giriste SL yoksa null. */
+  riskAmount?: number | null;
+  rMultiple?: number | null;
   reason: string;
   meta: Record<string, unknown>;
 }

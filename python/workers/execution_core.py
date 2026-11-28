@@ -13,9 +13,22 @@ Bir mumdaki sira:
   3. (strateji on_candle calisir)
   4. close_bar(candle, signal_data)   acik pozisyonun SL/TP guncellemesi, yeni sinyal bir sonraki
                                       mumun acilisina kuyruklanir
+
+Pozisyon buyuklugu (F1-2), `position_sizing` parametresiyle:
+  notional (varsayilan)  sabit tutar: max_position_usd / max_position_pct / sermaye x kaldirac
+  risk                   islem basina sermayenin `risk_per_trade_pct`'i riske edilir:
+                         adet = (sermaye x risk%) / |giris - SL|; ust sinir yine notional tavani.
+                         SL'si olmayan sinyalle giris yapilmaz.
+
+R: her pozisyonun giristeki riski `risk_amount` = |giris fiyati - ilk SL| x adet (maliyetler haric).
+Kapanan islemin `rMultiple`'i = net kar / risk_amount. SL'de kapanan islem bu yuzden -1R'den biraz
+kotudur (komisyon ve kayma). Giriste SL yoksa R tanimsizdir (None).
 """
 
 STATE_VERSION = 1
+
+SIZING_MODES = ('notional', 'risk')
+DEFAULT_RISK_PER_TRADE_PCT = 1.0
 
 # Sinyal sozlugunden kuyruga alinan alanlar. Giris ve risk guncellemesi sadece bunlari okur.
 _SIGNAL_KEYS = ('signal', 'sl_pct', 'tp_pct', 'sl_price', 'tp_price', 'meta')
@@ -73,6 +86,14 @@ class ExecutionCore:
         self.stop_trigger_mode = stop_trigger_mode if stop_trigger_mode in ('touch', 'close') else 'touch'
         self.exit_on_opposite_signal = _bool_param(params, 'exit_on_opposite_signal', False)
         self.min_reward_risk = max(0.0, _float_param(params, 'min_reward_risk', 0.0) or 0.0)
+        sizing = str(params.get('position_sizing') or 'notional').strip().lower()
+        if sizing not in SIZING_MODES:
+            raise ValueError(f"position_sizing '{sizing}' desteklenmiyor: {', '.join(SIZING_MODES)}")
+        self.position_sizing = sizing
+        risk_pct = _float_param(params, 'risk_per_trade_pct', DEFAULT_RISK_PER_TRADE_PCT)
+        if sizing == 'risk' and not (risk_pct is not None and 0 < risk_pct <= 100):
+            raise ValueError('risk_per_trade_pct 0 ile 100 arasinda olmali')
+        self.risk_per_trade_pct = risk_pct if sizing == 'risk' else None
 
         self.equity = self.initial
         self.realized_pnl = 0.0
@@ -180,6 +201,12 @@ class ExecutionCore:
     def mark(self, price):
         return self.equity + (_unrealized_pnl(self.position, price) if self.position is not None else 0.0)
 
+    def risk_budget(self, equity):
+        """Risk bazli buyuklukte bu sermayeyle bir islemde riske edilecek tutar; notional modda None."""
+        if self.position_sizing != 'risk':
+            return None
+        return max(0.0, float(equity)) * self.risk_per_trade_pct / 100.0
+
     def close_open_position(self, candle, reason='end_of_test'):
         if self.position is not None:
             self._close(candle['c'], candle['t'], reason)
@@ -223,6 +250,7 @@ class ExecutionCore:
                 self.min_reward_risk,
                 pending.get('meta'),
                 price_key='o',
+                risk_budget=self.risk_budget(self.equity),
             )
             if position is not None:
                 self.equity -= position['entry_fee']
@@ -274,7 +302,11 @@ def _open_position(
     min_reward_risk=0.0,
     meta=None,
     price_key='c',
+    risk_budget=None,
 ):
+    """Pozisyonu `max_position` buyuklugunde kurar. `risk_budget` verilirse (risk bazli buyukluk)
+    adet, SL'de kaybedilecek fiyat farki bu tutara esit olacak sekilde kucultulur; tavan yine
+    `max_position`. Maliyet ve odul/risk kontrolleri buyukluge bagli degil (adetle orantili)."""
     notional = max(0.0, float(max_position or equity))
     if notional <= 0:
         return None
@@ -315,6 +347,18 @@ def _open_position(
         return None
     if not _reward_risk_ok(pos, min_reward_risk):
         return None
+
+    stop_distance = None if pos['sl'] is None else abs(entry_price - float(pos['sl']))
+    if risk_budget is not None:
+        if not stop_distance or stop_distance <= 0 or risk_budget <= 0:
+            return None
+        risk_qty = float(risk_budget) / stop_distance
+        if risk_qty < qty:
+            pos['qty'] = risk_qty
+            pos['notional'] = risk_qty * entry_price
+            pos['entry_fee'] = pos['notional'] * fee_rate
+    pos['initial_sl'] = pos['sl']
+    pos['risk_amount'] = stop_distance * pos['qty'] if stop_distance else None
     return pos
 
 
@@ -486,6 +530,10 @@ def _close_position(position, raw_exit_price, exit_time, reason, fee_rate, slip_
     realized_pnl += net_pnl
     pnl_pct = 0.0 if position['notional'] <= 0 else net_pnl / position['notional'] * 100.0
     account_return_pct = 0.0 if equity_before <= 0 else net_pnl / equity_before * 100.0
+    # Eski durumlardan gelen pozisyonlarda (F1-2 oncesi) risk_amount yok: R tanimsiz.
+    risk_amount = position.get('risk_amount')
+    risk_amount = float(risk_amount) if risk_amount else None
+    r_multiple = None if not risk_amount or risk_amount <= 0 else net_pnl / risk_amount
     trade = {
         'id': f"tr_{trade_number}",
         'side': side,
@@ -502,6 +550,8 @@ def _close_position(position, raw_exit_price, exit_time, reason, fee_rate, slip_
         'pnlPct': round(pnl_pct, 4),
         'accountReturnPct': round(account_return_pct, 4),
         'feePaid': round(fee_paid, 4),
+        'riskAmount': round(risk_amount, 4) if risk_amount else None,
+        'rMultiple': round(r_multiple, 4) if r_multiple is not None else None,
         'reason': reason,
         'meta': position.get('meta') or {},
     }

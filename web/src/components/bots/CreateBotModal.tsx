@@ -42,6 +42,7 @@ const DAY_OPTIONS = [
 const HEAVY_BACKTEST_CANDLE_THRESHOLD = 150_000;
 
 type StopLossMode = 'target_ratio' | 'percent' | 'strategy';
+type PositionSizing = 'notional' | 'risk';
 type BacktestTradeRow = NonNullable<BacktestRun['trades']>[number];
 
 interface BacktestTradeGroup {
@@ -103,6 +104,8 @@ export function CreateBotModal({
   const [allowRepaint, setAllowRepaint] = useState(true);
   const [stopLossMode, setStopLossMode] = useState<StopLossMode>('strategy');
   const [stopLossTargetRatio, setStopLossTargetRatio] = useState('0.2');
+  const [positionSizing, setPositionSizing] = useState<PositionSizing>('notional');
+  const [riskPerTradePct, setRiskPerTradePct] = useState('1');
   const [strategyParamsText, setStrategyParamsText] = useState('{}');
   const [createError, setCreateError] = useState<string | null>(null);
   const [editorError, setEditorError] = useState<string | null>(null);
@@ -231,6 +234,8 @@ export function CreateBotModal({
           dailyMaxLossUsd: Number(dailyLossLimit),
           stopLossMode,
           stopLossTargetRatio: Number(stopLossTargetRatio),
+          positionSizing,
+          ...(positionSizing === 'risk' ? { riskPerTradePct: Number(riskPerTradePct) } : {}),
         },
       });
       setName('');
@@ -359,6 +364,8 @@ export function CreateBotModal({
           stop_loss_mode: stopLossMode,
           stop_loss_target_ratio: Number(stopLossTargetRatio),
           max_position_usd: Number(maxPosition),
+          position_sizing: positionSizing,
+          ...(positionSizing === 'risk' ? { risk_per_trade_pct: Number(riskPerTradePct) } : {}),
           report_period_days: Number(reportPeriodDays),
         },
       });
@@ -530,6 +537,34 @@ export function CreateBotModal({
 
                 <div className="col-span-2 rounded border border-border bg-surface/50 px-3 py-2 text-2xs leading-relaxed text-muted">
                   {STOP_LOSS_MODE_OPTIONS.find((option) => option.value === stopLossMode)?.desc}
+                </div>
+
+                <Field label="Pozisyon buyuklugu">
+                  <Select
+                    value={positionSizing}
+                    onChange={(e) => setPositionSizing(e.target.value as PositionSizing)}
+                  >
+                    <option value="notional">Sabit tutar</option>
+                    <option value="risk">Islem basina risk</option>
+                  </Select>
+                </Field>
+
+                <Field label="Risk / islem (%)">
+                  <Input
+                    type="number"
+                    value={riskPerTradePct}
+                    onChange={(e) => setRiskPerTradePct(e.target.value)}
+                    min="0.05"
+                    max="10"
+                    step="0.05"
+                    disabled={positionSizing !== 'risk'}
+                  />
+                </Field>
+
+                <div className="col-span-2 rounded border border-border bg-surface/50 px-3 py-2 text-2xs leading-relaxed text-muted">
+                  {positionSizing === 'risk'
+                    ? "Her islemde SL'ye kadar kaybedilecek tutar sermayenin bu yuzdesi olur; pozisyon en fazla Maks. pozisyon kadar. SL'siz sinyalde giris yapilmaz."
+                    : 'Her islem Maks. pozisyon tutariyla acilir; SL mesafesi riski belirler.'}
                 </div>
 
                 <Field label="Gunluk maks. zarar" className="col-span-2">
@@ -905,6 +940,9 @@ function BacktestAnalysis({ run }: { run: BacktestRun | null }): JSX.Element {
             <Metric label="Win rate" value={`${formatNumber(summary.winRatePct)}%`} />
             <Metric label="Max DD" value={`${formatNumber(summary.maxDrawdownPct)}%`} />
             <Metric label="PF" value={summary.profitFactor === null ? '-' : formatNumber(summary.profitFactor)} />
+            <Metric label="Ort. R" value={formatR(summary.avgR)} tone={rTone(summary.avgR)} />
+            <Metric label="Toplam R" value={formatR(summary.totalR)} />
+            <Metric label="R'li islem" value={summary.rTrades === undefined ? '-' : String(summary.rTrades)} />
           </div>
         ) : (
           <InlineMuted>Ozet uretilemedi.</InlineMuted>
@@ -1523,6 +1561,16 @@ function formatBacktestStage(stage: string | undefined): string {
 function formatNumber(value: number | null | undefined): string {
   const n = safeNumber(value);
   return Number.isInteger(n) ? String(n) : n.toFixed(2);
+}
+
+function formatR(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '-';
+  return `${value >= 0 ? '+' : ''}${value.toFixed(2)}R`;
+}
+
+function rTone(value: number | null | undefined): 'bull' | 'bear' | undefined {
+  if (value === null || value === undefined || !Number.isFinite(value)) return undefined;
+  return value >= 0 ? 'bull' : 'bear';
 }
 
 function formatPct(value: number | null | undefined): string {

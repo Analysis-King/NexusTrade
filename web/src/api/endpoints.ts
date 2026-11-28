@@ -52,6 +52,8 @@ export interface CreateBotInput {
     stopLossMode: 'percent' | 'target_ratio' | 'strategy';
     stopLossTargetRatio: number;
     leverage: number;
+    positionSizing: 'notional' | 'risk';
+    riskPerTradePct: number;
   }>;
 }
 
@@ -165,6 +167,10 @@ export interface BacktestSummary {
   avgTradePct: number | null;
   bestTradePct: number | null;
   worstTradePct: number | null;
+  /** F1-2: R'si olan islem sayisi, islem basina ortalama ve toplam R (eski kayitlarda yok). */
+  rTrades?: number;
+  avgR?: number | null;
+  totalR?: number | null;
 }
 
 export interface PatternStat {

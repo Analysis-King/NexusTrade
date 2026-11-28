@@ -6,7 +6,9 @@ SL+TP ve maliyet kurallari execution_core'daki yardimcilarla ayni; kural paramet
 ExecutionCore ile ayni sekilde okunur. Burada sadece portfoy katmani var:
 
   - ortak sermaye; en fazla `max_positions` acik pozisyon
-  - pozisyon buyuklugu: sermaye / max_positions x kaldirac (sinyalin kabul edildigi an)
+  - pozisyon buyuklugu: sermaye / max_positions x kaldirac (sinyalin kabul edildigi an);
+    `position_sizing: risk` ile adet o anki sermayenin `risk_per_trade_pct`'i SL'de kaybedilecek
+    sekilde kucultulur, tavan yine bu tutar (F1-2)
   - ayni anda gelen giris sinyalleri puana gore siralanir, bos yer kadari kabul edilir
   - ayni formasyona (ayni D noktasi) tek islem
   - istege bagli ust periyot onayi: giris sinyali, ust periyotta ayni yonde yakin zamanli bir
@@ -283,7 +285,11 @@ class PortfolioCore:
             entry = pending if pending.get('entry') else pending.get('entry_after')
             if self.positions.get(key) is None and entry:
                 if entry.get('notional') is None:
-                    entry = {**entry, 'notional': self._position_notional()}
+                    entry = {
+                        **entry,
+                        'notional': self._position_notional(),
+                        'risk_budget': rules.risk_budget(self.equity),
+                    }
                 self._enter(key, key_info, entry, candle)
 
         position = self.positions.get(key)
@@ -302,6 +308,9 @@ class PortfolioCore:
         rules = self.rules
         side = 'long' if pending.get('signal') == 'buy' else 'short'
         notional = float(pending.get('notional') or 0.0)
+        risk_budget = pending.get('risk_budget')
+        if rules.position_sizing == 'risk' and risk_budget is None:
+            risk_budget = rules.risk_budget(self.equity)
         position = None
         if notional > 0:
             position = _open_position(
@@ -320,9 +329,11 @@ class PortfolioCore:
                 rules.min_reward_risk,
                 pending.get('meta'),
                 price_key='o',
+                risk_budget=risk_budget if rules.position_sizing == 'risk' else None,
             )
         if position is None:
-            # Gerceklesen giris fiyatinda hedef gecersiz ya da maliyeti karsilamiyor.
+            # Gerceklesen giris fiyatinda hedef gecersiz ya da maliyeti karsilamiyor; risk bazli
+            # buyuklukte SL'siz sinyal de burada reddedilir.
             self.counters['rejected_at_entry'] += 1
             return
         symbol, interval, _ = key_info
@@ -475,12 +486,15 @@ class PortfolioCore:
         reserved = len(self.positions) + sum(1 for item in self.pending.values() if item.get('entry'))
         slots = max(0, self.max_positions - reserved)
         notional = self._position_notional()
+        risk_budget = self.rules.risk_budget(self.equity)
         if not notional > 0:
             slots = 0
         # Python siralamasi kararli: esit puanda once ust periyot, sonra anahtar adi.
         candidates.sort(key=lambda item: item[1]['score'], reverse=True)
         for key, entry in candidates[:slots]:
             entry['notional'] = notional
+            if risk_budget is not None:
+                entry['risk_budget'] = risk_budget
             self.pending[key] = entry
         self.counters['rejected_signals'] += max(0, len(candidates) - slots)
 

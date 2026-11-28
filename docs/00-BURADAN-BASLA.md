@@ -49,7 +49,7 @@ NexusTrade Baslat.exe
 | `scripts/archive/` | Kapanmış deneylerin 48 araştırma script'i; bakımı yapılmıyor | evet |
 | `data/` | `bots.json`, `trades.json`, paper portföy durumları, **555 araştırma raporu**, mum önbelleği (~600 MB) | **hayır**; yedek: `npm run backup:data` (`../nexustrade-backups`) |
 | `logs/` | `backend.log`, çökme raporları (`logs/reports/`) | hayır |
-| `tests/` | 60 test (vitest), hepsi geçiyor (2026-11-28) | evet |
+| `tests/` | 77 test (vitest), hepsi geçiyor (2026-11-28) | evet |
 
 ## Sık kullanılan komutlar
 
@@ -102,6 +102,12 @@ Durum `data/htf_onay_retest_paper_state.json` dosyasına yazılır. Backend'deki
 `--action=report`, `--action=stop`, `--action=extend --extend-days=30`. Ayarların listesi script'in
 başında. Faz 3'te aynı anda en fazla 3 aday.
 
+Pozisyon büyüklüğü (F1-2): varsayılan sabit tutar (sermaye / pozisyon sayısı × kaldıraç).
+`--sizing=risk --risk-pct=1` ile her işlemde sermayenin %1'i riske edilir: adet, SL'ye kadar kaybedilecek
+tutar bu kadar olacak şekilde seçilir; sabit tutar üst sınır olarak kalır. SL'siz sinyalde giriş yapılmaz.
+Paper bot için aynı ayar bot oluştururken "Pozisyon büyüklüğü" alanında. Raporlar işlem başına R'yi
+(net kâr / girişteki risk) gösterir.
+
 ## Unutulmaması gereken araştırma sonuçları
 
 1. **12 Haziran 2026 özeti** (`data/STRATEGY_RESEARCH_SUMMARY_20260612.md`):
@@ -141,13 +147,19 @@ dolmadan bırakılmamasını şart koşuyor.
     (8 test) bunu doğruluyor. Ayrıntı ve davranış farkları yol haritasında (F1-7).
   - Eski üç portföy script'i yeni portföy açmıyor ve süre uzatmıyor; beş eski portföyün üçü tamamlandı,
     ikisi (Tarayıcı V2, HTF Onay) toplam 3 açık pozisyonun kapanmasını bekliyor.
+  - F1-7 PR #7 ile `main`'e birleştirildi (https://github.com/Analysis-King/NexusTrade/pull/7).
+  - F1-2: risk bazlı pozisyon büyüklüğü ve R. Çekirdek her pozisyonun girişteki riskini (|giriş - ilk SL| ×
+    adet) saklıyor; her işlemde `rMultiple`, özetlerde `avgR`, `totalR`, `rTrades` var. `position_sizing:
+    risk` backtest, paper bot, portföy backtest'i ve paper portföyde aynı. Arayüz: bot formunda
+    "Pozisyon büyüklüğü" ve "Risk / işlem (%)", backtest özetinde Ort. R ve Toplam R.
+    `tests/riskSizing.test.ts` (13 test) ve eşitlik testlerine eklenen risk senaryoları doğruluyor.
 - **Açık işler:**
   - Önceki günün açık işleri (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
-  - F1-7 işi PR #7'de (https://github.com/Analysis-King/NexusTrade/pull/7), birleştirilmeyi bekliyor.
-    Birleşip ana klasör `main`'e geçince ve backend yeniden başlayınca çalışan sisteme yansır.
-- **Sıradaki adım:** Faz 1'de F1-2 ile F1-5 arası (risk bazlı büyüklük, maliyet modeli, standart rapor,
+  - F1-2 `feat/f1-2-risk-sizing` dalında, commit edilmedi. Birleşip ana klasör `main`'e geçince ve backend
+    yeniden başlayınca çalışan sisteme yansır (F1-7 ile birlikte).
+- **Sıradaki adım:** Faz 1'de F1-3 ile F1-5 arası (maliyet modeli: fonlama ve likidasyon, standart rapor,
   otomatik deney kaydı) ya da Faz 2'nin ilk yeniden testleri: Haziran adayları (tek sembol) ve
-  Tarayıcı V2 HTF Onay'ın 8 Temmuz sonrası portföy backtest'i.
+  Tarayıcı V2 HTF Onay'ın 8 Temmuz sonrası portföy backtest'i. Faz 2 sonuçları artık R ile raporlanabilir.
 
 ### 2026-11-27
 

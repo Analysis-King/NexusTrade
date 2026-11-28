@@ -35,6 +35,12 @@ Her deneyin kayıttaki durumu şunlardan biri: **Fikir**, **Geliştiriliyor**, *
 - Vadeli işlemde fonlama ve likidasyon dahil.
 - Aynı mumda hem SL hem TP görülürse önce SL.
 - Sinyal mumunun kapanışıyla üretilen sinyal, **bir sonraki mumun açılışında** işleme girer.
+- **R:** bir işlemin riski = giriş fiyatı ile ilk SL arasındaki fark × adet (maliyetler hariç). İşlemin R'si
+  = net kâr (maliyetler sonrası) / bu risk. SL'de kapanan işlem maliyetler yüzünden -1R'den biraz kötüdür.
+  Girişte SL'si olmayan işlemin R'si yoktur; böyle bir strateji R kriterleriyle değerlendirilemez.
+  Backtest özetinde `avgR` (işlem başına ortalama R), `totalR` ve `rTrades` (R'si olan işlem sayısı).
+  Büyüklükten bağımsızdır; karşılaştırma için `position_sizing: risk` (ör. %1) önerilir, çünkü düşüş ve
+  getiri de o zaman işlem başına sabit riske göre ölçülür.
 
 ## 4. "İleriye dönük teste hazır" kriterleri
 

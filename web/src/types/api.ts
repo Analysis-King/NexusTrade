@@ -35,6 +35,9 @@ export interface BotRiskConfig {
   stopLossMode?: StopLossMode;
   stopLossTargetRatio?: number;
   leverage?: number;
+  /** notional: sabit tutar (maxPositionUsd); risk: islem basina sermayenin riskPerTradePct'i. */
+  positionSizing?: 'notional' | 'risk';
+  riskPerTradePct?: number;
 }
 
 export interface BotConfig {
@@ -178,6 +181,7 @@ export interface PaperPortfolioTrade {
   pnlPct?: number;
   accountReturnPct?: number;
   fees?: number;
+  rMultiple?: number | null;
   reason?: string;
   meta?: Record<string, unknown>;
 }
@@ -221,6 +225,9 @@ export interface PaperPortfolioReport {
     openPositions: number;
     winRatePct: number | null;
     markMaxDrawdownPct: number;
+    /** F1-2 sonrasi portfoylerde: islem basina ortalama R ve R'si olan islem sayisi. */
+    avgR?: number | null;
+    rTrades?: number;
   };
   openPositions: PaperPortfolioPosition[];
   recentTrades?: PaperPortfolioTrade[];

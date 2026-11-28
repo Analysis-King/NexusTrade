@@ -86,6 +86,8 @@ const tradeFields = (trade: Trade) => ({
   netPnl: trade.netPnl,
   slPrice: trade.slPrice,
   tpPrice: trade.tpPrice,
+  riskAmount: trade.riskAmount,
+  rMultiple: trade.rMultiple,
   reason: trade.reason,
 });
 
@@ -93,6 +95,7 @@ describe('portfolio core', () => {
   test.each([
     ['donchian_momentum.py', {}],
     ['simple_ema_cross.py', { use_risk: true }],
+    ['donchian_momentum.py', { position_sizing: 'risk', risk_per_trade_pct: 1 }],
   ])('single symbol, one position: same trades as the execution core (%s)', { timeout: 60_000 }, async (strategy, extra) => {
     const params = { stop_loss_pct: 2, take_profit_pct: 4, stop_loss_mode: 'target_ratio', stop_loss_target_ratio: 0.2, ...extra };
     const execution = { initial_capital: 1000, fee_bps: 10, slippage_bps: 2, max_history_bars: 500 };
@@ -125,6 +128,17 @@ describe('portfolio core', () => {
       { max_positions: 2, leverage: 1, entry_intervals: ['1h'], confirm_intervals: ['4h'], confirm_bars: 3 },
       keysFor(['1h', '4h']),
       ['rejected_htf', 'duplicate_signals'],
+    ],
+    [
+      '3 symbols, 2 slots, risk sizing 1% (F1-2)',
+      {
+        max_positions: 2,
+        leverage: 3,
+        score_mode: 'quality_target',
+        params: { ...BREAKOUT_PARAMS, position_sizing: 'risk', risk_per_trade_pct: 1 },
+      },
+      keysFor(['1h']),
+      ['rejected_signals'],
     ],
   ];
 

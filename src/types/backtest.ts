@@ -41,6 +41,11 @@ export interface BacktestSummary {
   avgTradePct: number | null;
   bestTradePct: number | null;
   worstTradePct: number | null;
+  /** Giriste SL'si olan, yani R'si hesaplanabilen islem sayisi (F1-2). */
+  rTrades: number;
+  /** Islem basina ortalama R (net kar / giristeki risk); R'li islem yoksa null. */
+  avgR: number | null;
+  totalR: number | null;
 }
 
 export interface BacktestTrade {
@@ -59,6 +64,10 @@ export interface BacktestTrade {
   pnlPct: number;
   accountReturnPct?: number;
   feePaid: number;
+  /** Giristeki risk: |giris - ilk SL| x adet (maliyetler haric); SL yoksa null. */
+  riskAmount?: number | null;
+  /** Net kar / riskAmount. */
+  rMultiple?: number | null;
   reason: 'tp' | 'sl' | 'signal' | 'timeout' | 'end_of_test';
   meta?: Record<string, unknown>;
 }

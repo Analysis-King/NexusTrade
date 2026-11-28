@@ -206,6 +206,9 @@ export function BotDetail({
             <Stat label="Sermaye" value={cfg.capitalUsd} kind="usd" />
             <Stat label="Maks Pozisyon" value={cfg.risk.maxPositionUsd} kind="usd" />
             <Stat label="Kaldirac" value={cfg.risk.leverage ?? 1} kind="multiplier" />
+            {cfg.risk.positionSizing === 'risk' && (
+              <Stat label="Risk / islem" value={cfg.risk.riskPerTradePct ?? 1} kind="pct" />
+            )}
             <Stat label="SL %" value={cfg.risk.maxLossPct} kind="pct" />
             <Stat label="TP %" value={cfg.risk.takeProfitPct} kind="pct" />
           </div>
