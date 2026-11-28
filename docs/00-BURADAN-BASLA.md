@@ -155,8 +155,9 @@ dolmadan bırakılmamasını şart koşuyor.
     `tests/riskSizing.test.ts` (13 test) ve eşitlik testlerine eklenen risk senaryoları doğruluyor.
 - **Açık işler:**
   - Önceki günün açık işleri (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
-  - F1-2 `feat/f1-2-risk-sizing` dalında, commit edilmedi. Birleşip ana klasör `main`'e geçince ve backend
-    yeniden başlayınca çalışan sisteme yansır (F1-7 ile birlikte).
+  - F1-2 işi PR #8'de (https://github.com/Analysis-King/NexusTrade/pull/8), birleştirilmeyi bekliyor.
+    Birleşip ana klasör `main`'e geçince ve backend yeniden başlayınca çalışan sisteme yansır (F1-7 ile
+    birlikte).
 - **Sıradaki adım:** Faz 1'de F1-3 ile F1-5 arası (maliyet modeli: fonlama ve likidasyon, standart rapor,
   otomatik deney kaydı) ya da Faz 2'nin ilk yeniden testleri: Haziran adayları (tek sembol) ve
   Tarayıcı V2 HTF Onay'ın 8 Temmuz sonrası portföy backtest'i. Faz 2 sonuçları artık R ile raporlanabilir.
