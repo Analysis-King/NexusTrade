@@ -36,6 +36,8 @@ const riskSchema = z
     stopLossMode: z.enum(['percent', 'target_ratio', 'strategy']).optional(),
     stopLossTargetRatio: z.number().min(0.1).max(10).optional(),
     leverage: z.number().min(1).max(10).optional(),
+    positionSizing: z.enum(['notional', 'risk']).optional(),
+    riskPerTradePct: z.number().min(0.05).max(10).optional(),
   })
   .optional();
 

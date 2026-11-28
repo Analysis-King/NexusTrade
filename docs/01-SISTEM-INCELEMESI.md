@@ -163,6 +163,9 @@ Efor: **S** = birkaç saat, **M** = 1-3 gün, **L** = 1 hafta ve üstü.
 - **Öneri:** Profesyonel standart: işlem başına sermayenin sabit bir yüzdesini riske et.
   `pozisyon = (sermaye × risk%) / stop mesafesi`, ve üst sınır olarak `maxPositionUsd`.
   Sonuçları "R" cinsinden (kazanç / risk edilen tutar) raporla.
+- **Durum (2026-11-28):** Yapıldı (F1-2). `position_sizing: risk` ve `risk_per_trade_pct` backtest, paper
+  bot ve portföyde aynı çekirdekle çalışıyor; tavan eski sabit tutar. Her işlemin R'si ve özetlerde
+  ortalama/toplam R var. Varsayılan hâlâ sabit tutar; mevcut botlar ve portföyler değişmedi.
 
 ### Y-5 · Paper ile backtest beklentisi karşılaştırılmıyor
 

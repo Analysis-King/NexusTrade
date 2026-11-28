@@ -1,0 +1,241 @@
+/**
+ * Risk bazli pozisyon buyuklugu ve R (F1-2).
+ *
+ * R: pozisyonun giristeki riski `riskAmount` = |giris - ilk SL| x adet (maliyetler haric);
+ * kapanan islemin `rMultiple`'i = net kar / riskAmount. `position_sizing: risk` ile adet,
+ * SL'de kaybedilecek fiyat farki sermayenin `risk_per_trade_pct`'i olacak sekilde secilir;
+ * tavan notional moddaki tutar. Testler bu tanimlari sabit mumlarda dogrular.
+ *
+ * Test stratejisi (fixtures/strategies/window_breakout.py) sadece giriste TP verir ve pozisyon
+ * acikken SL/TP'yi degistirmez; SL `stop_loss_mode: target_ratio` ile TP mesafesinin 0.3'u.
+ * Boylece islemdeki `slPrice` giristeki SL'nin aynisi.
+ */
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { startPythonWorker, type PythonWorker } from './helpers/pythonWorker.js';
+
+type Candle = { t: number; o: number; h: number; l: number; c: number; v: number };
+
+interface Trade {
+  side: 'long' | 'short';
+  entryPrice: number;
+  exitPrice: number;
+  slPrice: number | null;
+  qty: number;
+  notional: number;
+  netPnl: number;
+  riskAmount: number | null;
+  rMultiple: number | null;
+  reason: string;
+}
+
+interface BacktestResult {
+  trades: Trade[];
+  summary: { rTrades: number; avgR: number | null; totalR: number | null; totalTrades: number };
+  execution: { position_sizing: string; risk_per_trade_pct: number | null };
+}
+
+const FIXTURES = path.join(process.cwd(), 'tests', 'fixtures');
+const ZEC = JSON.parse(readFileSync(path.join(FIXTURES, 'candles', 'ZECUSDT_1h_1200.json'), 'utf8')) as Candle[];
+const BREAKOUT = readFileSync(path.join(FIXTURES, 'strategies', 'window_breakout.py'), 'utf8');
+const FIXED_STOP = { stop_loss_mode: 'target_ratio', stop_loss_target_ratio: 0.3 };
+const INITIAL = 1000;
+
+const require = createRequire(import.meta.url);
+const portfolio = require('../scripts/lib/paper_portfolio.cjs') as {
+  buildConfig: (input: Record<string, unknown>) => { params: Record<string, unknown> };
+  createState: (config: unknown, symbols: string[], now: number) => Record<string, unknown> & { trades: unknown[] };
+  buildReport: (state: unknown, now: number) => { metrics: Record<string, unknown> };
+};
+
+let worker: PythonWorker;
+let seq = 0;
+
+beforeAll(() => {
+  worker = startPythonWorker({ timeoutMs: 120_000 });
+});
+
+afterAll(() => {
+  worker?.close();
+});
+
+async function backtest(params: Record<string, unknown>, execution: Record<string, unknown> = {}): Promise<BacktestResult> {
+  seq += 1;
+  const instance = `risk_${seq}`;
+  await worker.request('load_code', { instance, source_code: BREAKOUT, params });
+  try {
+    return await worker.request<BacktestResult>('backtest', {
+      instance,
+      candles: ZEC,
+      params,
+      initial_capital: INITIAL,
+      fee_bps: 10,
+      slippage_bps: 2,
+      ...execution,
+    });
+  } finally {
+    await worker.request('drop', { instance });
+  }
+}
+
+const closedBeforeEnd = (trades: Trade[]) => trades.filter((trade) => trade.reason !== 'end_of_test');
+
+describe('R per trade', () => {
+  test('notional sizing: R = net PnL / (|entry - initial SL| x qty)', { timeout: 60_000 }, async () => {
+    const result = await backtest(FIXED_STOP);
+    expect(result.execution.position_sizing).toBe('notional');
+    expect(result.trades.length).toBeGreaterThan(10);
+    for (const trade of result.trades) {
+      const risk = Math.abs(trade.entryPrice - trade.slPrice!) * trade.qty;
+      expect(trade.riskAmount!).toBeCloseTo(risk, 2);
+      expect(trade.rMultiple!).toBeCloseTo(trade.netPnl / trade.riskAmount!, 2);
+    }
+    // Ozet: R'li islem sayisi, islem basina ortalama ve toplam R.
+    const values = result.trades.map((trade) => trade.rMultiple!);
+    const total = values.reduce((sum, value) => sum + value, 0);
+    expect(result.summary.rTrades).toBe(result.trades.length);
+    expect(result.summary.avgR!).toBeCloseTo(total / values.length, 3);
+    expect(result.summary.totalR!).toBeCloseTo(total, 2);
+  });
+
+  test('without costs a stop hit at the stop price is exactly -1R; a gap is worse', { timeout: 60_000 }, async () => {
+    const result = await backtest(
+      { ...FIXED_STOP, position_sizing: 'risk', risk_per_trade_pct: 1 },
+      { fee_bps: 0, slippage_bps: 0 },
+    );
+    const stops = result.trades.filter((trade) => trade.reason === 'sl');
+    const atStop = stops.filter((trade) => trade.exitPrice === trade.slPrice);
+    expect(atStop.length).toBeGreaterThan(3);
+    for (const trade of atStop) expect(trade.rMultiple!).toBeCloseTo(-1, 3);
+    for (const trade of stops.filter((item) => item.exitPrice !== item.slPrice)) {
+      expect(trade.rMultiple!).toBeLessThan(-1);
+    }
+  });
+
+  test('with costs a stop hit loses a bit more than 1R', { timeout: 60_000 }, async () => {
+    const result = await backtest({ ...FIXED_STOP, position_sizing: 'risk', risk_per_trade_pct: 1 });
+    const stops = result.trades.filter((trade) => trade.reason === 'sl');
+    expect(stops.length).toBeGreaterThan(3);
+    for (const trade of stops) expect(trade.rMultiple!).toBeLessThan(-1);
+  });
+
+  test('without a stop at entry R is undefined', { timeout: 60_000 }, async () => {
+    // Strateji sadece TP veriyor; stop_loss_mode varsayilan (strategy) ve stop_loss_pct yok.
+    const result = await backtest({});
+    expect(result.trades.length).toBeGreaterThan(10);
+    expect(result.trades.every((trade) => trade.slPrice === null && trade.rMultiple === null)).toBe(true);
+    expect(result.summary.rTrades).toBe(0);
+    expect(result.summary.avgR).toBeNull();
+    expect(result.summary.totalR).toBeNull();
+  });
+});
+
+describe('risk sizing', () => {
+  test('each trade risks 1% of the equity at entry (compounding)', { timeout: 60_000 }, async () => {
+    // Kaldirac 3: tavan 3000 USDT, bu veride risk bazli buyuklugu kesmiyor.
+    const result = await backtest({ ...FIXED_STOP, leverage: 3, position_sizing: 'risk', risk_per_trade_pct: 1 });
+    expect(result.execution).toMatchObject({ position_sizing: 'risk', risk_per_trade_pct: 1 });
+    expect(result.trades.length).toBeGreaterThan(10);
+    let equity = INITIAL;
+    for (const trade of result.trades) {
+      expect(trade.notional).toBeLessThan(3000);
+      expect(trade.riskAmount!).toBeCloseTo(equity * 0.01, 2);
+      equity += trade.netPnl;
+    }
+  });
+
+  test('R does not depend on the sizing mode', { timeout: 60_000 }, async () => {
+    const notional = await backtest({ ...FIXED_STOP, leverage: 3 });
+    const risk = await backtest({ ...FIXED_STOP, leverage: 3, position_sizing: 'risk', risk_per_trade_pct: 1 });
+    expect(risk.trades.length).toBe(notional.trades.length);
+    risk.trades.forEach((trade, index) => {
+      expect(trade.rMultiple!).toBeCloseTo(notional.trades[index]!.rMultiple!, 3);
+    });
+    expect(risk.summary.avgR!).toBeCloseTo(notional.summary.avgR!, 2);
+  });
+
+  test('the notional cap still applies', { timeout: 60_000 }, async () => {
+    // %5 risk ve 0.9% stop: istenen buyukluk ~5500 USDT; tavan sermaye x kaldirac = 1000.
+    const result = await backtest({ ...FIXED_STOP, position_sizing: 'risk', risk_per_trade_pct: 5 });
+    const first = result.trades[0]!;
+    expect(first.notional).toBeCloseTo(INITIAL, 4);
+    expect(first.riskAmount!).toBeLessThan(INITIAL * 0.05);
+  });
+
+  test('a signal without a stop is not taken', { timeout: 60_000 }, async () => {
+    const result = await backtest({ position_sizing: 'risk', risk_per_trade_pct: 1 });
+    expect(result.trades).toHaveLength(0);
+  });
+
+  test('invalid settings are rejected', { timeout: 60_000 }, async () => {
+    await expect(backtest({ ...FIXED_STOP, position_sizing: 'kelly' })).rejects.toThrow(/position_sizing/);
+    await expect(backtest({ ...FIXED_STOP, position_sizing: 'risk', risk_per_trade_pct: 0 })).rejects.toThrow(/risk_per_trade_pct/);
+  });
+
+  test('portfolio: the first entry risks 1% of the starting equity', { timeout: 60_000 }, async () => {
+    const result = await worker.request<{
+      closed: Trade[];
+      opened: Array<{ notional: number; risk_amount: number }>;
+    }>('portfolio_backtest', {
+      strategy_code: BREAKOUT,
+      params: { ...FIXED_STOP, position_sizing: 'risk', risk_per_trade_pct: 1 },
+      datasets: { 'ZECUSDT|1h': ZEC },
+      max_positions: 2,
+      leverage: 4,
+      initial_capital: INITIAL,
+      fee_bps: 10,
+      slippage_bps: 2,
+    });
+    expect(closedBeforeEnd(result.closed).length).toBeGreaterThan(10);
+    // Tavan sermaye / 2 x 4 = 2000 USDT.
+    expect(result.opened[0]!.notional).toBeLessThan(2000);
+    expect(result.opened[0]!.risk_amount).toBeCloseTo(INITIAL * 0.01, 6);
+    expect(result.closed.every((trade) => trade.rMultiple !== null)).toBe(true);
+  });
+});
+
+describe('backend result shape', () => {
+  test('R fields reach the UI; older results without them read as empty', async () => {
+    const { normalizeBacktestResult } = await import('../src/services/backtest.js');
+    const trade = { id: 'tr_1', side: 'long', entryTime: 1, exitTime: 2, entryPrice: 100, exitPrice: 104, qty: 1, netPnl: 4, reason: 'sl' };
+    const fresh = normalizeBacktestResult({
+      summary: { finalCapital: 1004, totalTrades: 1, rTrades: 1, avgR: 0.8, totalR: 0.8 },
+      trades: [{ ...trade, riskAmount: 5, rMultiple: 0.8 }],
+    }, 1000, 0, 3);
+    expect(fresh.summary).toMatchObject({ rTrades: 1, avgR: 0.8, totalR: 0.8 });
+    expect(fresh.trades[0]).toMatchObject({ riskAmount: 5, rMultiple: 0.8 });
+
+    const old = normalizeBacktestResult({ summary: { finalCapital: 1004, totalTrades: 1 }, trades: [trade] }, 1000, 0, 3);
+    expect(old.summary).toMatchObject({ rTrades: 0, avgR: null, totalR: null });
+    expect(old.trades[0]).toMatchObject({ riskAmount: null, rMultiple: null });
+  });
+});
+
+describe('paper portfolio script settings and report', () => {
+  test('--sizing=risk goes into the locked strategy params', () => {
+    const config = portfolio.buildConfig({ strategyFile: 'x.py', positionSizing: 'risk' });
+    expect(config.params).toMatchObject({ position_sizing: 'risk', risk_per_trade_pct: 1 });
+    expect(portfolio.buildConfig({ strategyFile: 'x.py', positionSizing: 'risk', riskPerTradePct: '0.5' }).params)
+      .toMatchObject({ risk_per_trade_pct: 0.5 });
+    expect(() => portfolio.buildConfig({ strategyFile: 'x.py', riskPerTradePct: 2 })).toThrow(/--sizing=risk/);
+    expect(() => portfolio.buildConfig({ strategyFile: 'x.py', positionSizing: 'kelly' })).toThrow(/buyukluk/);
+    expect(() => portfolio.buildConfig({ strategyFile: 'x.py', positionSizing: 'risk', riskPerTradePct: 0 })).toThrow(/risk/);
+  });
+
+  test('the report shows average and total R over trades that have one', () => {
+    const now = Date.UTC(2026, 10, 28);
+    const state = portfolio.createState(portfolio.buildConfig({ strategyFile: 'x.py' }), ['ADAUSDT'], now);
+    state.trades.push(
+      { netPnl: 10, rMultiple: 1.2, side: 'long', interval: '1h', meta: {} },
+      { netPnl: -9, rMultiple: -1.1, side: 'long', interval: '1h', meta: {} },
+      // F1-2 oncesi kayit: R yok, ortalamaya girmez.
+      { netPnl: 3, side: 'short', interval: '1h', meta: {} },
+    );
+    const { metrics } = portfolio.buildReport(state, now + 3_600_000);
+    expect(metrics.rTrades).toBe(2);
+    expect(metrics.avgR).toBeCloseTo(0.05, 6);
+    expect(metrics.totalR).toBeCloseTo(0.1, 6);
+  });
+});

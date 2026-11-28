@@ -80,6 +80,10 @@ export function Backtest({ bot }: { bot: BotConfig }): JSX.Element {
           stop_loss_mode: bot.risk.stopLossMode ?? 'target_ratio',
           stop_loss_target_ratio: bot.risk.stopLossTargetRatio ?? 0.2,
           max_position_usd: bot.risk.maxPositionUsd,
+          // Paper bot ile ayni: src/bot/runner.ts strategyRuntimeParams.
+          leverage: bot.risk.leverage ?? 1,
+          position_sizing: bot.risk.positionSizing ?? 'notional',
+          risk_per_trade_pct: bot.risk.riskPerTradePct ?? 1,
           report_period_days: Number(reportPeriodDays),
         },
       });
@@ -253,6 +257,7 @@ function BacktestResult({ result }: { result: BacktestRun }): JSX.Element {
             <Metric label="Win rate" value={`${formatNumber(summary.winRatePct)}%`} />
             <Metric label="Max DD" value={`${formatNumber(summary.maxDrawdownPct)}%`} />
             <Metric label="PF" value={summary.profitFactor === null ? '-' : formatNumber(summary.profitFactor)} />
+            <Metric label="Ort. R" value={formatR(summary.avgR)} />
             <Metric label="Mum" value={String(result.candleCount)} />
           </div>
 
@@ -408,6 +413,11 @@ function formatBacktestStage(stage: string | undefined): string {
 function formatNumber(value: number | null | undefined): string {
   const n = safeNumber(value);
   return Number.isInteger(n) ? String(n) : n.toFixed(2);
+}
+
+function formatR(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '-';
+  return `${value >= 0 ? '+' : ''}${value.toFixed(2)}R`;
 }
 
 function formatPct(value: number | null | undefined): string {

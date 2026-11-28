@@ -403,6 +403,8 @@ class PoolWorker:
                 'stop_trigger_mode': core.rules.stop_trigger_mode,
                 'min_reward_risk': core.rules.min_reward_risk,
                 'max_history_bars': core.max_history_bars,
+                'position_sizing': core.rules.position_sizing,
+                'risk_per_trade_pct': core.rules.risk_per_trade_pct,
             },
         }
         if backtest:
@@ -825,6 +827,8 @@ class PoolWorker:
                 'report_period_days': report_period_days,
                 'max_position_pct': core.max_position_pct,
                 'leverage': core.leverage,
+                'position_sizing': core.position_sizing,
+                'risk_per_trade_pct': core.risk_per_trade_pct,
                 'start_time': core.start_time or None,
                 'max_history_bars': max_history_bars or None,
             },
@@ -1124,6 +1128,8 @@ def _summary(initial, final_equity, trades, max_dd):
         profit_factor = round(gross_profit / gross_loss, 2)
     elif gross_profit > 0:
         profit_factor = 99
+    # R (F1-2): sadece giriste SL'si olan islemler; rTrades kac islemin R'si oldugunu soyler.
+    r_values = [t['rMultiple'] for t in trades if t.get('rMultiple') is not None]
     return {
         'initialCapital': round(initial, 2),
         'finalCapital': round(final_equity, 2),
@@ -1136,6 +1142,9 @@ def _summary(initial, final_equity, trades, max_dd):
         'avgTradePct': round(sum(returns) / total, 2) if total else None,
         'bestTradePct': round(max(returns), 2) if returns else None,
         'worstTradePct': round(min(returns), 2) if returns else None,
+        'rTrades': len(r_values),
+        'avgR': round(sum(r_values) / len(r_values), 3) if r_values else None,
+        'totalR': round(sum(r_values), 2) if r_values else None,
     }
 
 

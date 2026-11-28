@@ -18,6 +18,7 @@
 //   --symbols / --list   hacme gore ilk N sembol ya da virgulle liste
 //   --positions --leverage --capital --fee-bps --slippage-bps --days
 //   --score              target_distance | quality | quality_target
+//   --sizing             notional (varsayilan) | risk; --risk-pct islem basina risk, % (varsayilan 1)
 //   --params             strateji parametreleri, JSON
 //   --state / --report   varsayilan data/<ad>_paper_state.json ve _report.json
 
@@ -129,6 +130,8 @@ function configFromArgs() {
     slippageBps: args['slippage-bps'] ?? 2,
     scoreMode: args.score || 'target_distance',
     params: args.params ? JSON.parse(args.params) : {},
+    positionSizing: args.sizing,
+    riskPerTradePct: args['risk-pct'],
   };
 }
 

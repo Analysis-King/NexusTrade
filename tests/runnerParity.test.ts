@@ -4,6 +4,7 @@
  * Bot yurutme cekirdegini `paper_step` ile kullanir (F1-1); bu test runner'in cekirdek
  * sonuclarini dogru kaydettigini, durumu yeniden baslatmada surdurdugunu ve kapaliyken kacan
  * mumlari isledigini dogrular. Binance'e baglanilmaz: gecmis yukleme ve akis taklit edilir.
+ * F1-2: islemlerin R'si de karsilastirilir; risk bazli buyuklukle calisan bot da backtest'le ayni.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -21,6 +22,7 @@ interface CoreTrade {
   entryPrice: number;
   exitPrice: number;
   netPnl: number;
+  rMultiple: number | null;
   reason: string;
 }
 
@@ -41,7 +43,12 @@ const CANDLES: Candle[] = JSON.parse(
 
 const RISK = { maxLossPct: 2, takeProfitPct: 4, maxPositionUsd: 1_000, dailyMaxLossUsd: 1e9, leverage: 1 };
 
-function botConfig(id: string, strategyId: string, strategyParams: Record<string, unknown> = {}): BotConfig {
+function botConfig(
+  id: string,
+  strategyId: string,
+  strategyParams: Record<string, unknown> = {},
+  risk: BotConfig['risk'] = RISK
+): BotConfig {
   return {
     id,
     name: id,
@@ -51,7 +58,7 @@ function botConfig(id: string, strategyId: string, strategyParams: Record<string
     status: 'running',
     strategyId,
     strategyParams,
-    risk: RISK,
+    risk,
     capitalUsd: 1_000,
     createdAt: 1,
     updatedAt: 1,
@@ -68,6 +75,8 @@ function runtimeParams(cfg: BotConfig): Record<string, unknown> {
     stop_loss_target_ratio: cfg.risk.stopLossTargetRatio ?? 0.2,
     max_position_usd: cfg.risk.maxPositionUsd,
     leverage: cfg.risk.leverage ?? 1,
+    position_sizing: cfg.risk.positionSizing ?? 'notional',
+    risk_per_trade_pct: cfg.risk.riskPerTradePct ?? 1,
   };
 }
 
@@ -122,13 +131,14 @@ function closedTrades(trades: Trade[]): CoreTrade[] {
   return trades
     .filter((trade) => typeof trade.pnlUsd === 'number')
     .map((trade) => {
-      const core = trade.meta?.paperCore as Record<string, number | string>;
+      const core = trade.meta?.paperCore as Record<string, number | string | null>;
       return {
         entryTime: Number(core.entryTime),
         exitTime: Number(core.exitTime),
         entryPrice: Number(core.entryPrice),
         exitPrice: trade.price,
         netPnl: trade.pnlUsd!,
+        rMultiple: core.rMultiple === null || core.rMultiple === undefined ? null : Number(core.rMultiple),
         reason: String(core.reason),
       };
     });
@@ -147,12 +157,13 @@ async function referenceBacktest(cfg: BotConfig, candles: Candle[]): Promise<Cor
   await getWorkerPool().drop(instance);
   return result.trades
     .filter((trade) => trade.reason !== 'end_of_test')
-    .map(({ entryTime, exitTime, entryPrice, exitPrice, netPnl, reason }) => ({
+    .map(({ entryTime, exitTime, entryPrice, exitPrice, netPnl, rMultiple, reason }) => ({
       entryTime,
       exitTime,
       entryPrice,
       exitPrice,
       netPnl,
+      rMultiple: rMultiple ?? null,
       reason,
     }));
 }
@@ -178,7 +189,36 @@ describe('paper bot uses the execution core', () => {
 
     const expected = await referenceBacktest(cfg, CANDLES);
     expect(expected.length).toBeGreaterThan(5);
+    expect(expected.every((trade) => trade.rMultiple !== null)).toBe(true);
     expect(closedTrades(storage.savedTrades)).toEqual(expected);
+  });
+
+  test('risk sizing: the bot risks 1% per trade and records the same trades and R as the backtest', { timeout: 180_000 }, async () => {
+    // Tavan (sermaye x kaldirac = 5000) risk bazli buyuklugu kesmesin diye kaldirac 5.
+    const cfg = botConfig('runner-parity-risk', 'donchian_momentum.py', {}, {
+      ...RISK,
+      maxPositionUsd: 100_000,
+      leverage: 5,
+      positionSizing: 'risk',
+      riskPerTradePct: 1,
+    });
+    const storage = memoryStorage([cfg]);
+    const runner = offlineRunner(cfg, storage, []);
+    await runner.start();
+    for (const candle of CANDLES) {
+      await runner.ingestClosedCandle(candle);
+    }
+    await runner.dispose();
+
+    const expected = await referenceBacktest(cfg, CANDLES);
+    expect(expected.length).toBeGreaterThan(5);
+    expect(closedTrades(storage.savedTrades)).toEqual(expected);
+
+    // Ilk giris baslangic sermayesiyle: risk = 1000 x %1 = 10 USDT, pozisyon tavanin altinda.
+    const firstOpen = storage.savedTrades.find((trade) => trade.pnlUsd === undefined);
+    const opened = firstOpen?.meta?.paperCore as { riskAmount: number; notional: number };
+    expect(opened.riskAmount).toBeCloseTo(10, 6);
+    expect(opened.notional).toBeLessThan(5_000);
   });
 
   test('state survives a restart and missed candles are processed', { timeout: 180_000 }, async () => {
@@ -252,6 +292,8 @@ describe('paper bot uses the execution core', () => {
     expect(closed[0]!.reason).toBe('sl');
     expect(closed[0]!.exitPrice).toBeCloseTo(95 * (1 - 0.0002), 8);
     expect(closed[0]!.netPnl).toBeLessThan(0);
+    // F1-2 oncesi kaydedilmis pozisyon: giristeki risk bilinmiyor, R tanimsiz.
+    expect(closed[0]!.rMultiple).toBeNull();
     await getWorkerPool().drop(cfg.id);
   });
 });

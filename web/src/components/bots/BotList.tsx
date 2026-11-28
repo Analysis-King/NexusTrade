@@ -159,6 +159,12 @@ function PaperPortfolioRow({ report }: { report: PaperPortfolioReport }): JSX.El
             <PaperDetail label="Kapanan" value={String(metrics.closedTrades)} />
             <PaperDetail label="Win rate" value={metrics.winRatePct === null ? '-' : `%${metrics.winRatePct.toFixed(2)}`} />
             <PaperDetail label="Kaldirac" value={`${report.config.portfolioLeverage ?? 1}x`} />
+            {metrics.avgR !== undefined && metrics.avgR !== null && (
+              <PaperDetail
+                label="Ort. R"
+                value={`${metrics.avgR >= 0 ? '+' : ''}${metrics.avgR.toFixed(2)}R (${metrics.rTrades ?? 0})`}
+              />
+            )}
           </div>
 
           <div className="mt-3 text-2xs uppercase text-muted">Acik pozisyonlar</div>

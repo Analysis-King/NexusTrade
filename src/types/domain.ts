@@ -39,6 +39,8 @@ export interface SymbolFilters {
 export type BotStatus = 'idle' | 'running' | 'paused' | 'error' | 'stopped';
 export type BotMode = 'paper' | 'live';
 export type StopLossMode = 'percent' | 'target_ratio' | 'strategy';
+/** notional: sabit tutar (maxPositionUsd); risk: islem basina sermayenin riskPerTradePct'i. */
+export type PositionSizing = 'notional' | 'risk';
 
 export interface BotRiskConfig {
   /** Yüzde olarak (örn. 2 = %2) — bot başına. */
@@ -55,6 +57,13 @@ export interface BotRiskConfig {
   stopLossTargetRatio?: number;
   /** Evrensel kaldirac/notional carpani. Paper modda pozisyon buyuklugunu olceklendirir. */
   leverage?: number;
+  /**
+   * Pozisyon buyuklugu (F1-2). risk: adet = (sermaye x riskPerTradePct) / |giris - SL|,
+   * ust sinir maxPositionUsd. Verilmezse notional (eski davranis).
+   */
+  positionSizing?: PositionSizing;
+  /** Yuzde olarak (orn. 1 = %1): islem basina riske edilen sermaye. */
+  riskPerTradePct?: number;
 }
 
 export interface BotConfig {

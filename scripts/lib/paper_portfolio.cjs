@@ -21,6 +21,7 @@ const ENGINE = 'portfolio_core';
 const STATE_VERSION = 2;
 const KLINE_PAGE_LIMIT = 1000;
 const SCORE_MODES = ['target_distance', 'quality', 'quality_target'];
+const SIZING_MODES = ['notional', 'risk'];
 const INTERVAL_UNIT_MS = { m: 60_000, h: 3_600_000, d: DAY, w: 7 * DAY };
 // Sinyal anahtarlari ve test duzeni bu alanlara bagli; calisan bir testte degistirilemez.
 const LOCKED_CONFIG_KEYS = [
@@ -53,11 +54,27 @@ function buildConfig(input) {
     if (!(number > 0)) throw new Error(`${name} 0'dan buyuk olmali.`);
     return number;
   };
+  // Pozisyon buyuklugu (F1-2) cekirdege strateji parametresi olarak gider ve onlarla kilitlenir.
+  const params = { ...(input.params && typeof input.params === 'object' ? input.params : {}) };
+  if (input.positionSizing !== undefined) params.position_sizing = String(input.positionSizing);
+  if (input.riskPerTradePct !== undefined) params.risk_per_trade_pct = Number(input.riskPerTradePct);
+  if (input.riskPerTradePct !== undefined && params.position_sizing !== 'risk') {
+    throw new Error('Islem basina risk (--risk-pct) sadece risk bazli buyuklukle (--sizing=risk) kullanilir.');
+  }
+  if (params.position_sizing !== undefined && !SIZING_MODES.includes(params.position_sizing)) {
+    throw new Error(`Bilinmeyen buyukluk modu: ${params.position_sizing} (${SIZING_MODES.join(', ')})`);
+  }
+  if (params.position_sizing === 'risk') {
+    params.risk_per_trade_pct = Number(params.risk_per_trade_pct ?? 1);
+    if (!(params.risk_per_trade_pct > 0 && params.risk_per_trade_pct <= 100)) {
+      throw new Error('Islem basina risk (%) 0 ile 100 arasinda olmali.');
+    }
+  }
   const config = {
     engine: ENGINE,
     botName: String(input.botName || '').trim() || 'Paper portfoy',
     strategyFile: input.strategyFile || null,
-    params: input.params && typeof input.params === 'object' ? input.params : {},
+    params,
     entryIntervals,
     confirmIntervals,
     intervals: sortIntervals([...entryIntervals, ...confirmIntervals]),
@@ -330,6 +347,8 @@ function reportTrade(trade) {
     pnlPct: trade.pnlPct,
     accountReturnPct: trade.accountReturnPct,
     fees: trade.feePaid,
+    riskAmount: trade.riskAmount ?? null,
+    rMultiple: trade.rMultiple ?? null,
     targetPct: trade.targetPct,
     reason: trade.reason,
     meta: trade.meta || {},
@@ -350,6 +369,7 @@ function reportPosition(position) {
     qty: position.qty,
     allocation: round(position.notional, 4),
     entryFee: round(position.entry_fee, 4),
+    riskAmount: position.risk_amount == null ? null : round(position.risk_amount, 4),
     signalTime: position.signal_time,
     entryTime: position.entry_time,
     openedAtIso: new Date(position.entry_time).toISOString(),
@@ -364,6 +384,8 @@ function buildReport(state, now = Date.now()) {
   const elapsedDays = Math.max((lifecycle.reportEndTime(state, now) - state.startedAt) / DAY, 1 / 1440);
   const closed = state.trades.length;
   const wins = state.trades.filter((trade) => trade.netPnl > 0).length;
+  // R (F1-2): F1-2 oncesi kayitlarda ve SL'siz islemlerde rMultiple yok.
+  const rValues = state.trades.map((trade) => trade.rMultiple).filter((value) => Number.isFinite(value));
   const totalReturnPct = (equity / state.initialCapital - 1) * 100;
   const markReturnPct = (markEquity / state.initialCapital - 1) * 100;
   const counters = core.counters || {};
@@ -400,6 +422,10 @@ function buildReport(state, now = Date.now()) {
         ? `giris sinyali ${state.config.confirmIntervals.join(', ')} periyodunda ayni yonde, son ${state.config.confirmBars} mum icinde sinyal ister`
         : null,
       strategyState: 'strateji her calismada yeniden yuklenir; karar sadece mum penceresi ve portfoy durumundan',
+      positionSizing: state.config.params?.position_sizing === 'risk'
+        ? `islem basina sermayenin %${state.config.params.risk_per_trade_pct}'i riske edilir (ust sinir sermaye / pozisyon sayisi x kaldirac)`
+        : 'sermaye / pozisyon sayisi x kaldirac',
+      rMultiple: 'net kar / giristeki risk (|giris - ilk SL| x adet, maliyetler haric)',
       fundingAndLiquidation: 'modellenmiyor',
     },
     config,
@@ -416,6 +442,9 @@ function buildReport(state, now = Date.now()) {
       closedTrades: closed,
       openPositions: Object.keys(state.positions || {}).length,
       winRatePct: closed ? round((wins / closed) * 100, 2) : null,
+      rTrades: rValues.length,
+      avgR: rValues.length ? round(rValues.reduce((sum, value) => sum + value, 0) / rValues.length, 3) : null,
+      totalR: rValues.length ? round(rValues.reduce((sum, value) => sum + value, 0), 2) : null,
       realizedMaxDrawdownPct: round(Number(core.max_drawdown_pct ?? 0), 4),
       markMaxDrawdownPct: round(Number(core.mark_max_drawdown_pct ?? 0), 4),
       rejectedSignals: counters.rejected_signals ?? 0,
@@ -459,6 +488,7 @@ function renderMarkdown(report) {
     `- Kapanan islem: ${m.closedTrades}`,
     `- Acik pozisyon: ${m.openPositions}`,
     `- Kazanma orani: ${m.winRatePct ?? '-'}%`,
+    `- Islem basina ortalama R: ${m.avgR ?? '-'} (${m.rTrades} islem), toplam ${m.totalR ?? '-'}R`,
     `- Acik islemler dahil maksimum dusus: ${m.markMaxDrawdownPct}%`,
     `- Yer olmadigi icin alinmayan sinyal: ${m.rejectedSignals}`,
     `- Ust periyot onayi olmadigi icin alinmayan sinyal: ${m.rejectedHtfConfirmations}`,

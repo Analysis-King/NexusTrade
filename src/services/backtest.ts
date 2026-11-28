@@ -306,7 +306,8 @@ function resolveRange(input: CreateBacktestInput): { startTime: number; endTime:
   return { startTime, endTime };
 }
 
-function normalizeBacktestResult(
+/** Worker sonucunu arayuz bicimine cevirir (testler icin disa acik). */
+export function normalizeBacktestResult(
   raw: Record<string, unknown>,
   initialCapital: number,
   startTime: number,
@@ -361,6 +362,9 @@ function normalizeBacktestResult(
     avgTradePct: totalTrades > 0 ? round2(totalReturnPct / totalTrades) : null,
     bestTradePct: returns.length ? round2(Math.max(...returns)) : null,
     worstTradePct: returns.length ? round2(Math.min(...returns)) : null,
+    rTrades: 0,
+    avgR: null,
+    totalR: null,
   };
 
   return {
@@ -432,6 +436,8 @@ function normalizeTrades(raw: unknown): BacktestTrade[] {
     pnlPct: numberValue(row.pnlPct ?? row.pnl_pct, 0),
     accountReturnPct: numberValue(row.accountReturnPct ?? row.account_return_pct, 0),
     feePaid: numberValue(row.feePaid ?? row.fee_paid, 0),
+    riskAmount: nullableNumber(row.riskAmount),
+    rMultiple: nullableNumber(row.rMultiple),
     reason: normalizeTradeReason(row.reason),
     meta: isRecord(row.meta) ? row.meta : undefined,
   }));
@@ -574,7 +580,16 @@ function normalizeSummary(raw: Record<string, unknown>, initialCapital: number):
       raw.worstTradePct === null || raw.worst_trade_pct === null
         ? null
         : numberValue(raw.worstTradePct ?? raw.worst_trade_pct, 0),
+    rTrades: numberValue(raw.rTrades, 0),
+    avgR: nullableNumber(raw.avgR),
+    totalR: nullableNumber(raw.totalR),
   };
+}
+
+function nullableNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
 }
 
 function normalizeEquity(
