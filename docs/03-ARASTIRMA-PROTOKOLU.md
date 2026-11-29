@@ -116,6 +116,10 @@ kararlar:
   kaldıraç) değiştiyse holdout kirlidir: "Holdout görülmemiş" kriteri kalır ve aday bu veriyle
   "İleriye dönük teste hazır" olamaz. Aynı ayarla tekrar bakmak kirletmez (sonuç aynı). Maliyet
   varsayımını (komisyon, kayma, fonlama, marjin modeli) değiştirmek ayar değişikliği sayılmaz.
+- Aynı strateji dosyasının önceden sabitlenmiş birden çok adayı ayrı deney numarasıyla test edilebilir:
+  hepsi holdout gizli çalıştırılıp kayda girdikten sonra bakılırsa birbirini kirletmez. Başka deneyin
+  bakışından sonra kayda giren ayar (numara değiştirilse de) kirlidir; aynı deney içinde farklı ayarla
+  her bakış kirletir.
 - Denenen varyant: beyan edilen sayı ile kayıtta bu deneyin farklı ayar sayısının büyüğü. Deney
   numarası yoksa aynı strateji dosyasının bütün çalıştırmaları aynı deney sayılır.
 - Deney sonucu olarak sadece kayda yazılmış çalıştırmalar sayılır. `--no-log` ile yapılan deneme

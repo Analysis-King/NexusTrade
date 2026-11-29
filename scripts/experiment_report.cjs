@@ -101,7 +101,7 @@ async function main() {
   console.log(`Kriter sonucu: ${report.criteria.verdictLabel}`);
   if (report.history) {
     const view = report.history.holdout;
-    if (view.contaminated) console.log(`Uyarı: holdout kirli: ${day(view.firstViewAt)} tarihinde bakıldı, sonra ayar değişti.`);
+    if (view.contaminated) console.log(`Uyarı: holdout kirli: ${day(view.firstChangedAt)} tarihinde bakıldı, sonra ayar değişti.`);
     else if (config.showHoldout) console.log(`Holdout'a ${view.viewNumber}. bakış kayda yazıldı.`);
     console.log(`Kayıt: ${path.relative(ROOT, logPaths.markdown)} (bu deneyin ${report.history.priorRuns + 1}. çalıştırması, ${report.history.variants.observed} farklı ayar)`);
   }

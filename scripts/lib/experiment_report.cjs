@@ -530,9 +530,9 @@ function evaluateCriteria({ config, scenarios, windows, neighbors, history = nul
     const value = `${view.priorViews} önceki bakış`;
     if (view.contaminated) {
       add('unseen_holdout', unseenMetric, unseenThreshold, value, 'fail',
-        `${isoDay(view.firstViewAt)} tarihinde bakıldı, sonra ayar değişti; tek görülmemiş veri ileriye dönük paper test`);
+        `${isoDay(view.firstChangedAt)} tarihinde bakıldı, sonra ayar değişti; tek görülmemiş veri ileriye dönük paper test`);
     } else {
-      add('unseen_holdout', unseenMetric, unseenThreshold, value, 'pass', view.priorViews ? 'önceki bakışlar aynı ayarla' : null);
+      add('unseen_holdout', unseenMetric, unseenThreshold, value, 'pass', view.priorViews ? priorViewsNote(view) : null);
     }
   }
 
@@ -592,11 +592,13 @@ function reuseTrap(config, history) {
   const variants = history.variants;
   const parts = [];
   if (view.contaminated) {
-    parts.push(`Holdout KİRLİ: bu holdout'a ${isoDay(view.firstViewAt)} tarihinde bakıldı, sonra ayar değişti (${view.changedViews} farklı ayarla bakış). Holdout artık görülmemiş veri değil; tek görülmemiş veri ileriye dönük paper test.`);
+    parts.push(`Holdout KİRLİ: bu holdout'a ${isoDay(view.firstChangedAt)} tarihinde bakıldı, sonra ayar değişti (${view.changedViews} farklı ayarla bakış). Holdout artık görülmemiş veri değil; tek görülmemiş veri ileriye dönük paper test.`);
   } else if (config.showHoldout) {
-    parts.push(view.priorViews ? `Holdout ${view.viewNumber}. kez gösterildi; önceki bakışlar aynı ayarla.` : 'Holdout ilk kez gösterildi; bundan sonra ayar değişirse holdout kirlenir.');
+    parts.push(view.priorViews ? `Holdout ${view.viewNumber}. kez gösterildi; ${priorViewsNote(view)}.` : 'Holdout ilk kez gösterildi; bundan sonra ayar değişirse holdout kirlenir.');
   } else {
-    parts.push(view.priorViews ? `Holdout gizli; daha önce aynı ayarla ${view.priorViews} kez bakıldı.` : 'Holdout gizli; daha önce bakılmadı.');
+    parts.push(!view.priorViews ? 'Holdout gizli; daha önce bakılmadı.'
+      : view.otherSettingsViews ? `Holdout gizli; daha önce ${view.priorViews} kez bakıldı (${otherViewsNote(view)}).`
+        : `Holdout gizli; daha önce aynı ayarla ${view.priorViews} kez bakıldı.`);
   }
   parts.push(`Bu deneyin kayıttaki çalıştırması: ${history.priorRuns + 1}, farklı ayar: ${variants.observed}; beyan edilen varyant: ${variants.declared}${variants.observed > variants.declared ? ` (kayıtta daha fazla ayar var; eşiklerde ${variants.effective} kullanıldı)` : ''}${config.strict ? ', 20\'den fazla: sıkı eşikler' : ''}.`);
   const status = view.contaminated || variants.observed > variants.declared ? 'warn' : 'ok';
@@ -822,16 +824,27 @@ function variantLine(s, history) {
   return `${s.variants}${note}${strict}`;
 }
 
+/** Kirletmeyen önceki bakışların açıklaması (F1-5): aynı ayarla ya da başka deneyde, bu ayar kayda girdikten sonra. */
+function otherViewsNote(view) {
+  return `${view.otherSettingsViews} tanesi başka deneyde, bu ayar kayda girdikten sonra`;
+}
+
+function priorViewsNote(view) {
+  return view.otherSettingsViews ? `önceki bakışlardan ${otherViewsNote(view)}` : 'önceki bakışlar aynı ayarla';
+}
+
 function historyLine(report) {
   const history = report.history;
   if (!history) return 'kapalı (--no-log); holdout\'a bakma sayısı ölçülmedi.';
   const view = history.holdout;
   const id = history.experimentId || `deney numarası yok, ${history.experimentKey.replace(/^strategy:/, 'strateji ')} ile eşleşti`;
   const holdout = view.contaminated
-    ? `holdout **kirli** (${isoDay(view.firstViewAt)} tarihinde bakıldı, sonra ayar değişti)`
+    ? `holdout **kirli** (${isoDay(view.firstChangedAt)} tarihinde bakıldı, sonra ayar değişti)`
     : report.holdoutShown
-      ? `holdout'a ${view.viewNumber}. bakış${view.priorViews ? ' (öncekiler aynı ayarla)' : ''}`
-      : view.priorViews ? `holdout gizli, daha önce aynı ayarla ${view.priorViews} kez bakıldı` : 'holdout\'a daha önce bakılmadı';
+      ? `holdout'a ${view.viewNumber}. bakış${!view.priorViews ? '' : view.otherSettingsViews ? ` (${otherViewsNote(view)})` : ' (öncekiler aynı ayarla)'}`
+      : !view.priorViews ? 'holdout\'a daha önce bakılmadı'
+        : view.otherSettingsViews ? `holdout gizli, daha önce ${view.priorViews} kez bakıldı (${otherViewsNote(view)})`
+          : `holdout gizli, daha önce aynı ayarla ${view.priorViews} kez bakıldı`;
   return `${id}; bu deneyin ${history.priorRuns + 1}. çalıştırması; ${holdout}. Ayar izi \`${history.fingerprint}\`.`;
 }
 

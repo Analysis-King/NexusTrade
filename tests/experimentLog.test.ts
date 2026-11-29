@@ -15,7 +15,7 @@ type Row = Record<string, unknown>;
 interface History {
   priorRuns: number;
   variants: { declared: number; observed: number; effective: number };
-  holdout: { priorViews: number; viewNumber: number | null; contaminated: boolean; changedViews: number; firstViewAt: number | null; firstChangedRun: string | null };
+  holdout: { priorViews: number; viewNumber: number | null; contaminated: boolean; changedViews: number; firstViewAt: number | null; firstChangedAt: number | null; firstChangedRun: string | null };
 }
 
 const require = createRequire(import.meta.url);
@@ -110,7 +110,31 @@ describe('kayıttan geçmiş', () => {
   test('farklı ayarla bakılmış holdout kirli; ilk farklı bakış ve tarihi kayda geçer', () => {
     const first = entry({ fingerprint: 'ayar-b', holdoutShown: true });
     const history = log.computeHistory([first, entry({ holdoutShown: true })], current);
-    expect(history.holdout).toMatchObject({ priorViews: 2, contaminated: true, changedViews: 1, firstViewAt: first.at, firstChangedRun: first.runId });
+    expect(history.holdout).toMatchObject({ priorViews: 2, contaminated: true, changedViews: 1, firstViewAt: first.at, firstChangedAt: first.at, firstChangedRun: first.runId });
+
+    // Önce aynı ayarla, sonra farklı ayarla bakıldıysa tarih farklı ayarla yapılan bakışın tarihi.
+    const same = entry({ holdoutShown: true });
+    const later = entry({ fingerprint: 'ayar-b', holdoutShown: true });
+    expect(log.computeHistory([same, later], current).holdout).toMatchObject({ firstViewAt: same.at, firstChangedAt: later.at, firstChangedRun: later.runId });
+  });
+
+  test('aynı dosyayla başka deneyin bakışı: ayar bakıştan önce kayıttaysa kirletmez, sonra girdiyse kirletir', () => {
+    // EXP-019 ile EXP-020 aynı strateji dosyasının önceden sabitlenmiş iki adayı.
+    const other = { experimentId: 'EXP-020', experimentKey: 'exp:EXP-020' };
+    const registered = entry();
+    const otherView = entry({ ...other, fingerprint: 'ayar-b', holdoutShown: true });
+    expect(log.computeHistory([registered, otherView], current).holdout).toMatchObject({ priorViews: 1, viewNumber: 2, contaminated: false, changedViews: 0, otherSettingsViews: 1 });
+    // Bu deneyde hiç kayıt yoksa (ya da kayıt bakıştan sonraysa) ayar bakıştan sonra seçilmiş olabilir.
+    expect(log.computeHistory([otherView], current).holdout).toMatchObject({ contaminated: true, firstChangedRun: otherView.runId, otherSettingsViews: 0 });
+    const lateRegistration = entry();
+    expect(log.computeHistory([otherView, lateRegistration], current).holdout.contaminated).toBe(true);
+    // Önceden kayıtta olan başka bir ayara geçmek yine kirli: kayıt bu ayar için değil.
+    const registeredB = entry({ fingerprint: 'ayar-b' });
+    const viewB = entry({ ...other, fingerprint: 'ayar-c', holdoutShown: true });
+    expect(log.computeHistory([registeredB, viewB], current).holdout.contaminated).toBe(true);
+    // Aynı deneyde önceden kayda yazılmış olmak kurtarmaz: farklı ayarla bakış holdout'a göre seçimdir.
+    const sameExperimentView = entry({ fingerprint: 'ayar-b', holdoutShown: true });
+    expect(log.computeHistory([registered, sameExperimentView], current).holdout.contaminated).toBe(true);
   });
 
   test('holdout aralığı örtüşmüyorsa ya da başka strateji ve deneyse ilgisiz; aynı strateji dosyası numarasız da eşleşir', () => {

@@ -49,7 +49,7 @@ NexusTrade Baslat.exe
 | `scripts/archive/` | Kapanmış deneylerin 48 araştırma script'i; bakımı yapılmıyor | evet |
 | `data/` | `bots.json`, `trades.json`, paper portföy durumları, **555 araştırma raporu**, mum önbelleği (~600 MB) | **hayır**; yedek: `npm run backup:data` (`../nexustrade-backups`) |
 | `logs/` | `backend.log`, çökme raporları (`logs/reports/`) | hayır |
-| `tests/` | 143 test (vitest), hepsi geçiyor (2026-11-29) | evet |
+| `tests/` | 144 test (vitest), hepsi geçiyor (2026-11-29) | evet |
 
 ## Sık kullanılan komutlar
 
@@ -143,6 +143,8 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
     dosyası için. Bakıldıktan sonra ayar değiştiyse holdout **kirli**: "Holdout görülmemiş" kriteri
     kalır, artık tek görülmemiş veri ileriye dönük paper test. Aynı ayarla tekrar bakmak kirletmez;
     maliyet varsayımı (komisyon, kayma, fonlama, marjin modeli) değişikliği ayar sayılmaz.
+    Aynı dosyanın önceden sabitlenmiş birden çok adayı ayrı deney numarasıyla test edilebilir: hepsi
+    holdout gizli kayda girdikten sonra bakılırsa birbirini kirletmez.
   - **Denenen varyant:** beyan (`--variants`) ile kayıttaki farklı ayar sayısının büyüğü; sıkı eşikler
     buna göre açılır.
   - `--no-log` kaydı kapatır (deneme için); kriter sonucu "eksik" kalır ve `--show-holdout` ile

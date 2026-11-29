@@ -413,6 +413,15 @@ describe('çalıştırma kaydıyla kriterler (F1-5)', () => {
     expect(same.criteria.verdict).toBe('pass');
     expect(lib.renderMarkdown(same)).toContain("holdout'a 2. bakış (öncekiler aynı ayarla)");
 
+    // Aynı dosyayla başka deneyin bakışı, bu ayar kayda girdikten sonra: kirletmez ve öyle yazılır.
+    const other = { ...run, experimentId: 'EXP-902', experimentKey: 'exp:EXP-902' };
+    const registered = { ...view(run, run.fingerprint, Date.UTC(2026, 3, 19)), holdoutShown: false };
+    const preRegistered = syntheticReport({ showHoldout: true }, {}, neighbor, syntheticHistory({ showHoldout: true }, [registered, view(other, 'baska-ayar', Date.UTC(2026, 3, 20))]));
+    expect(preRegistered.history!.holdout).toMatchObject({ priorViews: 1, viewNumber: 2, contaminated: false, otherSettingsViews: 1 });
+    expect(status(preRegistered, 'unseen_holdout')).toBe('pass');
+    expect(lib.renderMarkdown(preRegistered)).toContain("holdout'a 2. bakış (1 tanesi başka deneyde, bu ayar kayda girdikten sonra)");
+    expect(preRegistered.traps.find((item) => item.id === 'reuse')!.note).toContain('önceki bakışlardan 1 tanesi başka deneyde');
+
     const firstView = Date.UTC(2026, 3, 20);
     const dirty = syntheticReport({}, {}, neighbor, syntheticHistory({}, [view(run, 'baska-ayar', firstView)]));
     expect(dirty.holdoutShown).toBe(false);

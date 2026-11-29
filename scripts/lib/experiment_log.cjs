@@ -138,16 +138,27 @@ function relatedHoldout(entry, current) {
 /**
  * Kayıttan bu çalıştırmanın geçmişi. Önceki çalıştırmaların sonuçları kullanılmaz (sadece sayılar,
  * tarihler, parmak izleri); böylece gizli holdout'lu raporlar önceki bakışların sonucunu taşımaz.
+ *
+ * Kirleten bakış: farklı ayarla yapılmış ilgili bakış. Aynı deneyde her biri kirletir (bakıştan sonra
+ * ayar değiştirmek ya da önceden denenmiş başka bir ayara geçmek holdout'a göre seçmektir). Başka
+ * deneyin bakışı (ör. aynı strateji dosyasıyla, önceden kayda yazılmış ikinci aday) sadece bu deneyin
+ * bu ayarı o bakıştan sonra kayda girdiyse kirletir: ayar bakıştan önce sabitlenmişse holdout'a göre
+ * seçilmiş olamaz. Bakıştan sonra numara değiştirip yeni ayar denemek yine kirli sayılır.
  */
 function computeHistory(entries, current) {
   const valid = entries.filter((entry) => entry && entry.kind === ENTRY_KIND);
   const sameExperiment = valid.filter((entry) => entry.experimentKey === current.experimentKey);
   const fingerprints = new Set(sameExperiment.map((entry) => entry.fingerprint));
   fingerprints.add(current.fingerprint);
+  // Bu deneyde bu ayarın kayda ilk girdiği an; hiç girmediyse bu çalıştırma (bütün bakışlardan sonra).
+  const settingsLoggedAt = sameExperiment
+    .filter((entry) => entry.fingerprint === current.fingerprint)
+    .reduce((first, entry) => Math.min(first, entry.at), Infinity);
   const views = valid
     .filter((entry) => entry.holdoutShown && relatedHoldout(entry, current))
     .sort((a, b) => a.at - b.at);
-  const changed = views.filter((entry) => entry.fingerprint !== current.fingerprint);
+  const changed = views.filter((entry) => entry.fingerprint !== current.fingerprint
+    && (entry.experimentKey === current.experimentKey || !(settingsLoggedAt < entry.at)));
   const declared = current.variantsDeclared;
   return {
     logged: true,
@@ -162,6 +173,9 @@ function computeHistory(entries, current) {
       firstViewAt: views.length ? views[0].at : null,
       lastViewAt: views.length ? views[views.length - 1].at : null,
       changedViews: changed.length,
+      // Farklı ayarla ama kirletmeden: başka deneyin, bu ayar kayda girdikten sonraki bakışı.
+      otherSettingsViews: views.filter((entry) => entry.fingerprint !== current.fingerprint).length - changed.length,
+      firstChangedAt: changed.length ? changed[0].at : null,
       firstChangedRun: changed.length ? changed[0].runId : null,
       contaminated: changed.length > 0,
     },
