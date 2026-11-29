@@ -10,6 +10,11 @@
 //   2. worker `portfolio_run` bu mumlari zaman sirasiyla isler; durum geri doner ve saklanir
 // Strateji modulu her calismada yeniden yuklenir; kararini sadece mum penceresinden ve portfoy
 // durumundan veren stratejiler backtest ile ayni sonucu verir (bkz. tests/portfolioParity.test.ts).
+//
+// Vadeli islem maliyetleri (F1-3) cekirdek parametresi: `margin_mode: isolated` (likidasyon) ve
+// `funding_mode: fixed | historical`. Gecmis fonlamada her calismada islenecek mumlarin araligi
+// icin sembol basina Binance vadeli fonlama gecmisi alinir; alinamayan sembolun o araliktaki
+// fonlamasi islenmez ve calismanin hatalarinda gorunur.
 
 const path = require('node:path');
 const { spawn } = require('node:child_process');
@@ -22,6 +27,10 @@ const STATE_VERSION = 2;
 const KLINE_PAGE_LIMIT = 1000;
 const SCORE_MODES = ['target_distance', 'quality', 'quality_target'];
 const SIZING_MODES = ['notional', 'risk'];
+const MARGIN_MODES = ['none', 'isolated'];
+const FUNDING_MODES = ['none', 'fixed', 'historical'];
+const FUNDING_API = 'https://fapi.binance.com/fapi/v1/fundingRate';
+const FUNDING_PAGE_LIMIT = 1000;
 const INTERVAL_UNIT_MS = { m: 60_000, h: 3_600_000, d: DAY, w: 7 * DAY };
 // Sinyal anahtarlari ve test duzeni bu alanlara bagli; calisan bir testte degistirilemez.
 const LOCKED_CONFIG_KEYS = [
@@ -70,6 +79,7 @@ function buildConfig(input) {
       throw new Error('Islem basina risk (%) 0 ile 100 arasinda olmali.');
     }
   }
+  applyCostModel(params, input);
   const config = {
     engine: ENGINE,
     botName: String(input.botName || '').trim() || 'Paper portfoy',
@@ -93,6 +103,38 @@ function buildConfig(input) {
   };
   if (input.strategyCode) config.strategyCode = String(input.strategyCode);
   return config;
+}
+
+/** Vadeli islem maliyetleri (F1-3): komut satiri ayarlari cekirdek parametresine. */
+function applyCostModel(params, input) {
+  if (input.marginMode !== undefined) params.margin_mode = String(input.marginMode);
+  if (input.maintenanceMarginPct !== undefined) params.maintenance_margin_pct = Number(input.maintenanceMarginPct);
+  if (input.fundingMode !== undefined) params.funding_mode = String(input.fundingMode);
+  if (input.fundingRateBps !== undefined) params.funding_rate_bps = Number(input.fundingRateBps);
+  if (params.margin_mode !== undefined && !MARGIN_MODES.includes(params.margin_mode)) {
+    throw new Error(`Bilinmeyen marjin modu: ${params.margin_mode} (${MARGIN_MODES.join(', ')})`);
+  }
+  if (params.maintenance_margin_pct !== undefined) {
+    if (params.margin_mode !== 'isolated') {
+      throw new Error('Bakim marjini (--mmr) sadece izole marjinle (--margin=isolated) kullanilir.');
+    }
+    if (!(params.maintenance_margin_pct >= 0 && params.maintenance_margin_pct < 50)) {
+      throw new Error('Bakim marjini (%) 0 ile 50 arasinda olmali.');
+    }
+  }
+  if (params.margin_mode === 'isolated') params.maintenance_margin_pct = Number(params.maintenance_margin_pct ?? 1);
+  if (params.funding_mode !== undefined && !FUNDING_MODES.includes(params.funding_mode)) {
+    throw new Error(`Bilinmeyen fonlama modu: ${params.funding_mode} (${FUNDING_MODES.join(', ')})`);
+  }
+  if (params.funding_rate_bps !== undefined) {
+    if (params.funding_mode !== 'fixed') {
+      throw new Error('Fonlama orani (--funding-bps) sadece sabit fonlamayla (--funding=fixed) kullanilir.');
+    }
+    if (!(Math.abs(params.funding_rate_bps) <= 1000)) {
+      throw new Error('Fonlama orani (bps) -1000 ile 1000 arasinda olmali.');
+    }
+  }
+  if (params.funding_mode === 'fixed') params.funding_rate_bps = Number(params.funding_rate_bps ?? 1);
 }
 
 function createState(config, symbols, now = Date.now()) {
@@ -235,6 +277,7 @@ async function runCycle(state, deps) {
     const result = await worker.request('portfolio_run', coreRequest(state, {
       datasets: sortedObject(datasets),
       accept_entries: accepting,
+      ...(await fundingExtra(state, datasets, deps, failures)),
     }));
     applyResult(state, result, log);
   }
@@ -269,6 +312,7 @@ async function stopPortfolio(state, deps) {
       accept_entries: false,
       close_all_at: lastPrices,
       close_time: now,
+      ...(await fundingExtra(state, datasets, deps, [])),
     }));
     applyResult(state, result, log);
   }
@@ -277,6 +321,62 @@ async function stopPortfolio(state, deps) {
   state.stoppedAtIso = new Date(now).toISOString();
   finishCycle(state, now, []);
   return state;
+}
+
+/**
+ * Gecmis fonlamada (F1-3) bu calismanin istegine eklenecek `funding_rates`: her sembol icin, bu
+ * calismada islenecek ilk mumdan (ya da acik pozisyonun son islenen fonlamasindan) son mumun
+ * acilisina kadar. Diger modlarda bos.
+ */
+async function fundingExtra(state, datasets, deps, failures) {
+  if (state.config.params?.funding_mode !== 'historical') return {};
+  const ranges = new Map();
+  const widen = (symbol, start, end) => {
+    const range = ranges.get(symbol) || { start, end };
+    ranges.set(symbol, { start: Math.min(range.start, start), end: Math.max(range.end, end) });
+  };
+  for (const [key, candles] of Object.entries(datasets)) {
+    if (!candles.length) continue;
+    const symbol = key.split('|')[0];
+    const lastT = state.core?.last_t?.[key];
+    const first = lastT == null ? candles[0].t : Number(lastT);
+    widen(symbol, first, candles.at(-1).t);
+  }
+  for (const position of Object.values(state.core?.positions || {})) {
+    const symbol = position.symbol || String(position.key || '').split('|')[0];
+    const since = Number(position.funding_until ?? position.entry_time);
+    if (ranges.has(symbol)) widen(symbol, since, ranges.get(symbol).end);
+  }
+  const fetchFunding = deps.fetchFunding || ((symbol, start, end) => fetchBinanceFunding(symbol, start, end, fetchJson));
+  const rates = {};
+  await mapLimit([...ranges.keys()].sort(), deps.concurrency ?? 8, async (symbol) => {
+    const { start, end } = ranges.get(symbol);
+    try {
+      rates[symbol] = await fetchFunding(symbol, start + 1, end);
+    } catch (error) {
+      rates[symbol] = [];
+      failures.push({ symbol, interval: null, stage: 'funding', error: error.message });
+    }
+  });
+  return { funding_rates: sortedObject(rates) };
+}
+
+/** Binance USDⓈ-M fonlama gecmisi, [an, oran] ciftleri (herkese acik uc nokta). */
+async function fetchBinanceFunding(symbol, startTime, endTime, getJson = fetchJson) {
+  const rows = [];
+  let cursor = startTime;
+  while (cursor <= endTime) {
+    const url = new URL(FUNDING_API);
+    url.searchParams.set('symbol', symbol);
+    url.searchParams.set('startTime', String(cursor));
+    url.searchParams.set('endTime', String(endTime));
+    url.searchParams.set('limit', String(FUNDING_PAGE_LIMIT));
+    const page = await getJson(url);
+    for (const row of page) rows.push([Number(row.fundingTime), Number(row.fundingRate)]);
+    if (page.length < FUNDING_PAGE_LIMIT) break;
+    cursor = Number(page.at(-1).fundingTime) + 1;
+  }
+  return rows.filter(([t, rate]) => Number.isFinite(t) && Number.isFinite(rate) && t >= startTime && t <= endTime);
 }
 
 function emptyDatasets(keys) {
@@ -349,6 +449,9 @@ function reportTrade(trade) {
     fees: trade.feePaid,
     riskAmount: trade.riskAmount ?? null,
     rMultiple: trade.rMultiple ?? null,
+    fundingFee: trade.fundingFee ?? 0,
+    margin: trade.margin ?? null,
+    liqPrice: trade.liqPrice ?? null,
     targetPct: trade.targetPct,
     reason: trade.reason,
     meta: trade.meta || {},
@@ -370,6 +473,9 @@ function reportPosition(position) {
     allocation: round(position.notional, 4),
     entryFee: round(position.entry_fee, 4),
     riskAmount: position.risk_amount == null ? null : round(position.risk_amount, 4),
+    margin: position.margin == null ? null : round(position.margin, 4),
+    liqPrice: position.liq_price == null ? null : round(position.liq_price, 8),
+    fundingFee: round(position.funding_fee ?? 0, 4),
     signalTime: position.signal_time,
     entryTime: position.entry_time,
     openedAtIso: new Date(position.entry_time).toISOString(),
@@ -386,6 +492,9 @@ function buildReport(state, now = Date.now()) {
   const wins = state.trades.filter((trade) => trade.netPnl > 0).length;
   // R (F1-2): F1-2 oncesi kayitlarda ve SL'siz islemlerde rMultiple yok.
   const rValues = state.trades.map((trade) => trade.rMultiple).filter((value) => Number.isFinite(value));
+  const params = state.config.params || {};
+  const fundingFees = state.trades.reduce((sum, trade) => sum + Number(trade.fundingFee || 0), 0)
+    + Object.values(state.positions || {}).reduce((sum, position) => sum + Number(position.funding_fee || 0), 0);
   const totalReturnPct = (equity / state.initialCapital - 1) * 100;
   const markReturnPct = (markEquity / state.initialCapital - 1) * 100;
   const counters = core.counters || {};
@@ -426,7 +535,14 @@ function buildReport(state, now = Date.now()) {
         ? `islem basina sermayenin %${state.config.params.risk_per_trade_pct}'i riske edilir (ust sinir sermaye / pozisyon sayisi x kaldirac)`
         : 'sermaye / pozisyon sayisi x kaldirac',
       rMultiple: 'net kar / giristeki risk (|giris - ilk SL| x adet, maliyetler haric)',
-      fundingAndLiquidation: 'modellenmiyor',
+      margin: params.margin_mode === 'isolated'
+        ? `izole marjin, kaldirac ${state.config.portfolioLeverage}x, bakim marjini %${params.maintenance_margin_pct}: likidasyonda kayip pozisyon marjini kadar`
+        : 'modellenmiyor (likidasyon yok)',
+      funding: params.funding_mode === 'fixed'
+        ? `sabit ${params.funding_rate_bps} bps / 8 saat (pozitifse long oder)`
+        : params.funding_mode === 'historical'
+          ? 'Binance vadeli fonlama gecmisi (pozitifse long oder)'
+          : 'modellenmiyor',
     },
     config,
     symbols: state.symbols,
@@ -445,6 +561,9 @@ function buildReport(state, now = Date.now()) {
       rTrades: rValues.length,
       avgR: rValues.length ? round(rValues.reduce((sum, value) => sum + value, 0) / rValues.length, 3) : null,
       totalR: rValues.length ? round(rValues.reduce((sum, value) => sum + value, 0), 2) : null,
+      fundingFees: round(fundingFees, 4),
+      liquidations: state.trades.filter((trade) => trade.reason === 'liquidation').length,
+      marginCappedEntries: counters.margin_capped ?? 0,
       realizedMaxDrawdownPct: round(Number(core.max_drawdown_pct ?? 0), 4),
       markMaxDrawdownPct: round(Number(core.mark_max_drawdown_pct ?? 0), 4),
       rejectedSignals: counters.rejected_signals ?? 0,
@@ -489,6 +608,7 @@ function renderMarkdown(report) {
     `- Acik pozisyon: ${m.openPositions}`,
     `- Kazanma orani: ${m.winRatePct ?? '-'}%`,
     `- Islem basina ortalama R: ${m.avgR ?? '-'} (${m.rTrades} islem), toplam ${m.totalR ?? '-'}R`,
+    `- Fonlama (odenen +, alinan -): ${m.fundingFees} USDT; likidasyon: ${m.liquidations}`,
     `- Acik islemler dahil maksimum dusus: ${m.markMaxDrawdownPct}%`,
     `- Yer olmadigi icin alinmayan sinyal: ${m.rejectedSignals}`,
     `- Ust periyot onayi olmadigi icin alinmayan sinyal: ${m.rejectedHtfConfirmations}`,
@@ -677,6 +797,7 @@ module.exports = {
   renderMarkdown,
   startWorker,
   fetchBinanceCandles,
+  fetchBinanceFunding,
   fetchJson,
   selectSymbols,
 };

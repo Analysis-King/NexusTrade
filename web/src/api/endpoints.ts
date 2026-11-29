@@ -54,6 +54,10 @@ export interface CreateBotInput {
     leverage: number;
     positionSizing: 'notional' | 'risk';
     riskPerTradePct: number;
+    marginMode: 'none' | 'isolated';
+    maintenanceMarginPct: number;
+    fundingMode: 'none' | 'fixed' | 'historical';
+    fundingRateBps: number;
   }>;
 }
 
@@ -171,6 +175,10 @@ export interface BacktestSummary {
   rTrades?: number;
   avgR?: number | null;
   totalR?: number | null;
+  /** F1-3: net odenen fonlama (+ odendi, - alindi), fonlama ani sayisi, likidasyon sayisi. */
+  fundingFees?: number;
+  fundingEvents?: number;
+  liquidations?: number;
 }
 
 export interface PatternStat {
@@ -229,7 +237,9 @@ export interface BacktestTrade {
   pnlPct: number;
   accountReturnPct?: number;
   feePaid: number;
-  reason: 'tp' | 'sl' | 'signal' | 'timeout' | 'end_of_test';
+  fundingFee?: number;
+  liqPrice?: number | null;
+  reason: 'tp' | 'sl' | 'signal' | 'timeout' | 'end_of_test' | 'liquidation';
   meta?: Record<string, unknown>;
 }
 

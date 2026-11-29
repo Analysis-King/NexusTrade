@@ -294,7 +294,8 @@ class PoolWorker:
 
         req: instance, candle (yeni kapanan mum), candles (bu mum dahil gecmis), state (ilk
         adimda null), initial_capital / fee_bps / slippage_bps / fill_model / start_time,
-        istege bagli params, footprint, footprints, include_drawings.
+        istege bagli params, footprint, footprints, include_drawings. `funding_mode: historical`
+        ise funding_rates: acik pozisyonun son islenen fonlamasindan bu muma kadar [[an, oran], ...].
 
         run_strategy=false (duraklatilmis bot): bekleyen sinyal atilir, strateji calismaz;
         sadece bekleyen cikis ve acik pozisyonun SL/TP'si islenir.
@@ -358,7 +359,8 @@ class PoolWorker:
         state (paper; ilk calismada null), initial_capital, fee_bps, slippage_bps, max_positions,
         leverage, score_mode, entry_intervals, confirm_intervals, confirm_bars, max_history_bars,
         start_time, accept_entries, require_full_window. Paper'da elle durdurma icin
-        close_all_at {anahtar: fiyat} ve close_time.
+        close_all_at {anahtar: fiyat} ve close_time. `funding_mode: historical` ise
+        funding_rates {sembol: [[an, oran], ...]}.
 
         Her anahtar icin strateji ayri yuklenir ve istek bitince birakilir (worker'da durum
         tutulmaz; paper her calismada durumu istekle gonderir).
@@ -405,6 +407,7 @@ class PoolWorker:
                 'max_history_bars': core.max_history_bars,
                 'position_sizing': core.rules.position_sizing,
                 'risk_per_trade_pct': core.rules.risk_per_trade_pct,
+                **_cost_model_info(core.rules, core.leverage),
             },
         }
         if backtest:
@@ -829,6 +832,7 @@ class PoolWorker:
                 'leverage': core.leverage,
                 'position_sizing': core.position_sizing,
                 'risk_per_trade_pct': core.risk_per_trade_pct,
+                **_cost_model_info(core, core.leverage),
                 'start_time': core.start_time or None,
                 'max_history_bars': max_history_bars or None,
             },
@@ -1130,6 +1134,8 @@ def _summary(initial, final_equity, trades, max_dd):
         profit_factor = 99
     # R (F1-2): sadece giriste SL'si olan islemler; rTrades kac islemin R'si oldugunu soyler.
     r_values = [t['rMultiple'] for t in trades if t.get('rMultiple') is not None]
+    # Vadeli islem maliyetleri (F1-3): fonlama net odenen (+) / alinan (-); likidasyonla kapananlar.
+    funding_fees = sum(float(t.get('fundingFee') or 0.0) for t in trades)
     return {
         'initialCapital': round(initial, 2),
         'finalCapital': round(final_equity, 2),
@@ -1145,6 +1151,21 @@ def _summary(initial, final_equity, trades, max_dd):
         'rTrades': len(r_values),
         'avgR': round(sum(r_values) / len(r_values), 3) if r_values else None,
         'totalR': round(sum(r_values), 2) if r_values else None,
+        'fundingFees': round(funding_fees, 2),
+        'fundingEvents': sum(int(t.get('fundingEvents') or 0) for t in trades),
+        'liquidations': len([t for t in trades if t.get('reason') == 'liquidation']),
+    }
+
+
+def _cost_model_info(rules, leverage):
+    """Sonucun hangi vadeli islem maliyet varsayimiyla uretildigi (F1-3)."""
+    return {
+        'margin_mode': rules.margin_mode,
+        'margin_leverage': max(1.0, float(leverage)) if rules.margin_mode == 'isolated' else None,
+        'maintenance_margin_pct': rules.maintenance_margin_pct,
+        'funding_mode': rules.funding_mode,
+        'funding_rate_bps': rules.funding_rate_bps,
+        'funding_interval_hours': rules.funding_interval_hours,
     }
 
 

@@ -23,7 +23,7 @@ import {
 import { formatPrice, formatSignedUsd, formatTimeShort } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { useAppStore } from '@/store/app';
-import type { BotStatus, Trade, Position } from '@/types/api';
+import type { BotConfig, BotStatus, Trade, Position } from '@/types/api';
 import type { Interval } from '@/store/app';
 
 export function BotDetail({
@@ -212,6 +212,7 @@ export function BotDetail({
             <Stat label="SL %" value={cfg.risk.maxLossPct} kind="pct" />
             <Stat label="TP %" value={cfg.risk.takeProfitPct} kind="pct" />
           </div>
+          <div className="mt-2 text-2xs text-muted">{costModelLabel(cfg.risk)}</div>
 
           <div className="mt-3 flex items-center justify-between text-xs text-muted">
             <span>Son sinyal:</span>
@@ -306,6 +307,21 @@ function PositionCard({ position }: { position: Position }): JSX.Element {
       </div>
     </div>
   );
+}
+
+/** Vadeli islem maliyet varsayimi (F1-3), tek satir. */
+function costModelLabel(risk: BotConfig['risk']): string {
+  const margin =
+    risk.marginMode === 'isolated'
+      ? `Izole marjin, bakim %${risk.maintenanceMarginPct ?? 1} (likidasyon var)`
+      : 'Likidasyon modellenmiyor';
+  const funding =
+    risk.fundingMode === 'fixed'
+      ? `fonlama sabit ${risk.fundingRateBps ?? 1} bps / 8 saat`
+      : risk.fundingMode === 'historical'
+        ? 'fonlama Binance gecmisi'
+        : 'fonlama yok';
+  return `${margin} · ${funding}`;
 }
 
 function Stat({

@@ -46,6 +46,25 @@ const START = DATA['ADAUSDT|1h']![520]!.t + 20 * 60_000;
 const END = DATA['ADAUSDT|1h']!.at(-1)!.t + HOUR;
 const BREAKOUT_PARAMS = { stop_loss_mode: 'target_ratio', stop_loss_target_ratio: 0.3 };
 
+/** Sentetik fonlama gecmisi (F1-3): sembol basina farkli, 8 saatte bir degisen oran. */
+function fundingRates(candles: Candle[], phase: number): Array<[number, number]> {
+  const rows: Array<[number, number]> = [];
+  for (let t = Math.floor(candles[0]!.t / (8 * HOUR)) * 8 * HOUR, i = 0; t <= candles.at(-1)!.t + HOUR; t += 8 * HOUR, i += 1) {
+    rows.push([t, (((i * 5 + phase) % 9) - 3) * 0.0001]);
+  }
+  return rows;
+}
+const FUNDING = Object.fromEntries(SYMBOLS.map((symbol, index) => [symbol, fundingRates(DATA[`${symbol}|1h`]!, index)]));
+/** 40x, SL hedefin tamami kadar uzakta, islem basina %1 risk: likidasyon SL'den once gelir. */
+const LIQUIDATING_PARAMS = {
+  stop_loss_mode: 'target_ratio',
+  stop_loss_target_ratio: 1,
+  position_sizing: 'risk',
+  risk_per_trade_pct: 1,
+  margin_mode: 'isolated',
+  funding_mode: 'historical',
+};
+
 function loadCandles(file: string): Candle[] {
   return JSON.parse(readFileSync(file, 'utf8')) as Candle[];
 }
@@ -88,6 +107,8 @@ const tradeFields = (trade: Trade) => ({
   tpPrice: trade.tpPrice,
   riskAmount: trade.riskAmount,
   rMultiple: trade.rMultiple,
+  fundingFee: trade.fundingFee,
+  liqPrice: trade.liqPrice,
   reason: trade.reason,
 });
 
@@ -96,6 +117,7 @@ describe('portfolio core', () => {
     ['donchian_momentum.py', {}],
     ['simple_ema_cross.py', { use_risk: true }],
     ['donchian_momentum.py', { position_sizing: 'risk', risk_per_trade_pct: 1 }],
+    ['donchian_momentum.py', { margin_mode: 'isolated', funding_mode: 'fixed', funding_rate_bps: 2 }],
   ])('single symbol, one position: same trades as the execution core (%s)', { timeout: 60_000 }, async (strategy, extra) => {
     const params = { stop_loss_pct: 2, take_profit_pct: 4, stop_loss_mode: 'target_ratio', stop_loss_target_ratio: 0.2, ...extra };
     const execution = { initial_capital: 1000, fee_bps: 10, slippage_bps: 2, max_history_bars: 500 };
@@ -115,8 +137,9 @@ describe('portfolio core', () => {
     expect(portfolio.closed.map(tradeFields)).toEqual(single.trades.map(tradeFields));
   });
 
-  // Her senaryoda kuralin gercekten calistigini gosteren sayaclar (> 0 olmali).
-  const chunkCases: Array<[string, Record<string, unknown>, string[], string[]]> = [
+  // Her senaryoda kuralin gercekten calistigini gosteren sayaclar (> 0 olmali) ve istege bagli
+  // en az bir kez gorulmesi gereken cikis sebebi.
+  const chunkCases: Array<[string, Record<string, unknown>, string[], string[], string?]> = [
     [
       '3 symbols, 2 slots, quality_target',
       { max_positions: 2, leverage: 2, score_mode: 'quality_target' },
@@ -140,9 +163,22 @@ describe('portfolio core', () => {
       keysFor(['1h']),
       ['rejected_signals'],
     ],
+    [
+      '3 symbols, 2 slots, 40x isolated margin, historical funding (F1-3)',
+      {
+        max_positions: 2,
+        leverage: 40,
+        score_mode: 'quality_target',
+        params: LIQUIDATING_PARAMS,
+        funding_rates: FUNDING,
+      },
+      keysFor(['1h']),
+      ['rejected_signals'],
+      'liquidation',
+    ],
   ];
 
-  test.each(chunkCases)('paper runs in chunks equal one run: %s', { timeout: 120_000 }, async (_name, options, keys, exercised) => {
+  test.each(chunkCases)('paper runs in chunks equal one run: %s', { timeout: 120_000 }, async (_name, options, keys, exercised, reason) => {
     const base = {
       strategy_code: BREAKOUT,
       params: BREAKOUT_PARAMS,
@@ -173,6 +209,12 @@ describe('portfolio core', () => {
 
     expect(once.closed.length).toBeGreaterThan(10);
     for (const counter of exercised) expect(once.counters[counter], counter).toBeGreaterThan(0);
+    if (reason) expect(once.closed.some((trade) => trade.reason === reason), reason).toBe(true);
+    if (options.funding_rates) {
+      expect(once.closed.some((trade) => Number(trade.fundingEvents) > 0)).toBe(true);
+      // Izole marjin: hicbir an sermaye acik pozisyonlarin marjininden az degil.
+      expect(Number(once.state.equity)).toBeGreaterThan(0);
+    }
     if ((options.confirm_intervals as string[] | undefined)?.length) {
       expect(once.opened.every((position) => (position.meta as Record<string, unknown>).htf_confirmed === true)).toBe(true);
     }
@@ -243,10 +285,30 @@ describe('paper portfolio script', () => {
     return paper.createState(config, SYMBOLS, START);
   }
 
-  async function runUntil(state: Record<string, unknown>, clock: { now: number }, until: number, schedule: number[]) {
+  /** Binance fonlama taklidi: istenen aralikta, `now` aninda gerceklesmis fonlamalar. */
+  function fakeFunding(clock: { now: number }, calls: Array<[string, number, number]>) {
+    return async (symbol: string, startTime: number, endTime: number) => {
+      calls.push([symbol, startTime, endTime]);
+      return FUNDING[symbol]!.filter(([t]) => t >= startTime && t <= endTime && t <= clock.now);
+    };
+  }
+
+  async function runUntil(
+    state: Record<string, unknown>,
+    clock: { now: number },
+    until: number,
+    schedule: number[],
+    fundingCalls?: Array<[string, number, number]>,
+  ) {
     for (let i = 0; clock.now < until; i += 1) {
       clock.now = Math.min(until, clock.now + schedule[i % schedule.length]!);
-      await paper.runCycle(state, { now: clock.now, worker, fetchCandles: fakeBinance(clock), concurrency: 3 });
+      await paper.runCycle(state, {
+        now: clock.now,
+        worker,
+        fetchCandles: fakeBinance(clock),
+        ...(fundingCalls ? { fetchFunding: fakeFunding(clock, fundingCalls) } : {}),
+        concurrency: 3,
+      });
     }
   }
 
@@ -287,6 +349,63 @@ describe('paper portfolio script', () => {
     expect(report.metrics.closedTrades).toBe(reference.closed.length);
     expect(report.config.strategyCode).toBeUndefined();
     expect(report.openPositions).toHaveLength(Object.keys(reference.state.positions).length);
+  });
+
+  test('isolated margin and historical funding: cycles give the backtest trades (F1-3)', { timeout: 180_000 }, async () => {
+    const config = paper.buildConfig({
+      botName: 'Test vadeli portfoy',
+      strategyCode: BREAKOUT,
+      params: { stop_loss_mode: 'target_ratio', stop_loss_target_ratio: 1, position_sizing: 'risk', risk_per_trade_pct: 1 },
+      marginMode: 'isolated',
+      fundingMode: 'historical',
+      entryIntervals: ['1h'],
+      confirmIntervals: [],
+      durationDays: 365,
+      maxPositions: 2,
+      portfolioLeverage: 40,
+      initialCapital: 1000,
+      feeBps: 10,
+      slippageBps: 2,
+      scoreMode: 'quality_target',
+    });
+    expect(config.params).toMatchObject({ ...LIQUIDATING_PARAMS, maintenance_margin_pct: 1 });
+    const state = paper.createState(config, SYMBOLS, START);
+    const clock = { now: START };
+    const calls: Array<[string, number, number]> = [];
+    await runUntil(state, clock, START + 30 * HOUR, [30 * 60_000], calls);
+    clock.now += 40 * HOUR;
+    await runUntil(state, clock, END + 15_000, [HOUR], calls);
+
+    const reference = await worker.request<PortfolioResult>('portfolio_run', {
+      strategy_code: BREAKOUT,
+      params: config.params,
+      datasets: pick(keysFor(['1h'])),
+      state: null,
+      initial_capital: 1000,
+      fee_bps: 10,
+      slippage_bps: 2,
+      max_positions: 2,
+      leverage: 40,
+      score_mode: 'quality_target',
+      max_history_bars: 500,
+      start_time: START,
+      require_full_window: true,
+      funding_rates: FUNDING,
+    });
+
+    const trades = state.trades as Array<Record<string, unknown>>;
+    const fields = (trade: Record<string, unknown>) =>
+      [trade.key, trade.entryTime, trade.exitTime, trade.exitPrice, trade.netPnl, trade.fundingFee, trade.reason];
+    expect(reference.closed.some((trade) => trade.reason === 'liquidation')).toBe(true);
+    expect(reference.closed.some((trade) => Number(trade.fundingEvents) > 0)).toBe(true);
+    expect(trades.map(fields)).toEqual(reference.closed.map(fields));
+    expect(state.core).toEqual(json(reference.state));
+    // Fonlama her calismada sadece islenen mumlarin araligi icin istendi.
+    expect(calls.length).toBeGreaterThan(10);
+    expect(calls.every(([, start, end]) => start <= end + 1)).toBe(true);
+
+    const report = paper.buildReport(state, clock.now);
+    expect(report.metrics.liquidations).toBe(reference.closed.filter((trade) => trade.reason === 'liquidation').length);
   });
 
   test('after the planned end no new entries are opened', { timeout: 180_000 }, async () => {

@@ -165,6 +165,15 @@ function PaperPortfolioRow({ report }: { report: PaperPortfolioReport }): JSX.El
                 value={`${metrics.avgR >= 0 ? '+' : ''}${metrics.avgR.toFixed(2)}R (${metrics.rTrades ?? 0})`}
               />
             )}
+            {metrics.fundingFees !== undefined && metrics.fundingFees !== 0 && (
+              <PaperDetail
+                label="Fonlama"
+                value={`${metrics.fundingFees > 0 ? '-' : '+'}$${Math.abs(metrics.fundingFees).toFixed(2)}`}
+              />
+            )}
+            {Boolean(metrics.liquidations) && (
+              <PaperDetail label="Likidasyon" value={String(metrics.liquidations)} />
+            )}
           </div>
 
           <div className="mt-3 text-2xs uppercase text-muted">Acik pozisyonlar</div>

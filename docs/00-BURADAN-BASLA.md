@@ -49,7 +49,7 @@ NexusTrade Baslat.exe
 | `scripts/archive/` | Kapanmış deneylerin 48 araştırma script'i; bakımı yapılmıyor | evet |
 | `data/` | `bots.json`, `trades.json`, paper portföy durumları, **555 araştırma raporu**, mum önbelleği (~600 MB) | **hayır**; yedek: `npm run backup:data` (`../nexustrade-backups`) |
 | `logs/` | `backend.log`, çökme raporları (`logs/reports/`) | hayır |
-| `tests/` | 77 test (vitest), hepsi geçiyor (2026-11-28) | evet |
+| `tests/` | 105 test (vitest), hepsi geçiyor (2026-11-29) | evet |
 
 ## Sık kullanılan komutlar
 
@@ -108,6 +108,18 @@ tutar bu kadar olacak şekilde seçilir; sabit tutar üst sınır olarak kalır.
 Paper bot için aynı ayar bot oluştururken "Pozisyon büyüklüğü" alanında. Raporlar işlem başına R'yi
 (net kâr / girişteki risk) gösterir.
 
+Vadeli işlem maliyetleri (F1-3), varsayılan kapalı:
+- **`--margin=isolated`** (bakım marjini `--mmr=1`, %): her pozisyonun marjini = notional / kaldıraç.
+  Fiyat likidasyon fiyatına dokunursa pozisyon kapanır ve kayıp marjin kadar olur. Marjin yetmezse
+  pozisyon küçülür.
+- **`--funding=historical`**: Binance vadeli fonlama geçmişini kullanır.
+- **`--funding=fixed --funding-bps=1`**: 8 saatte bir sabit oran uygular.
+- **Fonlamanın yönü:** oran pozitifse long öder, short alır.
+- **Bot ve backtest:** aynı ayarlar formda: Kaldıraç, Marjin, Bakım marjini, Fonlama.
+- **Veri kaynağı:** mumlar spot'tan, fonlama aynı sembolün vadeli kontratından gelir. Vadelide olmayan
+  sembolde geçmiş fonlama çalışmaz.
+- **Kural:** kaldıraçlı bir sonuç bu iki ayar açık olmadan değerlendirilmez (protokol, 3. bölüm).
+
 ## Unutulmaması gereken araştırma sonuçları
 
 1. **12 Haziran 2026 özeti** (`data/STRATEGY_RESEARCH_SUMMARY_20260612.md`):
@@ -135,6 +147,37 @@ dolmadan bırakılmamasını şart koşuyor.
 ## Son durum
 
 > Her oturum sonunda burayı güncelle. En yeni kayıt en üstte.
+
+### 2026-11-29
+
+- **Faz:** Faz 1, Tek ölçüm hattı
+- **Bu oturumda yapılanlar:**
+  - F1-2 PR #8'de açıldı (https://github.com/Analysis-King/NexusTrade/pull/8).
+  - F1-3: vadeli işlem maliyet modeli.
+    - **Kapsam:**
+      - İzole marjin ve likidasyon. Kayıp marjinle sınırlı. Fonlama marjinden düşer ve likidasyon
+        fiyatını kaydırır.
+      - Fonlama: sabit oran ya da Binance geçmişi.
+      - Backtest, paper bot, portföy backtest'i ve paper portföy aynı çekirdeği kullanıyor.
+    - **Arayüz:**
+      - Bot formunda Kaldıraç, Marjin, Bakım marjini ve Fonlama alanları var. Kaldıraç önceden formda
+        yoktu, bot hep 1x açılıyordu.
+      - Backtest özetinde Fonlama, Fonlama anı ve Likidasyon görünüyor.
+    - **Doğrulama:** `tests/costModel.test.ts` (22 test) ve eşitlik testlerine eklenen marjin ve fonlama
+      senaryoları. Ayrıntı yol haritasında (F1-3).
+  - Gözlem (sadece deneme, karar değil):
+    - ZEC 1h Donchian, 90 gün, 10x izole marjin, geçmiş fonlama: -%99.65.
+    - 69 işlem, likidasyon yok, net fonlama +8.13 USDT (alındı).
+    - İşlem başına ortalama R -0.01, yani avantaj yok. Kaldıraç sonucu iyileştirmiyor, sadece düşüşü
+      büyütüyor.
+- **Açık işler:**
+  - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
+  - F1-2 PR #8'de, birleştirilmeyi bekliyor.
+  - F1-3 `feat/f1-3-cost-model` dalında (F1-2'nin üstünde), commit edilmedi.
+  - F1-7, F1-2 ve F1-3 birleşip ana klasör `main`'e geçince ve backend yeniden başlayınca çalışan sisteme
+    yansır.
+- **Sıradaki adım:** F1-4 (standart deney raporu) ve F1-5 (otomatik deney kaydı) ya da Faz 2 yeniden
+  testleri. Kaldıraçlı adaylar artık izole marjin ve geçmiş fonlamayla test edilmeli.
 
 ### 2026-11-28
 

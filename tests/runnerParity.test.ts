@@ -5,6 +5,7 @@
  * sonuclarini dogru kaydettigini, durumu yeniden baslatmada surdurdugunu ve kapaliyken kacan
  * mumlari isledigini dogrular. Binance'e baglanilmaz: gecmis yukleme ve akis taklit edilir.
  * F1-2: islemlerin R'si de karsilastirilir; risk bazli buyuklukle calisan bot da backtest'le ayni.
+ * F1-3: izole marjin ve gecmis fonlamayla calisan bot; fonlama gecmisi taklit edilir.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -23,6 +24,7 @@ interface CoreTrade {
   exitPrice: number;
   netPnl: number;
   rMultiple: number | null;
+  fundingFee: number;
   reason: string;
 }
 
@@ -34,6 +36,7 @@ interface RunnerInternals {
   preloadHistory: () => Promise<DomainCandle[]>;
   subscribeStream: () => void;
   startFallbackPolling: () => void;
+  loadFundingRates: (startTime: number, endTime: number) => Promise<Array<[number, number]>>;
   state: { position: Position | null };
 }
 
@@ -77,6 +80,10 @@ function runtimeParams(cfg: BotConfig): Record<string, unknown> {
     leverage: cfg.risk.leverage ?? 1,
     position_sizing: cfg.risk.positionSizing ?? 'notional',
     risk_per_trade_pct: cfg.risk.riskPerTradePct ?? 1,
+    margin_mode: cfg.risk.marginMode ?? 'none',
+    maintenance_margin_pct: cfg.risk.maintenanceMarginPct ?? 1,
+    funding_mode: cfg.risk.fundingMode ?? 'none',
+    funding_rate_bps: cfg.risk.fundingRateBps ?? 1,
   };
 }
 
@@ -139,12 +146,17 @@ function closedTrades(trades: Trade[]): CoreTrade[] {
         exitPrice: trade.price,
         netPnl: trade.pnlUsd!,
         rMultiple: core.rMultiple === null || core.rMultiple === undefined ? null : Number(core.rMultiple),
+        fundingFee: Number(core.fundingFee ?? 0),
         reason: String(core.reason),
       };
     });
 }
 
-async function referenceBacktest(cfg: BotConfig, candles: Candle[]): Promise<CoreTrade[]> {
+async function referenceBacktest(
+  cfg: BotConfig,
+  candles: Candle[],
+  extra: Record<string, unknown> = {}
+): Promise<CoreTrade[]> {
   const instance = `${cfg.id}-reference`;
   await getWorkerPool().load(instance, cfg.strategyId, runtimeParams(cfg));
   const result = (await getWorkerPool().backtest(instance, {
@@ -153,17 +165,19 @@ async function referenceBacktest(cfg: BotConfig, candles: Candle[]): Promise<Cor
     fee_bps: 10,
     slippage_bps: 2,
     max_history_bars: 500,
+    ...extra,
   })) as { trades: Array<CoreTrade & Record<string, unknown>> };
   await getWorkerPool().drop(instance);
   return result.trades
     .filter((trade) => trade.reason !== 'end_of_test')
-    .map(({ entryTime, exitTime, entryPrice, exitPrice, netPnl, rMultiple, reason }) => ({
+    .map(({ entryTime, exitTime, entryPrice, exitPrice, netPnl, rMultiple, fundingFee, reason }) => ({
       entryTime,
       exitTime,
       entryPrice,
       exitPrice,
       netPnl,
       rMultiple: rMultiple ?? null,
+      fundingFee: fundingFee ?? 0,
       reason,
     }));
 }
@@ -219,6 +233,47 @@ describe('paper bot uses the execution core', () => {
     const opened = firstOpen?.meta?.paperCore as { riskAmount: number; notional: number };
     expect(opened.riskAmount).toBeCloseTo(10, 6);
     expect(opened.notional).toBeLessThan(5_000);
+  });
+
+  test('isolated margin and historical funding: same trades and funding as the backtest (F1-3)', { timeout: 180_000 }, async () => {
+    // 10x, tum sermaye: pozisyon her fonlama aninda oder ya da alir; fonlama gecmisi taklit.
+    const rates: Array<[number, number]> = [];
+    const firstFunding = Math.ceil(CANDLES[0]!.t / (8 * 3_600_000)) * 8 * 3_600_000;
+    for (let t = firstFunding, i = 0; t <= CANDLES.at(-1)!.t; t += 8 * 3_600_000, i += 1) {
+      rates.push([t, (((i * 7) % 11) - 4) * 0.00005]);
+    }
+    const cfg = botConfig('runner-parity-futures', 'donchian_momentum.py', {}, {
+      ...RISK,
+      maxPositionUsd: 100_000,
+      leverage: 10,
+      marginMode: 'isolated',
+      fundingMode: 'historical',
+    });
+    const storage = memoryStorage([cfg]);
+    const runner = offlineRunner(cfg, storage, []);
+    const requests: Array<[number, number]> = [];
+    runner.loadFundingRates = async (startTime, endTime) => {
+      requests.push([startTime, endTime]);
+      return rates.filter(([t]) => t >= startTime && t <= endTime);
+    };
+    await runner.start();
+    for (const candle of CANDLES) {
+      await runner.ingestClosedCandle(candle);
+    }
+    await runner.dispose();
+
+    const expected = await referenceBacktest(cfg, CANDLES, { funding_rates: rates });
+    expect(expected.length).toBeGreaterThan(5);
+    expect(expected.filter((trade) => trade.fundingFee !== 0).length).toBeGreaterThan(5);
+    expect(closedTrades(storage.savedTrades)).toEqual(expected);
+    // Fonlama sadece acik pozisyon varken ve bir saat basi gectiyse istendi.
+    expect(requests.length).toBeGreaterThan(0);
+    expect(requests.length).toBeLessThan(CANDLES.length);
+
+    const firstOpen = storage.savedTrades.find((trade) => trade.pnlUsd === undefined);
+    const opened = firstOpen?.meta?.paperCore as { margin: number; liqPrice: number; notional: number };
+    expect(opened.margin).toBeCloseTo(opened.notional / 10, 6);
+    expect(opened.liqPrice).toBeGreaterThan(0);
   });
 
   test('state survives a restart and missed candles are processed', { timeout: 180_000 }, async () => {

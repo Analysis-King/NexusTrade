@@ -25,6 +25,11 @@
  *   Yeniden başlatmada çekirdek durumu bot kaydından (paperCore) yüklenir; kapalıyken kaçan
  *   mumlar (önceden yüklenen son 500 mum içinde kalanlar) sırayla işlenir.
  *
+ *   Vadeli işlem maliyetleri (F1-3) bot risk ayarında (marginMode, fundingMode). Geçmiş fonlamada
+ *   açık pozisyon varken, son işlenen fonlamadan bu mumun açılışına kadar bir saat başı geçtiyse
+ *   Binance vadeli fonlama geçmişi çekilip çekirdeğe verilir; çekilemezse o aralığın fonlaması
+ *   işlenmez ve bot hatası olarak görünür (mum atlanmaz, SL/TP yine işlenir).
+ *
  *   stop(): stream aboneliğini bırak, instance'ı drop, state = stopped
  */
 
@@ -33,6 +38,7 @@ import { randomUUID } from 'node:crypto';
 import { BotError } from '../utils/errors.js';
 import { createLogger } from '../utils/logger.js';
 import { BinanceClient } from '../services/binance/client.js';
+import { fetchFundingRates, type FundingRateRow } from '../services/binance/funding.js';
 import { getBinanceStream } from '../services/binance/stream.js';
 import type { KlineStreamData, TradeStreamData } from '../services/binance/stream.js';
 import { getWorkerPool } from '../workers/pool.js';
@@ -73,6 +79,7 @@ export interface BotRuntimeState {
 const MAX_CANDLE_BUFFER = 500;
 const MAX_FOOTPRINT_BUFFER = 60;
 const MAX_FOOTPRINT_LEVELS = 240;
+const HOUR_MS = 60 * 60 * 1000;
 const PUBLIC_CLIENT = BinanceClient.public();
 
 interface FootprintLevelAccumulator {
@@ -552,6 +559,7 @@ export class BotRunner extends EventEmitter {
     runStrategy: boolean,
     candles: CandleRaw[] = this.state.candles
   ): Promise<PaperStepResponse | null> {
+    const fundingRates = await this.fundingRatesForStep(candle);
     const step = await getWorkerPool()
       .paperStep(this.id, {
         candle,
@@ -561,6 +569,7 @@ export class BotRunner extends EventEmitter {
         state: this.core.state,
         run_strategy: runStrategy,
         ...this.coreExecutionParams(),
+        ...(fundingRates ? { funding_rates: fundingRates } : {}),
       })
       .catch((err) => {
         log.error({ botId: this.id, err, candleTime: candle.t }, 'Paper adimi hatasi');
@@ -620,6 +629,33 @@ export class BotRunner extends EventEmitter {
       await this.persistCore();
     }
     log.info({ botId: this.id, processed, runStrategy }, 'Kapaliyken kacan mumlar islendi');
+  }
+
+  /**
+   * Geçmiş fonlamada (F1-3) bu adımda çekirdeğe verilecek oranlar: açık pozisyonun son işlenen
+   * fonlamasından bu mumun açılışına kadar. Fonlama anları saat başında; aralıkta saat başı yoksa
+   * istek atılmaz. Geçmiş fonlama kapalıysa undefined.
+   */
+  private async fundingRatesForStep(candle: CandleRaw): Promise<FundingRateRow[] | undefined> {
+    if (this.config.risk.fundingMode !== 'historical') return undefined;
+    const position = this.core.state.position as PaperCorePosition | null | undefined;
+    if (!position) return [];
+    const after = Number(position.funding_until ?? position.entry_time);
+    const lastHour = Math.floor(candle.t / HOUR_MS) * HOUR_MS;
+    if (!(lastHour > after)) return [];
+    try {
+      return await this.loadFundingRates(after + 1, candle.t);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      log.warn({ botId: this.id, err, candleTime: candle.t }, 'Fonlama verisi alinamadi');
+      await this.updateConfig({ lastError: `Fonlama verisi alinamadi: ${message}` });
+      return [];
+    }
+  }
+
+  /** Binance vadeli fonlama geçmişi (testlerde taklit edilir). */
+  private loadFundingRates(startTime: number, endTime: number): Promise<FundingRateRow[]> {
+    return fetchFundingRates(this.config.symbol, startTime, endTime);
   }
 
   private getFootprintBucket(t: number): FootprintAccumulator {
@@ -718,6 +754,8 @@ export class BotRunner extends EventEmitter {
           entryTime: opened.entry_time,
           notional: opened.notional,
           riskAmount: opened.risk_amount ?? null,
+          margin: opened.margin ?? null,
+          liqPrice: opened.liq_price ?? null,
         },
       },
       mode: 'paper',
@@ -732,7 +770,8 @@ export class BotRunner extends EventEmitter {
   private async recordClose(closed: PaperCoreTrade): Promise<void> {
     const side: OrderSide = closed.side === 'long' ? 'SELL' : 'BUY';
     const { fee_bps } = this.coreExecutionParams();
-    const exitFee = (Math.abs(closed.exitPrice * closed.qty) * fee_bps) / 10_000;
+    // Cekirdek cikis komisyonunu verir (likidasyonda kalan bakim marjini); eski worker'da hesapla.
+    const exitFee = closed.exitFee ?? (Math.abs(closed.exitPrice * closed.qty) * fee_bps) / 10_000;
     const trade: Trade = {
       id: randomUUID(),
       botId: this.id,
@@ -755,6 +794,10 @@ export class BotRunner extends EventEmitter {
           coreTradeId: closed.id,
           riskAmount: closed.riskAmount ?? null,
           rMultiple: closed.rMultiple ?? null,
+          fundingFee: closed.fundingFee ?? 0,
+          fundingEvents: closed.fundingEvents ?? 0,
+          margin: closed.margin ?? null,
+          liqPrice: closed.liqPrice ?? null,
         },
       },
       mode: 'paper',
@@ -917,6 +960,10 @@ export class BotRunner extends EventEmitter {
       leverage: this.config.risk.leverage ?? 1,
       position_sizing: this.config.risk.positionSizing ?? 'notional',
       risk_per_trade_pct: this.config.risk.riskPerTradePct ?? 1,
+      margin_mode: this.config.risk.marginMode ?? 'none',
+      maintenance_margin_pct: this.config.risk.maintenanceMarginPct ?? 1,
+      funding_mode: this.config.risk.fundingMode ?? 'none',
+      funding_rate_bps: this.config.risk.fundingRateBps ?? 1,
     };
   }
 

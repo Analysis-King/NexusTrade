@@ -41,6 +41,9 @@ export type BotMode = 'paper' | 'live';
 export type StopLossMode = 'percent' | 'target_ratio' | 'strategy';
 /** notional: sabit tutar (maxPositionUsd); risk: islem basina sermayenin riskPerTradePct'i. */
 export type PositionSizing = 'notional' | 'risk';
+/** Vadeli islem maliyet modeli (F1-3). */
+export type MarginMode = 'none' | 'isolated';
+export type FundingMode = 'none' | 'fixed' | 'historical';
 
 export interface BotRiskConfig {
   /** Yüzde olarak (örn. 2 = %2) — bot başına. */
@@ -64,6 +67,15 @@ export interface BotRiskConfig {
   positionSizing?: PositionSizing;
   /** Yuzde olarak (orn. 1 = %1): islem basina riske edilen sermaye. */
   riskPerTradePct?: number;
+  /** 'isolated': pozisyon marjini = notional / kaldirac, likidasyon fiyatina dokununca marjin
+   * kadar kayipla kapanir (F1-3). Varsayilan 'none'. */
+  marginMode?: MarginMode;
+  /** Bakim marjini yuzdesi (orn. 1 = %1); likidasyon fiyatini belirler. */
+  maintenanceMarginPct?: number;
+  /** Fonlama: 'fixed' her 8 saatte fundingRateBps, 'historical' Binance vadeli fonlama gecmisi. */
+  fundingMode?: FundingMode;
+  /** Sabit fonlama orani, baz puan (1 = %0.01) / 8 saat; pozitifse long oder. */
+  fundingRateBps?: number;
 }
 
 export interface BotConfig {
