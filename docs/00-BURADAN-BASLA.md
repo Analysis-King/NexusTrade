@@ -152,7 +152,7 @@ dolmadan bırakılmamasını şart koşuyor.
 
 - **Faz:** Faz 1, Tek ölçüm hattı
 - **Bu oturumda yapılanlar:**
-  - F1-2 PR #8'de açıldı (https://github.com/Analysis-King/NexusTrade/pull/8).
+  - F1-2 PR #8 ile `main`'e birleştirildi (https://github.com/Analysis-King/NexusTrade/pull/8).
   - F1-3: vadeli işlem maliyet modeli.
     - **Kapsam:**
       - İzole marjin ve likidasyon. Kayıp marjinle sınırlı. Fonlama marjinden düşer ve likidasyon
@@ -172,10 +172,9 @@ dolmadan bırakılmamasını şart koşuyor.
       büyütüyor.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
-  - F1-2 PR #8'de, birleştirilmeyi bekliyor.
-  - F1-3 `feat/f1-3-cost-model` dalında (F1-2'nin üstünde), commit edilmedi.
-  - F1-7, F1-2 ve F1-3 birleşip ana klasör `main`'e geçince ve backend yeniden başlayınca çalışan sisteme
-    yansır.
+  - F1-3 PR #9'da (https://github.com/Analysis-King/NexusTrade/pull/9), birleştirilmeyi bekliyor.
+  - F1-7, F1-2 ve F1-3, PR #9 birleşip ana klasör `main`'e geçince ve backend yeniden başlayınca çalışan
+    sisteme yansır.
 - **Sıradaki adım:** F1-4 (standart deney raporu) ve F1-5 (otomatik deney kaydı) ya da Faz 2 yeniden
   testleri. Kaldıraçlı adaylar artık izole marjin ve geçmiş fonlamayla test edilmeli.
 
