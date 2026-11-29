@@ -24,6 +24,7 @@ import { Select } from '@/components/ui/Select';
 import { useCreateBot } from '@/hooks/useBots';
 import { useStrategies } from '@/hooks/useStrategies';
 import { cn } from '@/lib/cn';
+import { formatSignedUsd } from '@/lib/format';
 import { useAppStore } from '@/store/app';
 import type { Interval } from '@/types/api';
 
@@ -43,6 +44,14 @@ const HEAVY_BACKTEST_CANDLE_THRESHOLD = 150_000;
 
 type StopLossMode = 'target_ratio' | 'percent' | 'strategy';
 type PositionSizing = 'notional' | 'risk';
+type MarginMode = 'none' | 'isolated';
+type FundingMode = 'none' | 'fixed' | 'historical';
+
+const FUNDING_MODE_DESC: Record<FundingMode, string> = {
+  none: 'Fonlama yok (spot varsayimi).',
+  fixed: 'Pozisyon her 8 saatte bir (UTC 00/08/16) notional x oran oder; oran pozitifse long oder, short alir.',
+  historical: "Ayni sembolun Binance vadeli fonlama gecmisi kullanilir; vadelide olmayan sembolde backtest hata verir.",
+};
 type BacktestTradeRow = NonNullable<BacktestRun['trades']>[number];
 
 interface BacktestTradeGroup {
@@ -106,6 +115,11 @@ export function CreateBotModal({
   const [stopLossTargetRatio, setStopLossTargetRatio] = useState('0.2');
   const [positionSizing, setPositionSizing] = useState<PositionSizing>('notional');
   const [riskPerTradePct, setRiskPerTradePct] = useState('1');
+  const [leverage, setLeverage] = useState('1');
+  const [marginMode, setMarginMode] = useState<MarginMode>('none');
+  const [maintenanceMarginPct, setMaintenanceMarginPct] = useState('1');
+  const [fundingMode, setFundingMode] = useState<FundingMode>('none');
+  const [fundingRateBps, setFundingRateBps] = useState('1');
   const [strategyParamsText, setStrategyParamsText] = useState('{}');
   const [createError, setCreateError] = useState<string | null>(null);
   const [editorError, setEditorError] = useState<string | null>(null);
@@ -236,6 +250,11 @@ export function CreateBotModal({
           stopLossTargetRatio: Number(stopLossTargetRatio),
           positionSizing,
           ...(positionSizing === 'risk' ? { riskPerTradePct: Number(riskPerTradePct) } : {}),
+          leverage: Number(leverage),
+          marginMode,
+          ...(marginMode === 'isolated' ? { maintenanceMarginPct: Number(maintenanceMarginPct) } : {}),
+          fundingMode,
+          ...(fundingMode === 'fixed' ? { fundingRateBps: Number(fundingRateBps) } : {}),
         },
       });
       setName('');
@@ -366,6 +385,11 @@ export function CreateBotModal({
           max_position_usd: Number(maxPosition),
           position_sizing: positionSizing,
           ...(positionSizing === 'risk' ? { risk_per_trade_pct: Number(riskPerTradePct) } : {}),
+          leverage: Number(leverage),
+          margin_mode: marginMode,
+          ...(marginMode === 'isolated' ? { maintenance_margin_pct: Number(maintenanceMarginPct) } : {}),
+          funding_mode: fundingMode,
+          ...(fundingMode === 'fixed' ? { funding_rate_bps: Number(fundingRateBps) } : {}),
           report_period_days: Number(reportPeriodDays),
         },
       });
@@ -565,6 +589,63 @@ export function CreateBotModal({
                   {positionSizing === 'risk'
                     ? "Her islemde SL'ye kadar kaybedilecek tutar sermayenin bu yuzdesi olur; pozisyon en fazla Maks. pozisyon kadar. SL'siz sinyalde giris yapilmaz."
                     : 'Her islem Maks. pozisyon tutariyla acilir; SL mesafesi riski belirler.'}
+                </div>
+
+                <Field label="Kaldirac (x)">
+                  <Input
+                    type="number"
+                    value={leverage}
+                    onChange={(e) => setLeverage(e.target.value)}
+                    min="1"
+                    max="10"
+                    step="1"
+                  />
+                </Field>
+
+                <Field label="Marjin">
+                  <Select value={marginMode} onChange={(e) => setMarginMode(e.target.value as MarginMode)}>
+                    <option value="none">Yok (likidasyon yok)</option>
+                    <option value="isolated">Izole (likidasyon)</option>
+                  </Select>
+                </Field>
+
+                <Field label="Bakim marjini (%)">
+                  <Input
+                    type="number"
+                    value={maintenanceMarginPct}
+                    onChange={(e) => setMaintenanceMarginPct(e.target.value)}
+                    min="0"
+                    max="10"
+                    step="0.1"
+                    disabled={marginMode !== 'isolated'}
+                  />
+                </Field>
+
+                <Field label="Fonlama">
+                  <Select value={fundingMode} onChange={(e) => setFundingMode(e.target.value as FundingMode)}>
+                    <option value="none">Yok</option>
+                    <option value="fixed">Sabit oran</option>
+                    <option value="historical">Binance gecmisi</option>
+                  </Select>
+                </Field>
+
+                <Field label="Fonlama (bps / 8 saat)" className="col-span-2">
+                  <Input
+                    type="number"
+                    value={fundingRateBps}
+                    onChange={(e) => setFundingRateBps(e.target.value)}
+                    min="-100"
+                    max="100"
+                    step="0.1"
+                    disabled={fundingMode !== 'fixed'}
+                  />
+                </Field>
+
+                <div className="col-span-2 rounded border border-border bg-surface/50 px-3 py-2 text-2xs leading-relaxed text-muted">
+                  {marginMode === 'isolated'
+                    ? `Izole marjin: pozisyonun marjini notional / ${leverage || 1}x. Fiyat likidasyon fiyatina dokunursa pozisyon kapanir, kayip marjin kadar; marjin yetmezse pozisyon kuculur. `
+                    : 'Likidasyon modellenmiyor: kaldiracli zararlar sermayeyi asabilir. '}
+                  {FUNDING_MODE_DESC[fundingMode]} Kaldirac tavani yine Maks. pozisyon.
                 </div>
 
                 <Field label="Gunluk maks. zarar" className="col-span-2">
@@ -943,6 +1024,17 @@ function BacktestAnalysis({ run }: { run: BacktestRun | null }): JSX.Element {
             <Metric label="Ort. R" value={formatR(summary.avgR)} tone={rTone(summary.avgR)} />
             <Metric label="Toplam R" value={formatR(summary.totalR)} />
             <Metric label="R'li islem" value={summary.rTrades === undefined ? '-' : String(summary.rTrades)} />
+            <Metric
+              label="Fonlama"
+              value={summary.fundingFees === undefined ? '-' : formatSignedUsd(-summary.fundingFees)}
+              tone={summary.fundingFees ? (summary.fundingFees > 0 ? 'bear' : 'bull') : undefined}
+            />
+            <Metric label="Fonlama ani" value={summary.fundingEvents === undefined ? '-' : String(summary.fundingEvents)} />
+            <Metric
+              label="Likidasyon"
+              value={summary.liquidations === undefined ? '-' : String(summary.liquidations)}
+              tone={summary.liquidations ? 'bear' : undefined}
+            />
           </div>
         ) : (
           <InlineMuted>Ozet uretilemedi.</InlineMuted>
@@ -1588,6 +1680,7 @@ function formatTradeReason(value: string): string {
   if (value === 'sl') return 'SL';
   if (value === 'signal') return 'SIGNAL';
   if (value === 'end_of_test') return 'END';
+  if (value === 'liquidation') return 'LIQ';
   return value.toUpperCase();
 }
 

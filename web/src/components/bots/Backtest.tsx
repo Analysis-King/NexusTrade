@@ -430,5 +430,6 @@ function formatTradeReason(value: string): string {
   if (value === 'sl') return 'SL';
   if (value === 'signal') return 'SIGNAL';
   if (value === 'end_of_test') return 'END';
+  if (value === 'liquidation') return 'LIQ';
   return value.toUpperCase();
 }

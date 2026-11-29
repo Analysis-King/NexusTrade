@@ -46,6 +46,11 @@ export interface BacktestSummary {
   /** Islem basina ortalama R (net kar / giristeki risk); R'li islem yoksa null. */
   avgR: number | null;
   totalR: number | null;
+  /** Vadeli islem maliyetleri (F1-3): net odenen fonlama (+ odendi, - alindi), fonlama ani
+   * sayisi ve likidasyonla kapanan islem sayisi. Maliyet modeli kapaliysa 0. */
+  fundingFees: number;
+  fundingEvents: number;
+  liquidations: number;
 }
 
 export interface BacktestTrade {
@@ -68,7 +73,12 @@ export interface BacktestTrade {
   riskAmount?: number | null;
   /** Net kar / riskAmount. */
   rMultiple?: number | null;
-  reason: 'tp' | 'sl' | 'signal' | 'timeout' | 'end_of_test';
+  /** Islemin odedigi fonlama (+) ya da aldigi (-) (F1-3); net kar bunu icerir. */
+  fundingFee?: number;
+  /** Izole marjin (F1-3): pozisyonun marjini ve likidasyon fiyati; marjin modu kapaliysa null. */
+  margin?: number | null;
+  liqPrice?: number | null;
+  reason: 'tp' | 'sl' | 'signal' | 'timeout' | 'end_of_test' | 'liquidation';
   meta?: Record<string, unknown>;
 }
 

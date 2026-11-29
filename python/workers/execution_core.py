@@ -23,12 +23,37 @@ Pozisyon buyuklugu (F1-2), `position_sizing` parametresiyle:
 R: her pozisyonun giristeki riski `risk_amount` = |giris fiyati - ilk SL| x adet (maliyetler haric).
 Kapanan islemin `rMultiple`'i = net kar / risk_amount. SL'de kapanan islem bu yuzden -1R'den biraz
 kotudur (komisyon ve kayma). Giriste SL yoksa R tanimsizdir (None).
+
+Vadeli islem maliyetleri (F1-3), ikisi de varsayilan kapali:
+  margin_mode: isolated   her pozisyonun marjini = notional / kaldirac. Giriste marjin + komisyon
+                          bos sermayeyi asarsa pozisyon kuculur (bos sermaye yoksa giris yok).
+                          Likidasyon fiyati: long giris x (1 - 1/kaldirac + bakim%), short
+                          giris x (1 + 1/kaldirac - bakim%). Fiyat buna dokunursa pozisyon
+                          'liquidation' ile kapanir; kayip marjin kadardir (kalan bakim marjini
+                          tasfiye ucreti), boslukla gecse bile fazlasi degil. Mum icinde SL daha
+                          yakindaysa (touch) once SL.
+  funding_mode: fixed      her `funding_interval_hours` saatte (UTC 00:00'dan) `funding_rate_bps`
+                historical istekteki `funding_rates` [[zaman, oran], ...] (Binance fundingRate)
+                          Pozisyon bir fonlama aninda aciksa (giris < an <= mumun acilisi) adet x
+                          mumun acilis fiyati x oran oder: oran pozitifse long oder, short alir.
+                          Tutar o an sermayeden duser; islemin `fundingFee`'si ve net kari onu icerir.
+                          Izole marjinde pozisyonun marjininden de duser ve likidasyon fiyati kayar
+                          (Binance gibi); likidasyondaki toplam kayip yine giristeki marjin.
+                          Bir mumun icindeki fonlama anlari bir sonraki mumun acilisinda islenir;
+                          pozisyon o mumda SL/TP ile kapandiysa islenmez.
 """
+
+import bisect
 
 STATE_VERSION = 1
 
 SIZING_MODES = ('notional', 'risk')
 DEFAULT_RISK_PER_TRADE_PCT = 1.0
+MARGIN_MODES = ('none', 'isolated')
+DEFAULT_MAINTENANCE_MARGIN_PCT = 1.0
+FUNDING_MODES = ('none', 'fixed', 'historical')
+DEFAULT_FUNDING_RATE_BPS = 1.0
+DEFAULT_FUNDING_INTERVAL_HOURS = 8.0
 
 # Sinyal sozlugunden kuyruga alinan alanlar. Giris ve risk guncellemesi sadece bunlari okur.
 _SIGNAL_KEYS = ('signal', 'sl_pct', 'tp_pct', 'sl_price', 'tp_price', 'meta')
@@ -66,6 +91,7 @@ class ExecutionCore:
         slippage_bps=0.0,
         fill_model='pessimistic_ohlc',
         start_time=0,
+        funding_rates=None,
     ):
         params = params if isinstance(params, dict) else {}
         self.initial = float(initial_capital)
@@ -95,6 +121,36 @@ class ExecutionCore:
             raise ValueError('risk_per_trade_pct 0 ile 100 arasinda olmali')
         self.risk_per_trade_pct = risk_pct if sizing == 'risk' else None
 
+        margin_mode = str(params.get('margin_mode') or 'none').strip().lower()
+        if margin_mode not in MARGIN_MODES:
+            raise ValueError(f"margin_mode '{margin_mode}' desteklenmiyor: {', '.join(MARGIN_MODES)}")
+        self.margin_mode = margin_mode
+        mmr_pct = _float_param(params, 'maintenance_margin_pct', DEFAULT_MAINTENANCE_MARGIN_PCT)
+        if margin_mode == 'isolated' and not (mmr_pct is not None and 0 <= mmr_pct < 50):
+            raise ValueError('maintenance_margin_pct 0 ile 50 arasinda olmali')
+        self.maintenance_margin_pct = mmr_pct if margin_mode == 'isolated' else None
+
+        funding_mode = str(params.get('funding_mode') or 'none').strip().lower()
+        if funding_mode not in FUNDING_MODES:
+            raise ValueError(f"funding_mode '{funding_mode}' desteklenmiyor: {', '.join(FUNDING_MODES)}")
+        self.funding_mode = funding_mode
+        self.funding_rate_bps = None
+        self.funding_interval_hours = None
+        if funding_mode == 'fixed':
+            rate_bps = _float_param(params, 'funding_rate_bps', DEFAULT_FUNDING_RATE_BPS)
+            hours = _float_param(params, 'funding_interval_hours', DEFAULT_FUNDING_INTERVAL_HOURS)
+            if rate_bps is None or abs(rate_bps) > 1000:
+                raise ValueError('funding_rate_bps -1000 ile 1000 arasinda olmali')
+            if hours is None or not 0 < hours <= 24:
+                raise ValueError('funding_interval_hours 0 ile 24 arasinda olmali')
+            self.funding_rate_bps = rate_bps
+            self.funding_interval_hours = hours
+        # Tek sembolde [[zaman, oran], ...]; portfoyde {sembol: [[zaman, oran], ...]} (portfoy
+        # cekirdegi sembol basina kendi takvimini kurar).
+        if funding_mode == 'historical' and not isinstance(funding_rates, (list, dict)):
+            raise ValueError("funding_mode 'historical' icin istekte funding_rates gerekli")
+        self.funding = self.funding_schedule(funding_rates if isinstance(funding_rates, list) else [])
+
         self.equity = self.initial
         self.realized_pnl = 0.0
         self.position = None
@@ -115,7 +171,22 @@ class ExecutionCore:
             slippage_bps=float(req.get('slippage_bps') or 0),
             fill_model=req.get('fill_model') or 'pessimistic_ohlc',
             start_time=int(req.get('start_time') or 0),
+            funding_rates=req.get('funding_rates'),
         )
+
+    def funding_schedule(self, rates=None):
+        """Bu kurallarla fonlama takvimi; fonlama kapaliysa None. `rates` historical mod icin."""
+        if self.funding_mode == 'fixed':
+            return FundingSchedule.fixed(self.funding_rate_bps, self.funding_interval_hours)
+        if self.funding_mode == 'historical':
+            return FundingSchedule.historical(rates or [])
+        return None
+
+    def margin_terms(self, leverage, free_equity):
+        """Izole marjinde giris icin (kaldirac, bakim orani, bos sermaye); marjin kapaliysa None."""
+        if self.margin_mode != 'isolated':
+            return None
+        return (max(1.0, float(leverage)), self.maintenance_margin_pct / 100.0, float(free_equity))
 
     # --- Kalici durum (paper her adimda bunu saklar) ---
 
@@ -148,6 +219,8 @@ class ExecutionCore:
     def open_bar(self, candle):
         """Bekleyen cikis ve sinyali mumun acilisinda uygular, sonra mum ici SL/TP'yi kontrol eder."""
         open_price = candle.get('o', candle['c'])
+        if self.position is not None and self.funding is not None:
+            self.equity -= _charge_funding(self.position, self.funding, int(candle['t']), float(open_price))
         if self.pending_exit is not None and self.position is not None:
             self._close(open_price, candle['t'], self.pending_exit)
         self.pending_exit = None
@@ -165,7 +238,8 @@ class ExecutionCore:
                 self.same_candle_mode,
                 self.stop_trigger_mode,
             )
-            if exit_price is not None and self.fill_model == 'pessimistic_ohlc':
+            # Likidasyon mum icinde olur; close_next_open dolum modelinde de beklemez.
+            if exit_price is not None and (self.fill_model == 'pessimistic_ohlc' or reason == 'liquidation'):
                 self._close(exit_price, candle['t'], reason)
             elif exit_price is not None:
                 self.pending_exit = reason
@@ -251,6 +325,7 @@ class ExecutionCore:
                 pending.get('meta'),
                 price_key='o',
                 risk_budget=self.risk_budget(self.equity),
+                margin=self.margin_terms(self.leverage, self.equity),
             )
             if position is not None:
                 self.equity -= position['entry_fee']
@@ -303,10 +378,13 @@ def _open_position(
     meta=None,
     price_key='c',
     risk_budget=None,
+    margin=None,
 ):
     """Pozisyonu `max_position` buyuklugunde kurar. `risk_budget` verilirse (risk bazli buyukluk)
     adet, SL'de kaybedilecek fiyat farki bu tutara esit olacak sekilde kucultulur; tavan yine
-    `max_position`. Maliyet ve odul/risk kontrolleri buyukluge bagli degil (adetle orantili)."""
+    `max_position`. `margin` = (kaldirac, bakim orani, bos sermaye) verilirse (izole marjin)
+    marjin + giris komisyonu bos sermayeyi asmayacak sekilde kucultulur ve likidasyon fiyati
+    hesaplanir. Maliyet ve odul/risk kontrolleri buyukluge bagli degil (adetle orantili)."""
     notional = max(0.0, float(max_position or equity))
     if notional <= 0:
         return None
@@ -354,9 +432,21 @@ def _open_position(
             return None
         risk_qty = float(risk_budget) / stop_distance
         if risk_qty < qty:
-            pos['qty'] = risk_qty
-            pos['notional'] = risk_qty * entry_price
-            pos['entry_fee'] = pos['notional'] * fee_rate
+            _resize(pos, risk_qty, fee_rate)
+    if margin is not None:
+        leverage, maintenance_rate, free_equity = margin
+        max_notional = free_equity / (1.0 / leverage + fee_rate) if free_equity > 0 else 0.0
+        if max_notional <= 0:
+            return None
+        if pos['notional'] > max_notional:
+            # Sadece komisyon payi kadar kuculme sayilmaz (sermaye x kaldirac'ta her zaman olur).
+            if max_notional < pos['notional'] * 0.99:
+                pos['margin_capped'] = True
+            _resize(pos, max_notional / entry_price, fee_rate)
+        pos['leverage'] = leverage
+        pos['maintenance_rate'] = maintenance_rate
+        pos['margin'] = pos['notional'] / leverage
+        pos['liq_price'] = _isolated_liq_price(pos)
     pos['initial_sl'] = pos['sl']
     pos['risk_amount'] = stop_distance * pos['qty'] if stop_distance else None
     return pos
@@ -470,10 +560,21 @@ def _stop_or_target_price(
     side = position['side']
     sl = position.get('sl')
     tp = position.get('tp')
+    liq = position.get('liq_price')
     open_price = float(candle.get('o', candle['c']))
     close_price = float(candle['c'])
+    # Izole marjin (F1-3): fiyat likidasyon fiyatina dokundu mu. Kayip marjinle sinirli oldugu
+    # icin cikis fiyati her zaman likidasyon fiyati.
+    if liq is not None:
+        liq = float(liq)
+        hit_liq = candle['l'] <= liq if side == 'long' else candle['h'] >= liq
+    else:
+        hit_liq = False
 
     if fill_model == 'close_next_open':
+        # SL/TP kapanista bakilip sonraki acilista dolar; likidasyon mum icinde, once olur.
+        if hit_liq:
+            return liq, 'liquidation'
         if side == 'long':
             if sl is not None and close_price <= sl:
                 return sl, 'sl'
@@ -487,6 +588,8 @@ def _stop_or_target_price(
         return None, None
 
     if side == 'long':
+        if liq is not None and open_price <= liq:
+            return liq, 'liquidation'
         if stop_trigger_mode == 'touch' and sl is not None and open_price <= sl:
             return open_price, 'sl'
         if tp is not None and open_price >= tp:
@@ -495,7 +598,11 @@ def _stop_or_target_price(
             close_price <= sl if stop_trigger_mode == 'close' else candle['l'] <= sl
         )
         hit_tp = tp is not None and candle['h'] >= tp
+        # Fiyat once SL'ye mi likidasyona mi gelir: touch modunda SL likidasyondan yakinsa SL.
+        sl_before_liq = hit_liq and hit_sl and stop_trigger_mode == 'touch' and sl >= liq
     else:
+        if liq is not None and open_price >= liq:
+            return liq, 'liquidation'
         if stop_trigger_mode == 'touch' and sl is not None and open_price >= sl:
             return open_price, 'sl'
         if tp is not None and open_price <= tp:
@@ -504,6 +611,11 @@ def _stop_or_target_price(
             close_price >= sl if stop_trigger_mode == 'close' else candle['h'] >= sl
         )
         hit_tp = tp is not None and candle['l'] <= tp
+        sl_before_liq = hit_liq and hit_sl and stop_trigger_mode == 'touch' and sl <= liq
+    if hit_liq and not sl_before_liq:
+        if hit_tp and same_candle_mode == 'take_profit_first':
+            return tp, 'tp'
+        return liq, 'liquidation'
     if hit_sl and hit_tp:
         if same_candle_mode == 'take_profit_first':
             return tp, 'tp'
@@ -518,14 +630,23 @@ def _stop_or_target_price(
 def _close_position(position, raw_exit_price, exit_time, reason, fee_rate, slip_rate, equity, realized_pnl, trade_number):
     equity_before = equity
     side = position['side']
-    exit_price = float(raw_exit_price) * (1 - slip_rate if side == 'long' else 1 + slip_rate)
     qty = position['qty']
     entry = position['entry_price']
-    gross = (exit_price - entry) * qty if side == 'long' else (entry - exit_price) * qty
-    exit_fee = abs(exit_price * qty) * fee_rate
+    if reason == 'liquidation':
+        # Izole marjin: kayip marjin kadar. Likidasyon fiyatina kadarki zarardan sonra kalan bakim
+        # marjini tasfiye ucreti olarak gider; kayma ve normal cikis komisyonu yok.
+        exit_price = float(raw_exit_price)
+        gross = (exit_price - entry) * qty if side == 'long' else (entry - exit_price) * qty
+        exit_fee = max(0.0, float(position.get('margin') or 0.0) + gross)
+    else:
+        exit_price = float(raw_exit_price) * (1 - slip_rate if side == 'long' else 1 + slip_rate)
+        gross = (exit_price - entry) * qty if side == 'long' else (entry - exit_price) * qty
+        exit_fee = abs(exit_price * qty) * fee_rate
     fee_paid = position['entry_fee'] + exit_fee
+    # Fonlama (F1-3) odendigi anda sermayeden dustu; burada sadece islemin net karina eklenir.
+    funding_fee = float(position.get('funding_fee') or 0.0)
     net_after_exit_fee = gross - exit_fee
-    net_pnl = net_after_exit_fee - position['entry_fee']
+    net_pnl = net_after_exit_fee - position['entry_fee'] - funding_fee
     equity += net_after_exit_fee
     realized_pnl += net_pnl
     pnl_pct = 0.0 if position['notional'] <= 0 else net_pnl / position['notional'] * 100.0
@@ -550,12 +671,104 @@ def _close_position(position, raw_exit_price, exit_time, reason, fee_rate, slip_
         'pnlPct': round(pnl_pct, 4),
         'accountReturnPct': round(account_return_pct, 4),
         'feePaid': round(fee_paid, 4),
+        'exitFee': round(exit_fee, 4),
+        'fundingFee': round(funding_fee, 4),
+        'fundingEvents': int(position.get('funding_events') or 0),
+        'margin': round(float(position['notional']) / float(position['leverage']), 4) if position.get('margin') is not None else None,
+        'liqPrice': round(float(position['liq_price']), 8) if position.get('liq_price') is not None else None,
         'riskAmount': round(risk_amount, 4) if risk_amount else None,
         'rMultiple': round(r_multiple, 4) if r_multiple is not None else None,
         'reason': reason,
         'meta': position.get('meta') or {},
     }
     return equity, realized_pnl, trade
+
+
+def _resize(position, qty, fee_rate):
+    position['qty'] = qty
+    position['notional'] = qty * position['entry_price']
+    position['entry_fee'] = position['notional'] * fee_rate
+
+
+def _isolated_liq_price(position):
+    """Izole marjin likidasyon fiyati (Binance formulunun tek kademeli sadelestirmesi): zarar
+    pozisyon marjini - bakim marjini (notional x bakim orani) kadar olunca. Giriste marjin =
+    notional / kaldirac, yani long icin giris x (1 - 1/kaldirac + bakim orani)."""
+    qty = float(position['qty'])
+    if qty <= 0:
+        return None
+    entry = float(position['entry_price'])
+    maintenance = float(position['notional']) * float(position.get('maintenance_rate') or 0.0)
+    buffer = (float(position['margin']) - maintenance) / qty
+    if position['side'] == 'long':
+        price = entry - buffer
+        return price if price > 0 else None
+    return entry + buffer
+
+
+def used_margin(positions):
+    """Acik izole pozisyonlarin kilitledigi marjin toplami."""
+    return sum(float(position.get('margin') or 0.0) for position in positions)
+
+
+class FundingSchedule:
+    """Fonlama anlari ve oranlari: sabit aralik ya da gecmis oran listesi."""
+
+    def __init__(self, times, rates, rate=None, interval_ms=None):
+        self.times = times
+        self.rates = rates
+        self.rate = rate
+        self.interval_ms = interval_ms
+
+    @classmethod
+    def fixed(cls, rate_bps, interval_hours):
+        return cls(None, None, rate=float(rate_bps) / 10000.0, interval_ms=int(round(float(interval_hours) * 3_600_000)))
+
+    @classmethod
+    def historical(cls, rows):
+        pairs = []
+        for row in rows or []:
+            try:
+                t, rate = row[0], row[1]
+                pairs.append((int(t), float(rate)))
+            except (TypeError, ValueError, IndexError, KeyError):
+                raise ValueError(f'Gecersiz fonlama satiri: {row!r} ([zaman, oran] olmali)')
+        pairs.sort()
+        return cls([t for t, _ in pairs], [rate for _, rate in pairs])
+
+    def events(self, after, until):
+        """(after, until] araligindaki (an, oran) ciftleri."""
+        if until <= after:
+            return []
+        if self.interval_ms:
+            first = (after // self.interval_ms + 1) * self.interval_ms
+            return [(t, self.rate) for t in range(first, until + 1, self.interval_ms)]
+        lo = bisect.bisect_right(self.times, after)
+        hi = bisect.bisect_right(self.times, until)
+        return list(zip(self.times[lo:hi], self.rates[lo:hi]))
+
+
+def _charge_funding(position, schedule, until, price):
+    """Pozisyonun son odenen andan `until`'e kadarki fonlamasini isler. Odenen tutari dondurur
+    (pozitif = odendi, negatif = alindi). Tutar = adet x fiyat x oran; oran pozitifse long oder."""
+    after = int(position.get('funding_until') or position['entry_time'])
+    if until <= after:
+        return 0.0
+    position['funding_until'] = int(until)
+    events = schedule.events(after, int(until))
+    if not events:
+        return 0.0
+    sign = 1.0 if position['side'] == 'long' else -1.0
+    notional = float(position['qty']) * float(price)
+    paid = sum(notional * rate * sign for _, rate in events)
+    position['funding_fee'] = float(position.get('funding_fee') or 0.0) + paid
+    position['funding_events'] = int(position.get('funding_events') or 0) + len(events)
+    if position.get('margin') is not None:
+        # Izole marjinde fonlama pozisyonun marjininden gider (alinan marjine eklenir); likidasyon
+        # fiyati buna gore kayar. Boylece likidasyondaki toplam kayip yine giristeki marjin.
+        position['margin'] = float(position['margin']) - paid
+        position['liq_price'] = _isolated_liq_price(position)
+    return paid
 
 
 def _unrealized_pnl(position, price):

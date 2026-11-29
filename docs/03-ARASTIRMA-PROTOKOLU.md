@@ -32,7 +32,12 @@ Her deneyin kayıttaki durumu şunlardan biri: **Fikir**, **Geliştiriliyor**, *
 
 - Varsayılan: komisyon 10 bps, kayma 2 bps, her giriş ve çıkışta.
 - Stres testi: maliyetler 1,5 ve 2 katı.
-- Vadeli işlemde fonlama ve likidasyon dahil.
+- Vadeli işlemde fonlama ve likidasyon dahil:
+  - `margin_mode: isolated`: bakım marjini varsayılan %1.
+  - `funding_mode: historical`: Binance fonlama geçmişi. Geçmiş yoksa `fixed`, 1 bps / 8 saat.
+  - Özette `liquidations` (likidasyonla kapanan işlem) ve `fundingFees` (net ödenen fonlama) görünür.
+  - Kaldıraçlı bir sonuç bu iki ayar açık olmadan raporlanmaz. Marjin modeli kapalıyken kaldıraçlı
+    zarar sermayeyi aşabilir, sermaye eksiye düşer; bu gerçek bir hesapta olmaz.
 - Aynı mumda hem SL hem TP görülürse önce SL.
 - Sinyal mumunun kapanışıyla üretilen sinyal, **bir sonraki mumun açılışında** işleme girer.
 - **R:** bir işlemin riski = giriş fiyatı ile ilk SL arasındaki fark × adet (maliyetler hariç). İşlemin R'si
@@ -103,7 +108,7 @@ Yeni bir deney için aşağıdaki bloğu kopyala, [arastirma/DENEY-KAYDI.md](ara
 - **Veri bölümü:** geliştirme <tarih-tarih>, doğrulama <tarih-tarih>, holdout <tarih-tarih>
 - **Parametreler:** <sabit değerler; aranan aralıklar>
 - **Denenen varyant sayısı:** <sayı>
-- **Maliyet varsayımı:** komisyon <bps>, kayma <bps>, fonlama <var/yok>, kaldıraç <x>
+- **Maliyet varsayımı:** komisyon <bps>, kayma <bps>, fonlama <yok/sabit bps/geçmiş>, marjin <yok/izole, bakım %>, kaldıraç <x>
 - **Geçti/kaldı kriteri:** <protokol 4. bölüm, ya da önceden yazılmış farklı eşikler>
 - **Sonuç:**
 

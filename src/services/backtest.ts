@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { BinanceClient } from './binance/client.js';
+import { historicalFundingRates, wantsHistoricalFunding } from './binance/funding.js';
 import { intervalToMs, klineToCandle } from './binance/marketData.js';
 import { getStrategyService } from './strategies.js';
 import { getStorage } from '../storage/index.js';
@@ -137,6 +138,18 @@ export class BacktestService {
         throw new ValidationError(`Backtest cok buyuk: ${candles.length} mum`);
       }
 
+      // Vadeli islem fonlamasi (F1-3): `funding_mode: historical` ise ayni sembolun Binance
+      // vadeli fonlama gecmisi cekirdege verilir.
+      if (wantsHistoricalFunding(input.params)) {
+        await this.updateProgress(id, startedAt, {
+          stage: 'fetching_data',
+          pct: 48,
+          message: 'Fonlama orani gecmisi cekiliyor...',
+          candleCount: candles.length,
+        });
+      }
+      const fundingRates = await historicalFundingRates(input.symbol, input.params, range);
+
       await this.updateProgress(id, startedAt, {
         stage: 'loading_worker',
         pct: 52,
@@ -163,6 +176,7 @@ export class BacktestService {
         slippage_bps: input.slippageBps,
         fill_model: input.fillModel,
         params: input.params,
+        ...(fundingRates ? { funding_rates: fundingRates } : {}),
       });
 
       const raw = toRecord(rawResult);
@@ -365,6 +379,9 @@ export function normalizeBacktestResult(
     rTrades: 0,
     avgR: null,
     totalR: null,
+    fundingFees: 0,
+    fundingEvents: 0,
+    liquidations: 0,
   };
 
   return {
@@ -438,6 +455,9 @@ function normalizeTrades(raw: unknown): BacktestTrade[] {
     feePaid: numberValue(row.feePaid ?? row.fee_paid, 0),
     riskAmount: nullableNumber(row.riskAmount),
     rMultiple: nullableNumber(row.rMultiple),
+    fundingFee: numberValue(row.fundingFee, 0),
+    margin: nullableNumber(row.margin),
+    liqPrice: nullableNumber(row.liqPrice),
     reason: normalizeTradeReason(row.reason),
     meta: isRecord(row.meta) ? row.meta : undefined,
   }));
@@ -540,7 +560,14 @@ function normalizeObservationReason(value: unknown): ObservationEvent['reason'] 
 }
 
 function normalizeTradeReason(value: unknown): BacktestTrade['reason'] {
-  if (value === 'tp' || value === 'sl' || value === 'signal' || value === 'timeout' || value === 'end_of_test') {
+  if (
+    value === 'tp' ||
+    value === 'sl' ||
+    value === 'signal' ||
+    value === 'timeout' ||
+    value === 'end_of_test' ||
+    value === 'liquidation'
+  ) {
     return value;
   }
   return 'timeout';
@@ -583,6 +610,9 @@ function normalizeSummary(raw: Record<string, unknown>, initialCapital: number):
     rTrades: numberValue(raw.rTrades, 0),
     avgR: nullableNumber(raw.avgR),
     totalR: nullableNumber(raw.totalR),
+    fundingFees: numberValue(raw.fundingFees, 0),
+    fundingEvents: numberValue(raw.fundingEvents, 0),
+    liquidations: numberValue(raw.liquidations, 0),
   };
 }
 

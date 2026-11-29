@@ -91,6 +91,14 @@ export interface PaperCorePosition {
   /** Giristeki SL ve risk (F1-2); F1-2 oncesi acilan pozisyonlarda yok. */
   initial_sl?: number | null;
   risk_amount?: number | null;
+  /** Izole marjin (F1-3): marjin, kaldirac ve likidasyon fiyati; marjin modu kapaliysa yok. */
+  margin?: number;
+  leverage?: number;
+  liq_price?: number | null;
+  /** Fonlama (F1-3): simdiye kadar odenen (+) / alinan (-) ve en son islenen fonlama zamani. */
+  funding_fee?: number;
+  funding_events?: number;
+  funding_until?: number;
   meta: Record<string, unknown>;
 }
 
@@ -114,6 +122,13 @@ export interface PaperCoreTrade {
   /** Giristeki risk ve net kar / risk (F1-2); giriste SL yoksa null. */
   riskAmount?: number | null;
   rMultiple?: number | null;
+  /** Cikis komisyonu; likidasyonda kalan bakim marjini (F1-3). */
+  exitFee?: number;
+  /** Odenen (+) / alinan (-) fonlama; net kar bunu icerir (F1-3). */
+  fundingFee?: number;
+  fundingEvents?: number;
+  margin?: number | null;
+  liqPrice?: number | null;
   reason: string;
   meta: Record<string, unknown>;
 }
@@ -132,6 +147,9 @@ export interface PaperStepRequest {
   footprint?: FootprintRaw | null;
   footprints?: FootprintRaw[];
   include_drawings?: boolean;
+  /** `funding_mode: historical` (F1-3): acik pozisyonun son islenen fonlamasindan bu muma kadar
+   * [an, oran] ciftleri. */
+  funding_rates?: Array<[number, number]>;
 }
 
 export interface PaperStepResponse {

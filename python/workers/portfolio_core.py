@@ -9,6 +9,9 @@ ExecutionCore ile ayni sekilde okunur. Burada sadece portfoy katmani var:
   - pozisyon buyuklugu: sermaye / max_positions x kaldirac (sinyalin kabul edildigi an);
     `position_sizing: risk` ile adet o anki sermayenin `risk_per_trade_pct`'i SL'de kaybedilecek
     sekilde kucultulur, tavan yine bu tutar (F1-2)
+  - vadeli islem maliyetleri (F1-3) tek cekirdekle ayni kurallarla: fonlama her pozisyonun kendi
+    sembolunun oranlariyla (`funding_rates` {sembol: [[zaman, oran], ...]}); izole marjinde bos
+    sermaye = sermaye - acik pozisyonlarin marjini, kaldirac portfoyun `leverage`'i
   - ayni anda gelen giris sinyalleri puana gore siralanir, bos yer kadari kabul edilir
   - ayni formasyona (ayni D noktasi) tek islem
   - istege bagli ust periyot onayi: giris sinyali, ust periyotta ayni yonde yakin zamanli bir
@@ -38,8 +41,10 @@ from execution_core import (
     _apply_risk_update,
     _close_position,
     _open_position,
+    _charge_funding,
     _stop_or_target_price,
     _unrealized_pnl,
+    used_margin,
 )
 
 PORTFOLIO_STATE_VERSION = 1
@@ -54,6 +59,7 @@ _COUNTERS = (
     'duplicate_signals',
     'short_window_bars',
     'late_bars',
+    'margin_capped',
 )
 
 
@@ -103,6 +109,11 @@ class PortfolioCore:
         # Paper: penceresi dolmamis mumda strateji calismaz (backtest'te ilk mumlar kisa pencereyle
         # calisir). SL/TP her mumda islenir.
         self.require_full_window = bool(options.get('require_full_window'))
+        funding_rates = options.get('funding_rates')
+        if self.rules.funding_mode == 'historical' and not isinstance(funding_rates, dict):
+            raise ValueError("Portfoyde funding_rates {sembol: [[zaman, oran], ...]} olmali")
+        self._funding_rates = funding_rates if isinstance(funding_rates, dict) else {}
+        self._funding = {}
 
         self.equity = self.initial
         self.realized_pnl = 0.0
@@ -262,6 +273,9 @@ class PortfolioCore:
         open_price = float(candle.get('o', candle['c']))
         pending = self.pending.pop(key, None)
         position = self.positions.get(key)
+        if position is not None and rules.funding_mode != 'none':
+            schedule = self._funding_schedule(key_info[0])
+            self.equity -= _charge_funding(position, schedule, int(candle['t']), open_price)
         if pending is not None:
             signal = pending.get('signal')
             if position is not None and signal == 'close':
@@ -330,6 +344,7 @@ class PortfolioCore:
                 pending.get('meta'),
                 price_key='o',
                 risk_budget=risk_budget if rules.position_sizing == 'risk' else None,
+                margin=rules.margin_terms(self.leverage, self.equity - used_margin(self.positions.values())),
             )
         if position is None:
             # Gerceklesen giris fiyatinda hedef gecersiz ya da maliyeti karsilamiyor; risk bazli
@@ -352,6 +367,8 @@ class PortfolioCore:
         self.positions[key] = position
         self.opened.append(dict(position))
         self.counters['entries'] += 1
+        if position.get('margin_capped'):
+            self.counters['margin_capped'] += 1
         signal_key = pending.get('signal_key')
         if signal_key:
             self.seen_signal_keys.append(signal_key)
@@ -476,6 +493,16 @@ class PortfolioCore:
             'score': _score(self.score_mode, meta.get('quality'), target_pct),
         })
         return entry
+
+    def _funding_schedule(self, symbol):
+        rules = self.rules
+        if rules.funding_mode == 'fixed':
+            return rules.funding
+        schedule = self._funding.get(symbol)
+        if schedule is None:
+            schedule = rules.funding_schedule(self._funding_rates.get(symbol) or [])
+            self._funding[symbol] = schedule
+        return schedule
 
     def _position_notional(self):
         return self.equity / self.max_positions * self.leverage

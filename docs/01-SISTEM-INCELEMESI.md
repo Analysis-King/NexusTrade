@@ -142,6 +142,15 @@ Efor: **S** = birkaç saat, **M** = 1-3 gün, **L** = 1 hafta ve üstü.
   önce likide olurdu. Uzun tutulan short/long pozisyonlarda fonlama, küçük bir avantajı tamamen silebilir.
 - **Öneri:** Futures'a gidilecekse fonlama geçmişini (Binance `fundingRate` uç noktası) maliyet modeline ekle;
   kaldıraçlı testlerde likidasyon fiyatını hesapla ve o fiyata dokunan pozisyonu "likide" kapat.
+- **Durum (2026-11-29):** Yapıldı (F1-3).
+  - **Kapsam:** `margin_mode: isolated` (likidasyon) ve `funding_mode: fixed | historical`. Backtest,
+    paper bot, portföy backtest'i ve paper portföy aynı çekirdeği kullanıyor.
+  - **Varsayılan:** ikisi de kapalı, yani mevcut botlar ve portföyler değişmedi.
+  - **Sadeleştirmeler:**
+    - Tek kademe bakım marjini kullanılıyor (varsayılan %1).
+    - Fonlama mumun açılış fiyatından hesaplanıyor.
+    - Bir mumun içindeki fonlama anları bir sonraki mumun açılışında işleniyor.
+    - Çapraz marjin (cross) yok.
 
 ### Y-3 · Deney kaydı yok
 

@@ -13,6 +13,9 @@
  * Bekleme ve tutma sureleri `len(candles) - 1` ile sayildiginda pencere dolunca sayac donuyor ve
  * bot ilk sinyalden sonra yeni giris yapamiyordu; sayaclar artik indicators/bars.py'deki
  * pencereden bagimsiz mum numarasini kullaniyor.
+ *
+ * F1-3: izole marjin (likidasyon) ve fonlamali senaryolar; fonlama oranlari her iki yola da
+ * istekte verilir.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -65,6 +68,16 @@ function fixture(name: string): Candle[] {
 
 const ZEC = fixture('ZECUSDT_1h_1200.json');
 const TRX = fixture('TRXUSDT_1h_1200.json');
+const HOUR = 3_600_000;
+
+/** Sentetik fonlama gecmisi: 8 saatte bir, -%0.02 ile +%0.03 arasi degisen oran. */
+function fundingRates(candles: Candle[]): Array<[number, number]> {
+  const rows: Array<[number, number]> = [];
+  for (let t = Math.floor(candles[0]!.t / (8 * HOUR)) * 8 * HOUR, i = 0; t <= candles.at(-1)!.t + HOUR; t += 8 * HOUR, i += 1) {
+    rows.push([t, (((i * 7) % 11) - 4) * 0.00005]);
+  }
+  return rows;
+}
 
 const CASES: Array<{
   name: string;
@@ -72,6 +85,10 @@ const CASES: Array<{
   candles: Candle[];
   params?: Record<string, unknown>;
   fillModel?: string;
+  /** Iki yola da giden ek istek alanlari (F1-3: funding_rates). */
+  request?: Record<string, unknown>;
+  /** Backtest'te en az bir kez gorulmesi gereken cikis sebebi (kural gercekten calisti mi). */
+  mustInclude?: string;
 }> = [
   { name: 'DEMA cross, defaults', strategy: 'dema_cross_trend.py', candles: TRX },
   { name: 'Donchian momentum, defaults', strategy: 'donchian_momentum.py', candles: ZEC },
@@ -105,6 +122,22 @@ const CASES: Array<{
     candles: ZEC,
     params: { stop_loss_mode: 'target_ratio', stop_loss_target_ratio: 0.2, min_reward_risk: 0.5 },
   },
+  {
+    name: 'Donchian momentum, 30x isolated margin, historical funding (F1-3)',
+    strategy: 'donchian_momentum.py',
+    candles: ZEC,
+    params: { leverage: 30, max_position_usd: 6000, margin_mode: 'isolated', funding_mode: 'historical' },
+    request: { funding_rates: fundingRates(ZEC) },
+    mustInclude: 'liquidation',
+  },
+  {
+    name: 'RSI mean reversion, close_next_open, 30x isolated margin, fixed funding (F1-3)',
+    strategy: 'rsi_mean_reversion.py',
+    candles: TRX,
+    fillModel: 'close_next_open',
+    params: { leverage: 30, max_position_usd: 3000, margin_mode: 'isolated', funding_mode: 'fixed' },
+    mustInclude: 'liquidation',
+  },
 ];
 
 let worker: PythonWorker;
@@ -129,6 +162,7 @@ describe('execution parity: backtest vs step-by-step paper', () => {
       const params = testCase.params ?? {};
       const fill_model = testCase.fillModel ?? 'pessimistic_ohlc';
       const candles = testCase.candles;
+      const extra = testCase.request ?? {};
 
       const backtestInstance = await load(testCase.strategy, params);
       const backtest = await worker.request<BacktestResult>('backtest', {
@@ -138,6 +172,7 @@ describe('execution parity: backtest vs step-by-step paper', () => {
         fill_model,
         max_history_bars: PAPER_WINDOW,
         ...EXECUTION,
+        ...extra,
       });
       await worker.request('drop', { instance: backtestInstance });
 
@@ -157,6 +192,7 @@ describe('execution parity: backtest vs step-by-step paper', () => {
           params,
           fill_model,
           ...EXECUTION,
+          ...extra,
         });
         state = step.state;
         position = step.position;
@@ -171,6 +207,9 @@ describe('execution parity: backtest vs step-by-step paper', () => {
       const endOfTest = backtest.trades.find((trade) => trade.reason === 'end_of_test');
 
       expect(backtest.trades.length).toBeGreaterThan(3);
+      if (testCase.mustInclude) {
+        expect(backtest.trades.some((trade) => trade.reason === testCase.mustInclude)).toBe(true);
+      }
       expect(paperTrades).toEqual(closedInBacktest);
       expect(opened.length).toBe(backtest.trades.length);
       if (endOfTest) {

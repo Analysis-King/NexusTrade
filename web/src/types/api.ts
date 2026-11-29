@@ -38,6 +38,11 @@ export interface BotRiskConfig {
   /** notional: sabit tutar (maxPositionUsd); risk: islem basina sermayenin riskPerTradePct'i. */
   positionSizing?: 'notional' | 'risk';
   riskPerTradePct?: number;
+  /** Vadeli islem maliyetleri (F1-3): izole marjin (likidasyon) ve fonlama. */
+  marginMode?: 'none' | 'isolated';
+  maintenanceMarginPct?: number;
+  fundingMode?: 'none' | 'fixed' | 'historical';
+  fundingRateBps?: number;
 }
 
 export interface BotConfig {
@@ -182,6 +187,8 @@ export interface PaperPortfolioTrade {
   accountReturnPct?: number;
   fees?: number;
   rMultiple?: number | null;
+  fundingFee?: number;
+  liqPrice?: number | null;
   reason?: string;
   meta?: Record<string, unknown>;
 }
@@ -228,6 +235,9 @@ export interface PaperPortfolioReport {
     /** F1-2 sonrasi portfoylerde: islem basina ortalama R ve R'si olan islem sayisi. */
     avgR?: number | null;
     rTrades?: number;
+    /** F1-3 sonrasi portfoylerde: net odenen fonlama (+) ve likidasyonla kapanan islem sayisi. */
+    fundingFees?: number;
+    liquidations?: number;
   };
   openPositions: PaperPortfolioPosition[];
   recentTrades?: PaperPortfolioTrade[];

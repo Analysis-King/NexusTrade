@@ -38,6 +38,10 @@ const riskSchema = z
     leverage: z.number().min(1).max(10).optional(),
     positionSizing: z.enum(['notional', 'risk']).optional(),
     riskPerTradePct: z.number().min(0.05).max(10).optional(),
+    marginMode: z.enum(['none', 'isolated']).optional(),
+    maintenanceMarginPct: z.number().min(0).max(10).optional(),
+    fundingMode: z.enum(['none', 'fixed', 'historical']).optional(),
+    fundingRateBps: z.number().min(-100).max(100).optional(),
   })
   .optional();
 
