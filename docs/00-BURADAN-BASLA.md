@@ -228,7 +228,8 @@ dolmadan bırakılmamasını şart koşuyor.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
   - F1-4 PR #10'da (https://github.com/Analysis-King/NexusTrade/pull/10), birleştirilmeyi bekliyor.
-  - F1-5 `feat/f1-5-experiment-log` dalında (F1-4'ün üstünde), commit edilmedi.
+  - F1-5 PR #11'de (https://github.com/Analysis-King/NexusTrade/pull/11), PR #10'un üstüne açıldı;
+    önce #10 birleştirilir, sonra #11'in hedefi `main` yapılır.
   - F1-7, F1-2 ve F1-3 `main`'de; ana klasör `main`'e geçip backend yeniden başlayınca çalışan sisteme
     yansır. Deney raporu bir script; backend'e bağlı değil.
 - **Sıradaki adım:** Faz 2'nin ilk deneyi: Haziran adayları, `--holdout-from=2026-06-12`, parametre
