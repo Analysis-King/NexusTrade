@@ -6,6 +6,9 @@
  * 2. Gerçek worker ile uçtan uca: rapordaki işlemler aynı ayarla doğrudan çalıştırılan worker
  *    `backtest` / `portfolio_backtest` ile birebir aynı; maliyet senaryoları ve parametre komşuluğu
  *    gerçekten çalışıyor; fonlama verisi olmayan sembol tek sembolde hata, portföyde atlanıyor.
+ * 3. Çalıştırma kaydıyla (F1-5): holdout'a bakış sayısı, görüldükten sonra ayar değişince holdout'un
+ *    kirlenmesi, kayıttaki farklı ayar sayısının sıkı eşikleri açması. Kayıt fonksiyonları ayrıca
+ *    tests/experimentLog.test.ts'de.
  */
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -67,6 +70,14 @@ interface Report {
   trades: Trade[];
   strategy: { commit: string | null; sha256: string | null };
   execution: Row | null;
+  run: Row | null;
+  history: History | null;
+  settings: Row;
+}
+interface History {
+  priorRuns: number;
+  variants: { declared: number; observed: number; effective: number };
+  holdout: { priorViews: number; viewNumber: number | null; contaminated: boolean; changedViews: number; firstViewAt: number | null };
 }
 
 const require = createRequire(import.meta.url);
@@ -81,6 +92,12 @@ const lib = require('../scripts/lib/experiment_report.cjs') as {
   buildReport: (input: Row) => Report;
   renderMarkdown: (report: Report) => string;
   runExperiment: (config: Config, deps?: Row) => Promise<Report>;
+};
+const logLib = require('../scripts/lib/experiment_log.cjs') as {
+  ENTRY_KIND: string;
+  runDescriptor: (input: Row) => Row & { experimentKey: string; fingerprint: string; holdout: { start: number; end: number } };
+  computeHistory: (entries: Row[], current: Row) => History;
+  buildEntry: (report: Report, options?: Row) => Row & { results: Record<string, Row | undefined>; holdoutShown: boolean; holdoutViewNumber: number | null; holdoutContaminated: boolean | null };
 };
 const paper = require('../scripts/lib/paper_portfolio.cjs') as {
   startWorker: (options: Row) => { request: (cmd: string, payload: Row, timeout?: number) => Promise<unknown>; close: () => void };
@@ -255,11 +272,23 @@ function syntheticRun(options: { win?: number; loss?: number; holdoutWin?: numbe
   return { trades, equity, feeBps: 10, slippageBps: 2 };
 }
 
-function syntheticReport(overrides: Row = {}, runOptions: Parameters<typeof syntheticRun>[0] = {}, extraRuns: Row = {}) {
-  const config = lib.buildExperimentConfig({
+const PROVENANCE = { commit: 'abc1234def', dirty: false, sha256: 'f'.repeat(64) };
+
+function syntheticConfig(overrides: Row = {}) {
+  return lib.buildExperimentConfig({
     strategyCode: 'x = 1', symbol: 'ZECUSDT', start: '2026-01-01', end: '2026-04-10', variants: 1,
     fundingMode: 'fixed', windowDays: 10, ...overrides,
   }, Date.UTC(2026, 4, 1));
+}
+
+/** Sentetik raporun kayıttaki kimliği ve verilen önceki satırlara göre geçmişi. */
+function syntheticHistory(overrides: Row, entries: Row[]) {
+  const run = logLib.runDescriptor({ config: syntheticConfig(overrides), resolvedParams: { a: 1 }, leverage: 1, symbols: ['ZECUSDT'], provenance: PROVENANCE });
+  return { run, history: logLib.computeHistory(entries, run) };
+}
+
+function syntheticReport(overrides: Row = {}, runOptions: Parameters<typeof syntheticRun>[0] = {}, extraRuns: Row = {}, extra: Row = {}) {
+  const config = syntheticConfig(overrides);
   const runs = {
     base: syntheticRun(runOptions),
     cost0: syntheticRun({ ...runOptions, win: 12, loss: -8 }),
@@ -267,7 +296,7 @@ function syntheticReport(overrides: Row = {}, runOptions: Parameters<typeof synt
     cost20: syntheticRun({ ...runOptions, win: 7, loss: -13 }),
     ...extraRuns,
   };
-  return lib.buildReport({ config, runs, resolvedParams: { a: 1 }, leverage: 1, symbols: ['ZECUSDT'], provenance: { commit: 'abc1234def', dirty: false, sha256: 'f'.repeat(64) }, generatedAt: Date.UTC(2026, 4, 1) });
+  return lib.buildReport({ config, runs, resolvedParams: { a: 1 }, leverage: 1, symbols: ['ZECUSDT'], provenance: PROVENANCE, generatedAt: Date.UTC(2026, 4, 1), ...extra });
 }
 
 const status = (report: Report, id: string) => report.criteria.rows.find((row) => row.id === id)?.status;
@@ -298,7 +327,7 @@ describe('kriterler ve holdout', () => {
   test('her kriter sağlanınca "İleriye dönük teste hazır"', () => {
     const report = syntheticReport({ showHoldout: true }, {}, {
       neighbor_a_down: { ...syntheticRun(), kind: 'neighbor', param: 'a', baseValue: 1, value: 0.8, label: 'a=0.8' },
-    });
+    }, syntheticHistory({ showHoldout: true }, []));
     expect(report.criteria.rows.map((row) => [row.id, row.status])).toEqual([
       ['in_sample_trades', 'pass'],
       ['holdout_trades', 'pass'],
@@ -309,6 +338,7 @@ describe('kriterler ve holdout', () => {
       ['holdout_drawdown', 'pass'],
       ['neighbors', 'pass'],
       ['spot_long_only', 'na'],
+      ['unseen_holdout', 'pass'],
     ]);
     expect(report.criteria.verdict).toBe('pass');
     expect(report.scenarios.base.stats.holdout).toMatchObject({ trades: 60, avgR: 0.3333, profitFactor: 2 });
@@ -357,6 +387,77 @@ describe('kriterler ve holdout', () => {
       '| Dönem | İşlem | Ort. R | PF | Pozitif pencere | En büyük düşüş |', '## Kriterler', '## Pencereler', '## Tuzak kontrol listesi']) {
       expect(markdown).toContain(field);
     }
+  });
+});
+
+describe('çalıştırma kaydıyla kriterler (F1-5)', () => {
+  const neighbor = { neighbor_a_down: { ...syntheticRun(), kind: 'neighbor', param: 'a', baseValue: 1, value: 0.8, label: 'a=0.8' } };
+  const view = (run: Row & { experimentKey: string; holdout: Row }, fingerprint: string, at: number) => ({
+    kind: logLib.ENTRY_KIND, runId: `r${at}`, at, experimentId: run.experimentId, experimentKey: run.experimentKey,
+    strategy: run.strategy, fingerprint, holdout: run.holdout, holdoutShown: true,
+  });
+
+  test('kayıt kapalıysa "holdout görülmemiş" ölçülmez; diğer her kriter sağlansa da sonuç eksik', () => {
+    const report = syntheticReport({ showHoldout: true }, {}, neighbor);
+    expect(report.criteria.rows.find((row) => row.id === 'unseen_holdout')).toMatchObject({ status: 'not_measured', note: 'çalıştırma kaydı kapalı (--no-log)' });
+    expect(report.criteria.verdict).toBe('incomplete');
+    expect(report.traps.find((item) => item.id === 'reuse')).toMatchObject({ status: 'manual' });
+    expect(lib.renderMarkdown(report)).toContain('**Çalıştırma kaydı:** kapalı (--no-log)');
+  });
+
+  test('aynı ayarla tekrar bakmak holdout\'u kirletmez; görüldükten sonra ayar değişirse kaldı (gizli raporda da)', () => {
+    const { run } = syntheticHistory({ showHoldout: true }, []);
+    const same = syntheticReport({ showHoldout: true }, {}, neighbor, syntheticHistory({ showHoldout: true }, [view(run, run.fingerprint, Date.UTC(2026, 3, 20))]));
+    expect(same.history!.holdout).toMatchObject({ priorViews: 1, viewNumber: 2, contaminated: false });
+    expect(status(same, 'unseen_holdout')).toBe('pass');
+    expect(same.criteria.verdict).toBe('pass');
+    expect(lib.renderMarkdown(same)).toContain("holdout'a 2. bakış (öncekiler aynı ayarla)");
+
+    const firstView = Date.UTC(2026, 3, 20);
+    const dirty = syntheticReport({}, {}, neighbor, syntheticHistory({}, [view(run, 'baska-ayar', firstView)]));
+    expect(dirty.holdoutShown).toBe(false);
+    expect(dirty.history!.holdout).toMatchObject({ priorViews: 1, viewNumber: null, contaminated: true, changedViews: 1 });
+    expect(dirty.criteria.rows.find((row) => row.id === 'unseen_holdout')).toMatchObject({ status: 'fail', value: '1 önceki bakış' });
+    expect(dirty.criteria.verdict).toBe('fail');
+    expect(dirty.criteria.verdictLabel).toMatch(/Holdout görülmemiş/);
+    const trap = dirty.traps.find((item) => item.id === 'reuse')!;
+    expect(trap.status).toBe('warn');
+    expect(trap.note).toMatch(/KİRLİ.*2026-04-20/);
+    expect(lib.renderMarkdown(dirty)).toContain('holdout **kirli** (2026-04-20 tarihinde bakıldı, sonra ayar değişti)');
+    // Önceki bakışın sonucu bu rapora taşınmaz: holdout satırları hâlâ gizli.
+    expect(Object.keys(dirty.scenarios.base.stats).sort()).toEqual(['development', 'inSample', 'validation']);
+  });
+
+  test('kayıttaki farklı ayar sayısı beyandan büyükse sıkı eşikler uygulanır', () => {
+    const { run } = syntheticHistory({ showHoldout: true }, []);
+    const earlier = Array.from({ length: 20 }, (_, k) => ({ ...view(run, `ayar-${k}`, Date.UTC(2026, 3, 1) + k * D), holdoutShown: false }));
+    const report = syntheticReport({ showHoldout: true }, { holdoutWin: 6.5 }, neighbor, syntheticHistory({ showHoldout: true }, earlier));
+    expect(report.history!.variants).toEqual({ declared: 1, observed: 21, effective: 21 });
+    expect(report.criteria.strict).toBe(true);
+    expect(report.settings).toMatchObject({ variants: 1, variantsObserved: 21, variantsEffective: 21, strict: true });
+    expect(report.criteria.rows.find((row) => row.id === 'holdout_pf')).toMatchObject({ threshold: '≥ 1.4', status: 'fail' });
+    expect(report.criteria.rows.find((row) => row.id === 'total_trades')).toBeDefined();
+    expect(report.traps.find((item) => item.id === 'reuse')).toMatchObject({ status: 'warn' });
+    expect(lib.renderMarkdown(report)).toContain('**Denenen varyant sayısı:** 1; kayıtta bu deney için 21 farklı ayar var, eşiklerde 21 kullanıldı');
+    // Gizli bakışlar (holdoutShown: false) bakış sayılmaz.
+    expect(report.history!.holdout.priorViews).toBe(0);
+  });
+
+  test('kayıt satırı: holdout gizliyse holdout sonucu yok; gösterildiyse kaçıncı bakış olduğu yazılır', () => {
+    const hidden = syntheticReport({ name: 'EXP-099 deneme' }, {}, {}, syntheticHistory({ name: 'EXP-099 deneme' }, []));
+    const entry = logLib.buildEntry(hidden, { reportPath: 'data/experiments/x.md' });
+    expect(entry).toMatchObject({ experimentId: 'EXP-099', experimentKey: 'exp:EXP-099', holdoutShown: false, holdoutViewNumber: null, holdoutContaminated: false, report: 'data/experiments/x.md' });
+    expect(Object.keys(entry.results)).toEqual(['development', 'validation']);
+    expect(entry.results.development).toMatchObject({ trades: 180 });
+    // 300 işlemin 60'ı holdout'ta; toplam sayı kayda sızmamalı (doğrulamada da 60 işlem var).
+    expect(JSON.stringify(entry)).not.toMatch(/"trades":\s*300\b/);
+    expect(entry.results.holdout).toBeUndefined();
+
+    const shown = syntheticReport({ name: 'EXP-099 deneme', showHoldout: true }, {}, {}, syntheticHistory({ name: 'EXP-099 deneme', showHoldout: true }, []));
+    const shownEntry = logLib.buildEntry(shown);
+    expect(shownEntry).toMatchObject({ holdoutShown: true, holdoutViewNumber: 1 });
+    expect(shownEntry.results.holdout).toMatchObject({ trades: 60, avgR: 0.3333, profitFactor: 2 });
+    expect(() => logLib.buildEntry(syntheticReport())).toThrow(/çalıştırma kimliği/);
   });
 });
 
@@ -527,6 +628,39 @@ describe('uçtan uca (gerçek worker)', () => {
     expect(report.strategy.sha256).toMatch(/^[0-9a-f]{64}$/);
     expect(report.strategy.commit).toMatch(/^[0-9a-f]{40}$/);
   }, 60_000);
+
+  test('çalıştırma kaydı: bakış sayılır; görüldükten sonra ayar değişirse holdout kirli; maliyet değişikliği varyant değil', async () => {
+    const input = { ...INPUT, name: 'EXP-900 kayıt testi', start: '2026-03-27' };
+    const lines: string[] = [];
+    const first = await lib.runExperiment(lib.buildExperimentConfig({ ...input, showHoldout: true }, NOW), deps({ logEntries: [], log: (line: string) => lines.push(line) }));
+    expect(first.history!.holdout).toMatchObject({ priorViews: 0, viewNumber: 1, contaminated: false });
+    // Holdout gösterilecek olsa da ilerleme satırı holdout işlemlerini saymaz (kayda yazılmadan önce).
+    expect(lines.find((line) => line.includes('Maliyet ×1 ('))).toContain(`(${first.scenarios.base.stats.inSample!.trades} işlem, holdout hariç)`);
+    expect(first.scenarios.base.stats.holdout!.trades).toBeGreaterThan(0);
+    expect(status(first, 'unseen_holdout')).toBe('pass');
+    const firstEntry = logLib.buildEntry(first, { reportPath: 'data/experiments/a.md' });
+    expect(firstEntry.results.holdout).toMatchObject({ trades: first.scenarios.base.stats.holdout!.trades });
+
+    const tuned = await lib.runExperiment(lib.buildExperimentConfig({ ...input, params: { every: 12 } }, NOW), deps({ logEntries: [firstEntry] }));
+    expect(tuned.history!.holdout).toMatchObject({ priorViews: 1, viewNumber: null, contaminated: true });
+    expect(status(tuned, 'unseen_holdout')).toBe('fail');
+    expect(tuned.criteria.verdict).toBe('fail');
+    const tunedEntry = logLib.buildEntry(tuned);
+    expect(tunedEntry).toMatchObject({ holdoutShown: false, holdoutContaminated: true });
+    expect(tunedEntry.results.holdout).toBeUndefined();
+
+    const again = await lib.runExperiment(lib.buildExperimentConfig({ ...input, showHoldout: true, feeBps: 15 }, NOW), deps({ logEntries: [firstEntry, tunedEntry] }));
+    expect(again.history!.holdout).toMatchObject({ priorViews: 1, viewNumber: 2, contaminated: false });
+    expect(again.history!.priorRuns).toBe(2);
+    expect(again.history!.variants).toEqual({ declared: 3, observed: 2, effective: 3 });
+  }, 120_000);
+
+  test('komut satırı: holdout bakışı kayda yazılmadan gösterilmez', () => {
+    const result = spawnSync(process.execPath, ['scripts/experiment_report.cjs', '--strategy=donchian_momentum.py', '--symbol=ZECUSDT', '--days=30',
+      '--variants=1', '--funding=fixed', '--show-holdout', '--no-log'], { cwd: process.cwd(), encoding: 'utf8' });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/--no-log ile --show-holdout birlikte kullanılamaz/);
+  });
 
   test('komut satırı: varyant sayısı olmadan çalışmaz', () => {
     const result = spawnSync(process.execPath, ['scripts/experiment_report.cjs', '--strategy=donchian_momentum.py', '--symbol=ZECUSDT', '--days=30'], {

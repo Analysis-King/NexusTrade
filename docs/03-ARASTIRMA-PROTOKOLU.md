@@ -108,8 +108,18 @@ kararlar:
   son pencere orana girmez. Kriterdeki oran gösterilen tüm pencerelerden (holdout gizliyse holdout hariç).
 - Parametre komşuluğu geliştirme + doğrulama verisinde ölçülür; holdout'a bakılmaz.
 - 20'den fazla varyantta "toplam işlem ≥ 200" üç parçanın toplamıdır.
-- Holdout varsayılan olarak gizlidir. `--show-holdout` kullanıldığında bu kayda yazılır: kaç kez
-  gösterildi, sonra parametre değişti mi.
+- Holdout varsayılan olarak gizlidir. Her çalıştırma
+  [arastirma/CALISTIRMALAR.md](arastirma/CALISTIRMALAR.md)'ye otomatik satır yazar (F1-5); holdout
+  gösterilmeden önce yazılır.
+- Holdout'a bakış: aynı deney numarası ya da aynı strateji dosyası için, holdout aralığı örtüşen ve
+  holdout'u gösteren çalıştırma. Bakıldıktan sonra ayar (kod, parametre, sembol, periyot, büyüklük,
+  kaldıraç) değiştiyse holdout kirlidir: "Holdout görülmemiş" kriteri kalır ve aday bu veriyle
+  "İleriye dönük teste hazır" olamaz. Aynı ayarla tekrar bakmak kirletmez (sonuç aynı). Maliyet
+  varsayımını (komisyon, kayma, fonlama, marjin modeli) değiştirmek ayar değişikliği sayılmaz.
+- Denenen varyant: beyan edilen sayı ile kayıtta bu deneyin farklı ayar sayısının büyüğü. Deney
+  numarası yoksa aynı strateji dosyasının bütün çalıştırmaları aynı deney sayılır.
+- Deney sonucu olarak sadece kayda yazılmış çalıştırmalar sayılır. `--no-log` ile yapılan deneme
+  kriterleri geçemez; arayüzdeki backtest kayda yazmaz ve deney sonucu sayılmaz.
 
 ```markdown
 ### EXP-0XX · <kısa ad>

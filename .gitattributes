@@ -1,0 +1,3 @@
+# Çalıştırma kaydı (F1-5): sadece sona eklenen dosyalar; dallar birleşirken iki tarafın satırları da kalır.
+docs/arastirma/calistirmalar.jsonl merge=union
+docs/arastirma/CALISTIRMALAR.md merge=union
