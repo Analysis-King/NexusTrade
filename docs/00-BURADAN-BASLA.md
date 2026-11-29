@@ -193,6 +193,7 @@ dolmadan bırakılmamasını şart koşuyor.
       senaryoları. Ayrıntı yol haritasında (F1-3).
   - F1-3 PR #9 ile `main`'e birleştirildi (https://github.com/Analysis-King/NexusTrade/pull/9).
   - F1-4: standart deney raporu, `scripts/experiment_report.cjs` (kullanım yukarıda, "Deney raporu").
+    PR #10'da açıldı.
     - Holdout varsayılan olarak gizli; varyant sayısı zorunlu; vadeli işlemde fonlama, kaldıraçta izole
       marjin zorunlu.
     - **Doğrulama:** `tests/experimentReport.test.ts` (22 test). Rapordaki işlemler aynı ayarla doğrudan
@@ -205,7 +206,7 @@ dolmadan bırakılmamasını şart koşuyor.
       büyütüyor.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
-  - F1-4 `feat/f1-4-experiment-report` dalında, PR bekliyor.
+  - F1-4 PR #10'da (https://github.com/Analysis-King/NexusTrade/pull/10), birleştirilmeyi bekliyor.
   - F1-7, F1-2 ve F1-3 `main`'de; ana klasör `main`'e geçip backend yeniden başlayınca çalışan sisteme
     yansır. Deney raporu bir script; backend'e bağlı değil.
 - **Sıradaki adım:** F1-5 (her rapor deney kaydına otomatik satır yazsın; holdout'a kaç kez bakıldığını da
