@@ -163,6 +163,11 @@ Efor: **S** = birkaç saat, **M** = 1-3 gün, **L** = 1 hafta ve üstü.
 - **Öneri:** [arastirma/DENEY-KAYDI.md](arastirma/DENEY-KAYDI.md) (başlatıldı). Sonraki adımda her backtest
   çalıştırması otomatik bir satır yazsın: tarih, strateji dosyası ve git commit'i, parametreler, veri aralığı,
   denenen varyant sayısı, sonuçlar.
+- **Durum (2026-11-29):** Standart rapor yapıldı (F1-4): `scripts/experiment_report.cjs`.
+  - Rapor strateji dosyasının commit'ini ve içerik özetini, parametreleri, veri bölümünü ve varyant
+    sayısını (zorunlu) yazar.
+  - Holdout varsayılan olarak gizli.
+  - Kalan: her raporun deney kaydına otomatik satır yazması ve holdout'a bakma sayısının tutulması (F1-5).
 
 ### Y-4 · Pozisyon büyüklüğü risk bazlı değil
 
