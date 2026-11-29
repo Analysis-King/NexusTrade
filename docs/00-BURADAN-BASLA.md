@@ -245,8 +245,9 @@ dolmadan bırakılmamasını şart koşuyor.
   - F1-5 PR #11'de (https://github.com/Analysis-King/NexusTrade/pull/11), PR #10'un üstüne açıldı;
     önce #10 birleştirilir, sonra #11'in hedefi `main` yapılır.
   - F1-5 ek kuralı PR #11'de (`bd4e08a`).
-  - EXP-019 kaydı ve çalıştırma kaydının 6 satırı `feat/faz2-exp-019` dalında; PR'ı #11'in üstüne
-    açıldı. Birleştirme sırası #10, #11, sonra bu PR (her biri bir öncekinden sonra hedefi `main`).
+  - EXP-019 kaydı ve çalıştırma kaydının 6 satırı PR #12'de
+    (https://github.com/Analysis-King/NexusTrade/pull/12), PR #11'in üstüne açıldı. Birleştirme
+    sırası #10, #11, #12; her biri bir öncekinden sonra hedefi `main` yapılarak.
   - F1-7, F1-2 ve F1-3 `main`'de; ana klasör `main`'e geçip backend yeniden başlayınca çalışan sisteme
     yansır. Deney raporu bir script; backend'e bağlı değil.
 - **Sıradaki adım:** Faz 2'nin 2. deneyi: Tarayıcı V2 HTF Onay, 380 sembolde 8 Temmuz sonrası
