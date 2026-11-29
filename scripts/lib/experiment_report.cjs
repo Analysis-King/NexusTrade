@@ -13,6 +13,9 @@
 // - Holdout varsayılan olarak gizli: rapor (JSON dahil) holdout'tan türeyen hiçbir sayı içermez.
 //   `showHoldout` ile gösterilir; protokole göre holdout'a bir kez bakılır.
 // - Kriterler protokolün 4. bölümünden; 20'den fazla varyant denendiyse sıkı eşikler.
+// - Çalıştırma kaydı (F1-5, experiment_log.cjs): holdout'a kaç kez bakıldığı ve görüldükten sonra
+//   ayarın değişip değişmediği kayıttan hesaplanır; varyant sayısı beyan ile kayıttaki farklı ayar
+//   sayısının büyüğüdür. Kayıt kapalıysa (history = null) "holdout görülmemiş" kriteri ölçülmez.
 'use strict';
 
 const crypto = require('node:crypto');
@@ -20,6 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const portfolio = require('./paper_portfolio.cjs');
+const experimentLog = require('./experiment_log.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DAY = 86_400_000;
@@ -130,8 +134,10 @@ function buildExperimentConfig(input, now = Date.now()) {
   if (!(windowDays > 0)) throw new Error('Pencere uzunluğu (gün) 0\'dan büyük olmalı.');
   const neighbors = [...new Set((input.neighbors || []).map((name) => String(name).trim()).filter(Boolean))];
 
+  const name = String(input.name || '').trim() || defaultName(strategyFile, mode, input.symbol, listed, symbolCount);
   return {
-    name: String(input.name || '').trim() || defaultName(strategyFile, mode, input.symbol, listed, symbolCount),
+    name,
+    experimentId: experimentLog.experimentId(name, input.experimentId),
     mode,
     market,
     strategyFile,
@@ -449,7 +455,7 @@ const STATUS_LABELS = {
 };
 
 /** Protokol 4. bölüm: "İleriye dönük teste hazır" kriterleri. */
-function evaluateCriteria({ config, scenarios, windows, neighbors }) {
+function evaluateCriteria({ config, scenarios, windows, neighbors, history = null }) {
   const base = scenarios.base;
   const stressed = scenarios.cost15;
   const holdout = base.holdout;
@@ -514,6 +520,22 @@ function evaluateCriteria({ config, scenarios, windows, neighbors }) {
     add('spot_long_only', 'Canlıda yapılabilirlik (spot: sadece long)', 'short = 0', null, 'na', 'vadeli işlem');
   }
 
+  // Protokol 2. bölüm: holdout'a bir kez bakılır; görüldükten sonra ayar değişirse holdout değildir.
+  const unseenMetric = 'Holdout görülmemiş (protokol 2. bölüm)';
+  const unseenThreshold = 'görüldükten sonra ayar değişmedi';
+  if (!history) {
+    add('unseen_holdout', unseenMetric, unseenThreshold, null, 'not_measured', 'çalıştırma kaydı kapalı (--no-log)');
+  } else {
+    const view = history.holdout;
+    const value = `${view.priorViews} önceki bakış`;
+    if (view.contaminated) {
+      add('unseen_holdout', unseenMetric, unseenThreshold, value, 'fail',
+        `${isoDay(view.firstViewAt)} tarihinde bakıldı, sonra ayar değişti; tek görülmemiş veri ileriye dönük paper test`);
+    } else {
+      add('unseen_holdout', unseenMetric, unseenThreshold, value, 'pass', view.priorViews ? 'önceki bakışlar aynı ayarla' : null);
+    }
+  }
+
   const failed = rows.filter((row) => row.status === 'fail');
   const open = rows.filter((row) => row.status === 'hidden' || row.status === 'not_measured');
   const verdict = failed.length ? 'fail' : open.length ? 'incomplete' : 'pass';
@@ -528,7 +550,7 @@ function evaluateCriteria({ config, scenarios, windows, neighbors }) {
 }
 
 /** Protokol 6. bölüm: tuzak kontrol listesi. ok = otomatik doğrulandı; warn = dikkat; manual = elle. */
-function trapChecklist({ config, scenarios, leverage, skippedSymbols }) {
+function trapChecklist({ config, scenarios, leverage, skippedSymbols, history = null }) {
   const base = scenarios.base;
   const items = [];
   const add = (id, item, status, note) => items.push({ id, item, status, note });
@@ -544,9 +566,7 @@ function trapChecklist({ config, scenarios, leverage, skippedSymbols }) {
   if (skippedSymbols.length) {
     add('skipped_symbols', 'Atlanan semboller', 'warn', `${skippedSymbols.length} sembol rapora girmedi: ${skippedSymbols.slice(0, 12).map((row) => `${row.symbol} (${row.reason})`).join(', ')}${skippedSymbols.length > 12 ? ', ...' : ''}`);
   }
-  add('reuse', 'Aynı veride tekrar tekrar ayar', 'manual', config.showHoldout
-    ? 'Bu raporda holdout GÖSTERİLDİ. Sonucu gördükten sonra parametre değişirse holdout artık holdout değildir; kaç kez bakıldığını kayda yaz.'
-    : `Holdout gizli. Denenen varyant sayısı: ${config.variants}${config.strict ? ' (20\'den fazla: sıkı eşikler)' : ''}.`);
+  add('reuse', 'Aynı veride tekrar tekrar ayar', ...reuseTrap(config, history));
   if (leverage > 1) {
     add('leverage', 'Kaldıraçla hedefe ulaşmak', 'ok', `Kaldıraç ${leverage}x, izole marjin ve likidasyon modellendi (bakım %${config.params.maintenance_margin_pct}). Likidasyon: ${base.inSample.liquidations}${config.showHoldout ? ` (holdout ${base.holdout.liquidations})` : ''}.`);
   } else {
@@ -564,10 +584,37 @@ function trapChecklist({ config, scenarios, leverage, skippedSymbols }) {
   return items;
 }
 
+function reuseTrap(config, history) {
+  if (!history) {
+    return ['manual', `Çalıştırma kaydı kapalı (--no-log): holdout'a kaç kez bakıldığı ölçülmedi. Beyan edilen varyant: ${config.variants}${config.strict ? ' (20\'den fazla: sıkı eşikler)' : ''}.`];
+  }
+  const view = history.holdout;
+  const variants = history.variants;
+  const parts = [];
+  if (view.contaminated) {
+    parts.push(`Holdout KİRLİ: bu holdout'a ${isoDay(view.firstViewAt)} tarihinde bakıldı, sonra ayar değişti (${view.changedViews} farklı ayarla bakış). Holdout artık görülmemiş veri değil; tek görülmemiş veri ileriye dönük paper test.`);
+  } else if (config.showHoldout) {
+    parts.push(view.priorViews ? `Holdout ${view.viewNumber}. kez gösterildi; önceki bakışlar aynı ayarla.` : 'Holdout ilk kez gösterildi; bundan sonra ayar değişirse holdout kirlenir.');
+  } else {
+    parts.push(view.priorViews ? `Holdout gizli; daha önce aynı ayarla ${view.priorViews} kez bakıldı.` : 'Holdout gizli; daha önce bakılmadı.');
+  }
+  parts.push(`Bu deneyin kayıttaki çalıştırması: ${history.priorRuns + 1}, farklı ayar: ${variants.observed}; beyan edilen varyant: ${variants.declared}${variants.observed > variants.declared ? ` (kayıtta daha fazla ayar var; eşiklerde ${variants.effective} kullanıldı)` : ''}${config.strict ? ', 20\'den fazla: sıkı eşikler' : ''}.`);
+  const status = view.contaminated || variants.observed > variants.declared ? 'warn' : 'ok';
+  return [status, parts.join(' ')];
+}
+
 // ── Rapor ─────────────────────────────────────────────────────
 
 /** Çalıştırma sonuçlarından rapor (saf fonksiyon; holdout gizliyse holdout'tan türeyen sayı yok). */
-function buildReport({ config, runs, resolvedParams, leverage, symbols, skippedSymbols = [], provenance = {}, generatedAt = Date.now() }) {
+function buildReport({ config: inputConfig, runs, resolvedParams, leverage, symbols, skippedSymbols = [], provenance = {}, generatedAt = Date.now(), run = null, history = null }) {
+  // Varyant: beyan ile kayıttaki farklı ayar sayısının büyüğü (F1-5).
+  const variantsEffective = history ? Math.max(inputConfig.variants, history.variants.effective) : inputConfig.variants;
+  const config = {
+    ...inputConfig,
+    variantsObserved: history ? history.variants.observed : null,
+    variantsEffective,
+    strict: variantsEffective > THRESHOLDS.strictVariants,
+  };
   const scenarios = {};
   const scenarioMeta = {};
   for (const scenario of COST_SCENARIOS) {
@@ -586,8 +633,8 @@ function buildReport({ config, runs, resolvedParams, leverage, symbols, skippedS
       label: run.label,
       stats: scenarioStats(run, config.segments, { ...config, showHoldout: false }).inSample,
     }));
-  const criteria = evaluateCriteria({ config, scenarios, windows, neighbors });
-  const traps = trapChecklist({ config, scenarios, leverage, skippedSymbols });
+  const criteria = evaluateCriteria({ config, scenarios, windows, neighbors, history });
+  const traps = trapChecklist({ config, scenarios, leverage, skippedSymbols, history });
   const visibleEnd = config.showHoldout ? config.endTime : config.segments.find((segment) => segment.id === 'validation').end;
   const trades = runs.base.trades
     .filter((trade) => Number(trade.exitTime) <= visibleEnd)
@@ -601,6 +648,8 @@ function buildReport({ config, runs, resolvedParams, leverage, symbols, skippedS
     generatedAt,
     generatedAtIso: new Date(generatedAt).toISOString(),
     holdoutShown: config.showHoldout,
+    run,
+    history,
     strategy: {
       file: config.strategyFile,
       inline: Boolean(config.strategyCode),
@@ -675,9 +724,10 @@ function renderMarkdown(report) {
   lines.push(`- **Semboller / periyot:** ${symbolsLine(report)}`);
   lines.push(`- **Veri bölümü:** ${report.segments.map((item) => `${item.label.toLowerCase()} ${item.startIso} → ${item.endIso} (${item.days} gün)`).join(', ')}${shown ? '' : '. **Holdout gizli.**'}`);
   lines.push(`- **Parametreler:** \`${JSON.stringify(report.resolvedParams)}\``);
-  lines.push(`- **Denenen varyant sayısı:** ${s.variants}${s.strict ? ' (20\'den fazla: sıkı eşikler)' : ''}`);
+  lines.push(`- **Denenen varyant sayısı:** ${variantLine(s, report.history)}`);
   lines.push(`- **Maliyet varsayımı:** ${costLine(s, params, report.leverage)}`);
   lines.push(`- **Geçti/kaldı kriteri:** protokol 4. bölüm${s.strict ? ', sıkı eşikler (holdout PF ≥ 1,4, toplam işlem ≥ 200)' : ''}`);
+  lines.push(`- **Çalıştırma kaydı:** ${historyLine(report)}`);
   lines.push('- **Sonuç:**', '');
   lines.push('  | Dönem | İşlem | Ort. R | PF | Pozitif pencere | En büyük düşüş |');
   lines.push('  |---|---|---|---|---|---|');
@@ -762,6 +812,29 @@ function renderMarkdown(report) {
   return lines.join('\n');
 }
 
+function variantLine(s, history) {
+  const strict = s.strict ? ' (20\'den fazla: sıkı eşikler)' : '';
+  if (!history) return `${s.variants}${strict}`;
+  const observed = history.variants.observed;
+  const note = observed > s.variants
+    ? `; kayıtta bu deney için ${observed} farklı ayar var, eşiklerde ${s.variantsEffective} kullanıldı`
+    : `; kayıtta ${observed} farklı ayar`;
+  return `${s.variants}${note}${strict}`;
+}
+
+function historyLine(report) {
+  const history = report.history;
+  if (!history) return 'kapalı (--no-log); holdout\'a bakma sayısı ölçülmedi.';
+  const view = history.holdout;
+  const id = history.experimentId || `deney numarası yok, ${history.experimentKey.replace(/^strategy:/, 'strateji ')} ile eşleşti`;
+  const holdout = view.contaminated
+    ? `holdout **kirli** (${isoDay(view.firstViewAt)} tarihinde bakıldı, sonra ayar değişti)`
+    : report.holdoutShown
+      ? `holdout'a ${view.viewNumber}. bakış${view.priorViews ? ' (öncekiler aynı ayarla)' : ''}`
+      : view.priorViews ? `holdout gizli, daha önce aynı ayarla ${view.priorViews} kez bakıldı` : 'holdout\'a daha önce bakılmadı';
+  return `${id}; bu deneyin ${history.priorRuns + 1}. çalıştırması; ${holdout}. Ayar izi \`${history.fingerprint}\`.`;
+}
+
 function strategyLine(strategy) {
   const name = strategy.file ? `\`python/strategies/${strategy.file}\`` : 'satır içi kod';
   const commit = strategy.commit ? ` @ ${strategy.commit.slice(0, 7)}` : '';
@@ -829,7 +902,8 @@ function fmtWindows(summary) {
 /**
  * Deneyi çalıştırır ve raporu döndürür. deps (testler için): startWorker, fetchCandles(sembol,
  * periyot, {startTime, limit}), fetchFunding(sembol, başlangıç, bitiş), selectSymbols(n, ayar),
- * provenance, now, log.
+ * provenance, now, log. logEntries: çalıştırma kaydının satırları (F1-5); verilmezse kayıt kapalı
+ * sayılır ve "holdout görülmemiş" kriteri ölçülmez.
  */
 async function runExperiment(config, deps = {}) {
   const log = deps.log || (() => undefined);
@@ -860,8 +934,8 @@ async function runExperiment(config, deps = {}) {
     const plan = planRuns(config, resolvedParams, paramTypes);
     while (workers.length < Math.min(config.jobs, plan.length)) workers.push(startWorker({ timeoutMs }));
 
-    // Holdout gizliyse ilerleme satırı da sadece görünen dönemin işlemlerini sayar.
-    const visibleEnd = config.showHoldout ? config.endTime : config.segments.find((segment) => segment.id === 'validation').end;
+    // İlerleme satırı holdout işlemlerini hiç saymaz: holdout ancak rapor kayda yazıldıktan sonra görünür.
+    const visibleEnd = config.segments.find((segment) => segment.id === 'validation').end;
     const runs = {};
     let next = 0;
     let done = 0;
@@ -872,10 +946,13 @@ async function runExperiment(config, deps = {}) {
         runs[run.id] = { ...run, ...result };
         done += 1;
         const visible = result.trades.filter((trade) => Number(trade.exitTime) <= visibleEnd).length;
-        log(`Çalıştırma ${done}/${plan.length}: ${run.label} (${visible} işlem${config.showHoldout ? '' : ', holdout hariç'})`);
+        log(`Çalıştırma ${done}/${plan.length}: ${run.label} (${visible} işlem, holdout hariç)`);
       }
     }));
 
+    const provenance = deps.provenance ?? strategyProvenance(config);
+    const run = experimentLog.runDescriptor({ config, resolvedParams, leverage, symbols, provenance });
+    const history = Array.isArray(deps.logEntries) ? experimentLog.computeHistory(deps.logEntries, run) : null;
     return buildReport({
       config,
       runs,
@@ -883,8 +960,10 @@ async function runExperiment(config, deps = {}) {
       leverage,
       symbols,
       skippedSymbols,
-      provenance: deps.provenance ?? strategyProvenance(config),
+      provenance,
       generatedAt: deps.now ?? Date.now(),
+      run,
+      history,
     });
   } finally {
     for (const worker of workers) worker.close();

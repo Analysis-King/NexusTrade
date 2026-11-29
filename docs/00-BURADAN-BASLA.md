@@ -49,7 +49,7 @@ NexusTrade Baslat.exe
 | `scripts/archive/` | Kapanmış deneylerin 48 araştırma script'i; bakımı yapılmıyor | evet |
 | `data/` | `bots.json`, `trades.json`, paper portföy durumları, **555 araştırma raporu**, mum önbelleği (~600 MB) | **hayır**; yedek: `npm run backup:data` (`../nexustrade-backups`) |
 | `logs/` | `backend.log`, çökme raporları (`logs/reports/`) | hayır |
-| `tests/` | 127 test (vitest), hepsi geçiyor (2026-11-29) | evet |
+| `tests/` | 143 test (vitest), hepsi geçiyor (2026-11-29) | evet |
 
 ## Sık kullanılan komutlar
 
@@ -120,7 +120,7 @@ Vadeli işlem maliyetleri (F1-3), varsayılan kapalı:
   sembolde geçmiş fonlama çalışmaz.
 - **Kural:** kaldıraçlı bir sonuç bu iki ayar açık olmadan değerlendirilmez (protokol, 3. bölüm).
 
-## Deney raporu (F1-4)
+## Deney raporu (F1-4, F1-5)
 
 Her deneyin sonucu tek komutla, protokolün istediği biçimde üretilir:
 
@@ -134,8 +134,19 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
   45 günlük örtüşmeyen pencereler; maliyet ×0 / ×1 / ×1,5 / ×2; protokolün 4. bölümündeki kriterler ve
   6. bölümdeki tuzak listesi.
 - **Holdout varsayılan olarak gizli.** Rapor ve JSON holdout'tan türeyen hiçbir sayı içermez.
-  `--show-holdout` ile gösterilir; protokole göre bir kez bakılır ve bu kayda yazılır. Geliştirme ve
-  doğrulama kriterleri zaten geçmiyorsa rapor bunu "holdout'a bakmadan" söyler.
+  `--show-holdout` ile gösterilir; protokole göre bir kez bakılır. Geliştirme ve doğrulama kriterleri
+  zaten geçmiyorsa rapor bunu "holdout'a bakmadan" söyler.
+- **Çalıştırma kaydı (F1-5):** her çalıştırma
+  [arastirma/CALISTIRMALAR.md](arastirma/CALISTIRMALAR.md)'ye bir satır ekler (ayrıntısı
+  `calistirmalar.jsonl`'de). Holdout gösterilmeden önce yazılır. Rapor bu kayıttan iki şey hesaplar:
+  - **Holdout'a kaç kez bakıldı:** aynı deney (addaki EXP numarası ya da `--exp`) veya aynı strateji
+    dosyası için. Bakıldıktan sonra ayar değiştiyse holdout **kirli**: "Holdout görülmemiş" kriteri
+    kalır, artık tek görülmemiş veri ileriye dönük paper test. Aynı ayarla tekrar bakmak kirletmez;
+    maliyet varsayımı (komisyon, kayma, fonlama, marjin modeli) değişikliği ayar sayılmaz.
+  - **Denenen varyant:** beyan (`--variants`) ile kayıttaki farklı ayar sayısının büyüğü; sıkı eşikler
+    buna göre açılır.
+  - `--no-log` kaydı kapatır (deneme için); kriter sonucu "eksik" kalır ve `--show-holdout` ile
+    kullanılamaz. Kayıt dosyaları git'te; araştırma ilerledikçe commit edilir.
 - **Zorunlu:** `--variants` (denenen varyant sayısı; 20'den fazlaysa sıkı eşikler). Vadeli işlemde
   `--funding`, kaldıraç 1'den büyükse `--margin=isolated` (spot için `--market=spot`).
 - **Diğer:** `--neighbors=breakout_period,stop_atr` ana parametreleri ±%20 değiştirip PF'ye bakar.
@@ -199,6 +210,16 @@ dolmadan bırakılmamasını şart koşuyor.
     - **Doğrulama:** `tests/experimentReport.test.ts` (22 test). Rapordaki işlemler aynı ayarla doğrudan
       çalıştırılan worker ile birebir aynı (tek sembol ve portföy). Kod 23 yerden bilerek bozuldu, her
       biri bir testle yakalandı.
+  - F1-5: çalıştırma kaydı. Her rapor [arastirma/CALISTIRMALAR.md](arastirma/CALISTIRMALAR.md)'ye ve
+    `calistirmalar.jsonl`'e satır yazar (kullanım yukarıda, "Deney raporu").
+    - Holdout'a bakış sayılır; bakıldıktan sonra ayar değişirse holdout kirli ve kriter kalır.
+    - Varyant sayısı kayıttaki farklı ayar sayısından az beyan edilemez.
+    - İlerleme satırları holdout işlemlerini artık hiç saymaz (gösterilecek olsa da); holdout ancak
+      kayda yazıldıktan sonra görünür.
+    - **Doğrulama:** `tests/experimentLog.test.ts` (10 test) ve deney raporu testlerine 6 test (gerçek
+      worker ile bakış, ayar değişikliği ve kirli holdout akışı dahil). Kod 25 yerden bilerek bozuldu,
+      hepsi yakalandı. Gerçek veriyle üç çalıştırmalık deneme (geçici kayıt klasöründe, 2026-06-12
+      öncesi veride) beklenen satırları yazdı.
   - Gözlem (sadece deneme, karar değil):
     - ZEC 1h Donchian, 90 gün, 10x izole marjin, geçmiş fonlama: -%99.65.
     - 69 işlem, likidasyon yok, net fonlama +8.13 USDT (alındı).
@@ -207,11 +228,13 @@ dolmadan bırakılmamasını şart koşuyor.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
   - F1-4 PR #10'da (https://github.com/Analysis-King/NexusTrade/pull/10), birleştirilmeyi bekliyor.
+  - F1-5 PR #11'de (https://github.com/Analysis-King/NexusTrade/pull/11), PR #10'un üstüne açıldı;
+    önce #10 birleştirilir, sonra #11'in hedefi `main` yapılır.
   - F1-7, F1-2 ve F1-3 `main`'de; ana klasör `main`'e geçip backend yeniden başlayınca çalışan sisteme
     yansır. Deney raporu bir script; backend'e bağlı değil.
-- **Sıradaki adım:** F1-5 (her rapor deney kaydına otomatik satır yazsın; holdout'a kaç kez bakıldığını da
-  saysın) ya da doğrudan Faz 2'nin ilk deneyi: Haziran adayları, `--holdout-from=2026-06-12`, parametre
-  değiştirmeden. Önce deney kayda yazılır, sonra holdout bir kez gösterilir.
+- **Sıradaki adım:** Faz 2'nin ilk deneyi: Haziran adayları, `--holdout-from=2026-06-12`, parametre
+  değiştirmeden. Önce deney DENEY-KAYDI'na yazılır (hipotez, kriter, varyant sayısı), sonra rapor
+  holdout gizli çalışır, en son holdout bir kez gösterilir; çalıştırma kaydı bunları kendisi sayar.
 
 ### 2026-11-28
 

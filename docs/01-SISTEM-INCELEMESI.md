@@ -167,7 +167,11 @@ Efor: **S** = birkaç saat, **M** = 1-3 gün, **L** = 1 hafta ve üstü.
   - Rapor strateji dosyasının commit'ini ve içerik özetini, parametreleri, veri bölümünü ve varyant
     sayısını (zorunlu) yazar.
   - Holdout varsayılan olarak gizli.
-  - Kalan: her raporun deney kaydına otomatik satır yazması ve holdout'a bakma sayısının tutulması (F1-5).
+  - F1-5 (2026-11-29): her çalıştırma [arastirma/CALISTIRMALAR.md](arastirma/CALISTIRMALAR.md)'ye
+    otomatik satır yazar. Holdout'a kaç kez bakıldığı ve bakıldıktan sonra ayarın değişip değişmediği bu
+    kayıttan hesaplanır; varyant sayısı kayıttaki farklı ayar sayısından az beyan edilemez.
+  - Kapsam dışı: arayüzdeki backtest kayda yazmaz; deney sonucu sadece rapordan sayılır (protokol
+    7. bölüm).
 
 ### Y-4 · Pozisyon büyüklüğü risk bazlı değil
 

@@ -3,6 +3,9 @@
 Şimdiye kadar denenen her şey ve sonucu. Yeni deney eklemeden önce
 [03-ARASTIRMA-PROTOKOLU.md](../03-ARASTIRMA-PROTOKOLU.md)'yu oku; şablon orada. Yeni deneylerin sonuç
 tablosu `scripts/experiment_report.cjs` ile üretilir (F1-4); raporun ilk bölümü şablonun alanlarıyla aynı.
+Raporun her çalıştırması otomatik olarak [CALISTIRMALAR.md](CALISTIRMALAR.md)'ye yazılır (F1-5): holdout'a
+kaç kez bakıldığı ve denenen varyant sayısı oradan hesaplanır. Bu dosyaya deney başına, karar verildiğinde
+elle yazılır.
 
 Aşağıdaki kayıtlar 2026-11-26'da `data/` altındaki 555 rapordan ve paper sonuçlarından geriye dönük derlendi
 (EXP-011 ile EXP-018 arası F0-7 kapsamında eklendi). "Denenen varyant sayısı" çoğunda kayıtlı değil; bu yüzden
