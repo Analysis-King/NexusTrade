@@ -176,6 +176,10 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 4. **Harmonik Portföy'ün güzel backtest'i bir hataydı** (2026-11-27'de bulundu). Portföy replay'i giriş
    mumunda stop olan işlemleri (işlemlerin yarısı) atıyordu. Düzeltilince aynı veri günlük −%3.9 ile −%6.1
    veriyor. Ayrıntı: [DENEY-KAYDI EXP-016](arastirma/DENEY-KAYDI.md).
+5. **Haziran adayları görülmemiş veride kaldı** (EXP-019, 2026-11-29). Parametre değiştirmeden,
+   2026-06-13 → 2026-11-28 holdout'ta üçünde de işlem başına ort. R pozitif (+0,16 ile +0,29) ama PF
+   1,10-1,17; avantaj örneklem içine göre yarıya indi. Sıkı eşikler (PF ≥ 1,4, ≥ 200 işlem) geçilmedi.
+   Ayrıntı: [DENEY-KAYDI EXP-019](arastirma/DENEY-KAYDI.md).
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
 yüzden aynı anda en fazla 3 adayın test edilmesini ve testlerin önceden belirlenen süre
@@ -189,7 +193,7 @@ dolmadan bırakılmamasını şart koşuyor.
 
 ### 2026-11-29
 
-- **Faz:** Faz 1, Tek ölçüm hattı
+- **Faz:** Faz 1 bitti (F1-4 ve F1-5 PR'da); Faz 2'nin ilk deneyi yapıldı
 - **Bu oturumda yapılanlar:**
   - F1-2 PR #8 ile `main`'e birleştirildi (https://github.com/Analysis-King/NexusTrade/pull/8).
   - F1-3: vadeli işlem maliyet modeli.
@@ -222,6 +226,14 @@ dolmadan bırakılmamasını şart koşuyor.
       worker ile bakış, ayar değişikliği ve kirli holdout akışı dahil). Kod 25 yerden bilerek bozuldu,
       hepsi yakalandı. Gerçek veriyle üç çalıştırmalık deneme (geçici kayıt klasöründe, 2026-06-12
       öncesi veride) beklenen satırları yazdı.
+  - Faz 2, ilk deney (EXP-019): Haziran'ın üç adayı parametre değiştirmeden, 2026-06-13 sonrası
+    holdout'ta. Önce kayda yazıldı, üçü holdout gizli çalıştı, sonra her birinin holdout'u bir kez
+    gösterildi. **Üçü de kaldı:** holdout PF 1,10-1,17 (eşik 1,4); işlem sayısı da yetersiz. Ayrıntı
+    [DENEY-KAYDI EXP-019](arastirma/DENEY-KAYDI.md).
+    - F1-5 kuralına ek: aynı dosyanın önceden kayda girmiş ikinci adayı (019c), ilk adayın (019b)
+      bakışından kirlenmiyor; bakıştan sonra kayda giren ayar yine kirli. Rapor bu bakışları ayrı
+      yazıyor. 1 test eklendi (144); 5 bilerek bozmanın hepsi yakalandı.
+    - Raporlar ana klasörde `data/experiments/` altında (`data/` git'te değil, yedekleme script'i alır).
   - Gözlem (sadece deneme, karar değil):
     - ZEC 1h Donchian, 90 gün, 10x izole marjin, geçmiş fonlama: -%99.65.
     - 69 işlem, likidasyon yok, net fonlama +8.13 USDT (alındı).
@@ -232,11 +244,14 @@ dolmadan bırakılmamasını şart koşuyor.
   - F1-4 PR #10'da (https://github.com/Analysis-King/NexusTrade/pull/10), birleştirilmeyi bekliyor.
   - F1-5 PR #11'de (https://github.com/Analysis-King/NexusTrade/pull/11), PR #10'un üstüne açıldı;
     önce #10 birleştirilir, sonra #11'in hedefi `main` yapılır.
+  - F1-5 ek kuralı PR #11'de (`bd4e08a`).
+  - EXP-019 kaydı ve çalıştırma kaydının 6 satırı `feat/faz2-exp-019` dalında; PR'ı #11'in üstüne
+    açıldı. Birleştirme sırası #10, #11, sonra bu PR (her biri bir öncekinden sonra hedefi `main`).
   - F1-7, F1-2 ve F1-3 `main`'de; ana klasör `main`'e geçip backend yeniden başlayınca çalışan sisteme
     yansır. Deney raporu bir script; backend'e bağlı değil.
-- **Sıradaki adım:** Faz 2'nin ilk deneyi: Haziran adayları, `--holdout-from=2026-06-12`, parametre
-  değiştirmeden. Önce deney DENEY-KAYDI'na yazılır (hipotez, kriter, varyant sayısı), sonra rapor
-  holdout gizli çalışır, en son holdout bir kez gösterilir; çalıştırma kaydı bunları kendisi sayar.
+- **Sıradaki adım:** Faz 2'nin 2. deneyi: Tarayıcı V2 HTF Onay, 380 sembolde 8 Temmuz sonrası
+  (`portfolio_backtest`, eski paper ayarı). Ya da 3.: EXP-013c seçici kuralı 14 Haziran sonrası. Yol
+  aynı: önce DENEY-KAYDI'na yaz, holdout gizli çalıştır, sonra bir kez göster.
 
 ### 2026-11-28
 
