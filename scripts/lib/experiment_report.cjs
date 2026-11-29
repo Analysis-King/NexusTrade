@@ -1,0 +1,1085 @@
+// Standart deney raporu (F1-4). Protokol: docs/03-ARASTIRMA-PROTOKOLU.md.
+//
+// Yöntem:
+// - Strateji, paper ile aynı çekirdekte (tek sembol: worker `backtest`, execution_core.py; çok sembol:
+//   worker `portfolio_backtest`, portfolio_core.py) seçilen aralıkta bir kez baştan sona çalışır.
+//   Strateji her adımda sadece o ana kadarki mumları görür; giriş sonraki mumun açılışında.
+// - Sonuç zaman sırasına göre üç parçaya bölünür: geliştirme, doğrulama, holdout. İşlem, çıkış
+//   zamanının düştüğü parçaya yazılır; böylece bir parçanın metrikleri sonraki parçaların fiyatlarını
+//   hiç kullanmaz. Düşüş ve getiri o parçanın sermaye eğrisinden.
+// - Örtüşmeyen pencereler (varsayılan 45 gün) her parçanın içinde kesilir; pencere parça sınırını
+//   geçmez. Yarıdan kısa son pencere pozitif pencere oranına girmez.
+// - Maliyet senaryoları: komisyon ve kayma ×1, ×0, ×1,5, ×2 (fonlama değişmez).
+// - Holdout varsayılan olarak gizli: rapor (JSON dahil) holdout'tan türeyen hiçbir sayı içermez.
+//   `showHoldout` ile gösterilir; protokole göre holdout'a bir kez bakılır.
+// - Kriterler protokolün 4. bölümünden; 20'den fazla varyant denendiyse sıkı eşikler.
+'use strict';
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const portfolio = require('./paper_portfolio.cjs');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const DAY = 86_400_000;
+const REPORT_KIND = 'nexustrade.experiment_report';
+const REPORT_VERSION = 1;
+const SEGMENT_IDS = ['development', 'validation', 'holdout'];
+const SEGMENT_LABELS = {
+  development: 'Geliştirme',
+  validation: 'Doğrulama',
+  holdout: 'Holdout',
+  inSample: 'Geliştirme + doğrulama',
+  all: 'Tüm dönem',
+};
+const COST_SCENARIOS = [
+  { id: 'base', label: 'Maliyet ×1', multiplier: 1 },
+  { id: 'cost0', label: 'Komisyon ve kayma yok', multiplier: 0 },
+  { id: 'cost15', label: 'Maliyet ×1,5', multiplier: 1.5 },
+  { id: 'cost20', label: 'Maliyet ×2', multiplier: 2 },
+];
+const DEFAULT_FRACTIONS = [60, 20, 20];
+const DEFAULT_WINDOW_DAYS = 45;
+const DEFAULT_HISTORY_BARS = 500;
+const NEIGHBOR_STEP = 0.2;
+const MARKETS = ['futures', 'spot'];
+const FILL_MODELS = ['pessimistic_ohlc', 'close_next_open'];
+const THRESHOLDS = {
+  inSampleTrades: 100,
+  holdoutTrades: 30,
+  holdoutPf: 1.2,
+  positiveWindowPct: 60,
+  drawdownRatio: 1.5,
+  strictVariants: 20,
+  strictHoldoutPf: 1.4,
+  strictTotalTrades: 200,
+};
+
+// ── Ayarlar ────────────────────────────────────────────────────
+
+/** YYYY-AA-GG → o günün UTC 00:00'ı (ms). */
+function parseDay(value, name) {
+  const text = String(value ?? '').trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  const time = match ? Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : NaN;
+  if (!match || new Date(time).toISOString().slice(0, 10) !== text) {
+    throw new Error(`${name} YYYY-AA-GG biçiminde geçerli bir tarih olmalı: ${value}`);
+  }
+  return time;
+}
+
+/** Komut satırı ayarlarından doğrulanmış deney ayarı. */
+function buildExperimentConfig(input, now = Date.now()) {
+  const strategyFile = input.strategyFile ? normalizeStrategyFile(input.strategyFile) : null;
+  if (!strategyFile && !input.strategyCode) throw new Error('Strateji dosyası gerekli (--strategy).');
+
+  const listed = Array.isArray(input.symbols) ? input.symbols.map((s) => String(s).trim().toUpperCase()).filter(Boolean) : [];
+  const symbolCount = input.symbolCount !== undefined ? Math.floor(Number(input.symbolCount)) : 0;
+  const mode = listed.length || symbolCount ? 'portfolio' : 'single';
+  if (mode === 'single' && !input.symbol) throw new Error('Sembol gerekli: --symbol=ZECUSDT (çok sembol için --symbols).');
+  if (input.symbolCount !== undefined && !(symbolCount > 0)) throw new Error('Sembol sayısı 0\'dan büyük olmalı.');
+
+  const variants = Number(input.variants);
+  if (input.variants === undefined || input.variants === '' || !Number.isInteger(variants) || variants < 1) {
+    throw new Error('Denenen varyant sayısı gerekli: --variants=<sayı> (protokol 4. bölüm). '
+      + 'Bu ayar dahil şimdiye kadar denenen ayar sayısını yaz.');
+  }
+  const market = String(input.market || 'futures');
+  if (!MARKETS.includes(market)) throw new Error(`Bilinmeyen piyasa: ${market} (${MARKETS.join(', ')})`);
+  if (input.fillModel && !FILL_MODELS.includes(String(input.fillModel))) {
+    throw new Error(`Bilinmeyen dolum modeli: ${input.fillModel} (${FILL_MODELS.join(', ')})`);
+  }
+
+  // Büyüklük ve maliyet ayarları paper portföy ile aynı doğrulamadan geçer.
+  const entryIntervals = mode === 'single' ? [String(input.interval || '1h')] : (input.entryIntervals || ['1h']);
+  const base = portfolio.buildConfig({
+    strategyFile: strategyFile || undefined,
+    strategyCode: input.strategyCode,
+    params: input.params,
+    entryIntervals,
+    confirmIntervals: mode === 'single' ? [] : input.confirmIntervals,
+    confirmBars: input.confirmBars,
+    maxPositions: input.maxPositions,
+    portfolioLeverage: input.leverage,
+    initialCapital: input.initialCapital,
+    feeBps: input.feeBps,
+    slippageBps: input.slippageBps,
+    scoreMode: input.scoreMode,
+    maxHistoryBars: input.historyBars ?? DEFAULT_HISTORY_BARS,
+    positionSizing: input.positionSizing,
+    riskPerTradePct: input.riskPerTradePct,
+    marginMode: input.marginMode,
+    maintenanceMarginPct: input.maintenanceMarginPct,
+    fundingMode: input.fundingMode,
+    fundingRateBps: input.fundingRateBps,
+  });
+  const params = { ...base.params };
+  // Tek sembolde kaldıraç çekirdeğe strateji parametresi olarak gider (portföyde istekle).
+  if (mode === 'single' && input.leverage !== undefined) params.leverage = base.portfolioLeverage;
+
+  const range = resolveRange(input, now);
+  const segments = splitRange({
+    startTime: range.startTime,
+    endTime: range.endTime,
+    fractions: input.split,
+    validationFrom: input.validationFrom,
+    holdoutFrom: input.holdoutFrom,
+  });
+  const windowDays = input.windowDays === undefined ? DEFAULT_WINDOW_DAYS : Number(input.windowDays);
+  if (!(windowDays > 0)) throw new Error('Pencere uzunluğu (gün) 0\'dan büyük olmalı.');
+  const neighbors = [...new Set((input.neighbors || []).map((name) => String(name).trim()).filter(Boolean))];
+
+  return {
+    name: String(input.name || '').trim() || defaultName(strategyFile, mode, input.symbol, listed, symbolCount),
+    mode,
+    market,
+    strategyFile,
+    strategyCode: input.strategyCode ? String(input.strategyCode) : null,
+    symbol: mode === 'single' ? String(input.symbol).trim().toUpperCase() : null,
+    symbols: listed,
+    symbolCount: listed.length ? listed.length : symbolCount,
+    symbolSource: mode === 'single' ? 'single' : listed.length ? 'list' : 'volume_today',
+    entryIntervals: base.entryIntervals,
+    confirmIntervals: base.confirmIntervals,
+    intervals: base.intervals,
+    confirmBars: base.confirmBars,
+    maxPositions: base.maxPositions,
+    scoreMode: base.scoreMode,
+    leverage: base.portfolioLeverage,
+    leverageGiven: input.leverage !== undefined,
+    initialCapital: base.initialCapital,
+    feeBps: base.feeBps,
+    slippageBps: base.slippageBps,
+    fillModel: input.fillModel ? String(input.fillModel) : null,
+    historyBars: base.maxHistoryBars,
+    params,
+    startTime: range.startTime,
+    endTime: range.endTime,
+    segments,
+    windowDays,
+    variants,
+    strict: variants > THRESHOLDS.strictVariants,
+    showHoldout: Boolean(input.showHoldout),
+    neighbors,
+    jobs: Math.max(1, Math.floor(Number(input.jobs) || (mode === 'single' ? 3 : 1))),
+  };
+}
+
+function normalizeStrategyFile(value) {
+  const name = String(value).trim().replace(/\\/g, '/').replace(/^python\/strategies\//, '');
+  if (!/^[\w.-]+\.py$/.test(name)) throw new Error(`Strateji dosyası python/strategies altında bir .py olmalı: ${value}`);
+  return name;
+}
+
+function defaultName(strategyFile, mode, symbol, listed, count) {
+  const strategy = String(strategyFile || 'inline').replace(/\.py$/, '');
+  const where = mode === 'single' ? String(symbol).toUpperCase() : `${listed.length || count} sembol`;
+  return `${strategy} ${where}`;
+}
+
+/** Test aralığı: [başlangıç günü 00:00, bitiş günü 23:59:59.999] UTC. Bitiş varsayılan dün. */
+function resolveRange(input, now) {
+  const todayStart = Math.floor(now / DAY) * DAY;
+  const endTime = input.end ? parseDay(input.end, 'Bitiş (--end)') + DAY - 1 : todayStart - 1;
+  if (endTime >= now) throw new Error('Bitiş tarihi bugünden önce olmalı (kapanmış mumlar).');
+  let startTime;
+  if (input.start) startTime = parseDay(input.start, 'Başlangıç (--start)');
+  else if (input.days !== undefined) {
+    const days = Number(input.days);
+    if (!(days >= 1) || !Number.isInteger(days)) throw new Error('Gün sayısı (--days) pozitif tam sayı olmalı.');
+    startTime = endTime + 1 - days * DAY;
+  } else throw new Error('Test aralığı gerekli: --start=YYYY-AA-GG ya da --days=<gün>.');
+  if (startTime >= endTime) throw new Error('Başlangıç bitişten önce olmalı.');
+  return { startTime, endTime };
+}
+
+/**
+ * Zaman sırasına göre üç örtüşmeyen parça. `holdoutFrom` verilirse holdout o günden bitişe;
+ * `validationFrom` verilmezse holdout öncesi geliştirme:doğrulama oranıyla (varsayılan 60:20) bölünür.
+ */
+function splitRange({ startTime, endTime, fractions, validationFrom, holdoutFrom }) {
+  const parts = normalizeFractions(fractions);
+  const span = endTime - startTime + 1;
+  const day = (value) => Math.round(value / DAY) * DAY;
+  let validationStart;
+  let holdoutStart;
+  if (holdoutFrom !== undefined && holdoutFrom !== null && holdoutFrom !== '') {
+    holdoutStart = parseDay(holdoutFrom, 'Holdout başlangıcı (--holdout-from)');
+    if (!(holdoutStart > startTime && holdoutStart <= endTime)) {
+      throw new Error('Holdout başlangıcı test aralığının içinde olmalı (başlangıçtan sonra, bitişten önce).');
+    }
+    validationStart = validationFrom
+      ? parseDay(validationFrom, 'Doğrulama başlangıcı (--validation-from)')
+      : startTime + day((holdoutStart - startTime) * parts[0] / (parts[0] + parts[1]));
+  } else {
+    if (validationFrom) throw new Error('--validation-from sadece --holdout-from ile kullanılır.');
+    validationStart = startTime + day(span * parts[0]);
+    holdoutStart = startTime + day(span * (parts[0] + parts[1]));
+  }
+  if (!(startTime < validationStart && validationStart < holdoutStart && holdoutStart <= endTime)) {
+    throw new Error('Veri bölümü geçersiz: her parça en az bir gün olmalı (geliştirme < doğrulama < holdout).');
+  }
+  const bounds = [
+    ['development', startTime, validationStart - 1],
+    ['validation', validationStart, holdoutStart - 1],
+    ['holdout', holdoutStart, endTime],
+  ];
+  return bounds.map(([id, start, end]) => ({
+    id,
+    label: SEGMENT_LABELS[id],
+    start,
+    end,
+    days: round((end - start + 1) / DAY, 2),
+  }));
+}
+
+function normalizeFractions(fractions) {
+  const values = (fractions === undefined || fractions === null ? DEFAULT_FRACTIONS : fractions).map(Number);
+  if (values.length !== 3 || values.some((value) => !(value > 0))) {
+    throw new Error('Veri bölümü üç pozitif sayı olmalı: --split=60,20,20');
+  }
+  const total = values.reduce((sum, value) => sum + value, 0);
+  return values.map((value) => value / total);
+}
+
+/**
+ * Protokol kuralları (3. bölüm). Çalıştırmadan önce, strateji varsayılanları çözüldükten sonra:
+ * kaldıraç stratejinin kendi parametresinden de gelebilir.
+ */
+function checkProtocol(config, leverage) {
+  const params = config.params || {};
+  const funding = params.funding_mode || 'none';
+  if (config.market === 'spot') {
+    if (funding !== 'none') throw new Error('Spot piyasada fonlama yok: --funding ayarını kaldır ya da --market=futures kullan.');
+    if (leverage > 1) throw new Error(`Spot piyasada kaldıraç yok (kaldıraç ${leverage}x): --leverage=1 ya da --market=futures.`);
+    return;
+  }
+  if (funding === 'none') {
+    throw new Error('Vadeli işlemde fonlama dahil edilmeli (protokol 3. bölüm): --funding=historical '
+      + '(Binance geçmişi) ya da --funding=fixed. Spot hedefleniyorsa --market=spot.');
+  }
+  if (leverage > 1 && params.margin_mode !== 'isolated') {
+    throw new Error(`Kaldıraçlı sonuç (${leverage}x) likidasyon modeli olmadan raporlanmaz (protokol 3. bölüm): --margin=isolated.`);
+  }
+}
+
+/**
+ * Parametre komşuluğu: ±%20. Tam sayı parametre (Python tipi `int`) yuvarlanır, değişmezse ±1.
+ * Tip bilinmiyorsa değerden tahmin edilir (JSON'da 2.0 ile 2 ayırt edilemez).
+ */
+function neighborValues(name, value, type = null) {
+  const number = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : NaN;
+  if (type === 'bool' || !Number.isFinite(number)) throw new Error(`Komşuluk parametresi sayı değil: ${name}=${JSON.stringify(value)}`);
+  if (number === 0) throw new Error(`Komşuluk parametresi 0: ${name} (±%20 değiştirmez)`);
+  const integer = type ? type === 'int' : Number.isInteger(number);
+  return [1 - NEIGHBOR_STEP, 1 + NEIGHBOR_STEP].map((factor) => {
+    let next = number * factor;
+    if (integer) {
+      next = Math.round(next);
+      if (next === number) next = number + (factor < 1 ? -1 : 1) * Math.sign(number);
+    } else {
+      next = Number(next.toPrecision(10));
+    }
+    return next;
+  });
+}
+
+/** Çalıştırılacak senaryolar: maliyet senaryoları ve komşuluk varyantları (maliyet ×1). */
+function planRuns(config, resolvedParams, paramTypes = {}) {
+  const runs = COST_SCENARIOS.map((scenario) => ({
+    id: scenario.id,
+    kind: 'cost',
+    label: scenario.label,
+    multiplier: scenario.multiplier,
+    feeBps: round(config.feeBps * scenario.multiplier, 6),
+    slippageBps: round(config.slippageBps * scenario.multiplier, 6),
+    params: config.params,
+  }));
+  for (const name of config.neighbors) {
+    if (!(name in resolvedParams)) throw new Error(`Komşuluk parametresi stratejide yok: ${name}`);
+    const values = neighborValues(name, resolvedParams[name], paramTypes[name] || null);
+    values.forEach((value, index) => {
+      runs.push({
+        id: `neighbor_${name}_${index === 0 ? 'down' : 'up'}`,
+        kind: 'neighbor',
+        label: `${name}=${value}`,
+        param: name,
+        baseValue: resolvedParams[name],
+        value,
+        multiplier: 1,
+        feeBps: config.feeBps,
+        slippageBps: config.slippageBps,
+        params: { ...config.params, [name]: value },
+      });
+    });
+  }
+  return runs;
+}
+
+// ── Metrikler ──────────────────────────────────────────────────
+
+/** Bir zaman aralığının metrikleri. İşlem çıkış zamanına göre; sermaye eğrisi [start, end]. */
+function periodStats(trades, equity, range, initialCapital) {
+  const rows = trades.filter((trade) => Number(trade.exitTime) >= range.start && Number(trade.exitTime) <= range.end);
+  const pnls = rows.map((trade) => Number(trade.netPnl) || 0);
+  const grossProfit = pnls.filter((pnl) => pnl > 0).reduce((sum, pnl) => sum + pnl, 0);
+  const grossLoss = Math.abs(pnls.filter((pnl) => pnl < 0).reduce((sum, pnl) => sum + pnl, 0));
+  const rValues = rows.map((trade) => trade.rMultiple).filter((value) => value !== null && value !== undefined && Number.isFinite(Number(value))).map(Number);
+
+  let startEquity = Number(initialCapital);
+  let endEquity = null;
+  let peak = null;
+  let maxDrawdown = 0;
+  for (const point of equity) {
+    const t = Number(point.t);
+    const value = Number(point.value);
+    if (t < range.start) {
+      startEquity = value;
+      continue;
+    }
+    if (t > range.end) break;
+    if (peak === null) peak = startEquity;
+    peak = Math.max(peak, value);
+    if (peak > 0) maxDrawdown = Math.max(maxDrawdown, (peak - value) / peak * 100);
+    endEquity = value;
+  }
+  if (endEquity === null) endEquity = startEquity;
+  const days = (range.end - range.start + 1) / DAY;
+  const returnPct = startEquity > 0 ? (endEquity / startEquity - 1) * 100 : 0;
+  return {
+    start: range.start,
+    end: range.end,
+    days: round(days, 2),
+    trades: rows.length,
+    long: rows.filter((trade) => trade.side === 'long').length,
+    short: rows.filter((trade) => trade.side === 'short').length,
+    wins: pnls.filter((pnl) => pnl > 0).length,
+    losses: pnls.filter((pnl) => pnl < 0).length,
+    winRatePct: rows.length ? round(pnls.filter((pnl) => pnl > 0).length / rows.length * 100, 2) : null,
+    grossProfit: round(grossProfit, 2),
+    grossLoss: round(grossLoss, 2),
+    profitFactor: grossLoss > 0 ? round(grossProfit / grossLoss, 3) : null,
+    noLoss: rows.length > 0 && grossLoss === 0 && grossProfit > 0,
+    netPnl: round(pnls.reduce((sum, pnl) => sum + pnl, 0), 2),
+    rTrades: rValues.length,
+    avgR: rValues.length ? round(rValues.reduce((sum, value) => sum + value, 0) / rValues.length, 4) : null,
+    totalR: rValues.length ? round(rValues.reduce((sum, value) => sum + value, 0), 3) : null,
+    liquidations: rows.filter((trade) => trade.reason === 'liquidation').length,
+    endOfTest: rows.filter((trade) => trade.reason === 'end_of_test').length,
+    fundingFees: round(rows.reduce((sum, trade) => sum + (Number(trade.fundingFee) || 0), 0), 2),
+    fees: round(rows.reduce((sum, trade) => sum + (Number(trade.feePaid ?? trade.fees) || 0), 0), 2),
+    startEquity: round(startEquity, 2),
+    endEquity: round(endEquity, 2),
+    returnPct: round(returnPct, 3),
+    dailyReturnPct: round(compoundDaily(returnPct, days), 4),
+    maxDrawdownPct: round(maxDrawdown, 3),
+  };
+}
+
+/** PF > eşik mi (zarar yoksa ve kâr varsa sonsuz sayılır). */
+function pfAbove(stats, threshold, inclusive = false) {
+  if (!stats || !stats.trades) return false;
+  if (stats.profitFactor === null) return stats.noLoss;
+  return inclusive ? stats.profitFactor >= threshold : stats.profitFactor > threshold;
+}
+
+/** Senaryonun gösterilen parçalardaki metrikleri. */
+function scenarioStats(run, segments, config) {
+  const shown = shownSegments(segments, config);
+  const out = {};
+  for (const segment of shown) out[segment.id] = periodStats(run.trades, run.equity, segment, config.initialCapital);
+  const development = segments.find((segment) => segment.id === 'development');
+  const validation = segments.find((segment) => segment.id === 'validation');
+  out.inSample = periodStats(run.trades, run.equity, { start: development.start, end: validation.end }, config.initialCapital);
+  if (config.showHoldout) out.all = periodStats(run.trades, run.equity, { start: config.startTime, end: config.endTime }, config.initialCapital);
+  return out;
+}
+
+function shownSegments(segments, config) {
+  return segments.filter((segment) => segment.id !== 'holdout' || config.showHoldout);
+}
+
+/** Örtüşmeyen pencereler; her parçanın içinde kesilir. */
+function windowTable(run, segments, config) {
+  const windowMs = config.windowDays * DAY;
+  const rows = [];
+  for (const segment of shownSegments(segments, config)) {
+    for (let start = segment.start; start <= segment.end; start += windowMs) {
+      const end = Math.min(start + windowMs - 1, segment.end);
+      const stats = periodStats(run.trades, run.equity, { start, end }, config.initialCapital);
+      const length = end - start + 1;
+      rows.push({
+        no: rows.length + 1,
+        segment: segment.id,
+        start,
+        end,
+        days: stats.days,
+        partial: length < windowMs,
+        eligible: length >= windowMs / 2,
+        positive: stats.returnPct > 0,
+        trades: stats.trades,
+        avgR: stats.avgR,
+        profitFactor: stats.profitFactor,
+        noLoss: stats.noLoss,
+        returnPct: stats.returnPct,
+        maxDrawdownPct: stats.maxDrawdownPct,
+      });
+    }
+  }
+  const summarize = (list) => {
+    const eligible = list.filter((row) => row.eligible);
+    const positive = eligible.filter((row) => row.positive).length;
+    return { eligible: eligible.length, positive, pct: eligible.length ? round(positive / eligible.length * 100, 1) : null };
+  };
+  const bySegment = {};
+  for (const segment of shownSegments(segments, config)) bySegment[segment.id] = summarize(rows.filter((row) => row.segment === segment.id));
+  bySegment.inSample = summarize(rows.filter((row) => row.segment !== 'holdout'));
+  return { days: config.windowDays, rows, bySegment, overall: summarize(rows) };
+}
+
+// ── Kriterler ve tuzaklar ──────────────────────────────────────
+
+const STATUS_LABELS = {
+  pass: '✓ geçti',
+  fail: '✗ kaldı',
+  hidden: 'gizli (holdout)',
+  not_measured: 'ölçülmedi',
+  na: 'uygulanmaz',
+};
+
+/** Protokol 4. bölüm: "İleriye dönük teste hazır" kriterleri. */
+function evaluateCriteria({ config, scenarios, windows, neighbors }) {
+  const base = scenarios.base;
+  const stressed = scenarios.cost15;
+  const holdout = base.holdout;
+  const strict = config.strict;
+  const rows = [];
+  const add = (id, metric, threshold, value, status, note = null) => rows.push({ id, metric, threshold, value, status, note });
+  const hidden = !config.showHoldout;
+
+  add('in_sample_trades', 'Kapanan işlem (geliştirme + doğrulama)', `≥ ${THRESHOLDS.inSampleTrades}`,
+    base.inSample.trades, base.inSample.trades >= THRESHOLDS.inSampleTrades ? 'pass' : 'fail');
+  if (strict) {
+    const total = hidden ? null : base.all.trades;
+    add('total_trades', 'Toplam kapanan işlem (20+ varyant)', `≥ ${THRESHOLDS.strictTotalTrades}`, total,
+      hidden ? 'hidden' : total >= THRESHOLDS.strictTotalTrades ? 'pass' : 'fail');
+  }
+  add('holdout_trades', 'Kapanan işlem (holdout)', `≥ ${THRESHOLDS.holdoutTrades}`, hidden ? null : holdout.trades,
+    hidden ? 'hidden' : holdout.trades >= THRESHOLDS.holdoutTrades ? 'pass' : 'fail');
+
+  const rCheck = (stats) => {
+    if (hidden) return ['hidden', null];
+    if (!stats.trades) return ['fail', 'işlem yok'];
+    if (stats.avgR === null) return ['not_measured', 'R yok: girişte SL\'si olmayan işlemler R ile değerlendirilemez'];
+    if (stats.rTrades < stats.trades) return [stats.avgR > 0 ? 'pass' : 'fail', `${stats.trades - stats.rTrades} işlemin R'si yok`];
+    return [stats.avgR > 0 ? 'pass' : 'fail', null];
+  };
+  let [status, note] = rCheck(holdout);
+  add('holdout_avg_r', 'Holdout ort. R (maliyet sonrası)', '> 0', hidden ? null : holdout.avgR, status, note);
+  [status, note] = rCheck(stressed.holdout);
+  add('holdout_avg_r_cost15', 'Holdout ort. R, maliyet ×1,5', '> 0', hidden ? null : stressed.holdout.avgR, status, note);
+
+  const pfThreshold = strict ? THRESHOLDS.strictHoldoutPf : THRESHOLDS.holdoutPf;
+  add('holdout_pf', 'Holdout profit factor', `≥ ${pfThreshold}`, hidden ? null : holdout.profitFactor,
+    hidden ? 'hidden' : pfAbove(holdout, pfThreshold, true) ? 'pass' : 'fail',
+    hidden ? null : !holdout.trades ? 'işlem yok' : holdout.noLoss ? 'zararlı işlem yok' : null);
+
+  const windowSummary = windows.overall;
+  add('positive_windows', `Pozitif pencere oranı (${config.windowDays} gün, örtüşmeyen)`, `≥ %${THRESHOLDS.positiveWindowPct}`,
+    windowSummary.pct, windowSummary.eligible === 0 ? 'not_measured' : windowSummary.pct >= THRESHOLDS.positiveWindowPct ? 'pass' : 'fail',
+    hidden ? 'holdout pencereleri hariç' : null);
+
+  if (hidden) {
+    add('holdout_drawdown', 'Holdout en büyük düşüş', `≤ geliştirme × ${THRESHOLDS.drawdownRatio}`, null, 'hidden');
+  } else {
+    const limit = base.development.maxDrawdownPct * THRESHOLDS.drawdownRatio;
+    add('holdout_drawdown', 'Holdout en büyük düşüş', `≤ geliştirme × ${THRESHOLDS.drawdownRatio} (%${round(limit, 2)})`,
+      holdout.maxDrawdownPct, holdout.maxDrawdownPct <= limit ? 'pass' : 'fail');
+  }
+
+  if (!neighbors.length) {
+    add('neighbors', 'Parametre komşuluğu (±%20, geliştirme + doğrulama)', 'PF > 1', null, 'not_measured', '--neighbors ile ana parametreleri ver');
+  } else {
+    const failing = neighbors.filter((row) => !pfAbove(row.stats, 1));
+    add('neighbors', 'Parametre komşuluğu (±%20, geliştirme + doğrulama)', 'PF > 1',
+      `${neighbors.length - failing.length}/${neighbors.length}`, failing.length ? 'fail' : 'pass',
+      failing.length ? `PF ≤ 1: ${failing.map((row) => row.label).join(', ')}` : null);
+  }
+
+  if (config.market === 'spot') {
+    const shorts = (config.showHoldout ? base.all : base.inSample).short;
+    add('spot_long_only', 'Canlıda yapılabilirlik (spot: sadece long)', 'short = 0', shorts, shorts === 0 ? 'pass' : 'fail');
+  } else {
+    add('spot_long_only', 'Canlıda yapılabilirlik (spot: sadece long)', 'short = 0', null, 'na', 'vadeli işlem');
+  }
+
+  const failed = rows.filter((row) => row.status === 'fail');
+  const open = rows.filter((row) => row.status === 'hidden' || row.status === 'not_measured');
+  const verdict = failed.length ? 'fail' : open.length ? 'incomplete' : 'pass';
+  const verdictLabel = {
+    fail: hidden
+      ? 'Kriterleri geçmedi (holdout\'a bakmadan): ' + failed.map((row) => row.metric).join('; ')
+      : 'Kriterleri geçmedi: ' + failed.map((row) => row.metric).join('; '),
+    incomplete: 'Eksik: ' + open.map((row) => `${row.metric} (${STATUS_LABELS[row.status]})`).join('; '),
+    pass: 'İleriye dönük teste hazır (protokol 4. bölüm)',
+  }[verdict];
+  return { strict, rows, verdict, verdictLabel };
+}
+
+/** Protokol 6. bölüm: tuzak kontrol listesi. ok = otomatik doğrulandı; warn = dikkat; manual = elle. */
+function trapChecklist({ config, scenarios, leverage, skippedSymbols }) {
+  const base = scenarios.base;
+  const items = [];
+  const add = (id, item, status, note) => items.push({ id, item, status, note });
+  add('lookahead', 'Geleceği görme', 'ok', 'NexusTrade çekirdeği: strateji her adımda sadece o ana kadarki mumları görüyor, giriş sonraki mumun açılışında.');
+  add('repaint', 'Repaint', 'ok', `Backtest adım adım yürütüldü; strateji her mumda son ${config.historyBars} mumu görüyor (paper ile aynı).`);
+  if (config.mode === 'single') {
+    add('survivorship', 'Hayatta kalan yanlılığı', 'manual', `Tek sembol (${config.symbol}): bugün listede olan bir sembol seçildi; sonuç sembole özgü hipotezdir (protokol 2. bölüm).`);
+  } else if (config.symbolSource === 'volume_today') {
+    add('survivorship', 'Hayatta kalan yanlılığı', 'warn', `Sembol listesi bugünün hacmine göre seçildi (${config.symbolCount}); geçmişte listeden çıkmış coinler eksik, sonuç iyimser olabilir.`);
+  } else {
+    add('survivorship', 'Hayatta kalan yanlılığı', 'manual', 'Sembol listesi elle verildi; listenin nasıl seçildiğini kayda yaz.');
+  }
+  if (skippedSymbols.length) {
+    add('skipped_symbols', 'Atlanan semboller', 'warn', `${skippedSymbols.length} sembol rapora girmedi: ${skippedSymbols.slice(0, 12).map((row) => `${row.symbol} (${row.reason})`).join(', ')}${skippedSymbols.length > 12 ? ', ...' : ''}`);
+  }
+  add('reuse', 'Aynı veride tekrar tekrar ayar', 'manual', config.showHoldout
+    ? 'Bu raporda holdout GÖSTERİLDİ. Sonucu gördükten sonra parametre değişirse holdout artık holdout değildir; kaç kez bakıldığını kayda yaz.'
+    : `Holdout gizli. Denenen varyant sayısı: ${config.variants}${config.strict ? ' (20\'den fazla: sıkı eşikler)' : ''}.`);
+  if (leverage > 1) {
+    add('leverage', 'Kaldıraçla hedefe ulaşmak', 'ok', `Kaldıraç ${leverage}x, izole marjin ve likidasyon modellendi (bakım %${config.params.maintenance_margin_pct}). Likidasyon: ${base.inSample.liquidations}${config.showHoldout ? ` (holdout ${base.holdout.liquidations})` : ''}.`);
+  } else {
+    add('leverage', 'Kaldıraçla hedefe ulaşmak', 'ok', 'Kaldıraç yok (1x).');
+  }
+  const lowTrades = base.inSample.trades < THRESHOLDS.inSampleTrades || (config.showHoldout && base.holdout.trades < THRESHOLDS.holdoutTrades);
+  add('few_trades', 'Az işlem', lowTrades ? 'warn' : 'ok', `Geliştirme + doğrulama ${base.inSample.trades} işlem${config.showHoldout ? `, holdout ${base.holdout.trades}` : ''} (eşik ${THRESHOLDS.inSampleTrades} / ${THRESHOLDS.holdoutTrades}).`);
+  const free = scenarios.cost0.inSample.avgR;
+  const paid = base.inSample.avgR;
+  const stressed = scenarios.cost15.inSample.avgR;
+  const costNote = free === null || paid === null
+    ? 'R yok; maliyet etkisi R ile ölçülemedi.'
+    : `Geliştirme + doğrulama ort. R: maliyetsiz ${fmtR(free)}, maliyetli ${fmtR(paid)}, ×1,5 ${fmtR(stressed)}.`;
+  add('costs', 'Maliyet', stressed !== null && stressed > 0 ? 'ok' : 'warn', costNote);
+  return items;
+}
+
+// ── Rapor ─────────────────────────────────────────────────────
+
+/** Çalıştırma sonuçlarından rapor (saf fonksiyon; holdout gizliyse holdout'tan türeyen sayı yok). */
+function buildReport({ config, runs, resolvedParams, leverage, symbols, skippedSymbols = [], provenance = {}, generatedAt = Date.now() }) {
+  const scenarios = {};
+  const scenarioMeta = {};
+  for (const scenario of COST_SCENARIOS) {
+    const run = runs[scenario.id];
+    if (!run) throw new Error(`Eksik çalıştırma: ${scenario.id}`);
+    scenarios[scenario.id] = scenarioStats(run, config.segments, config);
+    scenarioMeta[scenario.id] = { label: scenario.label, multiplier: scenario.multiplier, feeBps: run.feeBps, slippageBps: run.slippageBps };
+  }
+  const windows = windowTable(runs.base, config.segments, config);
+  const neighbors = Object.values(runs)
+    .filter((run) => run.kind === 'neighbor')
+    .map((run) => ({
+      param: run.param,
+      baseValue: run.baseValue,
+      value: run.value,
+      label: run.label,
+      stats: scenarioStats(run, config.segments, { ...config, showHoldout: false }).inSample,
+    }));
+  const criteria = evaluateCriteria({ config, scenarios, windows, neighbors });
+  const traps = trapChecklist({ config, scenarios, leverage, skippedSymbols });
+  const visibleEnd = config.showHoldout ? config.endTime : config.segments.find((segment) => segment.id === 'validation').end;
+  const trades = runs.base.trades
+    .filter((trade) => Number(trade.exitTime) <= visibleEnd)
+    .map((trade) => compactTrade(trade, config.segments));
+  const { strategyCode: _code, segments, ...settings } = config;
+
+  return {
+    kind: REPORT_KIND,
+    version: REPORT_VERSION,
+    name: config.name,
+    generatedAt,
+    generatedAtIso: new Date(generatedAt).toISOString(),
+    holdoutShown: config.showHoldout,
+    strategy: {
+      file: config.strategyFile,
+      inline: Boolean(config.strategyCode),
+      ...provenance,
+    },
+    settings,
+    symbols,
+    skippedSymbols,
+    leverage,
+    resolvedParams,
+    segments: segments.map((segment) => ({
+      ...segment,
+      startIso: isoDay(segment.start),
+      endIso: isoDay(segment.end),
+      shown: segment.id !== 'holdout' || config.showHoldout,
+    })),
+    scenarios: Object.fromEntries(COST_SCENARIOS.map((scenario) => [scenario.id, { ...scenarioMeta[scenario.id], stats: scenarios[scenario.id] }])),
+    windows,
+    neighbors,
+    criteria,
+    traps,
+    execution: runs.base.execution || null,
+    trades,
+    notes: reportNotes(config),
+  };
+}
+
+function compactTrade(trade, segments) {
+  const exit = Number(trade.exitTime);
+  const segment = segments.find((item) => exit >= item.start && exit <= item.end);
+  return {
+    segment: segment ? segment.id : null,
+    symbol: trade.symbol ?? null,
+    interval: trade.interval ?? null,
+    side: trade.side,
+    entryTime: trade.entryTime,
+    exitTime: trade.exitTime,
+    entryPrice: trade.entryPrice,
+    exitPrice: trade.exitPrice,
+    netPnl: trade.netPnl,
+    rMultiple: trade.rMultiple ?? null,
+    fundingFee: trade.fundingFee ?? 0,
+    reason: trade.reason,
+  };
+}
+
+function reportNotes(config) {
+  const notes = [
+    'Strateji tüm aralıkta bir kez çalıştı; işlem çıkış zamanının düştüğü parçaya yazıldı. Bir parçanın metrikleri sonraki parçaların fiyatlarını kullanmaz.',
+    `Pencereler her parçanın içinde ${config.windowDays} günlük, örtüşmeyen; yarıdan kısa son pencere orana girmez. Pozitif pencere = pencerenin sermaye getirisi > 0 (açık pozisyon piyasa fiyatıyla).`,
+    'Maliyet senaryoları komisyon ve kaymayı çarpar; fonlama her senaryoda aynı.',
+    'R = net kâr / girişteki risk (|giriş - ilk SL| × adet). Getiri ve düşüş pozisyon büyüklüğüne bağlıdır; karşılaştırma için risk bazlı büyüklük önerilir.',
+  ];
+  if (!config.showHoldout) notes.push('Holdout gizli: rapor holdout\'tan türeyen sayı içermez. Göstermek için --show-holdout (protokol: bir kez bak, kayda yaz).');
+  if (config.mode === 'single') notes.push('Tek sembolde çıkan avantaj "sembole özgü hipotez"dir; genel strateji sayılmaz (protokol 2. bölüm).');
+  return notes;
+}
+
+// ── Markdown ───────────────────────────────────────────────────
+
+function renderMarkdown(report) {
+  const s = report.settings;
+  const base = report.scenarios.base.stats;
+  const stressed = report.scenarios.cost15.stats;
+  const shown = report.holdoutShown;
+  const params = s.params || {};
+  const lines = [];
+  lines.push(`# Deney raporu: ${report.name}`, '');
+  lines.push(`- **Kriter sonucu:** ${report.criteria.verdictLabel}`);
+  lines.push(`- **Rapor tarihi:** ${report.generatedAtIso.replace('T', ' ').slice(0, 16)} UTC`);
+  lines.push(`- **Strateji dosyası ve commit:** ${strategyLine(report.strategy)}`);
+  lines.push(`- **Semboller / periyot:** ${symbolsLine(report)}`);
+  lines.push(`- **Veri bölümü:** ${report.segments.map((item) => `${item.label.toLowerCase()} ${item.startIso} → ${item.endIso} (${item.days} gün)`).join(', ')}${shown ? '' : '. **Holdout gizli.**'}`);
+  lines.push(`- **Parametreler:** \`${JSON.stringify(report.resolvedParams)}\``);
+  lines.push(`- **Denenen varyant sayısı:** ${s.variants}${s.strict ? ' (20\'den fazla: sıkı eşikler)' : ''}`);
+  lines.push(`- **Maliyet varsayımı:** ${costLine(s, params, report.leverage)}`);
+  lines.push(`- **Geçti/kaldı kriteri:** protokol 4. bölüm${s.strict ? ', sıkı eşikler (holdout PF ≥ 1,4, toplam işlem ≥ 200)' : ''}`);
+  lines.push('- **Sonuç:**', '');
+  lines.push('  | Dönem | İşlem | Ort. R | PF | Pozitif pencere | En büyük düşüş |');
+  lines.push('  |---|---|---|---|---|---|');
+  for (const id of SEGMENT_IDS) {
+    const stats = base[id];
+    if (!stats) {
+      lines.push(`  | ${SEGMENT_LABELS[id]} | gizli | gizli | gizli | gizli | gizli |`);
+      continue;
+    }
+    const windows = report.windows.bySegment[id];
+    lines.push(`  | ${SEGMENT_LABELS[id]} | ${stats.trades} | ${fmtR(stats.avgR)} | ${fmtPf(stats)} | ${fmtWindows(windows)} | ${fmtPct(stats.maxDrawdownPct)} |`);
+  }
+  const stressedRow = shown ? stressed.holdout : stressed.inSample;
+  lines.push(`  | Maliyet ×1,5 (${shown ? 'holdout' : 'geliştirme + doğrulama'}) | ${stressedRow.trades} | ${fmtR(stressedRow.avgR)} | ${fmtPf(stressedRow)} | – | ${fmtPct(stressedRow.maxDrawdownPct)} |`);
+  lines.push('');
+  lines.push(`- **Tuzak kontrol listesi:** ${report.traps.filter((item) => item.status === 'ok').length}/${report.traps.length} otomatik doğrulandı; ayrıntı aşağıda.`);
+  lines.push('');
+
+  lines.push('## Dönemler', '');
+  lines.push('| Dönem | Tarih | İşlem (L/S) | Kazanma | Ort. R | Toplam R | PF | Getiri | Günlük | Düşüş | Fonlama | Likidasyon |');
+  lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
+  for (const id of [...SEGMENT_IDS, 'inSample', 'all']) {
+    const stats = base[id];
+    if (!stats) continue;
+    lines.push(`| ${SEGMENT_LABELS[id]} | ${isoDay(stats.start)} → ${isoDay(stats.end)} | ${stats.trades} (${stats.long}/${stats.short}) | ${fmtPct(stats.winRatePct, 1)} | ${fmtR(stats.avgR)} | ${fmtNum(stats.totalR, 2)} | ${fmtPf(stats)} | ${fmtPct(stats.returnPct)} | ${fmtPct(stats.dailyReturnPct, 3)} | ${fmtPct(stats.maxDrawdownPct)} | ${fmtNum(stats.fundingFees, 2)} | ${stats.liquidations} |`);
+  }
+  if (!shown) lines.push('', 'Holdout satırı gizli.');
+  lines.push('', 'Fonlama: net ödenen USDT (eksi = alındı).', '');
+
+  lines.push('## Maliyet senaryoları', '');
+  const scenarioColumns = shown ? ['development', 'validation', 'holdout'] : ['development', 'validation', 'inSample'];
+  lines.push(`| Senaryo | Komisyon / kayma (bps) | ${scenarioColumns.map((id) => `${SEGMENT_LABELS[id]} ort. R`).join(' | ')} | ${scenarioColumns.map((id) => `${SEGMENT_LABELS[id]} PF`).join(' | ')} |`);
+  lines.push(`|---|---|${scenarioColumns.map(() => '---').join('|')}|${scenarioColumns.map(() => '---').join('|')}|`);
+  for (const scenario of COST_SCENARIOS) {
+    const row = report.scenarios[scenario.id];
+    lines.push(`| ${row.label} | ${fmtNum(row.feeBps, 2)} / ${fmtNum(row.slippageBps, 2)} | ${scenarioColumns.map((id) => fmtR(row.stats[id].avgR)).join(' | ')} | ${scenarioColumns.map((id) => fmtPf(row.stats[id])).join(' | ')} |`);
+  }
+  lines.push('');
+
+  lines.push('## Kriterler (protokol 4. bölüm)', '');
+  lines.push('| Metrik | Eşik | Değer | Sonuç |');
+  lines.push('|---|---|---|---|');
+  for (const row of report.criteria.rows) {
+    lines.push(`| ${row.metric} | ${row.threshold} | ${fmtCriterionValue(row)} | ${STATUS_LABELS[row.status]}${row.note ? ` (${row.note})` : ''} |`);
+  }
+  lines.push('', `**Sonuç:** ${report.criteria.verdictLabel}`, '');
+
+  lines.push(`## Pencereler (${report.windows.days} gün, örtüşmeyen)`, '');
+  lines.push('| # | Dönem | Tarih | İşlem | Ort. R | PF | Getiri | Düşüş |');
+  lines.push('|---|---|---|---|---|---|---|---|');
+  for (const row of report.windows.rows) {
+    const flag = row.partial ? (row.eligible ? ' (kısmi)' : ' (kısa, orana girmez)') : '';
+    lines.push(`| ${row.no} | ${SEGMENT_LABELS[row.segment]} | ${isoDay(row.start)} → ${isoDay(row.end)}${flag} | ${row.trades} | ${fmtR(row.avgR)} | ${fmtPf(row)} | ${fmtPct(row.returnPct)} | ${fmtPct(row.maxDrawdownPct)} |`);
+  }
+  const overall = report.windows.overall;
+  lines.push('', `Pozitif pencere: ${fmtWindows(overall)}${shown ? '' : ' (holdout hariç)'}.`, '');
+
+  lines.push('## Parametre komşuluğu (±%20, geliştirme + doğrulama, maliyet ×1)', '');
+  if (!report.neighbors.length) {
+    lines.push('Ölçülmedi. Ana parametreleri `--neighbors=ad1,ad2` ile ver.', '');
+  } else {
+    lines.push('| Parametre | Değer (ana) | İşlem | Ort. R | PF |');
+    lines.push('|---|---|---|---|---|');
+    lines.push(`| ana ayar | – | ${base.inSample.trades} | ${fmtR(base.inSample.avgR)} | ${fmtPf(base.inSample)} |`);
+    for (const row of report.neighbors) {
+      lines.push(`| ${row.param} | ${row.value} (${row.baseValue}) | ${row.stats.trades} | ${fmtR(row.stats.avgR)} | ${fmtPf(row.stats)} |`);
+    }
+    lines.push('');
+  }
+
+  lines.push('## Tuzak kontrol listesi (protokol 6. bölüm)', '');
+  for (const item of report.traps) {
+    const box = item.status === 'ok' ? '[x]' : '[ ]';
+    const prefix = item.status === 'warn' ? 'dikkat: ' : item.status === 'manual' ? 'elle kontrol: ' : '';
+    lines.push(`- ${box} **${item.item}:** ${prefix}${item.note}`);
+  }
+  lines.push('');
+
+  lines.push('## Yöntem notları', '');
+  for (const note of report.notes) lines.push(`- ${note}`);
+  lines.push('', 'Bu rapor bir araştırma ölçümüdür; yatırım tavsiyesi değildir.', '');
+  return lines.join('\n');
+}
+
+function strategyLine(strategy) {
+  const name = strategy.file ? `\`python/strategies/${strategy.file}\`` : 'satır içi kod';
+  const commit = strategy.commit ? ` @ ${strategy.commit.slice(0, 7)}` : '';
+  const dirty = strategy.dirty ? ' (**çalışma kopyasında commit edilmemiş değişiklik var**)' : '';
+  const hash = strategy.sha256 ? `, sha256 ${strategy.sha256.slice(0, 12)}` : '';
+  return `${name}${commit}${dirty}${hash}`;
+}
+
+function symbolsLine(report) {
+  const s = report.settings;
+  const intervals = s.confirmIntervals.length
+    ? `${s.entryIntervals.join(', ')} (onay ${s.confirmIntervals.join(', ')}, ${s.confirmBars} mum)`
+    : s.entryIntervals.join(', ');
+  if (s.mode === 'single') return `${s.symbol} / ${intervals} (${s.market === 'spot' ? 'spot' : 'vadeli'})`;
+  const list = report.symbols.length <= 12 ? report.symbols.join(', ') : `${report.symbols.slice(0, 12).join(', ')}, ... (${report.symbols.length})`;
+  const source = s.symbolSource === 'volume_today' ? 'bugünün hacmine göre ilk ' + s.symbolCount : 'liste';
+  return `${list} (${source}) / ${intervals}; en fazla ${s.maxPositions} pozisyon, puan ${s.scoreMode} (${s.market === 'spot' ? 'spot' : 'vadeli'})`;
+}
+
+function costLine(s, params, leverage) {
+  const funding = params.funding_mode === 'historical'
+    ? 'geçmiş (Binance)'
+    : params.funding_mode === 'fixed' ? `sabit ${params.funding_rate_bps} bps / 8 saat` : 'yok';
+  const margin = params.margin_mode === 'isolated' ? `izole, bakım %${params.maintenance_margin_pct}` : 'yok';
+  const sizing = params.position_sizing === 'risk' ? `risk %${params.risk_per_trade_pct} / işlem` : 'notional';
+  return `komisyon ${s.feeBps} bps, kayma ${s.slippageBps} bps, fonlama ${funding}, marjin ${margin}, kaldıraç ${leverage}x, büyüklük ${sizing}, sermaye ${s.initialCapital} USDT`;
+}
+
+function fmtCriterionValue(row) {
+  if (row.value === null || row.value === undefined) return '–';
+  if (row.id.includes('avg_r')) return fmtR(row.value);
+  if (row.id === 'positive_windows' || row.id === 'holdout_drawdown') return fmtPct(row.value, 1);
+  return String(row.value);
+}
+
+function fmtR(value) {
+  if (value === null || value === undefined) return '–';
+  return `${value >= 0 ? '+' : ''}${Number(value).toFixed(3)}R`;
+}
+
+function fmtPf(stats) {
+  if (!stats || !stats.trades) return '–';
+  if (stats.profitFactor === null) return stats.noLoss ? '∞' : '–';
+  return Number(stats.profitFactor).toFixed(2);
+}
+
+function fmtPct(value, digits = 2) {
+  if (value === null || value === undefined) return '–';
+  const number = Number(value);
+  return `${number < 0 ? '-' : ''}%${Math.abs(number).toFixed(digits)}`;
+}
+
+function fmtNum(value, digits = 2) {
+  if (value === null || value === undefined) return '–';
+  return Number(value).toFixed(digits);
+}
+
+function fmtWindows(summary) {
+  if (!summary || !summary.eligible) return '–';
+  return `${summary.positive}/${summary.eligible} (%${summary.pct})`;
+}
+
+// ── Çalıştırma ─────────────────────────────────────────────────
+
+/**
+ * Deneyi çalıştırır ve raporu döndürür. deps (testler için): startWorker, fetchCandles(sembol,
+ * periyot, {startTime, limit}), fetchFunding(sembol, başlangıç, bitiş), selectSymbols(n, ayar),
+ * provenance, now, log.
+ */
+async function runExperiment(config, deps = {}) {
+  const log = deps.log || (() => undefined);
+  const startWorker = deps.startWorker || ((options) => portfolio.startWorker(options));
+  const timeoutMs = deps.timeoutMs ?? 3_600_000;
+
+  let symbols = config.mode === 'single' ? [config.symbol] : config.symbols;
+  if (config.mode === 'portfolio' && !symbols.length) {
+    const select = deps.selectSymbols || ((count, cfg) => portfolio.selectSymbols(count, cfg));
+    log(`Semboller seçiliyor (bugünün hacmine göre ilk ${config.symbolCount})...`);
+    symbols = await select(config.symbolCount, { intervals: config.intervals, maxHistoryBars: config.historyBars });
+  }
+
+  const skippedSymbols = [];
+  const funding = await loadFunding(config, symbols, deps, skippedSymbols, log);
+  if (funding) symbols = symbols.filter((symbol) => symbol in funding);
+  const datasets = await loadCandles(config, symbols, deps, skippedSymbols, log);
+  symbols = symbols.filter((symbol) => config.intervals.every((interval) => datasets[`${symbol}|${interval}`]?.length));
+  if (!symbols.length) throw new Error('Test aralığında verisi olan sembol yok.');
+
+  const workers = [];
+  try {
+    const first = startWorker({ timeoutMs });
+    workers.push(first);
+    const { params: resolvedParams, types: paramTypes } = await resolveParams(first, config, timeoutMs);
+    const leverage = config.mode === 'single' ? Math.max(1, Number(resolvedParams.leverage ?? 1) || 1) : config.leverage;
+    checkProtocol(config, leverage);
+    const plan = planRuns(config, resolvedParams, paramTypes);
+    while (workers.length < Math.min(config.jobs, plan.length)) workers.push(startWorker({ timeoutMs }));
+
+    // Holdout gizliyse ilerleme satırı da sadece görünen dönemin işlemlerini sayar.
+    const visibleEnd = config.showHoldout ? config.endTime : config.segments.find((segment) => segment.id === 'validation').end;
+    const runs = {};
+    let next = 0;
+    let done = 0;
+    await Promise.all(workers.map(async (worker) => {
+      while (next < plan.length) {
+        const run = plan[next++];
+        const result = await executeRun(worker, config, run, { datasets, symbols, funding, timeoutMs });
+        runs[run.id] = { ...run, ...result };
+        done += 1;
+        const visible = result.trades.filter((trade) => Number(trade.exitTime) <= visibleEnd).length;
+        log(`Çalıştırma ${done}/${plan.length}: ${run.label} (${visible} işlem${config.showHoldout ? '' : ', holdout hariç'})`);
+      }
+    }));
+
+    return buildReport({
+      config,
+      runs,
+      resolvedParams,
+      leverage,
+      symbols,
+      skippedSymbols,
+      provenance: deps.provenance ?? strategyProvenance(config),
+      generatedAt: deps.now ?? Date.now(),
+    });
+  } finally {
+    for (const worker of workers) worker.close();
+  }
+}
+
+async function resolveParams(worker, config, timeoutMs) {
+  const instance = `experiment_params_${process.pid}`;
+  const loaded = await loadStrategy(worker, config, instance, config.params, timeoutMs);
+  await worker.request('drop', { instance }, timeoutMs).catch(() => undefined);
+  return { params: loaded.config || {}, types: loaded.param_types || {} };
+}
+
+function loadStrategy(worker, config, instance, params, timeoutMs) {
+  return config.strategyCode
+    ? worker.request('load_code', { instance, strategy_file: 'inline_strategy.py', source_code: config.strategyCode, params }, timeoutMs)
+    : worker.request('load', { instance, strategy_file: config.strategyFile, params }, timeoutMs);
+}
+
+let runSequence = 0;
+
+async function executeRun(worker, config, run, context) {
+  const common = {
+    initial_capital: config.initialCapital,
+    fee_bps: run.feeBps,
+    slippage_bps: run.slippageBps,
+    params: run.params,
+    start_time: config.startTime,
+    max_history_bars: config.historyBars,
+    ...(config.fillModel ? { fill_model: config.fillModel } : {}),
+  };
+  if (config.mode === 'single') {
+    const instance = `experiment_${run.id}_${process.pid}_${++runSequence}`;
+    await loadStrategy(worker, config, instance, run.params, context.timeoutMs);
+    try {
+      const result = await worker.request('backtest', {
+        instance,
+        candles: context.datasets[`${config.symbol}|${config.entryIntervals[0]}`],
+        ...common,
+        ...(context.funding ? { funding_rates: context.funding[config.symbol] } : {}),
+      }, context.timeoutMs);
+      if (result && typeof result.error === 'string') throw new Error(result.error);
+      return { trades: result.trades || [], equity: result.equity || [], execution: result.execution || null };
+    } finally {
+      await worker.request('drop', { instance }, context.timeoutMs).catch(() => undefined);
+    }
+  }
+  const datasets = {};
+  for (const symbol of context.symbols) {
+    for (const interval of config.intervals) datasets[`${symbol}|${interval}`] = context.datasets[`${symbol}|${interval}`];
+  }
+  const result = await worker.request('portfolio_backtest', {
+    ...common,
+    ...(config.strategyCode ? { strategy_code: config.strategyCode } : { strategy_file: config.strategyFile }),
+    datasets,
+    max_positions: config.maxPositions,
+    leverage: config.leverage,
+    score_mode: config.scoreMode,
+    entry_intervals: config.entryIntervals,
+    confirm_intervals: config.confirmIntervals,
+    confirm_bars: config.confirmBars,
+    require_full_window: true,
+    ...(context.funding ? { funding_rates: Object.fromEntries(context.symbols.map((symbol) => [symbol, context.funding[symbol]])) } : {}),
+  }, context.timeoutMs);
+  return { trades: result.closed || [], equity: result.equity_curve || [], execution: result.execution || null };
+}
+
+/** Isınma dahil mumlar: başlangıçtan `historyBars` mum önce → bitişten önceki son kapanmış mum. */
+async function loadCandles(config, symbols, deps, skippedSymbols, log) {
+  const fetchPage = deps.fetchCandles
+    || ((symbol, interval, options) => portfolio.fetchBinanceCandles(symbol, interval, options, portfolio.fetchJson));
+  const keys = symbols.flatMap((symbol) => config.intervals.map((interval) => [symbol, interval]));
+  const datasets = {};
+  let loaded = 0;
+  await mapLimit(keys, deps.concurrency ?? 6, async ([symbol, interval]) => {
+    const step = portfolio.intervalMs(interval);
+    const startTime = Math.floor(config.startTime / step) * step - config.historyBars * step;
+    const endTime = Math.floor((config.endTime + 1) / step) * step - step;
+    const rows = [];
+    let cursor = startTime;
+    while (cursor <= endTime) {
+      const page = await fetchPage(symbol, interval, { startTime: cursor, limit: 1000 });
+      if (!page.length) break;
+      for (const candle of page) {
+        if (candle.t >= cursor && candle.t <= endTime) rows.push({ t: candle.t, o: candle.o, h: candle.h, l: candle.l, c: candle.c, v: candle.v });
+      }
+      const last = page.at(-1).t;
+      if (last >= endTime || page.length < 1000) break;
+      cursor = last + step;
+    }
+    const inRange = rows.filter((candle) => candle.t >= config.startTime).length;
+    if (!inRange) {
+      if (config.mode === 'single') throw new Error(`${symbol} ${interval}: test aralığında mum yok.`);
+      skippedSymbols.push({ symbol, reason: `${interval} mum yok` });
+      return;
+    }
+    datasets[`${symbol}|${interval}`] = rows;
+    loaded += 1;
+    if (config.mode === 'single' || loaded % 25 === 0) log(`Mumlar: ${loaded}/${keys.length} (${symbol} ${interval}: ${rows.length})`);
+  });
+  return datasets;
+}
+
+/** Geçmiş fonlama; vadeli kontratı olmayan sembol tek sembolde hata, portföyde atlanır. */
+async function loadFunding(config, symbols, deps, skippedSymbols, log) {
+  if (config.params.funding_mode !== 'historical') return null;
+  const fetchFunding = deps.fetchFunding || ((symbol, start, end) => portfolio.fetchBinanceFunding(symbol, start, end));
+  const step = Math.max(...config.intervals.map((interval) => portfolio.intervalMs(interval)));
+  const start = Math.floor(config.startTime / step) * step - config.historyBars * step;
+  const rates = {};
+  await mapLimit(symbols, deps.concurrency ?? 6, async (symbol) => {
+    try {
+      rates[symbol] = await fetchFunding(symbol, start, config.endTime);
+    } catch (error) {
+      const message = String(error && error.message || error);
+      const noContract = /HTTP 400|Invalid symbol|-1121/i.test(message);
+      if (config.mode === 'single') {
+        throw new Error(noContract
+          ? `${symbol} için Binance vadeli fonlama verisi yok (vadeli kontrat yok). Spot hedefleniyorsa --market=spot.`
+          : `${symbol} fonlama geçmişi alınamadı: ${message}`);
+      }
+      if (!noContract) throw new Error(`${symbol} fonlama geçmişi alınamadı: ${message}`);
+      skippedSymbols.push({ symbol, reason: 'vadeli kontrat yok' });
+    }
+  });
+  log(`Fonlama geçmişi: ${Object.keys(rates).length}/${symbols.length} sembol`);
+  return rates;
+}
+
+/** Strateji dosyasının commit'i, çalışma kopyası değişikliği ve içerik özeti. */
+function strategyProvenance(config, root = ROOT) {
+  const out = { commit: null, dirty: null, sha256: null };
+  try {
+    const code = config.strategyCode ?? fs.readFileSync(path.join(root, 'python', 'strategies', config.strategyFile), 'utf8');
+    out.sha256 = crypto.createHash('sha256').update(code).digest('hex');
+  } catch {
+    // Dosya okunamazsa özet boş kalır; çalıştırma zaten hata verir.
+  }
+  try {
+    out.commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    if (config.strategyFile) {
+      const status = execFileSync('git', ['status', '--porcelain', '--', `python/strategies/${config.strategyFile}`], {
+        cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim();
+      out.dirty = status.length > 0;
+    }
+  } catch {
+    // git yoksa commit bilgisi boş kalır.
+  }
+  return out;
+}
+
+async function mapLimit(items, limit, fn) {
+  let index = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (index < items.length) {
+      const current = items[index++];
+      await fn(current);
+    }
+  });
+  await Promise.all(runners);
+}
+
+function isoDay(time) {
+  return new Date(time).toISOString().slice(0, 10);
+}
+
+function round(value, digits = 4) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return null;
+  const scale = 10 ** digits;
+  return Math.round(Number(value) * scale) / scale;
+}
+
+function compoundDaily(totalReturnPct, days) {
+  if (totalReturnPct <= -100) return -100;
+  return (Math.pow(1 + totalReturnPct / 100, 1 / Math.max(days, 1 / 1440)) - 1) * 100;
+}
+
+module.exports = {
+  REPORT_KIND,
+  REPORT_VERSION,
+  COST_SCENARIOS,
+  THRESHOLDS,
+  parseDay,
+  buildExperimentConfig,
+  splitRange,
+  checkProtocol,
+  neighborValues,
+  planRuns,
+  periodStats,
+  windowTable,
+  evaluateCriteria,
+  trapChecklist,
+  buildReport,
+  renderMarkdown,
+  runExperiment,
+  strategyProvenance,
+};

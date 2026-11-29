@@ -1,0 +1,538 @@
+/**
+ * Standart deney raporu (F1-4): scripts/lib/experiment_report.cjs ve scripts/experiment_report.cjs.
+ *
+ * 1. Saf hesaplar elle kurulmuş işlem ve sermaye eğrileriyle: veri bölümü, dönem metrikleri (işlem
+ *    çıkış zamanına göre), pencereler, kriterler, holdout'un gizlenmesi, protokol kuralları.
+ * 2. Gerçek worker ile uçtan uca: rapordaki işlemler aynı ayarla doğrudan çalıştırılan worker
+ *    `backtest` / `portfolio_backtest` ile birebir aynı; maliyet senaryoları ve parametre komşuluğu
+ *    gerçekten çalışıyor; fonlama verisi olmayan sembol tek sembolde hata, portföyde atlanıyor.
+ */
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { startPythonWorker, type PythonWorker } from './helpers/pythonWorker.js';
+
+type Candle = { t: number; o: number; h: number; l: number; c: number; v: number };
+type Row = Record<string, unknown>;
+interface Trade {
+  side: 'long' | 'short';
+  entryTime: number;
+  exitTime: number;
+  netPnl: number;
+  rMultiple: number | null;
+  reason: string;
+  fundingFee?: number;
+  symbol?: string;
+}
+interface Stats {
+  trades: number;
+  long: number;
+  short: number;
+  wins: number;
+  losses: number;
+  profitFactor: number | null;
+  noLoss: boolean;
+  avgR: number | null;
+  totalR: number | null;
+  rTrades: number;
+  returnPct: number;
+  maxDrawdownPct: number;
+  startEquity: number;
+  endEquity: number;
+  fundingFees: number;
+}
+interface Segment { id: string; start: number; end: number; days: number }
+interface Config extends Row {
+  mode: string;
+  segments: Segment[];
+  startTime: number;
+  endTime: number;
+  params: Row;
+  showHoldout: boolean;
+}
+interface Criterion { id: string; status: string; value: unknown; threshold: string; note: string | null }
+interface Report {
+  holdoutShown: boolean;
+  name: string;
+  symbols: string[];
+  skippedSymbols: Array<{ symbol: string; reason: string }>;
+  segments: Array<Segment & { shown: boolean }>;
+  scenarios: Record<string, { feeBps: number; slippageBps: number; stats: Record<string, Stats | undefined> }>;
+  windows: { rows: Array<Row & { segment: string; start: number; end: number; eligible: boolean; partial: boolean; positive: boolean }>; bySegment: Record<string, { eligible: number; positive: number; pct: number | null }>; overall: { eligible: number; positive: number; pct: number | null } };
+  neighbors: Array<{ param: string; value: number; label: string; stats: Stats }>;
+  criteria: { rows: Criterion[]; verdict: string; verdictLabel: string; strict: boolean };
+  traps: Array<{ id: string; status: string; note: string }>;
+  trades: Trade[];
+  strategy: { commit: string | null; sha256: string | null };
+  execution: Row | null;
+}
+
+const require = createRequire(import.meta.url);
+const lib = require('../scripts/lib/experiment_report.cjs') as {
+  parseDay: (value: string, name: string) => number;
+  buildExperimentConfig: (input: Row, now?: number) => Config;
+  splitRange: (input: Row) => Segment[];
+  checkProtocol: (config: Row, leverage: number) => void;
+  neighborValues: (name: string, value: unknown, type?: string | null) => number[];
+  periodStats: (trades: Trade[], equity: Array<{ t: number; value: number }>, range: { start: number; end: number }, initial: number) => Stats;
+  windowTable: (run: Row, segments: Segment[], config: Row) => Report['windows'];
+  buildReport: (input: Row) => Report;
+  renderMarkdown: (report: Report) => string;
+  runExperiment: (config: Config, deps?: Row) => Promise<Report>;
+};
+const paper = require('../scripts/lib/paper_portfolio.cjs') as {
+  startWorker: (options: Row) => { request: (cmd: string, payload: Row, timeout?: number) => Promise<unknown>; close: () => void };
+};
+
+const D = 86_400_000;
+const H = 3_600_000;
+const S = Date.UTC(2026, 0, 1);
+
+// ── 1. Saf hesaplar ───────────────────────────────────────────
+
+describe('veri bölümü', () => {
+  test('varsayılan 60/20/20, gün sınırında, örtüşmeden ve boşluksuz', () => {
+    const segments = lib.splitRange({ startTime: S, endTime: S + 100 * D - 1 });
+    expect(segments.map((s) => [s.id, s.start, s.end, s.days])).toEqual([
+      ['development', S, S + 60 * D - 1, 60],
+      ['validation', S + 60 * D, S + 80 * D - 1, 20],
+      ['holdout', S + 80 * D, S + 100 * D - 1, 20],
+    ]);
+  });
+
+  test('holdout başlangıcı verilirse öncesi 60:20 bölünür; doğrulama başlangıcı da verilebilir', () => {
+    const fromDate = lib.splitRange({ startTime: S, endTime: S + 100 * D - 1, holdoutFrom: '2026-03-02' });
+    expect(fromDate[2].start).toBe(Date.UTC(2026, 2, 2));
+    expect(fromDate[1].start).toBe(S + 45 * D); // 60 günün 3/4'ü
+    const explicit = lib.splitRange({ startTime: S, endTime: S + 100 * D - 1, holdoutFrom: '2026-03-02', validationFrom: '2026-02-01' });
+    expect(explicit[1].start).toBe(Date.UTC(2026, 1, 1));
+    const custom = lib.splitRange({ startTime: S, endTime: S + 100 * D - 1, fractions: ['50', '25', '25'] });
+    expect(custom.map((s) => s.days)).toEqual([50, 25, 25]);
+  });
+
+  test('geçersiz bölümler reddedilir', () => {
+    const range = { startTime: S, endTime: S + 100 * D - 1 };
+    expect(() => lib.splitRange({ ...range, holdoutFrom: '2026-06-01' })).toThrow(/aralığının içinde/);
+    expect(() => lib.splitRange({ ...range, holdoutFrom: '2026-01-01' })).toThrow(/aralığının içinde/);
+    expect(() => lib.splitRange({ ...range, holdoutFrom: '2026-02-01', validationFrom: '2026-03-01' })).toThrow(/geçersiz/);
+    expect(() => lib.splitRange({ ...range, validationFrom: '2026-02-01' })).toThrow(/sadece --holdout-from/);
+    expect(() => lib.splitRange({ ...range, fractions: [60, 40] })).toThrow(/üç pozitif/);
+    expect(() => lib.parseDay('2026-02-30', 'x')).toThrow(/geçerli bir tarih/);
+  });
+});
+
+describe('ayarlar ve protokol kuralları', () => {
+  const NOW = Date.UTC(2026, 4, 1);
+  const base = { strategyCode: 'x = 1', symbol: 'zecusdt', start: '2026-01-01', end: '2026-04-10', variants: 1, fundingMode: 'fixed' };
+
+  test('varyant sayısı zorunlu; tek sembolde kaldıraç strateji parametresi olur', () => {
+    expect(() => lib.buildExperimentConfig({ ...base, variants: undefined }, NOW)).toThrow(/--variants/);
+    expect(() => lib.buildExperimentConfig({ ...base, variants: 0 }, NOW)).toThrow(/--variants/);
+    const config = lib.buildExperimentConfig({ ...base, leverage: 3, marginMode: 'isolated', variants: 21 }, NOW);
+    expect(config.symbol).toBe('ZECUSDT');
+    expect(config.params).toMatchObject({ leverage: 3, margin_mode: 'isolated', maintenance_margin_pct: 1, funding_mode: 'fixed', funding_rate_bps: 1 });
+    expect(config.strict).toBe(true);
+    expect(config.historyBars).toBe(500);
+    expect(config.endTime).toBe(Date.UTC(2026, 3, 11) - 1);
+  });
+
+  test('aralık, piyasa ve dolum modeli doğrulanır', () => {
+    expect(() => lib.buildExperimentConfig({ ...base, end: '2026-05-01' }, NOW)).toThrow(/bugünden önce/);
+    expect(() => lib.buildExperimentConfig({ ...base, start: undefined }, NOW)).toThrow(/Test aralığı/);
+    expect(lib.buildExperimentConfig({ ...base, start: undefined, end: undefined, days: 30 }, NOW).startTime).toBe(NOW - 30 * D);
+    expect(() => lib.buildExperimentConfig({ ...base, market: 'margin' }, NOW)).toThrow(/Bilinmeyen piyasa/);
+    expect(() => lib.buildExperimentConfig({ ...base, fillModel: 'optimistic' }, NOW)).toThrow(/dolum modeli/);
+    expect(() => lib.buildExperimentConfig({ ...base, symbol: undefined }, NOW)).toThrow(/Sembol gerekli/);
+    expect(lib.buildExperimentConfig({ ...base, symbol: undefined, symbols: ['BTCUSDT', 'ETHUSDT'] }, NOW).mode).toBe('portfolio');
+  });
+
+  test('vadelide fonlama zorunlu, kaldıraçta izole marjin zorunlu, spot kaldıraçsız ve fonlamasız', () => {
+    const config = (params: Row, market = 'futures') => ({ market, params });
+    expect(() => lib.checkProtocol(config({ funding_mode: 'none' }), 1)).toThrow(/fonlama dahil/);
+    expect(() => lib.checkProtocol(config({}), 1)).toThrow(/fonlama dahil/);
+    expect(() => lib.checkProtocol(config({ funding_mode: 'historical' }), 2)).toThrow(/--margin=isolated/);
+    expect(() => lib.checkProtocol(config({ funding_mode: 'historical', margin_mode: 'isolated' }), 2)).not.toThrow();
+    expect(() => lib.checkProtocol(config({ funding_mode: 'fixed' }), 1)).not.toThrow();
+    expect(() => lib.checkProtocol(config({ funding_mode: 'fixed' }, 'spot'), 1)).toThrow(/Spot piyasada fonlama yok/);
+    expect(() => lib.checkProtocol(config({}, 'spot'), 2)).toThrow(/Spot piyasada kaldıraç yok/);
+    expect(() => lib.checkProtocol(config({}, 'spot'), 1)).not.toThrow();
+  });
+
+  test('parametre komşuluğu ±%20; tam sayı yuvarlanır, değişmezse ±1; tip Python\'dan', () => {
+    expect(lib.neighborValues('period', 34, 'int')).toEqual([27, 41]);
+    expect(lib.neighborValues('stop_atr', 1.15, 'float')).toEqual([0.92, 1.38]);
+    expect(lib.neighborValues('reward_risk', 2, 'float')).toEqual([1.6, 2.4]);
+    expect(lib.neighborValues('confirm', 2, 'int')).toEqual([1, 3]);
+    expect(lib.neighborValues('bars', 2)).toEqual([1, 3]);
+    expect(lib.neighborValues('offset', -5, 'int')).toEqual([-4, -6]);
+    expect(() => lib.neighborValues('x', 0, 'int')).toThrow(/0/);
+    expect(() => lib.neighborValues('x', 'abc', 'str')).toThrow(/sayı değil/);
+    expect(() => lib.neighborValues('x', true, 'bool')).toThrow(/sayı değil/);
+  });
+});
+
+describe('dönem metrikleri ve pencereler', () => {
+  const trades: Trade[] = [
+    { side: 'long', entryTime: S + 1 * D, exitTime: S + 2 * D, netPnl: 20, rMultiple: 2, reason: 'tp' },
+    { side: 'short', entryTime: S + 3 * D, exitTime: S + 4 * D, netPnl: -10, rMultiple: -1, reason: 'sl' },
+    // Sınırı geçen işlem: girişi ilk parçada, çıkışı ikincide → ikinci parçaya yazılır.
+    { side: 'long', entryTime: S + 9 * D, exitTime: S + 11 * D, netPnl: 5, rMultiple: null, reason: 'signal' },
+  ];
+  const values = [1000, 1000, 1020, 1020, 1010, 1005, 1030, 1000, 990, 995, 1010, 1015];
+  const equity = values.map((value, k) => ({ t: S + k * D, value }));
+
+  test('işlem çıkış zamanına göre; düşüş parçanın başındaki sermayeden; R sadece R\'si olanlardan', () => {
+    const first = lib.periodStats(trades, equity, { start: S, end: S + 10 * D - 1 }, 1000);
+    expect(first).toMatchObject({
+      trades: 2, long: 1, short: 1, wins: 1, losses: 1, profitFactor: 2, noLoss: false,
+      avgR: 0.5, totalR: 1, rTrades: 2, startEquity: 1000, endEquity: 995, returnPct: -0.5,
+    });
+    expect(first.maxDrawdownPct).toBeCloseTo((1030 - 990) / 1030 * 100, 2);
+
+    const second = lib.periodStats(trades, equity, { start: S + 10 * D, end: S + 20 * D - 1 }, 1000);
+    expect(second).toMatchObject({ trades: 1, avgR: null, rTrades: 0, profitFactor: null, noLoss: true, startEquity: 995, endEquity: 1015, maxDrawdownPct: 0 });
+    expect(second.returnPct).toBeCloseTo((1015 / 995 - 1) * 100, 2);
+  });
+
+  test('pencereler parça sınırını geçmez; yarıdan kısa son pencere orana girmez; holdout gizliyse yok', () => {
+    const curve = [
+      ...[0, 1, 2, 3, 4, 5, 6].map((k) => 1000 + k), // pencere 1: yükselir
+      ...[7, 8, 9, 10, 11, 12, 13].map((k) => 1006 - (k - 6)), // pencere 2: düşer
+      ...[14, 15, 16, 17, 18, 19].map((k) => 999 + (k - 13)), // pencere 3 (6 gün, kısmi): yükselir
+      ...[20, 21, 22, 23, 24, 25, 26].map((k) => 1005 + (k - 19)), // doğrulama 1: yükselir
+      ...[27, 28].map((k) => 1012 - (k - 26)), // doğrulama 2 (2 gün): düşer ama orana girmez
+      ...Array.from({ length: 11 }, () => 900), // holdout
+    ].map((value, k) => ({ t: S + k * D, value }));
+    const segments = lib.splitRange({ startTime: S, endTime: S + 40 * D - 1, holdoutFrom: '2026-01-30', validationFrom: '2026-01-21' });
+    const config = { windowDays: 7, initialCapital: 1000, showHoldout: false };
+    const windows = lib.windowTable({ trades: [], equity: curve }, segments, config);
+    expect(windows.rows.map((row) => [row.segment, row.partial, row.eligible, row.positive])).toEqual([
+      ['development', false, true, true],
+      ['development', false, true, false],
+      ['development', true, true, true],
+      ['validation', false, true, true],
+      ['validation', true, false, false],
+    ]);
+    for (const row of windows.rows) {
+      const segment = segments.find((item) => item.id === row.segment)!;
+      expect(row.start >= segment.start && row.end <= segment.end).toBe(true);
+    }
+    expect(windows.bySegment.development).toEqual({ eligible: 3, positive: 2, pct: 66.7 });
+    expect(windows.bySegment.validation).toEqual({ eligible: 1, positive: 1, pct: 100 });
+    expect(windows.overall).toEqual({ eligible: 4, positive: 3, pct: 75 });
+    expect(windows.bySegment.holdout).toBeUndefined();
+
+    const shown = lib.windowTable({ trades: [], equity: curve }, segments, { ...config, showHoldout: true });
+    expect(shown.rows.filter((row) => row.segment === 'holdout')).toHaveLength(2);
+  });
+});
+
+/** 100 gün, her gün üç işlem (iki kazanç, bir kayıp); sermaye her gün artar. */
+function syntheticRun(options: { win?: number; loss?: number; holdoutWin?: number; side?: 'long' | 'short'; noR?: boolean } = {}) {
+  const win = options.win ?? 10;
+  const loss = options.loss ?? -10;
+  const trades: Trade[] = [];
+  const equity: Array<{ t: number; value: number }> = [];
+  let value = 1000;
+  for (let day = 0; day < 100; day++) {
+    const holdout = day >= 80;
+    const dayWin = holdout && options.holdoutWin !== undefined ? options.holdoutWin : win;
+    for (const pnl of [dayWin, dayWin, loss]) {
+      trades.push({
+        side: options.side ?? 'long',
+        entryTime: S + day * D + 2 * H,
+        exitTime: S + day * D + 10 * H,
+        netPnl: pnl,
+        rMultiple: options.noR && holdout ? null : pnl / 10,
+        reason: pnl > 0 ? 'tp' : 'sl',
+      });
+      value += pnl;
+    }
+    equity.push({ t: S + day * D + 12 * H, value });
+  }
+  return { trades, equity, feeBps: 10, slippageBps: 2 };
+}
+
+function syntheticReport(overrides: Row = {}, runOptions: Parameters<typeof syntheticRun>[0] = {}, extraRuns: Row = {}) {
+  const config = lib.buildExperimentConfig({
+    strategyCode: 'x = 1', symbol: 'ZECUSDT', start: '2026-01-01', end: '2026-04-10', variants: 1,
+    fundingMode: 'fixed', windowDays: 10, ...overrides,
+  }, Date.UTC(2026, 4, 1));
+  const runs = {
+    base: syntheticRun(runOptions),
+    cost0: syntheticRun({ ...runOptions, win: 12, loss: -8 }),
+    cost15: syntheticRun({ ...runOptions, win: 8, loss: -12, holdoutWin: runOptions.holdoutWin === undefined ? undefined : runOptions.holdoutWin - 2 }),
+    cost20: syntheticRun({ ...runOptions, win: 7, loss: -13 }),
+    ...extraRuns,
+  };
+  return lib.buildReport({ config, runs, resolvedParams: { a: 1 }, leverage: 1, symbols: ['ZECUSDT'], provenance: { commit: 'abc1234def', dirty: false, sha256: 'f'.repeat(64) }, generatedAt: Date.UTC(2026, 4, 1) });
+}
+
+const status = (report: Report, id: string) => report.criteria.rows.find((row) => row.id === id)?.status;
+
+describe('kriterler ve holdout', () => {
+  test('holdout gizliyken rapor holdout\'tan türeyen hiçbir sayı içermez', () => {
+    const report = syntheticReport();
+    expect(report.holdoutShown).toBe(false);
+    for (const scenario of Object.values(report.scenarios)) {
+      expect(Object.keys(scenario.stats).sort()).toEqual(['development', 'inSample', 'validation']);
+    }
+    const validationEnd = report.segments[1].end;
+    expect(report.trades.length).toBe(240);
+    expect(report.trades.every((trade) => trade.exitTime <= validationEnd)).toBe(true);
+    expect(report.windows.rows.some((row) => row.segment === 'holdout')).toBe(false);
+    for (const row of report.criteria.rows.filter((item) => item.id.startsWith('holdout'))) {
+      expect(row.value).toBeNull();
+      expect(row.status).toBe('hidden');
+    }
+    expect(report.criteria.verdict).toBe('incomplete');
+    // 300 işlemin 60'ı holdout'ta; toplam sayı (300) sızmamalı (doğrulamada da 60 işlem var).
+    expect(JSON.stringify(report)).not.toMatch(/"trades":\s*300\b/);
+    const markdown = lib.renderMarkdown(report);
+    expect(markdown).toContain('| Holdout | gizli | gizli | gizli | gizli | gizli |');
+    expect(markdown).toContain('**Holdout gizli.**');
+  });
+
+  test('her kriter sağlanınca "İleriye dönük teste hazır"', () => {
+    const report = syntheticReport({ showHoldout: true }, {}, {
+      neighbor_a_down: { ...syntheticRun(), kind: 'neighbor', param: 'a', baseValue: 1, value: 0.8, label: 'a=0.8' },
+    });
+    expect(report.criteria.rows.map((row) => [row.id, row.status])).toEqual([
+      ['in_sample_trades', 'pass'],
+      ['holdout_trades', 'pass'],
+      ['holdout_avg_r', 'pass'],
+      ['holdout_avg_r_cost15', 'pass'],
+      ['holdout_pf', 'pass'],
+      ['positive_windows', 'pass'],
+      ['holdout_drawdown', 'pass'],
+      ['neighbors', 'pass'],
+      ['spot_long_only', 'na'],
+    ]);
+    expect(report.criteria.verdict).toBe('pass');
+    expect(report.scenarios.base.stats.holdout).toMatchObject({ trades: 60, avgR: 0.3333, profitFactor: 2 });
+    expect(report.scenarios.base.stats.all!.trades).toBe(300);
+    expect(lib.renderMarkdown(report)).toContain('İleriye dönük teste hazır');
+  });
+
+  test('holdout zararda ise kaldı; maliyet ×1,5 ayrıca ölçülür', () => {
+    const report = syntheticReport({ showHoldout: true }, { holdoutWin: 4 });
+    expect(status(report, 'holdout_avg_r')).toBe('fail');
+    expect(status(report, 'holdout_avg_r_cost15')).toBe('fail');
+    expect(status(report, 'holdout_pf')).toBe('fail');
+    expect(report.criteria.verdict).toBe('fail');
+    expect(report.criteria.verdictLabel).toMatch(/Kriterleri geçmedi: .*Holdout ort\. R/);
+  });
+
+  test('20\'den fazla varyant: holdout PF ≥ 1,4 ve toplam işlem ≥ 200', () => {
+    const report = syntheticReport({ showHoldout: true, variants: 21 }, { holdoutWin: 6.5 });
+    expect(report.criteria.strict).toBe(true);
+    expect(report.criteria.rows.find((row) => row.id === 'holdout_pf')).toMatchObject({ threshold: '≥ 1.4', value: 1.3, status: 'fail' });
+    expect(report.criteria.rows.find((row) => row.id === 'total_trades')).toMatchObject({ value: 300, status: 'pass' });
+    const relaxed = syntheticReport({ showHoldout: true, variants: 20 }, { holdoutWin: 6.5 });
+    expect(status(relaxed, 'holdout_pf')).toBe('pass');
+    expect(status(relaxed, 'total_trades')).toBeUndefined();
+  });
+
+  test('R\'si olmayan işlemler ölçülmedi sayılır; spot\'ta short işlem kaldırır; komşuluk PF ≤ 1 kaldırır', () => {
+    const noR = syntheticReport({ showHoldout: true }, { noR: true });
+    expect(noR.criteria.rows.find((row) => row.id === 'holdout_avg_r')).toMatchObject({ status: 'not_measured' });
+    expect(noR.criteria.verdict).toBe('incomplete');
+
+    const spot = syntheticReport({ market: 'spot', fundingMode: undefined, showHoldout: true }, { side: 'short' });
+    expect(spot.criteria.rows.find((row) => row.id === 'spot_long_only')).toMatchObject({ value: 300, status: 'fail' });
+
+    const losing = syntheticReport({}, {}, {
+      neighbor_a_up: { ...syntheticRun({ win: 4 }), kind: 'neighbor', param: 'a', baseValue: 1, value: 1.2, label: 'a=1.2' },
+    });
+    expect(losing.criteria.rows.find((row) => row.id === 'neighbors')).toMatchObject({ value: '0/1', status: 'fail', note: 'PF ≤ 1: a=1.2' });
+    expect(losing.criteria.verdictLabel).toMatch(/holdout'a bakmadan/);
+  });
+
+  test('markdown deney kaydı şablonunun alanlarını içerir', () => {
+    const markdown = lib.renderMarkdown(syntheticReport({ name: 'EXP-099 deneme' }));
+    for (const field of ['# Deney raporu: EXP-099 deneme', '**Strateji dosyası ve commit:** satır içi kod @ abc1234', '**Veri bölümü:**',
+      '**Denenen varyant sayısı:** 1', '**Maliyet varsayımı:** komisyon 10 bps, kayma 2 bps, fonlama sabit 1 bps / 8 saat',
+      '| Dönem | İşlem | Ort. R | PF | Pozitif pencere | En büyük düşüş |', '## Kriterler', '## Pencereler', '## Tuzak kontrol listesi']) {
+      expect(markdown).toContain(field);
+    }
+  });
+});
+
+// ── 2. Gerçek worker ile uçtan uca ────────────────────────────
+
+const FIXTURES = path.join(process.cwd(), 'tests', 'fixtures', 'candles');
+const ZEC = JSON.parse(readFileSync(path.join(FIXTURES, 'ZECUSDT_1h_1200.json'), 'utf8')) as Candle[];
+// İkinci sembol: TRX fiyatları ZEC'in zaman çizelgesinde.
+const TRX = (JSON.parse(readFileSync(path.join(FIXTURES, 'TRXUSDT_1h_1200.json'), 'utf8')) as Candle[])
+  .map((candle, index) => ({ ...candle, t: ZEC[index].t }));
+const DATA: Record<string, Candle[]> = { ZECUSDT: ZEC, TRXUSDT: TRX };
+
+/**
+ * Her `every` saatte bir, sırayla long/short; SL ve TP yüzde. Giriş zamanı pencereden bağımsız.
+ * Strateji 100 mumdan uzun pencere görürse işlem açmaz: raporun paper penceresini
+ * (max_history_bars) çekirdeğe verdiğini doğrular.
+ */
+const ROTATE = `
+def initialize():
+    return {'every': 10, 'sl': 2.0, 'tp': 3.0}
+
+
+def on_candle(candle, portfolio, config):
+    bar = int(candle.time // 3600000)
+    every = int(config.get('every', 10))
+    if len(indicators.candles()) > 100 or portfolio.has_position or bar % every != 0:
+        hold()
+        return
+    set_sl(pct=float(config.get('sl', 2.0)))
+    set_tp(pct=float(config.get('tp', 3.0)))
+    if (bar // every) % 2 == 0:
+        buy()
+    else:
+        sell()
+`;
+const LEVERED = ROTATE.replace("{'every': 10, 'sl': 2.0, 'tp': 3.0}", "{'every': 10, 'sl': 2.0, 'tp': 3.0, 'leverage': 3}");
+
+const NOW = Date.UTC(2026, 3, 27);
+const INPUT = {
+  strategyCode: ROTATE, symbol: 'ZECUSDT', interval: '1h', start: '2026-03-13', end: '2026-04-25',
+  variants: 3, fundingMode: 'fixed', historyBars: 100, windowDays: 7, positionSizing: 'risk', riskPerTradePct: 1,
+};
+
+const fetchCandles = async (symbol: string, _interval: string, options: { startTime: number; limit: number }) =>
+  DATA[symbol].filter((candle) => candle.t >= options.startTime).slice(0, options.limit);
+const quietWorker = (options: Row) => paper.startWorker({ ...options, onStderr: () => undefined });
+const deps = (extra: Row = {}) => ({ fetchCandles, startWorker: quietWorker, provenance: { commit: 'test', dirty: false, sha256: null }, now: NOW, ...extra });
+const FUNDING = (start: number, end: number) => {
+  const rows: Array<[number, number]> = [];
+  for (let t = Math.ceil(start / (8 * H)) * 8 * H; t <= end; t += 8 * H) rows.push([t, 0.0001]);
+  return rows;
+};
+
+let worker: PythonWorker;
+beforeAll(() => {
+  worker = startPythonWorker({ timeoutMs: 120_000 });
+});
+afterAll(() => {
+  worker?.close();
+});
+
+const pick = (trade: Trade) => [trade.side, trade.entryTime, trade.exitTime, trade.netPnl, trade.rMultiple, trade.reason];
+
+describe('uçtan uca (gerçek worker)', () => {
+  test('tek sembol: rapordaki işlemler doğrudan worker backtest\'i ile aynı; maliyetler sırayla kötüleşir; komşuluk çalışır', async () => {
+    const config = lib.buildExperimentConfig({ ...INPUT, showHoldout: true, neighbors: ['every', 'sl'] }, NOW);
+    const report = await lib.runExperiment(config, deps());
+
+    await worker.request('load_code', { instance: 'direct_single', source_code: ROTATE, params: config.params });
+    const warmup = config.startTime - 100 * H;
+    const direct = await worker.request<{ trades: Trade[]; summary: { finalCapital: number } }>('backtest', {
+      instance: 'direct_single',
+      candles: ZEC.filter((candle) => candle.t >= warmup && candle.t <= config.endTime),
+      initial_capital: 1000, fee_bps: 10, slippage_bps: 2, params: config.params,
+      start_time: config.startTime, max_history_bars: 100,
+    });
+    expect(direct.trades.length).toBeGreaterThan(40);
+    expect(report.trades.map(pick)).toEqual(direct.trades.map(pick));
+    const stats = report.scenarios.base.stats;
+    expect(stats.all!.trades).toBe(direct.trades.length);
+    expect(stats.all!.endEquity).toBeCloseTo(direct.summary.finalCapital, 2);
+    expect(stats.development!.trades + stats.validation!.trades + stats.holdout!.trades).toBe(direct.trades.length);
+    expect(stats.inSample!.trades).toBe(stats.development!.trades + stats.validation!.trades);
+
+    const inSampleR = ['cost0', 'base', 'cost15', 'cost20'].map((id) => report.scenarios[id].stats.inSample!.avgR!);
+    expect(inSampleR[0]).toBeGreaterThan(inSampleR[1]);
+    expect(inSampleR[1]).toBeGreaterThan(inSampleR[2]);
+    expect(inSampleR[2]).toBeGreaterThan(inSampleR[3]);
+    expect(report.scenarios.cost15).toMatchObject({ feeBps: 15, slippageBps: 3 });
+
+    expect(report.neighbors.map((row) => row.label).sort()).toEqual(['every=12', 'every=8', 'sl=1.6', 'sl=2.4']);
+    const byLabel = Object.fromEntries(report.neighbors.map((row) => [row.label, row.stats]));
+    expect(byLabel['every=8'].trades).not.toBe(stats.inSample!.trades);
+    expect(byLabel['every=12'].trades).toBeLessThan(byLabel['every=8'].trades);
+    expect(report.criteria.rows.find((row) => row.id === 'neighbors')!.status).not.toBe('not_measured');
+  }, 120_000);
+
+  test('holdout gizliyken ilerleme satırları da holdout işlemlerini saymaz; dolum modeli çekirdeğe gider', async () => {
+    const lines: string[] = [];
+    const config = lib.buildExperimentConfig({ ...INPUT, fillModel: 'close_next_open' }, NOW);
+    const report = await lib.runExperiment(config, deps({ log: (line: string) => lines.push(line) }));
+    const visible = report.trades.length;
+    const baseLine = lines.find((line) => line.includes('Maliyet ×1 ('))!;
+    expect(baseLine).toContain(`(${visible} işlem, holdout hariç)`);
+    expect(report.scenarios.base.stats.holdout).toBeUndefined();
+    expect(report.trades.every((trade) => trade.exitTime <= report.segments[1].end)).toBe(true);
+    expect(report.execution).toMatchObject({ fill_model: 'close_next_open', max_history_bars: 100 });
+  }, 120_000);
+
+  test('geçmiş fonlama işlemlere yansır; vadeli kontratı olmayan sembol tek sembolde hata', async () => {
+    const config = lib.buildExperimentConfig({ ...INPUT, fundingMode: 'historical' }, NOW);
+    const calls: Array<[string, number, number]> = [];
+    const report = await lib.runExperiment(config, deps({
+      fetchFunding: async (symbol: string, start: number, end: number) => {
+        calls.push([symbol, start, end]);
+        return FUNDING(start, end);
+      },
+    }));
+    expect(calls).toEqual([['ZECUSDT', config.startTime - 100 * H, config.endTime]]);
+    expect(report.trades.some((trade) => (trade.fundingFee ?? 0) !== 0)).toBe(true);
+    expect(report.scenarios.base.stats.inSample!.fundingFees).not.toBe(0);
+
+    await expect(lib.runExperiment(config, deps({
+      fetchFunding: async () => { throw new Error('HTTP 400: {"code":-1121,"msg":"Invalid symbol."}'); },
+    }))).rejects.toThrow(/vadeli kontrat yok/);
+  }, 120_000);
+
+  test('stratejinin kendi kaldıracı da protokole tabi', async () => {
+    const config = lib.buildExperimentConfig({ ...INPUT, strategyCode: LEVERED }, NOW);
+    await expect(lib.runExperiment(config, deps())).rejects.toThrow(/3x.*--margin=isolated/);
+  }, 60_000);
+
+  test('çok sembol: rapor doğrudan portfolio_backtest ile aynı; fonlaması olmayan sembol atlanır ve listelenir', async () => {
+    const input = { ...INPUT, symbol: undefined, symbols: ['ZECUSDT', 'TRXUSDT'], maxPositions: 2, showHoldout: true };
+    const config = lib.buildExperimentConfig(input, NOW);
+    const report = await lib.runExperiment(config, deps());
+    expect(report.symbols).toEqual(['ZECUSDT', 'TRXUSDT']);
+
+    const warmup = config.startTime - 100 * H;
+    const slice = (candles: Candle[]) => candles.filter((candle) => candle.t >= warmup && candle.t <= config.endTime);
+    const direct = await worker.request<{ closed: Trade[] }>('portfolio_backtest', {
+      strategy_code: ROTATE, params: config.params,
+      datasets: { 'ZECUSDT|1h': slice(ZEC), 'TRXUSDT|1h': slice(TRX) },
+      initial_capital: 1000, fee_bps: 10, slippage_bps: 2, max_positions: 2, leverage: 1,
+      score_mode: 'target_distance', entry_intervals: ['1h'], confirm_intervals: [], confirm_bars: 3,
+      max_history_bars: 100, start_time: config.startTime, require_full_window: true,
+    });
+    expect(direct.closed.length).toBeGreaterThan(40);
+    expect(new Set(direct.closed.map((trade) => trade.symbol))).toEqual(new Set(['ZECUSDT', 'TRXUSDT']));
+    expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
+
+    const historical = lib.buildExperimentConfig({ ...input, fundingMode: 'historical' }, NOW);
+    const skipped = await lib.runExperiment(historical, deps({
+      fetchFunding: async (symbol: string, start: number, end: number) => {
+        if (symbol === 'TRXUSDT') throw new Error('HTTP 400: {"code":-1121,"msg":"Invalid symbol."}');
+        return FUNDING(start, end);
+      },
+    }));
+    expect(skipped.symbols).toEqual(['ZECUSDT']);
+    expect(skipped.skippedSymbols).toEqual([{ symbol: 'TRXUSDT', reason: 'vadeli kontrat yok' }]);
+    expect(skipped.trades.every((trade) => trade.symbol === 'ZECUSDT')).toBe(true);
+    expect(skipped.traps.find((item) => item.id === 'skipped_symbols')).toMatchObject({ status: 'warn' });
+  }, 180_000);
+
+  test('strateji kökeni: kodun sha256\'sı ve git commit\'i', async () => {
+    const config = lib.buildExperimentConfig({ ...INPUT, start: '2026-04-10' }, NOW);
+    const report = await lib.runExperiment(config, { fetchCandles, startWorker: quietWorker, now: NOW });
+    expect(report.strategy.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(report.strategy.commit).toMatch(/^[0-9a-f]{40}$/);
+  }, 60_000);
+
+  test('komut satırı: varyant sayısı olmadan çalışmaz', () => {
+    const result = spawnSync(process.execPath, ['scripts/experiment_report.cjs', '--strategy=donchian_momentum.py', '--symbol=ZECUSDT', '--days=30'], {
+      cwd: process.cwd(), encoding: 'utf8',
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/--variants=<sayı>/);
+  });
+});

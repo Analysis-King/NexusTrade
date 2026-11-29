@@ -49,7 +49,7 @@ NexusTrade Baslat.exe
 | `scripts/archive/` | Kapanmış deneylerin 48 araştırma script'i; bakımı yapılmıyor | evet |
 | `data/` | `bots.json`, `trades.json`, paper portföy durumları, **555 araştırma raporu**, mum önbelleği (~600 MB) | **hayır**; yedek: `npm run backup:data` (`../nexustrade-backups`) |
 | `logs/` | `backend.log`, çökme raporları (`logs/reports/`) | hayır |
-| `tests/` | 105 test (vitest), hepsi geçiyor (2026-11-29) | evet |
+| `tests/` | 127 test (vitest), hepsi geçiyor (2026-11-29) | evet |
 
 ## Sık kullanılan komutlar
 
@@ -120,6 +120,32 @@ Vadeli işlem maliyetleri (F1-3), varsayılan kapalı:
   sembolde geçmiş fonlama çalışmaz.
 - **Kural:** kaldıraçlı bir sonuç bu iki ayar açık olmadan değerlendirilmez (protokol, 3. bölüm).
 
+## Deney raporu (F1-4)
+
+Her deneyin sonucu tek komutla, protokolün istediği biçimde üretilir:
+
+```powershell
+node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donchian_momentum.py --symbol=ZECUSDT --interval=1h --start=2025-01-01 --holdout-from=2026-06-12 --variants=1 --funding=historical --sizing=risk --risk-pct=1
+```
+
+- **Ne yapar:** stratejiyi paper ile aynı çekirdekte bir kez baştan sona çalıştırır. Sonucu geliştirme,
+  doğrulama ve holdout olarak böler (varsayılan 60/20/20; `--holdout-from` ile görülmemiş verinin
+  başladığı gün verilir). Her parça için işlem, ort. R, PF, getiri, günlük getiri, en büyük düşüş;
+  45 günlük örtüşmeyen pencereler; maliyet ×0 / ×1 / ×1,5 / ×2; protokolün 4. bölümündeki kriterler ve
+  6. bölümdeki tuzak listesi.
+- **Holdout varsayılan olarak gizli.** Rapor ve JSON holdout'tan türeyen hiçbir sayı içermez.
+  `--show-holdout` ile gösterilir; protokole göre bir kez bakılır ve bu kayda yazılır. Geliştirme ve
+  doğrulama kriterleri zaten geçmiyorsa rapor bunu "holdout'a bakmadan" söyler.
+- **Zorunlu:** `--variants` (denenen varyant sayısı; 20'den fazlaysa sıkı eşikler). Vadeli işlemde
+  `--funding`, kaldıraç 1'den büyükse `--margin=isolated` (spot için `--market=spot`).
+- **Diğer:** `--neighbors=breakout_period,stop_atr` ana parametreleri ±%20 değiştirip PF'ye bakar.
+  Çok sembol için `--symbols=A,B,C` ve paper portföyün ayarları (`--intervals`, `--confirm-intervals`,
+  `--positions`, `--score`). Tüm ayarlar script'in başında.
+- **Çıktı:** `data/experiments/<ad>_<zaman>.md` ve `.json`. Markdown'un ilk bölümü deney kaydı
+  şablonunun alanlarıyla aynı; [DENEY-KAYDI.md](arastirma/DENEY-KAYDI.md)'ye kopyalanabilir.
+- **Süre:** tek sembol 540 gün 1h yaklaşık 1 dakika. Çok sembolde sembol sayısıyla artar
+  (3 sembol 90 gün 1 dakika); paralel çalıştırma için `--jobs`.
+
 ## Unutulmaması gereken araştırma sonuçları
 
 1. **12 Haziran 2026 özeti** (`data/STRATEGY_RESEARCH_SUMMARY_20260612.md`):
@@ -165,6 +191,13 @@ dolmadan bırakılmamasını şart koşuyor.
       - Backtest özetinde Fonlama, Fonlama anı ve Likidasyon görünüyor.
     - **Doğrulama:** `tests/costModel.test.ts` (22 test) ve eşitlik testlerine eklenen marjin ve fonlama
       senaryoları. Ayrıntı yol haritasında (F1-3).
+  - F1-3 PR #9 ile `main`'e birleştirildi (https://github.com/Analysis-King/NexusTrade/pull/9).
+  - F1-4: standart deney raporu, `scripts/experiment_report.cjs` (kullanım yukarıda, "Deney raporu").
+    - Holdout varsayılan olarak gizli; varyant sayısı zorunlu; vadeli işlemde fonlama, kaldıraçta izole
+      marjin zorunlu.
+    - **Doğrulama:** `tests/experimentReport.test.ts` (22 test). Rapordaki işlemler aynı ayarla doğrudan
+      çalıştırılan worker ile birebir aynı (tek sembol ve portföy). Kod 23 yerden bilerek bozuldu, her
+      biri bir testle yakalandı.
   - Gözlem (sadece deneme, karar değil):
     - ZEC 1h Donchian, 90 gün, 10x izole marjin, geçmiş fonlama: -%99.65.
     - 69 işlem, likidasyon yok, net fonlama +8.13 USDT (alındı).
@@ -172,11 +205,12 @@ dolmadan bırakılmamasını şart koşuyor.
       büyütüyor.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
-  - F1-3 PR #9'da (https://github.com/Analysis-King/NexusTrade/pull/9), birleştirilmeyi bekliyor.
-  - F1-7, F1-2 ve F1-3, PR #9 birleşip ana klasör `main`'e geçince ve backend yeniden başlayınca çalışan
-    sisteme yansır.
-- **Sıradaki adım:** F1-4 (standart deney raporu) ve F1-5 (otomatik deney kaydı) ya da Faz 2 yeniden
-  testleri. Kaldıraçlı adaylar artık izole marjin ve geçmiş fonlamayla test edilmeli.
+  - F1-4 `feat/f1-4-experiment-report` dalında, PR bekliyor.
+  - F1-7, F1-2 ve F1-3 `main`'de; ana klasör `main`'e geçip backend yeniden başlayınca çalışan sisteme
+    yansır. Deney raporu bir script; backend'e bağlı değil.
+- **Sıradaki adım:** F1-5 (her rapor deney kaydına otomatik satır yazsın; holdout'a kaç kez bakıldığını da
+  saysın) ya da doğrudan Faz 2'nin ilk deneyi: Haziran adayları, `--holdout-from=2026-06-12`, parametre
+  değiştirmeden. Önce deney kayda yazılır, sonra holdout bir kez gösterilir.
 
 ### 2026-11-28
 

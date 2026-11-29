@@ -97,6 +97,20 @@ Her deney raporunda işaretle:
 Yeni bir deney için aşağıdaki bloğu kopyala, [arastirma/DENEY-KAYDI.md](arastirma/DENEY-KAYDI.md)'nin
 **Ayrıntılar** bölümüne ekle ve özet tablosuna bir satır yaz.
 
+**Sonuç tablosu ve kriterler** `scripts/experiment_report.cjs` ile üretilir (F1-4, kullanım:
+[00-BURADAN-BASLA.md](00-BURADAN-BASLA.md), "Deney raporu"). Raporun bu protokolü uygularken verdiği
+kararlar:
+
+- Strateji tüm aralıkta bir kez çalışır. İşlem, çıkış zamanının düştüğü parçaya yazılır. Böylece
+  geliştirme metrikleri doğrulama ve holdout fiyatlarını, doğrulama metrikleri holdout fiyatlarını
+  kullanmaz.
+- Pencereler her parçanın içinde kesilir. Pozitif pencere: pencerenin sermaye getirisi > 0. Yarıdan kısa
+  son pencere orana girmez. Kriterdeki oran gösterilen tüm pencerelerden (holdout gizliyse holdout hariç).
+- Parametre komşuluğu geliştirme + doğrulama verisinde ölçülür; holdout'a bakılmaz.
+- 20'den fazla varyantta "toplam işlem ≥ 200" üç parçanın toplamıdır.
+- Holdout varsayılan olarak gizlidir. `--show-holdout` kullanıldığında bu kayda yazılır: kaç kez
+  gösterildi, sonra parametre değişti mi.
+
 ```markdown
 ### EXP-0XX · <kısa ad>
 
