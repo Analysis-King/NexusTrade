@@ -50,6 +50,7 @@ olduğundan iyi görünür.
 | EXP-016 | Harmonik çıkış optimizasyonu ve portföy adayı | Backtest | 2026-06-26 → 06-28 | ~209 varyant; portföy adayı 5 pencerede %0.84-1.59/gün; replay hatası düzeltilince −%3.9 ile −%6.1/gün | **Geçersiz** (replay hatası) |
 | EXP-017 | Harmonik V2 taramaları (matris, ABCD, çıkış) | Backtest | 2026-07-05 → 07-07 | 50 sembolde hiçbir periyot/süre ortalamada pozitif değil (1h 1 yıl −%19) | Kaldı |
 | EXP-018 | Harmonik dayanıklılık araması ve Yengeç nihai test | Backtest | 2026-07-08 | Train ve test'te PF>1 kalan 2 bearish pattern seçildi (test'te 46 ve 21 işlem) | Paper'da kaldı (EXP-007) |
+| EXP-019 | Haziran adaylarının görülmemiş veride testi (a: DEMA long TRX, b: Donchian EMA-eğim ZEC, c: Donchian kırılım ZEC) | Backtest (deney raporu) | 2026-11-29 | Holdout'ta ort. R +0,16 ile +0,29 ama PF 1,10-1,17 (eşik 1,4); işlem sayısı da yetersiz | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -103,7 +104,7 @@ ettikleri için rakamlar değişebilir.
   sayacını mum sırasıyla (`len(candles) - 1`) tutuyor; pencere dolunca bu sayı 499'da sabit kalıyor ve
   bekleme süresi hiç dolmuyor. Bot ilk sinyalden sonra backend yeniden başlayana kadar yeni giriş yapamıyor.
   DEMA botu için kesin (`dema_cross_trend.py` 31 Mayıs'tan beri değişmedi). Donchian dosyasının Haziran
-  sürümü git'te yok, bugünkü sürümde aynı hata var. Aynı mumlarda tam geçmişle 10 ve 20 işlem çıkan DEMA ve
+  sürümü git'te yok, bugünkü sürümde aynı hata var. (Düzeltme 2026-11-29: Haziran sürümü `0477e23`'teki ile aynı, bkz. EXP-019.) Aynı mumlarda tam geçmişle 10 ve 20 işlem çıkan DEMA ve
   Donchian, 500 mumluk pencereyle 1'er işlem üretiyor. Yani bu test stratejileri ölçmedi. F1-8 ile düzeltildi:
   düzeltmeden sonra pencere ile tam geçmiş aynı işlemleri veriyor.
 - **Not:** Bu adayların parametreleri 12 Haziran'da sabitlendi. O tarihten sonraki veri onlar için gerçekten
@@ -337,3 +338,136 @@ ettikleri için rakamlar değişebilir.
 - **Ders:** Test'te 21-46 işlemlik PF, 380 sembollük bir portföyü başlatmak için yetersizdi; protokol
   eşikleri (holdout ≥30 işlem, çok varyant varsa PF ≥1.4 ve ≥200 işlem) o zaman olsaydı geçmezdi.
 - **Rapor:** `data/harmonic_robustness_search_v2_*.md`, `data/harmonic_yengec_final_test_v2_*.md`
+
+### EXP-019 · Haziran adaylarının görülmemiş veride testi
+
+- **Durum:** Kaldı (üç aday da). Parametreler 2026-06-12'de sabitlendi; bu deneyde ayar yapılmadı.
+- **Tarih:** başlangıç ve bitiş 2026-11-29 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-001'de 540 günlük veride seçilen üç profilin maliyet sonrası avantajı, seçimden sonraki
+  5,5 ayda da sürüyor. Üçü de sembole özgü hipotez (aynı profiller tüm evrende ortalama negatifti).
+  - **EXP-019a:** DEMA long TRXUSDT 1h. Trend takibi: DEMA 20/30 kesişimi, sadece long, TP yok, ters
+    sinyalde çıkış.
+  - **EXP-019b:** Donchian EMA-eğim ZECUSDT 1h. 55 mumluk kırılım, EMA 100 rejimi ve 48 mumda en az %0,5
+    EMA eğimi, ADX ≥ 20, hacim ≥ 1,2 kat; stop 1,5 ATR, hedef 3,5R, sadece long.
+  - **EXP-019c:** Donchian kırılım 0,30 ATR ZECUSDT 1h. 019b'nin eğim filtresi yerine kırılımın en az
+    0,30 ATR olması şartı; geri kalanı aynı.
+- **Strateji dosyası ve commit:** `python/strategies/dema_cross_trend.py` (a),
+  `python/strategies/donchian_momentum.py` (b, c). Çalıştırmalar HEAD'i kayda yazar.
+  - Haziran'da test edilen kod: DEMA dosyası `fb66ab1`'deki ile aynı. Donchian dosyası 2026-06-12
+    08:35 UTC'de (filtre raporlarından bir dakika önce) kaydedilmiş, içeriği `0477e23`'teki ile aynı
+    (sha256 karşılaştırıldı; EXP-004'teki "Haziran sürümü git'te yok" notu bu yüzden eksik).
+  - O tarihten bu yana iki dosyada tek değişiklik F1-8 (`0855bed`): bekleme sayacı pencereden bağımsız
+    mum numarasıyla; tam geçmişte işlemler aynı.
+  - Altı çalıştırmanın kayıt satırında commit `d989e36`. Çalışma kopyasında F1-5 kirlilik kuralının eki
+    vardı, commit'i sonra geldi (`bd4e08a`). Ek sadece holdout bakışlarının sayımını ve rapor metnini
+    değiştirir; strateji, çekirdek ve backtest sonuçları `d989e36` ile aynı.
+- **Semboller / periyot:** TRXUSDT 1h (a), ZECUSDT 1h (b, c); vadeli.
+- **Veri bölümü:** 2024-12-19 → 2026-11-28.
+  - 2024-12-19 Haziran raporlarının 540 günlük penceresinin başı. Haziran raporları 2026-06-12
+    08:27-08:37 UTC'de üretildi; holdout bu yüzden 2026-06-13'ten başlar (`--holdout-from=2026-06-13`).
+  - Holdout öncesi aracın varsayılanıyla 60:20 bölünür (geliştirme ve doğrulama). **İkisi de Haziran
+    seçiminin verisi (örneklem içi);** tek görülmemiş parça holdout (2026-06-13 → 2026-11-28).
+- **Parametreler (Haziran raporlarındaki gibi, hiçbiri aranmıyor):**
+  - Hepsinde: `max_position_pct` 100, `stop_loss_mode` strategy, `exit_on_opposite_signal` true,
+    kaldıraç 2x, büyüklük notional (sermayenin tamamı × kaldıraç).
+  - a: `fast_period` 20, `slow_period` 30, `entry_mode` decc_cross, `cooldown_bars` 12, `allow_short`
+    false, `use_take_profit` false.
+  - b: `breakout_period` 55, `ema_period` 100, `ema_slope_lookback` 48, `min_ema_slope_pct` 0.5,
+    `adx_min` 20, `min_volume_ratio` 1.2, `stop_atr` 1.5, `reward_risk` 3.5, `allow_long` true,
+    `allow_short` false, `use_take_profit` true.
+  - c: b ile aynı, eğim filtresi yerine `min_breakout_atr` 0.3 (`ema_slope_lookback` ve
+    `min_ema_slope_pct` stratejinin varsayılanında: 24 ve 0).
+  - Parametre komşuluğu (±%20, geliştirme + doğrulama): a için `fast_period`, `slow_period`,
+    `cooldown_bars`; b için `breakout_period`, `ema_period`, `min_ema_slope_pct`, `stop_atr`,
+    `reward_risk`; c için `breakout_period`, `ema_period`, `min_breakout_atr`, `stop_atr`,
+    `reward_risk`.
+- **Denenen varyant sayısı:** 1762, her aday için. Bu bir alt sınır: 2026-06-12 08:37 UTC'ye kadar
+  üretilmiş 118 walk-forward raporundaki sembol × parametre kombinasyonu (`data/*.json`; 806'sı
+  `donchian_momentum.py`, 114'ü `dema_cross_trend.py`). Üç aday bütün taramanın en iyileri olarak
+  seçildi; bu yüzden sıkı eşikler geçerli.
+- **Maliyet varsayımı:** komisyon 10 bps, kayma 2 bps, fonlama geçmiş (Binance), marjin izole (bakım
+  %1), kaldıraç 2x.
+- **Geçti/kaldı kriteri:** protokol 4. bölüm, sıkı eşiklerle: holdout PF ≥ 1,4 ve toplam işlem (üç
+  parça) ≥ 200; ayrıca holdout ≥ 30 işlem, holdout ve maliyet ×1,5'te ortalama R > 0, pozitif pencere
+  ≥ %60, holdout düşüşü ≤ geliştirmenin 1,5 katı, komşulukta PF > 1, holdout görülmemiş.
+  - **Önceden bilinen:** Haziran'da 540 günde 86 (a), 82 (b), 108 (c) işlem vardı. Bu hızla 5,5 aylık
+    holdout ile toplam 110-145 işlem beklenir; yani "toplam ≥ 200" büyük ihtimalle kalır ve aday bu
+    veriyle "İleriye dönük teste hazır" olamaz. Deneyin asıl bilgisi holdout'un yönü (ortalama R, PF).
+  - **Karar kuralı:** kriterlerin hepsi geçerse "İleriye dönük teste hazır", yoksa "Kaldı". Holdout'ta
+    ortalama R ≤ 0 olan aday bu sembolde kapatılır.
+- **Yürütme sırası:** üç aday holdout gizli çalıştırılır (kayda girer), sonra her birinin holdout'u bir
+  kez gösterilir. Geliştirme ve doğrulama sonucu ne olursa olsun holdout gösterilir: ayar yapılmadığı
+  için geliştirmeye dönülecek bir adım yok. b ve c aynı dosyayı kullanır; ikisi de holdout'a bakılmadan
+  kayda girdiği için birbirini kirletmez (protokol 7. bölüm).
+- **Sonuç:** maliyet ×1. Geliştirme 2024-12-19 → 2026-01-28, doğrulama 2026-01-29 → 2026-06-12, holdout
+  2026-06-13 → 2026-11-28 (169 gün).
+
+  **EXP-019a · DEMA long TRXUSDT 1h**
+
+  | Dönem | İşlem | Ort. R | PF | Pozitif pencere | En büyük düşüş |
+  |---|---|---|---|---|---|
+  | Geliştirme | 70 | +0.601R | 1.49 | 6/9 | %15.5 |
+  | Doğrulama | 20 | +0.196R | 1.21 | 2/3 | %8.8 |
+  | Holdout | 23 | +0.286R | 1.10 | 2/4 | %15.3 |
+  | Maliyet ×1,5 (holdout) | 23 | −0.051R | 0.91 | – | %17.2 |
+
+  - Kalan kriterler: geliştirme + doğrulama 90 işlem (≥ 100), toplam 113 (≥ 200), holdout 23 (≥ 30),
+    maliyet ×1,5'te ort. R ≤ 0, holdout PF 1,10 (≥ 1,4), komşuluk 4/6 (`slow_period` 24 ve 36'da PF ≤ 1).
+  - Holdout getirisi %2,4 (günlük %0,014).
+
+  **EXP-019b · Donchian EMA-eğim ZECUSDT 1h**
+
+  | Dönem | İşlem | Ort. R | PF | Pozitif pencere | En büyük düşüş |
+  |---|---|---|---|---|---|
+  | Geliştirme | 68 | +0.345R | 1.53 | 5/9 | %47.3 |
+  | Doğrulama | 21 | +0.588R | 1.67 | 3/3 | %31.3 |
+  | Holdout | 30 | +0.158R | 1.13 | 2/4 | %42.9 |
+  | Maliyet ×1,5 (holdout) | 30 | +0.116R | 1.08 | – | %43.7 |
+
+  - Kalan kriterler: geliştirme + doğrulama 89 işlem (≥ 100), toplam 119 (≥ 200), holdout PF 1,13
+    (≥ 1,4). Komşuluk 10/10.
+  - Holdout getirisi %22,1 (günlük %0,118).
+
+  **EXP-019c · Donchian kırılım 0,30 ATR ZECUSDT 1h**
+
+  | Dönem | İşlem | Ort. R | PF | Pozitif pencere | En büyük düşüş |
+  |---|---|---|---|---|---|
+  | Geliştirme | 87 | +0.442R | 1.48 | 7/9 | %57.0 |
+  | Doğrulama | 28 | +0.759R | 1.55 | 3/3 | %37.1 |
+  | Holdout | 37 | +0.232R | 1.17 | 2/4 | %53.7 |
+  | Maliyet ×1,5 (holdout) | 37 | +0.189R | 1.13 | – | %55.1 |
+
+  - Kalan kriterler: toplam 152 işlem (≥ 200), holdout PF 1,17 (≥ 1,4). Gerisi geçti (komşuluk 10/10,
+    pozitif pencere %75, holdout düşüşü geliştirmenin 1,5 katından az).
+  - Holdout getirisi %44,0 (günlük %0,216).
+
+- **Gözlemler:**
+  - Yeni çekirdek Haziran'ı tutuyor: holdout öncesi 540 günde 90 / 89 / 115 işlem; Haziran'da eski
+    motorla aynı aralıkta 86 / 82 / 108.
+  - Avantaj görülmemiş veride sürdü ama zayıfladı. İşlem başına ort. R örneklem içine (geliştirme +
+    doğrulama) göre %44-61 düştü: 0,51 → 0,29; 0,40 → 0,16; 0,52 → 0,23. PF 1,43-1,60'tan 1,10-1,17'ye
+    indi; normal eşikle (PF ≥ 1,2) de geçmezdi.
+  - Holdout'un 45 günlük dört penceresinin üçünde de ikisi pozitif, ikisi negatif.
+  - Haziran'daki büyüklükle (sermayenin tamamı × 2x) Donchian'ın düşüşü %43-57; bu boyut canlıda
+    taşınmaz. Risk bazlı büyüklükle getiri ve düşüş küçülür, R değişmez.
+  - Fonlama küçük: holdout'ta 019a net 12,8 USDT aldı; 019b 31,9, 019c 78,6 USDT ödedi (1000 USDT
+    başlangıç). Likidasyon yok.
+- **Tuzak kontrol listesi:**
+  - Otomatik doğrulandı: geleceği görme, repaint, kaldıraç (izole marjin, likidasyon 0), maliyet.
+  - Hayatta kalan yanlılığı: tek sembol; sembole özgü hipotez.
+  - Holdout'a bakış: her aday bir kez. 019c'nin raporundaki "2. bakış" 019b'nin bakışı (aynı dosya, başka
+    deney). İki ayar da bakıştan önce kayıttaydı, bu yüzden kirletmez.
+  - Az işlem: a ve b'de geliştirme + doğrulama 100'ün altında, a'da holdout 30'un altında.
+- **Karar ve gerekçe:** üçü de **Kaldı** (önceden yazılan kural: kriterlerin hepsi geçmedi).
+  - Hiçbirinde holdout ort. R ≤ 0 değil; "sembolde kapatılır" kuralı işlemedi.
+  - Ama holdout PF eşiğin çok altında. Aynı ayarla daha uzun geçmişle tekrar çalıştırmak ayar değişikliği
+    sayılmaz, ama kararı değiştiremez: işlem sayısı artar, holdout aynı kalır.
+  - Bu adaylar Faz 3'e (ileriye dönük paper) geçmez.
+- **Rapor dosyaları:** `data/experiments/EXP_019a_DEMA_long_TRXUSDT_1h_20261129-1614.md` (gizli) ve
+  `-1622.md` (holdout gösterildi); 019b `-1618` / `-1626`, 019c `-1621` / `-1629` (aynı klasör, aynı ad
+  biçimi). Çalıştırma kaydında 6 satır ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
+  - 019c'nin holdout raporundaki "önceki bakışlar aynı ayarla" ifadesi eksik; önceki bakış 019b'nindi.
+    Rapor bundan sonra bunu ayrı yazıyor ("1 tanesi başka deneyde, bu ayar kayda girdikten sonra").
+- **Sonraki adım:** Faz 2 listesinin 2. ve 3. maddesi ([02-YOL-HARITASI.md](../02-YOL-HARITASI.md)).
+  - Bu iki strateji dosyası için 2026-06-13 sonrası veri artık görüldü. Aynı dosyalarla yeni bir ayar
+    denenirse bu holdout kirli sayılır; görülmemiş veri bundan sonraki veri.
