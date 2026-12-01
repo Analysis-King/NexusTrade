@@ -218,7 +218,9 @@ dolmadan bırakılmamasını şart koşuyor.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10-#13'ün sırayla birleştirilmesi)
     aynen duruyor.
-  - EXP-013c kaydı `feat/faz2-exp-013c` branch'inde, PR #13'ün üstünde; henüz commit edilmedi.
+  - EXP-013c kaydı PR #14'te (https://github.com/Analysis-King/NexusTrade/pull/14), PR #13'ün üstüne
+    açıldı. Birleştirme sırası #10, #11, #12, #13, #14; her biri bir öncekinden sonra hedefi `main`
+    yapılarak.
 - **Sıradaki adım:** Faz 2 listesinin 4. maddesi: yeni hipotez. Listedeki adayların hiçbiri kalmadı. Her
   yeni hipotez önce DENEY-KAYDI'na yazılır; sonuçlar örtüşmeyen pencerelerle ve deney raporuyla ölçülür.
 
