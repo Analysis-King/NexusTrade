@@ -213,8 +213,9 @@ dolmadan bırakılmamasını şart koşuyor.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10, #11, #12'nin birleştirilmesi)
     aynen duruyor.
-  - EXP-020 kaydı ve `--timeout-min` `feat/faz2-exp-020` branch'inde, PR #12'nin üstünde; henüz commit
-    edilmedi.
+  - EXP-020 kaydı ve `--timeout-min` PR #13'te (https://github.com/Analysis-King/NexusTrade/pull/13),
+    PR #12'nin üstüne açıldı. Birleştirme sırası #10, #11, #12, #13; her biri bir öncekinden sonra
+    hedefi `main` yapılarak.
   - Kod özeti dosyanın satır sonlarına bağlı (CRLF/LF). Aynı ayarı başka bir kopyadan çalıştırmak farklı
     ayar sayılabilir; temkinli yönde hata.
 - **Sıradaki adım:** Faz 2'nin 3. deneyi: EXP-013c risk filtreli iç içe seçici, 14 Haziran'da seçilen kural
