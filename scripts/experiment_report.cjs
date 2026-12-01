@@ -41,6 +41,7 @@
 //                        --show-holdout ile kullanılamaz)
 //   --log-dir            kayıt klasörü (varsayılan docs/arastirma; testler için)
 //   --jobs               paralel çalıştırma (varsayılan tek sembolde 3, çok sembolde 1)
+//   --timeout-min        bir çalıştırmanın süre sınırı, dakika (varsayılan 60; büyük portföyde artır)
 //   --out                çıktı yolu, uzantısız (varsayılan data/experiments/<ad>_<zaman>)
 
 const fs = require('node:fs');
@@ -58,6 +59,7 @@ main().catch((error) => {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const config = experiment.buildExperimentConfig(inputFromArgs(args));
+  const timeoutMs = experiment.workerTimeoutMs(args['timeout-min']);
   const logging = args['no-log'] !== 'true';
   if (!logging && config.showHoldout) {
     throw new Error('Holdout\'a bakış kayda yazılmak zorunda: --no-log ile --show-holdout birlikte kullanılamaz.');
@@ -79,7 +81,7 @@ async function main() {
     console.log('Uyarı: --no-log: bu çalıştırma kayda yazılmayacak; kriter sonucu "eksik" kalır.');
   }
 
-  const report = await experiment.runExperiment(config, { log: (line) => console.log(line), logEntries });
+  const report = await experiment.runExperiment(config, { log: (line) => console.log(line), logEntries, timeoutMs });
   const outBase = path.resolve(ROOT, args.out || path.join('data', 'experiments', `${slugify(config.name)}_${stamp(report.generatedAt)}`));
   const reportPath = path.relative(ROOT, `${outBase}.md`).replace(/\\/g, '/');
   // Önce kayıt: holdout'tan türeyen hiçbir sayı kayda yazılmadan dosyaya ya da ekrana çıkmaz.

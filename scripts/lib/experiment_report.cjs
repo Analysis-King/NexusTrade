@@ -46,6 +46,9 @@ const COST_SCENARIOS = [
 const DEFAULT_FRACTIONS = [60, 20, 20];
 const DEFAULT_WINDOW_DAYS = 45;
 const DEFAULT_HISTORY_BARS = 500;
+const DEFAULT_WORKER_TIMEOUT_MIN = 60;
+// setTimeout 2^31 - 1 ms'den uzun süreyi hemen çalıştırır; 7 gün bunun çok altında.
+const MAX_WORKER_TIMEOUT_MIN = 7 * 24 * 60;
 const NEIGHBOR_STEP = 0.2;
 const MARKETS = ['futures', 'spot'];
 const FILL_MODELS = ['pessimistic_ohlc', 'close_next_open'];
@@ -921,7 +924,7 @@ function fmtWindows(summary) {
 async function runExperiment(config, deps = {}) {
   const log = deps.log || (() => undefined);
   const startWorker = deps.startWorker || ((options) => portfolio.startWorker(options));
-  const timeoutMs = deps.timeoutMs ?? 3_600_000;
+  const timeoutMs = deps.timeoutMs ?? workerTimeoutMs(undefined);
 
   let symbols = config.mode === 'single' ? [config.symbol] : config.symbols;
   if (config.mode === 'portfolio' && !symbols.length) {
@@ -1155,6 +1158,19 @@ function compoundDaily(totalReturnPct, days) {
   return (Math.pow(1 + totalReturnPct / 100, 1 / Math.max(days, 1 / 1440)) - 1) * 100;
 }
 
+/**
+ * Bir worker isteğinin (tek çalıştırma) süre sınırı, `--timeout-min` dakikasından. Büyük portföy
+ * çalıştırmaları (yüzlerce sembol, aylarca 1h) saatler sürebilir; varsayılan 60 dakika.
+ */
+function workerTimeoutMs(minutes) {
+  if (minutes === undefined) return DEFAULT_WORKER_TIMEOUT_MIN * 60_000;
+  const value = Number(minutes);
+  if (!(value > 0) || value > MAX_WORKER_TIMEOUT_MIN) {
+    throw new Error(`--timeout-min 0'dan büyük, en fazla ${MAX_WORKER_TIMEOUT_MIN} dakika olmalı: ${minutes}`);
+  }
+  return Math.round(value * 60_000);
+}
+
 module.exports = {
   REPORT_KIND,
   REPORT_VERSION,
@@ -1174,4 +1190,5 @@ module.exports = {
   renderMarkdown,
   runExperiment,
   strategyProvenance,
+  workerTimeoutMs,
 };

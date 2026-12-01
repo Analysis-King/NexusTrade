@@ -157,7 +157,9 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 - **Çıktı:** `data/experiments/<ad>_<zaman>.md` ve `.json`. Markdown'un ilk bölümü deney kaydı
   şablonunun alanlarıyla aynı; [DENEY-KAYDI.md](arastirma/DENEY-KAYDI.md)'ye kopyalanabilir.
 - **Süre:** tek sembol 540 gün 1h yaklaşık 1 dakika. Çok sembolde sembol sayısıyla artar
-  (3 sembol 90 gün 1 dakika); paralel çalıştırma için `--jobs`.
+  (3 sembol 90 gün 1 dakika); paralel çalıştırma için `--jobs`. Bir çalıştırmanın süre sınırı 60
+  dakika; yüzlerce sembollük portföyde `--timeout-min` ile artır (ör. harmonik tarayıcı 380 sembolde
+  mum başına ~7 ms, 236 günde senaryo başına ~5-6 saat).
 
 ## Unutulmaması gereken araştırma sonuçları
 

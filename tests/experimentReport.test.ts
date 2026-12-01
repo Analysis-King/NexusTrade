@@ -92,6 +92,7 @@ const lib = require('../scripts/lib/experiment_report.cjs') as {
   buildReport: (input: Row) => Report;
   renderMarkdown: (report: Report) => string;
   runExperiment: (config: Config, deps?: Row) => Promise<Report>;
+  workerTimeoutMs: (minutes: unknown) => number;
 };
 const logLib = require('../scripts/lib/experiment_log.cjs') as {
   ENTRY_KIND: string;
@@ -677,5 +678,30 @@ describe('uçtan uca (gerçek worker)', () => {
     });
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/--variants=<sayı>/);
+  });
+
+  test('worker süre sınırı: --timeout-min her isteğe gider, geçersiz değer çalıştırmadan durur', async () => {
+    expect(lib.workerTimeoutMs(undefined)).toBe(60 * 60_000);
+    expect(lib.workerTimeoutMs('600')).toBe(600 * 60_000);
+    expect(lib.workerTimeoutMs('1.5')).toBe(90_000);
+    for (const bad of ['0', '-5', 'abc', '', ' ', 'true', '10081']) expect(() => lib.workerTimeoutMs(bad)).toThrow(/--timeout-min/);
+
+    const seen: unknown[] = [];
+    const stub = (options: Row) => ({
+      request: (_cmd: string, _payload: Row, timeout?: number) => {
+        seen.push(options.timeoutMs, timeout);
+        return Promise.reject(new Error('durdur'));
+      },
+      close: () => undefined,
+    });
+    const config = lib.buildExperimentConfig({ strategyFile: 'donchian_momentum.py', symbol: 'ZECUSDT', days: 30, variants: 1, fundingMode: 'fixed' }, NOW);
+    await expect(lib.runExperiment(config, { fetchCandles, startWorker: stub, timeoutMs: 123_000, now: NOW })).rejects.toThrow('durdur');
+    expect(seen.length).toBeGreaterThan(0);
+    expect(new Set(seen)).toEqual(new Set([123_000]));
+
+    const result = spawnSync(process.execPath, ['scripts/experiment_report.cjs', '--strategy=donchian_momentum.py', '--symbol=ZECUSDT', '--days=30',
+      '--variants=1', '--funding=fixed', '--no-log', '--timeout-min=0'], { cwd: process.cwd(), encoding: 'utf8' });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/--timeout-min 0'dan büyük/);
   });
 });
