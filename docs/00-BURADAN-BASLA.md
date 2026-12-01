@@ -235,8 +235,8 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-013c kaydı PR #14'te (https://github.com/Analysis-King/NexusTrade/pull/14), PR #13'ün üstüne
     açıldı. Birleştirme sırası #10, #11, #12, #13, #14; her biri bir öncekinden sonra hedefi `main`
     yapılarak.
-  - EXP-021 kaydı ve stratejisi `feat/faz2-exp-021` branch'inde, PR #14'ün üstünde; henüz commit
-    edilmedi.
+  - EXP-021 kaydı ve stratejisi PR #15'te (https://github.com/Analysis-King/NexusTrade/pull/15), PR #14'ün
+    üstüne açıldı. Birleştirme sırası #10 → #15; her biri bir öncekinden sonra hedefi `main` yapılarak.
 - **Sıradaki adım:** ikinci hipotez: listeleme sonrası düşüş (short). Önce DENEY-KAYDI'na yazılır. Araç işi
   gerekiyor: listeleme tarihine göre sembol seçimi ve stratejiye "listelemeden bu yana geçen gün".
 

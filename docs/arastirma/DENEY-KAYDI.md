@@ -756,6 +756,6 @@ ettikleri için rakamlar değişebilir.
 - **Rapor dosyaları:** `data/experiments/EXP_021_Gunluk_trend_SMA_long_20261201-1551.md` (gizli) ve
   `-1552.md` (holdout gösterildi), `.json` ile. Çalıştırma kaydında 2 satır ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
   - Kayıt satırları `@ 5fcb6f8 (commit edilmemiş değişiklik)` diyor: strateji dosyası çalıştırmadan sonra
-    commit edildi. Rapordaki kod özeti (`sha256 df3c0f3a1306`) commit edilen dosyayla aynı.
+    commit edildi (`5f175b4`). Rapordaki kod özeti (`sha256 df3c0f3a1306`) commit edilen dosyayla aynı.
 - **Sonraki adım:** önerilen ikinci hipotez (listeleme sonrası düşüş, short). Bu strateji dosyası için
   2025-04-01 sonrası veri artık görüldü.
