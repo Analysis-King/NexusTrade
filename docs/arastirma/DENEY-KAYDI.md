@@ -44,7 +44,7 @@ olduğundan iyi görünür.
 | EXP-010 | qwm3 / qwm5 (QM-Wolfe) | Paper bot | 2026-06-02 → | qwm3: kapanan işlem yok; qwm5: −61 $ / 1000 $ | Hipotez yok |
 | EXP-011 | Orphan Market Reader | Backtest | 2026-05-21 → 06-18 | Tek sembolde %0.75-1.08/gün (17 işlem); 50 sembolde ~%0.03/gün | Kaldı |
 | EXP-012 | MOST, QM/Wolfe, çoklu strateji 50 sembol | Backtest | 2026-06-13 → 06-14 | Hiçbir varyant 50 sembolde ortalama %0.1/gün'ü geçmedi | Kaldı |
-| EXP-013 | Kesitsel momentum, fonlama, iç içe seçiciler | Backtest | 2026-06-14 → 06-25 | Momentum ve fonlama dağıldı; risk filtreli seçici 13/14 pozitif | Karışık |
+| EXP-013 | Kesitsel momentum, fonlama, iç içe seçiciler | Backtest | 2026-06-14 → 06-25 | Momentum ve fonlama dağıldı; risk filtreli seçicinin 13/14'ü pencere örtüşmesinden (2026-12-01) | Kaldı; seçici geçersiz |
 | EXP-014 | Vadeli Orphan, kaldıraç taraması | Backtest | 2026-06-18 | Kaldıraç arttıkça ortalama kötüleşti | Kaldı |
 | EXP-015 | İnternet stratejileri, universal alpha, edge miner | Backtest | 2026-06-25 → 06-26 | Hepsi günlük −%0.22 ile +%0.0 arası | Kaldı |
 | EXP-016 | Harmonik çıkış optimizasyonu ve portföy adayı | Backtest | 2026-06-26 → 06-28 | ~209 varyant; portföy adayı 5 pencerede %0.84-1.59/gün; replay hatası düzeltilince −%3.9 ile −%6.1/gün | **Geçersiz** (replay hatası) |
@@ -210,7 +210,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-013 · Kesitsel momentum, fonlama ve iç içe seçiciler
 
-- **Durum:** Karışık. Momentum ve fonlama kaldı; risk filtreli seçici yarım kaldı.
+- **Durum:** Kaldı. Momentum ve fonlama kaldı; risk filtreli seçicinin sonucu geçersiz (pencere örtüşmesi,
+  2026-12-01, aşağıda c).
 - **Tarih:** 2026-06-14 → 06-25
 - **Ortam:** 50 likit Binance USDT vadeli, 45 günlük bağımsız pencereler, her pencere için konfigürasyon
   sadece daha eski pencerelere bakılarak seçiliyor ("nested walk-forward").
@@ -237,8 +238,38 @@ ettikleri için rakamlar değişebilir.
   - Girdi stratejilerin parametreleri aynı veride geliştirildi; kural seçimi kör, stratejiler değil.
   - Düşüş "tahmini"; portföy aynı anda birçok sembolde pozisyon taşıyınca gerçek düşüş farklı olabilir.
   - 24.576 aday çok sayıda deneme demek (protokol 4. bölüm).
-- **Sonraki adım (yazılmamış, şimdi öneriliyor):** 14 Haziran'da seçilen kuralı sabitleyip 14 Haziran
-  sonrası veride çalıştırmak. Faz 2'de aday.
+- **Sonraki adım (2026-11, Faz 2'nin 3. maddesi):** 14 Haziran'da seçilen kuralı sabitleyip 14 Haziran
+  sonrası veride çalıştırmak. Yapılmadı, aşağıdaki kontrol yüzünden.
+- **Geçersiz (2026-12-01): sonuç pencere örtüşmesinden.**
+  - Kaynak raporlarda pencereler 45 gün ama 15 günde bir kayıyor. Seçici "önceki pencere" olarak bir
+    önceki satırı kullanıyor (`scripts/strategy_portfolio_blend.cjs`, `eligibleRows`: `windowIndex + 1`).
+    Bu pencere kör pencereyle 30 gün ortak; yani kör pencerenin 2/3'ü seçim anında biliniyordu (geleceği
+    görme). Geçmiş şartındaki diğer pencereler de kısmen örtüşüyor. Protokol 2. bölüm örtüşen pencereleri
+    bu yüzden yasaklıyor.
+  - Aynı profilde önceki ve şimdiki pencerenin günlük getirisi arasındaki korelasyon: 30 gün ortakken
+    0,68 (7300 çift), ortak gün yokken (3 pencere geri) 0,18 (6414 çift). "Önceki pencere momentumu"
+    büyük ölçüde ortak günler.
+  - Haziran sonucu aynı kaynaklarla birebir yeniden üretildi (%20 sınırda 13/14, günlük %0,49; %30
+    sınırda 14/14, %0,67). Sonra her 3. pencere alınarak örtüşme kaldırıldı (üç ayrı başlangıçla):
+
+    | Ölçüm (Haziran verisi, örneklem içi) | Örtüşen pencereler | Örtüşmesiz pencereler |
+    |---|---|---|
+    | Sabit kural, %20 sınır: Top strategy momentum, 1 profil, en fazla %60 | 16/16 pozitif, günlük %0,52 | 6/16 pozitif, günlük −%0,19 |
+    | Sabit kural, %30 sınır: Top strategy momentum, aile başına 3 profil, %100 | 16/16 pozitif, günlük %0,83 | 4/16 pozitif, günlük −%0,42 |
+    | İç içe seçim (her kör pencerede 24.576 aday) | 13/14 pozitif, günlük %0,49 | 3 başlangıçtan birinde 1 kör pencere: −%0,16 |
+
+    - Sabit kural: Haziran'ın en yeni kör pencerede seçtiği kural. Örtüşmesiz yolda "en az 6 geçmiş
+      pencere" şartı yaklaşık aynı gün sayısına çevrildi (6 örtüşen pencere 120 gün, 2 örtüşmesiz pencere
+      90 gün). Şart olduğu gibi bırakılınca 4 pencere kalıyor: %20'de 1/4 (−%0,09), %30'da 2/4 (+%0,11).
+    - Örtüşmesiz pencerelerde iç içe seçim neredeyse hiç yapılamıyor: kaynakların çoğunda 270 gün, yani 6
+      örtüşmesiz pencere var. Kuralın geçmiş şartı ve seçimin 4 doğrulama penceresi düşülünce kör pencere
+      kalmıyor.
+  - Kontrol script'i `scripts/nested_selector_overlap_check.cjs`. Sadece 2026-06-12/14 raporlarını okur,
+    sonrasındaki veriye dokunmaz. Çıktı `data/experiments/EXP-013c_overlap_check/`.
+- **Karar (2026-12-01):** risk filtreli seçicinin Haziran kanıtı örtüşmeden geliyor. Örtüşme kaldırılınca
+  sonuç geliştirme verisinde (örneklem içi) bile negatif. Faz 2'nin 3. maddesi, bu kuralın 14 Haziran
+  sonrası testi, bu yüzden yapılmadı: holdout'a ancak geliştirmede pozitif bir aday götürülür (protokol
+  1. bölüm). 14 Haziran sonrası veri bu kural için görülmemiş kalıyor.
 
 **d) Diğerleri (hepsi kaldı):**
 - Günlük volatilite kırılımı −%0.14

@@ -86,7 +86,8 @@ Ekrandaki sayılar doğru.
   - `scripts/` altında kalan 12 dosya ve `lib/` sistemin parçası: `package.json` komutları, supervisor,
     başlatıcı ve `test-pool.ps1` (worker havuzu deneme aracı).
   - Yine `scripts/` altında kalan Faz 1-2 araçları:
-    - `nested_strategy_selector.cjs` + `strategy_portfolio_blend.cjs` (EXP-013c yeniden testi)
+    - `nested_strategy_selector.cjs` + `strategy_portfolio_blend.cjs` (EXP-013c yeniden testi; 2026-12-01'de
+      gerek kalmadı, sonuç pencere örtüşmesinden; kontrolü `nested_selector_overlap_check.cjs`)
     - `orphan_market_reader_walk_forward*.cjs` (adı yanıltıcı; "Strategy Walk-Forward" raporlarını üreten genel
       walk-forward)
     - `harmonic_exit_optimizer.cjs` (F1-6 karşılaştırması)
@@ -139,7 +140,10 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
    saatlerin çoğunda çalışmamasından.
 3. Risk filtreli iç içe strateji seçici ([EXP-013c](arastirma/DENEY-KAYDI.md)): 14 kör pencerenin 13'ünde
    pozitif ama hiç ileriye dönük test edilmedi. 14 Haziran'da seçilen kuralı sabitleyip sonrasındaki veride
-   çalıştır. Aynı anda en fazla 3 aday kuralı gereği 1 veya 2 bitince başlar.
+   çalıştır. Aynı anda en fazla 3 aday kuralı gereği 1 veya 2 bitince başlar. **Yapılmadı (2026-12-01):
+   Haziran sonucu pencere örtüşmesinden.** Seçicinin "önceki pencere"si kör pencereyle 30 gün ortak.
+   Örtüşme kaldırılınca aynı kural Haziran verisinde günlük −%0,19 (%20 sınır) ve −%0,42 (%30 sınır);
+   ileriye dönük teste götürülecek aday yok ([EXP-013c](arastirma/DENEY-KAYDI.md)).
 4. Bunlardan hiçbiri geçmezse yeni hipotezler. Ama her yeni hipotez önce kayda yazılır.
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i

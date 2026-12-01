@@ -186,6 +186,10 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    2026-11-29 holdout'ta 100 işlem, ort. R −0,37, PF 0,54; maliyetsiz de negatif. Paper'daki 8 işlem
    script'in saatlerin çoğunda çalışmamasından; paper bir stopu da kaçırmıştı. Tarayıcı kapatıldı.
    Ayrıntı: [DENEY-KAYDI EXP-020](arastirma/DENEY-KAYDI.md).
+7. **İç içe seçicinin "14 kör pencerenin 13'ü pozitif" sonucu pencere örtüşmesindendi** (EXP-013c,
+   2026-12-01). 45 günlük pencereler 15 günde bir kayıyor; seçimin kullandığı önceki pencere kör pencereyle
+   30 gün ortak. Örtüşme kaldırılınca aynı kural Haziran verisinde bile negatif (günlük −%0,19 / −%0,42).
+   İleriye dönük testi yapılmadı. Ayrıntı: [DENEY-KAYDI EXP-013](arastirma/DENEY-KAYDI.md).
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
 yüzden aynı anda en fazla 3 adayın test edilmesini ve testlerin önceden belirlenen süre
@@ -196,6 +200,27 @@ dolmadan bırakılmamasını şart koşuyor.
 ## Son durum
 
 > Her oturum sonunda burayı güncelle. En yeni kayıt en üstte.
+
+### 2026-12-01
+
+- **Faz:** Faz 2'nin 3. maddesi kapandı; listedeki ilk üç deneyin hiçbiri geçmedi
+- **Bu oturumda yapılanlar:**
+  - EXP-013c (risk filtreli iç içe seçici) incelendi: Haziran'daki sonucu pencere örtüşmesinden.
+    - Seçici her kör pencerede bir önceki 45 günlük pencerenin sonucuna bakıyor; pencereler 15 günde bir
+      kaydığı için ikisi 30 gün ortak. Önceki ve şimdiki pencere getirisi arasındaki korelasyon ortak gün
+      varken 0,68, yokken 0,18.
+    - Haziran sonucu birebir yeniden üretildi (13/14 pozitif, günlük %0,49). Örtüşme kaldırılınca aynı
+      sabit kural 16 pencerenin 6'sında pozitif, günlük −%0,19 (%30 sınırda 4/16, −%0,42).
+    - Bu yüzden kuralın 14 Haziran sonrası testi yapılmadı (14 Haziran sonrası veri görülmedi). Ayrıntı
+      [DENEY-KAYDI EXP-013](arastirma/DENEY-KAYDI.md).
+  - Kontrol script'i: `scripts/nested_selector_overlap_check.cjs`; çıktı ana klasörde
+    `data/experiments/EXP-013c_overlap_check/`.
+- **Açık işler:**
+  - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10-#13'ün sırayla birleştirilmesi)
+    aynen duruyor.
+  - EXP-013c kaydı `feat/faz2-exp-013c` branch'inde, PR #13'ün üstünde; henüz commit edilmedi.
+- **Sıradaki adım:** Faz 2 listesinin 4. maddesi: yeni hipotez. Listedeki adayların hiçbiri kalmadı. Her
+  yeni hipotez önce DENEY-KAYDI'na yazılır; sonuçlar örtüşmeyen pencerelerle ve deney raporuyla ölçülür.
 
 ### 2026-11-30
 
