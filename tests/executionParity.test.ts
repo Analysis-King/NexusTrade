@@ -233,6 +233,7 @@ describe('paper window: a 500-candle window gives the same trades as full histor
     { strategy: 'most_rsi_stoch.py', candles: ZEC, label: 'cooldown and max hold bars' },
     { strategy: 'adaptive_trend_momentum.py', candles: ZEC, label: 'max hold bars in a helper' },
     { strategy: 'daily_momentum_breakout.py', candles: TRX, label: 'bars held in a helper' },
+    { strategy: 'daily_trend_sma_long.py', candles: ZEC, label: 'SMA and ATR over the last N candles (EXP-021)' },
   ];
 
   for (const testCase of WINDOW_CASES) {
