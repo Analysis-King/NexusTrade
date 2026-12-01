@@ -39,7 +39,7 @@ olduğundan iyi görünür.
 | EXP-005 | Harmonik Portföy (12x) | Paper portföy | 2026-07-19 → | 249 işlem, kazanma %11.7, **−%46.6** | Kaldı; dayandığı backtest geçersiz (EXP-016) |
 | EXP-006 | Harmonik QualityTarget 4x / 10x | Paper portföy | 2026-07-19 → | 123 işlem, kazanma %10.6, **−%42.8 / −%94.8** | Kaldı; dayandığı backtest geçersiz (EXP-016) |
 | EXP-007 | Harmonik Tarayıcı V2 | Paper portföy | 2026-07-08 → | 183 işlem, kazanma %18.6, **−%16.2** | Kaldı |
-| EXP-008 | Harmonik Tarayıcı V2 HTF Onay | Paper portföy | 2026-07-21 → | 8 işlem, kazanma %37.5, +%0.8 | Karar verilemez |
+| EXP-008 | Harmonik Tarayıcı V2 HTF Onay | Paper portföy | 2026-07-21 → | 8 işlem, kazanma %37.5, +%0.8 | Karar verilemez; EXP-020'de kaldı |
 | EXP-009 | Harmonik bot (filtresiz) | Paper bot | 2026-05-31 → 11-25 | 93 işlem, kazanma %47.3, **−220 $ / 1000 $** | Kaldı |
 | EXP-010 | qwm3 / qwm5 (QM-Wolfe) | Paper bot | 2026-06-02 → | qwm3: kapanan işlem yok; qwm5: −61 $ / 1000 $ | Hipotez yok |
 | EXP-011 | Orphan Market Reader | Backtest | 2026-05-21 → 06-18 | Tek sembolde %0.75-1.08/gün (17 işlem); 50 sembolde ~%0.03/gün | Kaldı |
@@ -51,6 +51,7 @@ olduğundan iyi görünür.
 | EXP-017 | Harmonik V2 taramaları (matris, ABCD, çıkış) | Backtest | 2026-07-05 → 07-07 | 50 sembolde hiçbir periyot/süre ortalamada pozitif değil (1h 1 yıl −%19) | Kaldı |
 | EXP-018 | Harmonik dayanıklılık araması ve Yengeç nihai test | Backtest | 2026-07-08 | Train ve test'te PF>1 kalan 2 bearish pattern seçildi (test'te 46 ve 21 işlem) | Paper'da kaldı (EXP-007) |
 | EXP-019 | Haziran adaylarının görülmemiş veride testi (a: DEMA long TRX, b: Donchian EMA-eğim ZEC, c: Donchian kırılım ZEC) | Backtest (deney raporu) | 2026-11-29 | Holdout'ta ort. R +0,16 ile +0,29 ama PF 1,10-1,17 (eşik 1,4); işlem sayısı da yetersiz | Kaldı |
+| EXP-020 | Tarayıcı V2 HTF Onay'ın görülmemiş veride testi (380 sembol, Yengeç + 3 Basamak bearish, üst periyot onayı) | Backtest (deney raporu, portföy) | 2026-11-30 | Holdout'ta 100 işlem, ort. R −0,37, PF 0,54; maliyetsiz de negatif | Kaldı; kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -143,7 +144,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-008 · Harmonik Tarayıcı V2 HTF Onay
 
-- **Durum:** Karar verilemez (yetersiz örnek)
+- **Durum:** Karar verilemez (yetersiz örnek). Aynı ayar görülmemiş veride kaldı ve kapatıldı (EXP-020,
+  2026-11-30). Paper bu testte bir stopu kaçırmış ve saatlerin çoğunda çalışmamış; ayrıntı EXP-020'de.
 - **Kurulum:** EXP-007 + üst periyotta aynı yönde onay şartı; 380 sembol. Girişler 1h ve 4h'de; 1h girişi
   4h ya da 1d'de, 4h girişi 1d'de, son 3 mum içinde aynı yönde sinyal ister (kayıtlı ayar:
   `data/harmonic_scanner_htf_confirm_paper_report.json`). En fazla 15 pozisyon, 1x.
@@ -471,3 +473,130 @@ ettikleri için rakamlar değişebilir.
 - **Sonraki adım:** Faz 2 listesinin 2. ve 3. maddesi ([02-YOL-HARITASI.md](../02-YOL-HARITASI.md)).
   - Bu iki strateji dosyası için 2026-06-13 sonrası veri artık görüldü. Aynı dosyalarla yeni bir ayar
     denenirse bu holdout kirli sayılır; görülmemiş veri bundan sonraki veri.
+
+### EXP-020 · Tarayıcı V2 HTF Onay'ın görülmemiş veride testi
+
+- **Durum:** Kaldı; Tarayıcı V2 HTF Onay kapatıldı. Ayarlar 2026-07-21'de sabitlendi; bu deneyde ayar
+  yapılmadı.
+- **Tarih:** başlangıç ve bitiş 2026-11-30 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Yengeç ve 3 Basamak bearish harmonik formasyonlarında short açan tarayıcı, üst periyotta
+  aynı yönde formasyon onayı şartıyla, 380 sembollük portföyde maliyet sonrası pozitif beklenti veriyor.
+  EXP-008'in paper testi 4 ayda 8 işlemle karar veremedi; bu deney aynı ayarı paper ile aynı çekirdekte
+  (F1-7) ayarın sabitlendiği günden sonraki veride çalıştırıp işlem sayısını ve sonucu ölçer.
+- **Strateji dosyası ve commit:** `python/strategies/harmonic_scanner_v2.py`, çekirdek
+  `python/strategies/pine_harmonic_patterns.py`. Ayarlar dosyada kilitli: TP hedef 2, SL hedef
+  mesafesinin 0,2'si, stop dokunuşla, en az 0,5 R/R, repaint açık, son 3 mumdaki formasyon, sadece
+  Yengeç ve 3 Basamak bearish. Çalıştırmalar HEAD'i kayda yazar.
+  - İki dosyanın bugünkü içeriği ana klasördeki dosyalarla aynı (sha256). Ana klasördeki son değişiklik
+    tarihleri 2026-07-08 (tarayıcı) ve 2026-07-04 (çekirdek); yani paper testin (2026-07-21) kullandığı
+    kod. Git'e ilk girişleri `0477e23`, o tarihten bu yana değişmediler.
+  - Çalıştırma kaydındaki kod özeti sadece tarayıcı dosyasını kapsar, çekirdek dosyası özete girmez
+    (aracın bilinen sınırı; çekirdek bu deneyde değişmedi).
+  - HTF onayı Temmuz'da eski script'teydi (`scripts/harmonic_scanner_htf_confirm_paper.cjs`); bugün aynı
+    kural portföy çekirdeğinde (`python/workers/portfolio_core.py`). Eski script'e göre farklar F1-7
+    satırında: giriş ücreti girişte düşülüyor, giriş fiyatı hedefin maliyeti karşılayıp karşılamadığını
+    da kontrol ediyor, kaçan mumların sinyali kaybolmuyor, pencere 600 yerine 500 mum.
+- **Semboller / periyot:** paper testin kayıtlı 380 sembolü (`data/harmonic_scanner_htf_confirm_paper_report.json`,
+  2026-07-21'de sabitlenmiş liste; bugünün hacmine göre yeniden seçilmiyor). Girişler 1h ve 4h. Onay: 1h
+  girişi 4h ya da 1d'de, 4h girişi 1d'de, son 3 üst periyot mumu içinde aynı yönde formasyon ister. En
+  fazla 15 pozisyon, pozisyon başına sermaye / 15, 1x, puan hedef uzaklığı, başlangıç 1000 USDT.
+  - Mumlar Binance spot (paper testle aynı), fonlama Binance vadeli. Short ancak vadelide açılabildiği
+    için fonlama zorunlu; vadeli kontratı olmayan semboller atlanır, sayısı raporda yazar.
+- **Veri bölümü:** 2026-04-08 → 2026-11-29, `--holdout-from=2026-07-22`.
+  - Ayar 2026-07-21 20:49 UTC'de paper test başlarken sabitlendi; holdout bu yüzden 2026-07-22'den
+    başlar. HTF onayı o gün paper ile birlikte eklendi; 2026-07-08 → 07-21 arasındaki veri bu karar
+    verilirken görülebiliyordu (V2 tarayıcının paper testi, EXP-007, o günlerde çalışıyordu).
+  - Başlangıç 2026-04-08: Temmuz aramasının test döneminin (son 91 gün) başı. Holdout öncesi
+    (2026-04-08 → 07-21, 105 gün) aracın varsayılanıyla 60:20 bölünür (geliştirme ve doğrulama). **İkisi
+    de Temmuz seçiminin verisi (örneklem içi);** tek görülmemiş parça holdout (2026-07-22 → 2026-11-29,
+    131 gün).
+  - Neden daha uzun değil: tarayıcı her mumda 500 mumluk pencereyi baştan tarıyor (çağrı başına ~7 ms,
+    zamanın tamamı zigzag hesabı). 380 sembolde 236 gün maliyet senaryosu başına ~5-6 saat sürer. Temmuz
+    aramasının bütün yılı (2025-07-08'den) senaryo başına ~12 saat sürer ve worker isteği Node'un tek metin
+    sınırına (~512 MB) dayanır.
+- **Parametreler:** aranmıyor; strateji dosyasındaki kilitli ayarlar. `--params` verilmez.
+  - Parametre komşuluğu ölçülmez: ana ayarlar dosyada kilitli (her çağrıda üstüne yazılır), ±%20
+    değiştirilecek serbest bir ana parametre yok. "Komşulukta PF > 1" kriteri "ölçülmedi" kalır; bu
+    yüzden aday bu deneyle "İleriye dönük teste hazır" olamaz.
+- **Denenen varyant sayısı:** 311 (alt sınır). Temmuz'daki V2 yolu: 32 formasyon/yön kırılımı
+  (`harmonic_pattern_breakdown_v2_2026-07-07*`), 32 çıkış ayarı (`harmonic_exit_sweep_v2_*`), 20 AB=CD
+  ayarı (`harmonic_abcd_sweep_v2_*`), 18 formasyon × yön × rejim kombinasyonu (EXP-018) = 102. Aynı
+  çekirdekle Haziran'daki çıkış optimizasyonu (EXP-016) yaklaşık 209 varyant. HTF onay ayarı (4h/1d,
+  3 mum) için kayıtlı bir tarama yok; 2026-07-08 → 07-21 arasında `data/`'da harmonik rapor üretilmemiş.
+  Sıkı eşikler geçerli.
+- **Maliyet varsayımı:** komisyon 10 bps, kayma 2 bps, fonlama geçmiş (Binance vadeli), kaldıraç 1x
+  (marjin modeli gerekmez).
+- **Geçti/kaldı kriteri:** protokol 4. bölüm, sıkı eşiklerle: holdout PF ≥ 1,4 ve toplam işlem ≥ 200;
+  ayrıca holdout ≥ 30 işlem, holdout ve maliyet ×1,5'te ortalama R > 0, pozitif pencere ≥ %60, holdout
+  düşüşü ≤ geliştirmenin 1,5 katı, holdout görülmemiş. Komşuluk ölçülmediği için (yukarıda) en iyi sonuç
+  "kriterler komşuluk dışında geçti" olur.
+  - **Önceden bilinen:** eski paper testinde 131 günde 8 kapanan işlem ve 181 HTF onayından geçmeyen
+    sinyal vardı. Yeni çekirdekte kaçan mum kaybolmadığı için sayı artabilir ama holdout ≥ 30 işlem
+    büyük ihtimalle kalır. Deneyin asıl bilgisi işlem sayısı ve holdout'un yönü.
+  - **Karar kuralı:** kriterlerin hepsi geçerse "İleriye dönük teste hazır" (burada komşuluk yüzünden
+    mümkün değil), yoksa "Kaldı". Holdout'ta ortalama R ≤ 0 ise Tarayıcı V2 HTF Onay kapatılır ve paper
+    portföyü yeniden açılmaz. Holdout pozitif ama işlem az ise karar "Kaldı (yetersiz örnek)"; ayar
+    değiştirilmeden daha uzun ileriye dönük veri beklenir.
+- **Yürütme sırası:** tek çalıştırma, holdout gösterilerek (`--show-holdout`).
+  Ayarlar kilitli ve değiştirilecek bir şey yok; önce gizli çalıştırmak sadece süreyi ikiye katlar
+  (protokol gizli ön çalıştırmayı şart koşmuyor). Satır holdout gösterilmeden önce kayda yazılır. Kayıtta
+  bu deneyin ve bu strateji dosyasının önceki satırı yok; bakış 1. bakış olur.
+  - `--jobs=2` (4 maliyet senaryosu ikişer paralel, toplam ~12 saat; worker başına ~2,5-3 GB bellek:
+    ~3,4 milyon mum, 1140 strateji kopyası ve onların durumu), `--timeout-min=900`. Bu ayar aracın yeni seçeneği (worker süre sınırı,
+    varsayılan 60 dakika); sonuçları etkilemez.
+  - Hız için önceden bir deneme çalıştı: `--no-log`, ilk 20 sembol, 2026-03-01 → 04-30 (Temmuz seçiminin
+    gördüğü veri, holdout yok). Sadece süre ölçüldü; sonucu bu deneyde kullanılmaz.
+- **Sonuç:** maliyet ×1. Geliştirme 2026-04-08 → 06-25 (79 gün), doğrulama 06-26 → 07-21 (26 gün), holdout
+  2026-07-22 → 11-29 (131 gün). 380 sembolün hiçbiri atlanmadı; işlemlerin hepsi short.
+
+  | Dönem | İşlem | Ort. R | PF | Pozitif pencere | En büyük düşüş |
+  |---|---|---|---|---|---|
+  | Geliştirme | 93 | +0.165R | 1.44 | 1/2 | %4.5 |
+  | Doğrulama | 9 | +1.570R | 1.20 | 1/1 | %2.5 |
+  | Holdout | 100 | −0.372R | 0.54 | 0/3 | %9.8 |
+  | Maliyet ×1,5 (holdout) | 100 | −0.429R | 0.52 | – | %10.1 |
+
+  - Holdout getirisi −%8,4 (günlük −%0,067). Kazanma %13 (13/100); kazanan işlem ort. +4,54R, kaybeden
+    −1,11R. Bu oranla başabaş için ~%20 kazanma gerekir; holdout öncesinde %23,5'ti.
+  - Holdout ort. R maliyet senaryolarında: maliyetsiz −0,258R (PF 0,59), ×1 −0,372R, ×1,5 −0,429R,
+    ×2 −0,486R. Kayıp maliyetten değil.
+  - Kalan kriterler: holdout ort. R (×1 ve ×1,5), holdout PF 0,54 (≥ 1,4), pozitif pencere %33 (≥ %60),
+    holdout düşüşü %9,8 (≤ geliştirmenin 1,5 katı, %6,7). İşlem sayıları geçti: 102 / 202 / 100.
+    Komşuluk ölçülmedi.
+- **Gözlemler:**
+  - İşlem sayısı sorunu çözüldü: holdout'ta 100 işlem, 70 sembolde (90'ı 1h, 10'u 4h; 87 stop, 12 hedef,
+    1 test sonunda açık).
+  - Holdout öncesindeki artının tamamı Temmuz seçiminden hemen önceki iki aydan. 2026-04-08 → 05-22
+    penceresinde 71 işlem −0,36R (PF 0,76); 05-23 → 07-21 arasında 31 işlem +1,77R. Holdout'un 45 günlük
+    üç penceresi −0,56R, −0,26R ve −0,01R.
+  - Fonlama küçük: holdout'ta net 1,78 USDT alındı (1000 USDT başlangıç). Likidasyon yok (1x).
+  - Eski paper (EXP-008) aynı 131 günde 8 kapanan işlem ve 1 açık pozisyon kaydetti, backtest 100. Paper
+    script'i 3144 saatin sadece 732'sinde çalıştı (raporundaki döngü sayısı) ve kaçan mumları sonradan
+    taramıyordu.
+    - Paper'ın 8 işleminden 6'sı backtest'te aynı saatte aynı sonuçla var (QTUM, LUMIA ×2, XRP, PSG, ME).
+      ENSO'da giriş saati farklı, ikisinde de stop.
+    - TURBO'da paper 2026-10-30'da hedef yazdı (+5,96 USDT); backtest 2026-08-04 16:00'da stop. O mumun
+      tepesi 0,00084, stop 0,00082461: stop gerçekten vurulmuş, paper kaçırmış. Doğru işlense paper'ın
+      gerçekleşen sonucu +5,13 yerine yaklaşık −2,2 USDT olurdu.
+  - Rapordaki kod özeti (`sha256 36971fa98fed`) çalışma kopyasının CRLF satır sonlu hali
+    (`core.autocrlf=true`). Satır sonları LF'e çevrilince `8c9771ce…`: ana klasördeki dosya ve `0477e23`
+    ile aynı, kod aynı. Kod özetinin satır sonuna bağlı olması aracın sınırı: aynı ayarı LF'li bir
+    kopyadan çalıştırmak farklı ayar sayılır (temkinli yönde hata, holdout'u kirli gösterir).
+  - Çalıştırma 14,3 saat sürdü (51 602 sn; 4 senaryo ikişer paralel). Commit `9e11119`; çalışma
+    kopyasında commit edilmemiş `--timeout-min` değişikliği vardı (sadece süre sınırı, sonucu etkilemez).
+- **Tuzak kontrol listesi:**
+  - Otomatik doğrulandı: geleceği görme, repaint (her mumda son 500 mum, paper ile aynı), kaldıraç (1x),
+    az işlem, maliyet.
+  - Hayatta kalan yanlılığı: paper için 2026-07-21'de sabitlenmiş 380 sembol; bugünün listesine göre
+    seçilmedi. Hepsi veri verdi.
+  - Holdout'a bakış: 1. bakış, kayıtta önceki satır yok.
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: holdout ort. R ≤ 0 (−0,37) olduğu için
+  Tarayıcı V2 HTF Onay kapatıldı; paper portföyü yeniden açılmaz.
+  - Sonuç yetersiz örnekten değil: holdout'ta 100 işlem var, 45 günlük üç pencerenin hiçbiri pozitif değil.
+  - Temmuz'un harmonik adaylarının hepsi artık kaldı: EXP-006, EXP-007 ve EXP-008 (bu deneyle).
+- **Rapor dosyası:** `data/experiments/EXP_020_Tarayici_V2_HTF_Onay_20261130-1924.md` / `.json`. Çalıştırma
+  kaydında 1 satır ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
+- **Sonraki adım:** Faz 2 listesinin 3. maddesi, EXP-013c ([02-YOL-HARITASI.md](../02-YOL-HARITASI.md)).
+  - Eski HTF onay paper script'i hâlâ 1 açık pozisyonu izliyor (yeni işlem açmıyor). Bu kararla yeniden
+    açılmaz.
+  - Bu strateji dosyası için 2026-07-22 sonrası veri artık görüldü.
