@@ -49,7 +49,7 @@ NexusTrade Baslat.exe
 | `scripts/archive/` | Kapanmış deneylerin 48 araştırma script'i; bakımı yapılmıyor | evet |
 | `data/` | `bots.json`, `trades.json`, paper portföy durumları, **555 araştırma raporu**, mum önbelleği (~600 MB) | **hayır**; yedek: `npm run backup:data` (`../nexustrade-backups`) |
 | `logs/` | `backend.log`, çökme raporları (`logs/reports/`) | hayır |
-| `tests/` | 144 test (vitest), hepsi geçiyor (2026-11-29) | evet |
+| `tests/` | 145 test (vitest), hepsi geçiyor (2026-11-30) | evet |
 
 ## Sık kullanılan komutlar
 
@@ -78,7 +78,7 @@ Log: `logs/backend.log`. Saatler UTC yazılır (Türkiye saati = UTC + 3).
 | QualityTarget 4x | Paper portföy | aynı | 50 sembol 1h, 4x | Tamamlandı | −%39.9 (125 işlem) |
 | QualityTarget 10x | Paper portföy | aynı | 50 sembol 1h, 10x | Tamamlandı | −%94.0 (125 işlem) |
 | Tarayıcı V2 | Paper portföy | `harmonic_scanner_v2.py` | 380 sembol 1h+4h | Kapanıyor (2 açık) | −%16.8 (184 işlem) |
-| Tarayıcı V2 HTF Onay | Paper portföy | `harmonic_scanner_v2.py` + 4h/1d onay | 380 sembol 1h+4h | Kapanıyor (1 açık) | +%0.5 (sadece 8 işlem) |
+| Tarayıcı V2 HTF Onay | Paper portföy | `harmonic_scanner_v2.py` + 4h/1d onay | 380 sembol 1h+4h | Kapanıyor (1 açık) | +%0.5 (sadece 8 işlem; bir stop kaçırılmış). Backtest'te kaldı (EXP-020) |
 
 Bu beş portföy F1-7 öncesi script'lerle başladı. Script'ler yeni işlem açmıyor, süre uzatmıyor; kalan
 pozisyonlar kapanınca biter. Yeni paper portföy aşağıdaki gibi açılır.
@@ -157,7 +157,9 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 - **Çıktı:** `data/experiments/<ad>_<zaman>.md` ve `.json`. Markdown'un ilk bölümü deney kaydı
   şablonunun alanlarıyla aynı; [DENEY-KAYDI.md](arastirma/DENEY-KAYDI.md)'ye kopyalanabilir.
 - **Süre:** tek sembol 540 gün 1h yaklaşık 1 dakika. Çok sembolde sembol sayısıyla artar
-  (3 sembol 90 gün 1 dakika); paralel çalıştırma için `--jobs`.
+  (3 sembol 90 gün 1 dakika); paralel çalıştırma için `--jobs`. Bir çalıştırmanın süre sınırı 60
+  dakika; yüzlerce sembollük portföyde `--timeout-min` ile artır (ör. harmonik tarayıcı 380 sembolde
+  mum başına ~7 ms, 236 günde senaryo başına ~5-6 saat).
 
 ## Unutulmaması gereken araştırma sonuçları
 
@@ -180,6 +182,10 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    2026-06-13 → 2026-11-28 holdout'ta üçünde de işlem başına ort. R pozitif (+0,16 ile +0,29) ama PF
    1,10-1,17; avantaj örneklem içine göre yarıya indi. Sıkı eşikler (PF ≥ 1,4, ≥ 200 işlem) geçilmedi.
    Ayrıntı: [DENEY-KAYDI EXP-019](arastirma/DENEY-KAYDI.md).
+6. **Tarayıcı V2 HTF Onay görülmemiş veride kaldı** (EXP-020, 2026-11-30). 380 sembolde 2026-07-22 →
+   2026-11-29 holdout'ta 100 işlem, ort. R −0,37, PF 0,54; maliyetsiz de negatif. Paper'daki 8 işlem
+   script'in saatlerin çoğunda çalışmamasından; paper bir stopu da kaçırmıştı. Tarayıcı kapatıldı.
+   Ayrıntı: [DENEY-KAYDI EXP-020](arastirma/DENEY-KAYDI.md).
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
 yüzden aynı anda en fazla 3 adayın test edilmesini ve testlerin önceden belirlenen süre
@@ -190,6 +196,30 @@ dolmadan bırakılmamasını şart koşuyor.
 ## Son durum
 
 > Her oturum sonunda burayı güncelle. En yeni kayıt en üstte.
+
+### 2026-11-30
+
+- **Faz:** Faz 2'nin 2. deneyi yapıldı
+- **Bu oturumda yapılanlar:**
+  - Faz 2, 2. deney (EXP-020): Tarayıcı V2 HTF Onay, Temmuz ayarıyla 380 sembolde, portföy backtest'i
+    (`portfolio_backtest`). Önce kayda yazıldı; ayar kilitli olduğu için tek çalıştırma, holdout
+    (2026-07-22 → 2026-11-29) gösterilerek. **Kaldı, tarayıcı kapatıldı:** holdout'ta 100 işlem, ort. R
+    −0,37, PF 0,54; maliyetsiz de negatif. Ayrıntı [DENEY-KAYDI EXP-020](arastirma/DENEY-KAYDI.md).
+    - Backtest paper'ın 8 işleminin 6'sını aynı saatte aynı sonuçla üretti. Paper script'i saatlerin
+      çoğunda çalışmamış (3144 saatte 732 döngü) ve TURBO'da vurulan bir stopu kaçırıp hedef yazmış.
+  - Deney raporuna `--timeout-min` eklendi: bir çalıştırmanın süre sınırı (varsayılan 60 dakika; büyük
+    portföyde gerekli). 1 test eklendi (145); 4 bilerek bozmanın hepsi yakalandı.
+  - Rapor ana klasörde `data/experiments/` altında.
+- **Açık işler:**
+  - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10, #11, #12'nin birleştirilmesi)
+    aynen duruyor.
+  - EXP-020 kaydı ve `--timeout-min` PR #13'te (https://github.com/Analysis-King/NexusTrade/pull/13),
+    PR #12'nin üstüne açıldı. Birleştirme sırası #10, #11, #12, #13; her biri bir öncekinden sonra
+    hedefi `main` yapılarak.
+  - Kod özeti dosyanın satır sonlarına bağlı (CRLF/LF). Aynı ayarı başka bir kopyadan çalıştırmak farklı
+    ayar sayılabilir; temkinli yönde hata.
+- **Sıradaki adım:** Faz 2'nin 3. deneyi: EXP-013c risk filtreli iç içe seçici, 14 Haziran'da seçilen kural
+  sabit, sonrasındaki veride. Yol aynı: önce DENEY-KAYDI'na yaz, sonra çalıştır.
 
 ### 2026-11-29
 

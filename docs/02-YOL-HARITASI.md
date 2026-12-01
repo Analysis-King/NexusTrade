@@ -133,7 +133,10 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
    geçerliydi (Haziran'da en az 1762 varyant): holdout PF ≥ 1,4 ve toplam ≥ 200 işlem. Faz 3'e geçmezler.
 2. Tarayıcı V2 HTF Onay: 8 işlem karar vermek için yetersiz. 380 sembolde 8 Temmuz sonrası veride kaç işlem
    ürettiğine ve sonucuna bak. Araç: worker `portfolio_backtest` (F1-7), paper ile aynı kurallar; eski paper
-   ayarı `--intervals=1h,4h --confirm-intervals=4h,1d --confirm-bars=3 --positions=15`.
+   ayarı `--intervals=1h,4h --confirm-intervals=4h,1d --confirm-bars=3 --positions=15`. **Yapıldı (EXP-020,
+   2026-11-30): kaldı, kapatıldı.** Holdout'ta (2026-07-22 → 2026-11-29) 100 işlem, ort. R −0,37, PF 0,54;
+   maliyetsiz de negatif. İşlem sayısı sorunu çözüldü, sonuç negatif. Paper'ın 8 işlemi script'in
+   saatlerin çoğunda çalışmamasından.
 3. Risk filtreli iç içe strateji seçici ([EXP-013c](arastirma/DENEY-KAYDI.md)): 14 kör pencerenin 13'ünde
    pozitif ama hiç ileriye dönük test edilmedi. 14 Haziran'da seçilen kuralı sabitleyip sonrasındaki veride
    çalıştır. Aynı anda en fazla 3 aday kuralı gereği 1 veya 2 bitince başlar.
