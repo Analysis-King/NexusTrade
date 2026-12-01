@@ -144,7 +144,12 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
    Haziran sonucu pencere örtüşmesinden.** Seçicinin "önceki pencere"si kör pencereyle 30 gün ortak.
    Örtüşme kaldırılınca aynı kural Haziran verisinde günlük −%0,19 (%20 sınır) ve −%0,42 (%30 sınır);
    ileriye dönük teste götürülecek aday yok ([EXP-013c](arastirma/DENEY-KAYDI.md)).
-4. Bunlardan hiçbiri geçmezse yeni hipotezler. Ama her yeni hipotez önce kayda yazılır.
+4. Bunlardan hiçbiri geçmezse yeni hipotezler. Ama her yeni hipotez önce kayda yazılır. 2026-12-01'de üç
+   hipotez önerildi: günlük trend (büyük coinler, spot), listeleme sonrası düşüş (short), 19 Haziran yavaş
+   trend kuralı (ikincisinin içinde ele alınacak).
+   - Günlük trend: **yapıldı (EXP-021, 2026-12-01), kaldı.** 2018 sonunun en likit 10 coininde holdout'ta
+     (2025-04-01 → 2026-11-30) 110 işlem, ort. R +0,03, PF 0,89; pozitif pencere %47. Holdout öncesindeki
+     artı birkaç büyük trendden ([EXP-021](arastirma/DENEY-KAYDI.md)).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

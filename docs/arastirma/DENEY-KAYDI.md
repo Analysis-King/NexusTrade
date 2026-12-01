@@ -52,6 +52,7 @@ olduğundan iyi görünür.
 | EXP-018 | Harmonik dayanıklılık araması ve Yengeç nihai test | Backtest | 2026-07-08 | Train ve test'te PF>1 kalan 2 bearish pattern seçildi (test'te 46 ve 21 işlem) | Paper'da kaldı (EXP-007) |
 | EXP-019 | Haziran adaylarının görülmemiş veride testi (a: DEMA long TRX, b: Donchian EMA-eğim ZEC, c: Donchian kırılım ZEC) | Backtest (deney raporu) | 2026-11-29 | Holdout'ta ort. R +0,16 ile +0,29 ama PF 1,10-1,17 (eşik 1,4); işlem sayısı da yetersiz | Kaldı |
 | EXP-020 | Tarayıcı V2 HTF Onay'ın görülmemiş veride testi (380 sembol, Yengeç + 3 Basamak bearish, üst periyot onayı) | Backtest (deney raporu, portföy) | 2026-11-30 | Holdout'ta 100 işlem, ort. R −0,37, PF 0,54; maliyetsiz de negatif | Kaldı; kapatıldı |
+| EXP-021 | Günlük trend, sadece long, 2018 sonunun en likit 10 coini (spot) | Backtest (deney raporu, portföy) | 2026-12-01 | Holdout'ta 110 işlem, ort. R +0,03, PF 0,89; pozitif pencere %47 | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -279,6 +280,20 @@ ettikleri için rakamlar değişebilir.
 - Rejim kapılı seçici %0.16 (7 pencerenin 5'i pozitif, en kötü düşüş %69)
 - Adaptive trend replikasyonu %0.00-0.08 (sadece ayar dönemi)
 - Robust alpha −%0.19 / −%0.25
+
+**e) Yavaş trend takibi (19 Haziran; kayda 2026-12-01'de eklendi):**
+- 50 USD-M vadeli, 4h ve 6h, 1080 gün, örtüşmeyen 90 günlük pencereler. 3240 ayar: SMA/EMA/DEMA, kısa 5-20
+  gün × uzun 30-120 gün, 1/4/8 mumda bir yeniden dengeleme, kaldıraç 0,75-2, long/short dengeli, hepsi ya da
+  long ağırlıklı. Her kör pencerede ayar sadece daha eski pencerelere bakılarak seçiliyor (örtüşme yok).
+  Maliyet tek yön 7 bps, fonlama yok, işlem sinyal mumunun kapanışından.
+- 4h: 7 kör pencerenin 6'sı pozitif, günlük %0,22, ortalama düşüş %27, en kötü %42. Seçilen ayar çoğunlukla
+  SMA 15 gün / 30 gün, 8 mumda bir dengeleme, 2x, dengeli.
+- Aynı gün sembol listesi değişince sonuç tersine döndü: ilk listedeki geçmişi kısa 20 yeni coin (ör. HYPE,
+  TRUMP, PUMP) yerine geçmişi uzun 20 coin girince 4/7 pozitif, günlük −%0,05, en kötü düşüş %69. 6h: 4/7,
+  günlük %0,16, alt güven sınırı ~0.
+- Ders: artı sonuç sembol listesine bağlı, büyük olasılıkla yeni listelenen coinlerdeki düşüşten (short
+  tarafı). Bu ipucu ayrı bir hipotez olarak önerildi (2026-12-01, "listeleme sonrası düşüş").
+- Script `scripts/archive/slow_trend_follow_research.cjs`; raporlar `data/slow_trend_follow_crypto50_*_20260619.*`.
 
 - **Rapor:** `data/consistent_momentum_*.md`, `data/perp_*.md`, `data/funding_*.md`,
   `data/nested_selector_*.md`, `data/regime_*.md`
@@ -631,3 +646,116 @@ ettikleri için rakamlar değişebilir.
   - Eski HTF onay paper script'i hâlâ 1 açık pozisyonu izliyor (yeni işlem açmıyor). Bu kararla yeniden
     açılmaz.
   - Bu strateji dosyası için 2026-07-22 sonrası veri artık görüldü.
+
+### EXP-021 · Günlük trend, sadece long, büyük coinler (spot)
+
+- **Durum:** Kaldı. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-01 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Günlük kapanış 100 günlük basit ortalamayı yukarı kesince açılan, kapanış ortalamanın altına
+  inince kapanan long pozisyon, 2018 sonunun en likit 10 coininde maliyet sonrası pozitif beklenti veriyor.
+  - Gerekçe: kayıtta görülmemiş veride pozitif yönünü koruyan tek aile trend takibi (EXP-019: üç aday
+    holdout'ta ort. R +0,16 ile +0,29). 1h'de maliyet ve gürültü avantajı yiyordu; günlükte işlem az,
+    maliyetin payı küçük.
+  - Bu kural bu projede hiç çalıştırılmadı.
+- **Strateji dosyası ve commit:** `python/strategies/daily_trend_sma_long.py` (yeni). Çalıştırmalar HEAD'i
+  kayda yazar.
+  - Giriş: önceki kapanış önceki SMA'nın altında ya da eşit, son kapanış SMA'nın üstünde → sonraki açılışta
+    long.
+  - Çıkış: kapanış SMA'nın altında → sonraki açılışta; ya da ilk stop.
+  - İlk stop: sinyal kapanışı − 3 × ATR(14). ATR gerçek aralığın son 14 mumluk basit ortalaması. Stop
+    sonradan taşınmaz. Kâr hedefi ve short yok.
+  - Testler: `tests/dailyTrendSma.test.ts` (3 test: kesişim ve çıkış, stop, tohumlu rastgele yürüyüşte her
+    işlemin testin kendi modeliyle aynı olması) ve 500 mumluk pencere ile tüm geçmişin aynı işlemleri
+    vermesi (`tests/executionParity.test.ts`). Kod 8 yerden bilerek bozuldu, hepsi yakalandı.
+- **Parametrelerin kaynağı:** 100 günlük ortalama ve 3 ATR yaygın kullanılan değerler; bu projenin verisinde
+  aranmadı. Ayarı yazan (Claude) piyasanın 2019-2026 seyrini genel hatlarıyla biliyor; bu bilgiyle ayar
+  aranmadı ya da değiştirilmedi.
+- **Semboller / periyot:** 1d. Binance spot USDT paritelerinin Aralık 2018 USDT hacmine göre ilk 10'u,
+  2019-01-01'den önce en az 150 günlük verisi olanlar arasından: BTC, ETH, XRP, EOS, TRX, BNB, ADA, XLM,
+  LTC, NEO.
+  - Sıralama bugünün listesine bakmaz; Binance'te işlemi kapanmış pariteler de girdi (`exchangeInfo`'da
+    BREAK durumundakiler). 2018-11-16'da listelenen BCHABC (3.) ve BCHSV (6.) 150 günlük veri şartı
+    yüzünden dışarıda.
+  - EOSUSDT'nin verisi 2025-05-26'da bitiyor (işlem kapandı). Açık pozisyonu varsa son mumunun
+    kapanışından kapanır (`end_of_test`, çıkış tarihine göre holdout'a yazılır).
+  - Portföy: en fazla 10 pozisyon (her sembol kendi yerinde), pozisyon başına sermaye / 10, spot, 1x,
+    başlangıç 1000 USDT.
+- **Veri bölümü:** 2019-01-01 → 2026-11-30, `--holdout-from=2025-04-01` (holdout 609 gün, ~%21).
+  - Öncesi aracın varsayılanıyla 60:20 bölünür (geliştirme ~2019-01 → 2023-08, doğrulama ~2023-08 →
+    2025-03).
+  - Pencereler 90 gün, örtüşmeyen (`--window-days=90`).
+  - `--history-bars=150`: strateji 102 mum ister. Varsayılan 500 olsaydı 2018'de listelenen semboller 2019
+    sonuna kadar işlem yapamazdı. Pencereden bağımsızlık testle doğrulandı.
+- **Parametreler:** `sma_period` 100, `atr_period` 14, `stop_atr` 3. Komşuluk: `sma_period` ve `stop_atr`
+  ±%20 (geliştirme + doğrulama).
+- **Denenen varyant sayısı:** 1. Normal eşikler.
+- **Maliyet varsayımı:** komisyon 10 bps, kayma 2 bps; spot, fonlama ve kaldıraç yok.
+- **Geçti/kaldı kriteri:** protokol 4. bölüm, normal eşikler: geliştirme + doğrulama ≥ 100 işlem, holdout
+  ≥ 30 işlem, holdout ve maliyet ×1,5'te ortalama R > 0, holdout PF ≥ 1,2, pozitif pencere ≥ %60, holdout
+  düşüşü ≤ geliştirmenin 1,5 katı, komşulukta PF > 1, sadece long.
+  - **Önceden bilinen:** yok.
+  - **Karar kuralı:**
+    - Kriterlerin hepsi geçerse "İleriye dönük teste hazır" (Faz 3, paper).
+    - Holdout'ta ortalama R ≤ 0 ise kapatılır.
+    - Holdout pozitif ama 30 işlemden az ise "Kaldı (yetersiz örnek)"; ayar değiştirilmeden ileriye dönük
+      veri beklenir.
+    - Diğer durumlarda "Kaldı".
+    - Geliştirme + doğrulamada ortalama R ≤ 0 çıkarsa holdout gösterilmez ve kapatılır; holdout başka bir
+      ayar için harcanmaz.
+- **Yürütme sırası:**
+  1. Holdout gizli çalıştırma (komşulukla birlikte). İşlemler elle kontrol edilir: giriş ve çıkış zamanları,
+     stop, EOS'un sonu. Amaç hata aramak, ayar değil. Hata bulunursa düzeltilip kayda yazılır; parametre
+     değişmez.
+  2. Geliştirme + doğrulamada ortalama R > 0 ise holdout bir kez gösterilir.
+- **Sonuç:** maliyet ×1. Geliştirme 2019-01-01 → 2023-09-08, doğrulama 2023-09-09 → 2025-03-31, holdout
+  2025-04-01 → 2026-11-30 (609 gün). 10 sembolün hiçbiri atlanmadı; işlemlerin hepsi long.
+
+  | Dönem | İşlem | Ort. R | PF | Pozitif pencere (90 gün) | En büyük düşüş | Getiri |
+  |---|---|---|---|---|---|---|
+  | Geliştirme | 374 | +0.768R | 1.44 | 10/19 | %69.0 | +%320 |
+  | Doğrulama | 136 | +0.962R | 2.94 | 3/6 | %34.8 | +%114 |
+  | Holdout | 110 | +0.026R | 0.89 | 2/7 | %26.4 | −%3,9 |
+  | Maliyet ×1,5 (holdout) | 110 | +0.014R | 0.86 | – | %27.1 | – |
+
+  - Holdout'ta kazanma %18; ortanca işlem −0,23R. En iyi iki işlem çıkarılınca ort. R −0,08. Maliyetsiz
+    de PF 0,96 (ort. R +0,05).
+  - Kalan kriterler: holdout PF 0,89 (≥ 1,2), pozitif pencere %47 (32 pencerenin 15'i; ≥ %60). Pozitif
+    pencere holdout'tan önce de kalıyordu (%52).
+  - Geçenler: işlem sayıları (510 / 110), holdout ort. R > 0 (+0,026) ve ×1,5'te > 0 (+0,014), holdout
+    düşüşü (%26,4; geliştirmenin 1,5 katı %104, eşik geliştirmedeki büyük düşüş yüzünden anlamsız),
+    komşuluk 4/4 (`sma_period` 80/120, `stop_atr` 2,4/3,6; PF 1,79-1,85), sadece long.
+- **Gözlemler:**
+  - Holdout öncesindeki artı birkaç büyük trendden. Ortalama +0,82R'nin çoğu 2020-21 boğasındaki işlemlerden
+    (ETH, BTC, ADA, BNB: +40R ile +70R) ve 2024 sonundaki iki işlemden (XRP, XLM: +27R, +31R). Kazanma oranı
+    her dönemde %17-18. Bu çapta bir trend gelmeyince sonuç başabaş; holdout'un en iyi işlemi +5,9R.
+  - R ile para farklı: holdout ort. R hafif artı ama PF 0,89 ve getiri −%3,9. Büyüklük riske göre değil
+    sermayeye göre (sermaye / 10); stop mesafesi geniş işlemlerde 1R daha çok para. Holdout'taki stoplu
+    kayıplar bunlardan (ör. 2025-10-10 ADA, −1R, −151 USDT).
+  - Geliştirmedeki %69 düşüş 1x spotta bile büyük. Raporda sermaye eğrisi yok, zamanı kesin değil; ama
+    2021-09 → 2022-12 arasındaki beş pencerenin hepsi eksi (toplam yaklaşık −%50) ve 2021 Mart-Haziran
+    penceresinin kendi içindeki düşüşü %45. Ayı piyasasında yanlış kesişimler üst üste zarar ediyor.
+  - Pencere getirisi ile pencere R'si ters düşebiliyor: işlem çıkış tarihinin penceresine yazılıyor, getiri
+    ise açık pozisyonların piyasa değeriyle. Uzun süren kazançlı işlemler bu yüzden başka pencerelerde
+    görünüyor (ör. pencere 9: kapanan işlemler eksi, getiri +%177).
+  - EOS'un verisi 2025-05-26'da bitti; o gün açık olan pozisyon son kapanıştan kapandı (`end_of_test`,
+    +147 USDT, holdout'ta).
+- **Elle kontrol (gizli çalıştırmadan sonra, holdout'tan önce):** BTC ve EOS'un geliştirme + doğrulama
+  işlemleri Binance günlük mumlarından bağımsız bir modelle yeniden hesaplandı; 41 ve 52 işlemin giriş,
+  çıkış tarihleri ve çıkış sebepleri raporla birebir aynı. Hata bulunmadı, kod ve ayar değişmedi.
+- **Tuzak kontrol listesi:**
+  - Otomatik doğrulandı: geleceği görme, repaint (strateji son 150 mumu görüyor; pencereden bağımsızlık
+    testle doğrulandı), kaldıraç (yok), az işlem, maliyet.
+  - Hayatta kalan yanlılığı: liste Aralık 2018 hacmine göre, kapanmış pariteler de sıralamaya girdi; iki BCH
+    çatalı veri şartıyla dışarıda kaldı (yukarıda). EOS'un işlem kapanışı teste dahil.
+  - Holdout'a bakış: 1. bakış; önce gizli çalıştırma (kayıtta 2 satır, aynı ayar).
+- **Karar ve gerekçe:** **Kaldı** (önceden yazılan kural: kriterlerin hepsi geçmedi; holdout ort. R > 0 ve
+  ≥ 30 işlem olduğu için "kapatılır" ve "yetersiz örnek" kuralları işlemedi).
+  - Holdout'ta avantaj fiilen sıfır: ort. R +0,03, PF 0,89, 7 pencerenin 2'si pozitif.
+  - Kural büyük trend yıllarında kazanıyor, arada para kaybediyor; holdout'taki 20 ayda o çapta bir
+    trend yoktu. İleriye dönük teste geçmez.
+- **Rapor dosyaları:** `data/experiments/EXP_021_Gunluk_trend_SMA_long_20261201-1551.md` (gizli) ve
+  `-1552.md` (holdout gösterildi), `.json` ile. Çalıştırma kaydında 2 satır ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
+  - Kayıt satırları `@ 5fcb6f8 (commit edilmemiş değişiklik)` diyor: strateji dosyası çalıştırmadan sonra
+    commit edildi (`5f175b4`). Rapordaki kod özeti (`sha256 df3c0f3a1306`) commit edilen dosyayla aynı.
+- **Sonraki adım:** önerilen ikinci hipotez (listeleme sonrası düşüş, short). Bu strateji dosyası için
+  2025-04-01 sonrası veri artık görüldü.

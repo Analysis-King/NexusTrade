@@ -49,7 +49,7 @@ NexusTrade Baslat.exe
 | `scripts/archive/` | Kapanmış deneylerin 48 araştırma script'i; bakımı yapılmıyor | evet |
 | `data/` | `bots.json`, `trades.json`, paper portföy durumları, **555 araştırma raporu**, mum önbelleği (~600 MB) | **hayır**; yedek: `npm run backup:data` (`../nexustrade-backups`) |
 | `logs/` | `backend.log`, çökme raporları (`logs/reports/`) | hayır |
-| `tests/` | 145 test (vitest), hepsi geçiyor (2026-11-30) | evet |
+| `tests/` | 149 test (vitest), hepsi geçiyor (2026-12-01) | evet |
 
 ## Sık kullanılan komutlar
 
@@ -190,6 +190,10 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    2026-12-01). 45 günlük pencereler 15 günde bir kayıyor; seçimin kullandığı önceki pencere kör pencereyle
    30 gün ortak. Örtüşme kaldırılınca aynı kural Haziran verisinde bile negatif (günlük −%0,19 / −%0,42).
    İleriye dönük testi yapılmadı. Ayrıntı: [DENEY-KAYDI EXP-013](arastirma/DENEY-KAYDI.md).
+8. **Günlük trend (büyük coinler, spot, 100 günlük ortalama) görülmemiş veride başabaş** (EXP-021,
+   2026-12-01). 2019-2025'te ort. R +0,82 ama bu artı birkaç büyük trendden; 2025-04 → 2026-11 holdout'ta
+   110 işlem, ort. R +0,03, PF 0,89. Geliştirmede düşüş %69. Kaldı. Ayrıntı:
+   [DENEY-KAYDI EXP-021](arastirma/DENEY-KAYDI.md).
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
 yüzden aynı anda en fazla 3 adayın test edilmesini ve testlerin önceden belirlenen süre
@@ -203,7 +207,8 @@ dolmadan bırakılmamasını şart koşuyor.
 
 ### 2026-12-01
 
-- **Faz:** Faz 2'nin 3. maddesi kapandı; listedeki ilk üç deneyin hiçbiri geçmedi
+- **Faz:** Faz 2'nin 3. maddesi kapandı; listedeki ilk üç deneyin hiçbiri geçmedi. 4. madde: ilk yeni
+  hipotez (EXP-021) de kaldı
 - **Bu oturumda yapılanlar:**
   - EXP-013c (risk filtreli iç içe seçici) incelendi: Haziran'daki sonucu pencere örtüşmesinden.
     - Seçici her kör pencerede bir önceki 45 günlük pencerenin sonucuna bakıyor; pencereler 15 günde bir
@@ -215,14 +220,25 @@ dolmadan bırakılmamasını şart koşuyor.
       [DENEY-KAYDI EXP-013](arastirma/DENEY-KAYDI.md).
   - Kontrol script'i: `scripts/nested_selector_overlap_check.cjs`; çıktı ana klasörde
     `data/experiments/EXP-013c_overlap_check/`.
+  - Faz 2'nin 4. maddesi için üç hipotez önerildi: günlük trend (büyük coinler, spot), listeleme sonrası
+    düşüş (short), 19 Haziran yavaş trend kuralı. Kayıtta eksik olan 19 Haziran yavaş trend çalışması
+    EXP-013 e) olarak eklendi: artı sonucu sembol listesine bağlı, yeni listelenen coinler çıkınca eksi.
+  - İlk hipotez, EXP-021: günlük kapanış 100 günlük ortalamayı yukarı kesince long, altına inince çıkış,
+    ilk stop 3 ATR; 2018 sonunun en likit 10 coini, spot, 2019-01 → 2026-11. **Kaldı:** holdout'ta
+    (2025-04 → 2026-11) 110 işlem, ort. R +0,03, PF 0,89. Ayrıntı [DENEY-KAYDI EXP-021](arastirma/DENEY-KAYDI.md).
+    - Yeni strateji dosyası `python/strategies/daily_trend_sma_long.py`; 4 test eklendi (149), 8 bilerek
+      bozmanın hepsi yakalandı. BTC ve EOS işlemleri bağımsız bir modelle birebir doğrulandı.
+    - Raporlar ana klasörde `data/experiments/` altında.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10-#13'ün sırayla birleştirilmesi)
     aynen duruyor.
   - EXP-013c kaydı PR #14'te (https://github.com/Analysis-King/NexusTrade/pull/14), PR #13'ün üstüne
     açıldı. Birleştirme sırası #10, #11, #12, #13, #14; her biri bir öncekinden sonra hedefi `main`
     yapılarak.
-- **Sıradaki adım:** Faz 2 listesinin 4. maddesi: yeni hipotez. Listedeki adayların hiçbiri kalmadı. Her
-  yeni hipotez önce DENEY-KAYDI'na yazılır; sonuçlar örtüşmeyen pencerelerle ve deney raporuyla ölçülür.
+  - EXP-021 kaydı ve stratejisi PR #15'te (https://github.com/Analysis-King/NexusTrade/pull/15), PR #14'ün
+    üstüne açıldı. Birleştirme sırası #10 → #15; her biri bir öncekinden sonra hedefi `main` yapılarak.
+- **Sıradaki adım:** ikinci hipotez: listeleme sonrası düşüş (short). Önce DENEY-KAYDI'na yazılır. Araç işi
+  gerekiyor: listeleme tarihine göre sembol seçimi ve stratejiye "listelemeden bu yana geçen gün".
 
 ### 2026-11-30
 
