@@ -27,6 +27,7 @@ const experimentLog = require('./experiment_log.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DAY = 86_400_000;
+const HOUR = 3_600_000;
 const REPORT_KIND = 'nexustrade.experiment_report';
 const REPORT_VERSION = 1;
 const SEGMENT_IDS = ['development', 'validation', 'holdout'];
@@ -136,6 +137,14 @@ function buildExperimentConfig(input, now = Date.now()) {
   const windowDays = input.windowDays === undefined ? DEFAULT_WINDOW_DAYS : Number(input.windowDays);
   if (!(windowDays > 0)) throw new Error('Pencere uzunluğu (gün) 0\'dan büyük olmalı.');
   const neighbors = [...new Set((input.neighbors || []).map((name) => String(name).trim()).filter(Boolean))];
+  const maxGapHours = input.maxGapHours === undefined || input.maxGapHours === null || input.maxGapHours === ''
+    ? null : Number(input.maxGapHours);
+  if (maxGapHours !== null) {
+    const longest = Math.max(...base.intervals.map((interval) => portfolio.intervalMs(interval)));
+    if (!(maxGapHours * HOUR > longest)) {
+      throw new Error(`Veri boşluğu sınırı (--max-gap-hours) en uzun periyottan (${longest / HOUR} saat) uzun olmalı.`);
+    }
+  }
 
   const name = String(input.name || '').trim() || defaultName(strategyFile, mode, input.symbol, listed, symbolCount);
   return {
@@ -162,6 +171,7 @@ function buildExperimentConfig(input, now = Date.now()) {
     slippageBps: base.slippageBps,
     fillModel: input.fillModel ? String(input.fillModel) : null,
     historyBars: base.maxHistoryBars,
+    maxGapHours,
     params,
     startTime: range.startTime,
     endTime: range.endTime,
@@ -553,7 +563,7 @@ function evaluateCriteria({ config, scenarios, windows, neighbors, history = nul
 }
 
 /** Protokol 6. bölüm: tuzak kontrol listesi. ok = otomatik doğrulandı; warn = dikkat; manual = elle. */
-function trapChecklist({ config, scenarios, leverage, skippedSymbols, history = null }) {
+function trapChecklist({ config, scenarios, leverage, skippedSymbols, dataGaps = [], history = null }) {
   const base = scenarios.base;
   const items = [];
   const add = (id, item, status, note) => items.push({ id, item, status, note });
@@ -568,6 +578,10 @@ function trapChecklist({ config, scenarios, leverage, skippedSymbols, history = 
   }
   if (skippedSymbols.length) {
     add('skipped_symbols', 'Atlanan semboller', 'warn', `${skippedSymbols.length} sembol rapora girmedi: ${skippedSymbols.slice(0, 12).map((row) => `${row.symbol} (${row.reason})`).join(', ')}${skippedSymbols.length > 12 ? ', ...' : ''}`);
+  }
+  if (dataGaps.length) {
+    const rows = dataGaps.map((gap) => `${gap.symbol} ${isoDay(gap.from)} → ${isoDay(gap.to)} (${gap.side === 'after' ? 'sonrası' : 'öncesi'} atıldı)`);
+    add('data_gaps', 'Veri boşluğu', 'warn', `${dataGaps.length} yerde ${config.maxGapHours} saatten uzun boşluk; sembol o anda listeden çıkmış sayıldı, açık pozisyon boşluktan önceki son kapanıştan kapandı: ${rows.slice(0, 12).join(', ')}${rows.length > 12 ? ', ...' : ''}`);
   }
   add('reuse', 'Aynı veride tekrar tekrar ayar', ...reuseTrap(config, history));
   if (leverage > 1) {
@@ -611,7 +625,7 @@ function reuseTrap(config, history) {
 // ── Rapor ─────────────────────────────────────────────────────
 
 /** Çalıştırma sonuçlarından rapor (saf fonksiyon; holdout gizliyse holdout'tan türeyen sayı yok). */
-function buildReport({ config: inputConfig, runs, resolvedParams, leverage, symbols, skippedSymbols = [], provenance = {}, generatedAt = Date.now(), run = null, history = null }) {
+function buildReport({ config: inputConfig, runs, resolvedParams, leverage, symbols, skippedSymbols = [], dataGaps = [], provenance = {}, generatedAt = Date.now(), run = null, history = null }) {
   // Varyant: beyan ile kayıttaki farklı ayar sayısının büyüğü (F1-5).
   const variantsEffective = history ? Math.max(inputConfig.variants, history.variants.effective) : inputConfig.variants;
   const config = {
@@ -639,7 +653,7 @@ function buildReport({ config: inputConfig, runs, resolvedParams, leverage, symb
       stats: scenarioStats(run, config.segments, { ...config, showHoldout: false }).inSample,
     }));
   const criteria = evaluateCriteria({ config, scenarios, windows, neighbors, history });
-  const traps = trapChecklist({ config, scenarios, leverage, skippedSymbols, history });
+  const traps = trapChecklist({ config, scenarios, leverage, skippedSymbols, dataGaps, history });
   const visibleEnd = config.showHoldout ? config.endTime : config.segments.find((segment) => segment.id === 'validation').end;
   const trades = runs.base.trades
     .filter((trade) => Number(trade.exitTime) <= visibleEnd)
@@ -663,6 +677,7 @@ function buildReport({ config: inputConfig, runs, resolvedParams, leverage, symb
     settings,
     symbols,
     skippedSymbols,
+    dataGaps,
     leverage,
     resolvedParams,
     segments: segments.map((segment) => ({
@@ -934,9 +949,10 @@ async function runExperiment(config, deps = {}) {
   }
 
   const skippedSymbols = [];
+  const dataGaps = [];
   const funding = await loadFunding(config, symbols, deps, skippedSymbols, log);
   if (funding) symbols = symbols.filter((symbol) => symbol in funding);
-  const datasets = await loadCandles(config, symbols, deps, skippedSymbols, log);
+  const datasets = await loadCandles(config, symbols, deps, skippedSymbols, log, dataGaps);
   symbols = symbols.filter((symbol) => config.intervals.every((interval) => datasets[`${symbol}|${interval}`]?.length));
   if (!symbols.length) throw new Error('Test aralığında verisi olan sembol yok.');
 
@@ -976,6 +992,7 @@ async function runExperiment(config, deps = {}) {
       leverage,
       symbols,
       skippedSymbols,
+      dataGaps: dataGaps.sort((a, b) => a.symbol.localeCompare(b.symbol) || a.from - b.from),
       provenance,
       generatedAt: deps.now ?? Date.now(),
       run,
@@ -1048,7 +1065,7 @@ async function executeRun(worker, config, run, context) {
 }
 
 /** Isınma dahil mumlar: başlangıçtan `historyBars` mum önce → bitişten önceki son kapanmış mum. */
-async function loadCandles(config, symbols, deps, skippedSymbols, log) {
+async function loadCandles(config, symbols, deps, skippedSymbols, log, dataGaps = []) {
   const fetchPage = deps.fetchCandles
     || ((symbol, interval, options) => portfolio.fetchBinanceCandles(symbol, interval, options, portfolio.fetchJson));
   const keys = symbols.flatMap((symbol) => config.intervals.map((interval) => [symbol, interval]));
@@ -1070,6 +1087,14 @@ async function loadCandles(config, symbols, deps, skippedSymbols, log) {
       if (last >= endTime || page.length < 1000) break;
       cursor = last + step;
     }
+    if (config.maxGapHours) {
+      const trimmed = trimAtGaps(rows, config.startTime, config.maxGapHours * HOUR);
+      rows.splice(0, rows.length, ...trimmed.rows);
+      for (const gap of trimmed.gaps) {
+        dataGaps.push({ symbol, interval, ...gap, hours: round((gap.to - gap.from) / HOUR, 1) });
+        log(`Veri boşluğu: ${symbol} ${interval} ${new Date(gap.from).toISOString().slice(0, 16)} → ${new Date(gap.to).toISOString().slice(0, 16)}; ${gap.side === 'after' ? 'sonrası' : 'öncesi'} atıldı (${gap.dropped} mum)`);
+      }
+    }
     const inRange = rows.filter((candle) => candle.t >= config.startTime).length;
     if (!inRange) {
       if (config.mode === 'single') throw new Error(`${symbol} ${interval}: test aralığında mum yok.`);
@@ -1081,6 +1106,32 @@ async function loadCandles(config, symbols, deps, skippedSymbols, log) {
     if (config.mode === 'single' || loaded % 25 === 0) log(`Mumlar: ${loaded}/${keys.length} (${symbol} ${interval}: ${rows.length})`);
   });
   return datasets;
+}
+
+/**
+ * Veri boşluğu (EXP-025): ardışık iki mum arasında `maxGapMs`'den uzun boşluk varsa sembol o anda listeden
+ * çıkmış sayılır (delist, yeniden adlandırma ya da aynı sembolün başka bir coine verilmesi; ör. LUNA
+ * 2022-05). Teste uzanan ilk parça tutulur: ondan önceki parçalar ve ilk boşluktan sonrası atılır. Açık
+ * pozisyon çekirdeğin veri sonu kuralıyla boşluktan önceki son mumun kapanışından kapanır; boşluğun
+ * iki yanı arasında değişim hesaplanmaz.
+ */
+function trimAtGaps(rows, startTime, maxGapMs) {
+  const pieces = [];
+  let from = 0;
+  for (let i = 1; i <= rows.length; i += 1) {
+    if (i === rows.length || rows[i].t - rows[i - 1].t > maxGapMs) {
+      pieces.push([from, i]);
+      from = i;
+    }
+  }
+  if (pieces.length <= 1) return { rows, gaps: [] };
+  let keep = pieces.findIndex(([, end]) => rows[end - 1].t >= startTime);
+  if (keep < 0) keep = pieces.length - 1;
+  const [a, b] = pieces[keep];
+  const gaps = [];
+  if (a > 0) gaps.push({ side: 'before', from: rows[a - 1].t, to: rows[a].t, dropped: a });
+  if (b < rows.length) gaps.push({ side: 'after', from: rows[b - 1].t, to: rows[b].t, dropped: rows.length - b });
+  return { rows: rows.slice(a, b), gaps };
 }
 
 /** Geçmiş fonlama; vadeli kontratı olmayan sembol tek sembolde hata, portföyde atlanır. */
@@ -1189,6 +1240,7 @@ module.exports = {
   buildReport,
   renderMarkdown,
   runExperiment,
+  trimAtGaps,
   strategyProvenance,
   workerTimeoutMs,
 };

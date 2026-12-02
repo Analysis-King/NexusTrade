@@ -57,6 +57,7 @@ interface Config extends Row {
 }
 interface Criterion { id: string; status: string; value: unknown; threshold: string; note: string | null }
 interface Report {
+  dataGaps: Array<{ symbol: string; interval: string; side: string; from: number; to: number; hours: number; dropped: number }>;
   holdoutShown: boolean;
   name: string;
   symbols: string[];
@@ -93,6 +94,7 @@ const lib = require('../scripts/lib/experiment_report.cjs') as {
   renderMarkdown: (report: Report) => string;
   runExperiment: (config: Config, deps?: Row) => Promise<Report>;
   workerTimeoutMs: (minutes: unknown) => number;
+  trimAtGaps: (rows: Array<{ t: number }>, startTime: number, maxGapMs: number) => { rows: Array<{ t: number }>; gaps: Array<{ side: string; from: number; to: number; dropped: number }> };
 };
 const logLib = require('../scripts/lib/experiment_log.cjs') as {
   ENTRY_KIND: string;
@@ -188,6 +190,40 @@ describe('ayarlar ve protokol kuralları', () => {
     expect(() => lib.neighborValues('x', 0, 'int')).toThrow(/0/);
     expect(() => lib.neighborValues('x', 'abc', 'str')).toThrow(/sayı değil/);
     expect(() => lib.neighborValues('x', true, 'bool')).toThrow(/sayı değil/);
+  });
+
+  test('veri boşluğu sınırı: varsayılan kapalı, en uzun periyottan uzun olmalı, verilince parmak izine girer', () => {
+    expect(lib.buildExperimentConfig(base, NOW).maxGapHours).toBeNull();
+    expect(lib.buildExperimentConfig({ ...base, maxGapHours: 24 }, NOW).maxGapHours).toBe(24);
+    expect(() => lib.buildExperimentConfig({ ...base, maxGapHours: 1 }, NOW)).toThrow(/--max-gap-hours/);
+    expect(() => lib.buildExperimentConfig({ ...base, symbol: undefined, symbols: ['BTCUSDT'], entryIntervals: ['4h'], maxGapHours: 4 }, NOW)).toThrow(/4 saat/);
+    expect(() => lib.buildExperimentConfig({ ...base, maxGapHours: 'abc' }, NOW)).toThrow(/--max-gap-hours/);
+    const print = (extra: Row) => logLib.runDescriptor({ config: lib.buildExperimentConfig({ ...base, ...extra }, NOW), resolvedParams: {}, leverage: 1, symbols: ['ZECUSDT'] }).fingerprint;
+    // Eski çalıştırmaların parmak izi değişmez; verilen sınır ayrı ayar sayılır.
+    expect(print({})).toBe(print({ maxGapHours: undefined }));
+    expect(print({ maxGapHours: 24 })).not.toBe(print({}));
+    expect(print({ maxGapHours: 24 })).not.toBe(print({ maxGapHours: 48 }));
+  });
+
+  test('veri boşluğu: teste uzanan ilk parça tutulur; öncesi ve ilk boşluktan sonrası atılır', () => {
+    const rows = (times: number[]) => times.map((t) => ({ t: t * H }));
+    const gap = 24 * H;
+    const none = rows([0, 1, 2, 3]);
+    expect(lib.trimAtGaps(none, 2 * H, gap)).toEqual({ rows: none, gaps: [] });
+    // Testte boşluk (LUNA 2022-05): sonrası atılır.
+    expect(lib.trimAtGaps(rows([0, 1, 2, 40, 41]), 1 * H, gap)).toEqual({
+      rows: rows([0, 1, 2]), gaps: [{ side: 'after', from: 2 * H, to: 40 * H, dropped: 2 }],
+    });
+    // Isınmada boşluk: öncesi atılır; testteki ikinci boşlukta sonrası da.
+    expect(lib.trimAtGaps(rows([0, 1, 30, 31, 32, 70]), 31 * H, gap)).toEqual({
+      rows: rows([30, 31, 32]),
+      gaps: [{ side: 'before', from: 1 * H, to: 30 * H, dropped: 2 }, { side: 'after', from: 32 * H, to: 70 * H, dropped: 1 }],
+    });
+    // Tam sınır boşluk sayılmaz.
+    expect(lib.trimAtGaps(rows([0, 24, 48]), 0, gap).gaps).toEqual([]);
+    expect(lib.trimAtGaps(rows([0, 25]), 0, gap).gaps).toHaveLength(1);
+    // Başlangıçtan önce biten parça tutulmaz; hiçbiri teste uzanmıyorsa son parça.
+    expect(lib.trimAtGaps(rows([0, 1, 50, 51]), 100 * H, gap).rows).toEqual(rows([50, 51]));
   });
 });
 
@@ -630,6 +666,42 @@ describe('uçtan uca (gerçek worker)', () => {
     expect(skipped.skippedSymbols).toEqual([{ symbol: 'TRXUSDT', reason: 'vadeli kontrat yok' }]);
     expect(skipped.trades.every((trade) => trade.symbol === 'ZECUSDT')).toBe(true);
     expect(skipped.traps.find((item) => item.id === 'skipped_symbols')).toMatchObject({ status: 'warn' });
+  }, 180_000);
+
+  test('veri boşluğu: sembol boşlukta listeden çıkar, açık pozisyon boşluktan önce kapanır; rapor doğrudan portfolio_backtest ile aynı', async () => {
+    const input = { ...INPUT, symbol: undefined, symbols: ['ZECUSDT', 'TRXUSDT'], maxPositions: 2, showHoldout: true, maxGapHours: 24 };
+    const config = lib.buildExperimentConfig(input, NOW);
+    const gapFrom = config.startTime + 15 * D + 5 * H;
+    const gapTo = gapFrom + 31 * H;
+    const holed = TRX.filter((candle) => candle.t <= gapFrom || candle.t >= gapTo);
+    const gapped = async (symbol: string, _interval: string, options: { startTime: number; limit: number }) =>
+      (symbol === 'TRXUSDT' ? holed : DATA[symbol]).filter((candle) => candle.t >= options.startTime).slice(0, options.limit);
+    const lines: string[] = [];
+    const report = await lib.runExperiment(config, deps({ fetchCandles: gapped, log: (line: string) => lines.push(line) }));
+    expect(report.dataGaps).toEqual([{ symbol: 'TRXUSDT', interval: '1h', side: 'after', from: gapFrom, to: gapTo, hours: 31, dropped: holed.filter((candle) => candle.t >= gapTo && candle.t <= config.endTime).length }]);
+    expect(lines.some((line) => line.startsWith('Veri boşluğu: TRXUSDT 1h'))).toBe(true);
+    expect(report.traps.find((item) => item.id === 'data_gaps')).toMatchObject({ status: 'warn' });
+    expect(report.traps.find((item) => item.id === 'data_gaps')!.note).toContain('sonrası atıldı');
+    const trx = report.trades.filter((trade) => trade.symbol === 'TRXUSDT');
+    expect(trx.length).toBeGreaterThan(5);
+    expect(Math.max(...trx.map((trade) => trade.exitTime))).toBeLessThanOrEqual(gapFrom);
+    expect(report.trades.some((trade) => trade.symbol === 'ZECUSDT' && trade.exitTime > gapTo)).toBe(true);
+
+    const warmup = config.startTime - 100 * H;
+    const slice = (candles: Candle[], end: number) => candles.filter((candle) => candle.t >= warmup && candle.t <= end);
+    const direct = await worker.request<{ closed: Trade[] }>('portfolio_backtest', {
+      strategy_code: ROTATE, params: config.params,
+      datasets: { 'ZECUSDT|1h': slice(ZEC, config.endTime), 'TRXUSDT|1h': slice(TRX, gapFrom) },
+      initial_capital: 1000, fee_bps: 10, slippage_bps: 2, max_positions: 2, leverage: 1,
+      score_mode: 'target_distance', entry_intervals: ['1h'], confirm_intervals: [], confirm_bars: 3,
+      max_history_bars: 100, start_time: config.startTime, require_full_window: true,
+    });
+    expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
+
+    // Sınır verilmezse aynı veri kesilmez: boşluğun sonrasında TRX işlemi var.
+    const open = await lib.runExperiment(lib.buildExperimentConfig({ ...input, maxGapHours: undefined }, NOW), deps({ fetchCandles: gapped }));
+    expect(open.dataGaps).toEqual([]);
+    expect(open.trades.some((trade) => trade.symbol === 'TRXUSDT' && trade.entryTime > gapTo)).toBe(true);
   }, 180_000);
 
   test('strateji kökeni: kodun sha256\'sı ve git commit\'i', async () => {

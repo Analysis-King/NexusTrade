@@ -1,7 +1,7 @@
 # name: Spike Reversal (two-sided)
-# desc: Son 24 saatteki degisim +%20'yi yukari gecince short, -%20'yi asagi gecince long; son kesisimden 3 gun sonra cikis; stop hareketin yarisi (EXP-024)
+# desc: Son 24 saatteki degisim +%20'yi yukari gecince short, -%20'yi asagi gecince long; son kesisimden 3 gun sonra cikis; stop hareketin yarisi (EXP-024; sadece long EXP-025)
 # author: NexusTrade
-# version: 1.0
+# version: 1.1
 #
 # Sert hareketten sonra geri donus, iki yonlu. Kar hedefi yok.
 # - Degisim: son mumun kapanisi / `move_hours` once kapanan mumun kapanisi - 1 (4h'de 24 saat = 6 mum).
@@ -13,6 +13,8 @@
 # - Cikis: pozisyon yonundeki son kesisimden `hold_hours` sonra kapanista karar, sonraki acilista cikis
 #   (4h'de 72 saat = 18 mum). Pozisyondayken ayni yonde yeni bir kesisim olursa sure ondan sayilir.
 # - Pozisyondayken yeni giris yok; ayni mumda ters yone gecis yok.
+# - `sides`: "both" (varsayilan, EXP-024), "long" (sadece dususten sonra long, EXP-025) ya da "short".
+#   Acilmayan yondeki kesisim yok sayilir. Bilinmeyen deger hata verir (yanlis yazim sessizce iki yon olmasin).
 # - Strateji durum tutmaz: tutma suresi mumlardan hesaplanir (paper her calismada stratejiyi yeniden
 #   yukler). Sonuc pencerenin uzunluguna bagli degil (en az hold + move + 1 mum yeter).
 
@@ -27,7 +29,11 @@ def initialize():
         "move_hours": 24,
         "hold_hours": 72,
         "stop_frac": 0.5,
+        "sides": "both",
     }
+
+
+SIDES = ("both", "long", "short")
 
 
 def _to_float(value, fallback):
@@ -45,6 +51,9 @@ def _config(config):
     cfg["move_hours"] = max(1, int(round(_to_float(cfg.get("move_hours"), 24))))
     cfg["hold_hours"] = max(1, int(round(_to_float(cfg.get("hold_hours"), 72))))
     cfg["stop_frac"] = max(0.01, _to_float(cfg.get("stop_frac"), 0.5))
+    cfg["sides"] = str(cfg.get("sides") or "both").strip().lower()
+    if cfg["sides"] not in SIDES:
+        raise ValueError(f"sides {SIDES} icinden biri olmali: {cfg['sides']}")
     return cfg
 
 
@@ -107,7 +116,7 @@ def on_candle(candle, portfolio, config):
         return
 
     signal = _crossing(candles, last, move_bars, threshold)
-    if signal is None:
+    if signal is None or (signal == "up" and cfg["sides"] == "long") or (signal == "down" and cfg["sides"] == "short"):
         hold()
         return
     close_price = float(candles[last]["c"])

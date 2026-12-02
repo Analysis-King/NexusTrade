@@ -34,6 +34,9 @@
 //   --params             strateji parametreleri, JSON
 //   --sizing --risk-pct --margin --mmr --funding --funding-bps --leverage --capital
 //   --fee-bps --slippage-bps --fill-model --history-bars (varsayılan 500, paper ile aynı)
+//   --max-gap-hours      mumlarda bu kadar saatten uzun boşluk: sembol o anda listeden çıkmış sayılır
+//                        (delist, yeniden adlandırma, aynı sembolün başka coine verilmesi). Teste uzanan
+//                        ilk parça tutulur, ilk boşluktan sonrası atılır (varsayılan kapalı)
 //   --window-days        örtüşmeyen pencere uzunluğu (varsayılan 45)
 //   --neighbors=a,b      parametre komşuluğu: her biri ±%20 (geliştirme + doğrulama)
 //   --show-holdout       holdout sonuçlarını göster (protokol: bir kez bak; bakış kayda yazılır)
@@ -157,6 +160,7 @@ function inputFromArgs(args) {
     slippageBps: number(args['slippage-bps']),
     fillModel: args['fill-model'],
     historyBars: number(args['history-bars']),
+    maxGapHours: number(args['max-gap-hours']),
     windowDays: number(args['window-days']),
     neighbors: list(args.neighbors),
     showHoldout: args['show-holdout'] === 'true',

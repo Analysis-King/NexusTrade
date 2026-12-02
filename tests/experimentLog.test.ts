@@ -63,6 +63,13 @@ describe('ayar parmak izi', () => {
     expect(fp()).toMatch(/^[0-9a-f]{16}$/);
   });
 
+  test('sonradan eklenen ayar (veri boşluğu sınırı, EXP-025) verilmedikçe ize girmez: eski kayıtların izi aynı kalır', () => {
+    // EXP-025 öncesi kodla hesaplanan iz.
+    expect(fp()).toBe('5dbc78e1921cc4aa');
+    expect(fp({ settings: { ...base.settings, maxGapHours: null } })).toBe('5dbc78e1921cc4aa');
+    expect(fp({ settings: { ...base.settings, maxGapHours: 24 } })).not.toBe(fp());
+  });
+
   test('strateji kodu, parametre, sembol, periyot, kaldıraç, büyüklük ve pencere izi değiştirir; sembol sırası değiştirmez', () => {
     const changed = [
       fp({ strategy: { ...base.strategy, sha256: 'b'.repeat(64) } }),

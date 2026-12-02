@@ -99,6 +99,8 @@ function fingerprint({ strategy = {}, params = {}, settings = {}, symbols = [], 
     leverage: Number(leverage) || 1,
     historyBars: settings.historyBars ?? null,
     fillModel: settings.fillModel || null,
+    // Sonradan eklendi (EXP-025): verilmediğinde eski parmak izleri değişmesin diye sadece verildiğinde.
+    ...(settings.maxGapHours ? { maxGapHours: Number(settings.maxGapHours) } : {}),
   };
   return crypto.createHash('sha256').update(canonical(body)).digest('hex').slice(0, 16);
 }

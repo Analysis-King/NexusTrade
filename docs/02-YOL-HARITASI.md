@@ -168,6 +168,10 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      başabaş; long tarafının kârı birkaç piyasa çapında çöküş gününden ([EXP-024](arastirma/DENEY-KAYDI.md)).
    - 2026-06-20 → 11-30 holdout'u üç deneyde (EXP-021, 022, 024) kullanıldı ve yönü biliniyor; yeni
      hipotezler için temiz veri bundan sonra ileriye dönük veri.
+   - Çöküşten sonra alış (EXP-024'ün long tarafı): **yapıldı (EXP-025, 2026-12-03), kaldı ve kapatıldı.**
+     Bu projede hiç kullanılmamış 2020-07 → 2024-06'da, o günün listesiyle (sonradan kapananlar dahil):
+     1165 işlem, ort. R −0,10, PF 0,84, BTC'ye göre −%1,5 ([EXP-025](arastirma/DENEY-KAYDI.md)). Sert
+     hareketten sonra geri dönüş ailesi iki yönde de kapandı.
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

@@ -56,6 +56,7 @@ olduğundan iyi görünür.
 | EXP-022 | 4h kanal kırılımı (turtle), long ve short, 2026-06-19'un en likit 30 vadelisi | Backtest (deney raporu, portföy) | 2026-12-02 | Holdout'ta 152 işlem, ort. R +0,62, PF 2,11; kârın %77'si veri sonunda açık short'lardan (kapananlarda +0,37R, PF 1,26) | Kaldı |
 | EXP-023 | EXP-022 kuralının ileriye dönük paper testi, ayar değişmeden, 28 vadeli | Paper (çok sembollü paper portföy) | 2026-12-02 → | Paper 2026-12-02 04:35 UTC'de açıldı; ara kontrol en erken 2027-01-13, son karar 2027-06-02 | İleriye dönük testte |
 | EXP-024 | Sert hareketten sonra geri dönüş, iki yönlü, 4h, 58 vadeli | Backtest (deney raporu, portföy) | 2026-12-02 | Holdout'ta 125 işlem, ort. R +0,05, PF 1,01 (HOME çıkarılınca eksi); short'lar üç dönemde de eksi ya da başabaş | Kaldı |
+| EXP-025 | Çöküşten sonra alış (EXP-024'ün long tarafı), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1165 işlem, ort. R −0,10, PF 0,84, BTC'ye göre −%1,5; piyasa çapında çöküş günlerinde −0,13R; 2022'de −%16,8 | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -1160,3 +1161,175 @@ ettikleri için rakamlar değişebilir.
   - Sembol seçimi, sayım, elle kontrol ve BTC'ye göre kontrol script'leri ana klasörde
     `data/experiments/EXP-024_hazirlik/`.
 - **Sonraki adım:** kural ileriye taşınmıyor. Bu strateji dosyası için 2026-06-20 sonrası veri artık görüldü.
+
+### EXP-025 · Çöküşten sonra alış (EXP-024'ün long tarafı), 4h, 2020-07 → 2024-06, o günün likit vadelileri
+
+- **Durum:** Kaldı, kapatıldı. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Binance'in likit USDT vadeli kontratlarında 24 saatte %20'den fazla düşen coinde long açıp en fazla
+  3 gün (son düşüş geçişinden) tutmak, maliyet ve fonlama sonrası pozitif beklenti veriyor; bu getiri BTC'nin aynı
+  süredeki hareketinden gelmiyor.
+  - Mekanizma: zincirleme likidasyonlar fiyatı makul seviyenin altına itiyor; zincir bitince fiyat bir kısmını
+    geri alıyor. Düşüşte alan, o anda likidite sağladığı için ödül alıyor.
+  - Kaynak (2026-12-02 önerisinde H7): EXP-024'ün long tarafı üç dönemde de artıydı (PF 6,8 / 1,14 / 1,22), ama
+    geliştirmedeki kârın çoğu 4 piyasa çapında çöküş gününden. Bu kural EXP-024'ün sonuçları bölünerek bulundu
+    (seçilmiş alt küme); ön kanıtı zayıf.
+- **Neden bu dönem ve sızıntı:** 2024-06-20 → 2026-11-30 bu kuralla görüldü; 2026-06-20 → 11-30 holdout'u üç
+  deneyde kullanıldı. 2020-07-01 → 2024-06-19 bu projede bu kuralla (ve bu ailedeki hiçbir kuralla) hiç
+  çalıştırılmadı.
+  - Ayarı yazan (Claude) bu dönemin genel seyrini biliyor: 2020 sonu-2021 yükseliş, Mayıs 2021 çöküşü, 2022 düşüşü
+    (LUNA Mayıs, FTX Kasım), 2023 toparlanma, 2024 başı yükseliş. Ayar EXP-024'ten aynen alındı; bu dönemde hiçbir
+    getiri hesaplanmadı ve ayar seçilmedi.
+  - Sızıntı kontrolü: BTC'ye göre fazla getiri bir kriter (piyasanın genel toparlanmasını bilmek işe yaramasın
+    diye); sonuç tek bloğa ve birkaç güne bağlı olmamalı (kriter 4-6).
+  - 2020'nin ilk yarısı dışarıda: 2020-01-01'de Binance'te sadece 3 USDT vadeli kontrat vardı (Aralık 2019 vadeli
+    API'si; BTC, ETH, BCH), 8'i Ocak 2020'de eklendi. Mart 2020 çöküşü bu yüzden teste girmiyor; sonucu (hızlı
+    toparlanma) bilindiği için bu, hipotezin aleyhine bir eksik.
+- **Strateji dosyası ve commit:** `python/strategies/spike_reversal.py` sürüm 1.1 (sha256 826029607e90),
+  `sides: "long"`. Çalıştırmalar HEAD'i kayda yazar.
+  - Kural EXP-024 ile aynı: değişim son kapanış / 24 saat (6 mum) önceki kapanış − 1; −%20'yi aşağı geçince
+    (önceki mumda üstündeydi) sonraki açılışta long; ilk stop sinyal kapanışı × (1 − 0,5 × |değişim|), taşınmaz;
+    son düşüş geçişinden 72 saat (18 mum) sonra kapanışta karar, sonraki açılışta çıkış; pozisyondayken yeni
+    düşüş geçişi süreyi yeniler.
+  - Yeni `sides` ayarı: "both" (varsayılan, EXP-024 değişmedi), "long", "short"; açılmayan yöndeki geçiş yok
+    sayılır, bilinmeyen değer hata verir. EXP-024'ün long'larından tek fark: açık bir short artık long'u
+    engellemiyor.
+  - Testler: `tests/spikeReversal.test.ts`'e 1 test (sadece long / sadece short testin kendi modeliyle aynı,
+    120 mumluk pencereyle de; ters pozisyon kilidi olan özel bir seride iki yönde short, sadece long'da long;
+    varsayılan "both" ile aynı; bilinmeyen değer hata).
+- **Araç değişikliği: `--max-gap-hours`** (deney raporu, `scripts/lib/experiment_report.cjs`). Bir sembolün
+  mumlarında bu kadar saatten uzun boşluk varsa sembol o anda listeden çıkmış sayılır (delist, yeniden
+  adlandırma ya da aynı sembolün başka bir coine verilmesi). Teste uzanan ilk parça tutulur, öncesi ve ilk
+  boşluktan sonrası atılır; açık pozisyon çekirdeğin veri sonu kuralıyla boşluktan önceki son mumun kapanışından
+  kapanır. Boşluklar raporda (`dataGaps`) ve tuzak listesinde. Varsayılan kapalı; verilmedikçe ayar izine girmez
+  (eski kayıtların izi aynı, testle sabit).
+  - Testler: `tests/experimentReport.test.ts`'e 3 test (ayar doğrulaması ve iz; kesme kuralı; boşluklu
+    sembolle uçtan uca rapor doğrudan `portfolio_backtest` ile aynı), `tests/experimentLog.test.ts`'e 1 test
+    (eski iz sabit). Strateji ve araçta 16 yer bilerek bozuldu, hepsi yakalandı. Testler 162/162, tsc temiz.
+- **Neden gerekti (veri kontrolü, işlem sonucuna bakılmadan):** blokların sembollerinde 4h kapanışın bir mumda
+  2,5 kattan fazla değiştiği yerler ve 24 saatten uzun boşluklar tarandı (`data_check.py`).
+  - LUNA: eski LUNA 2022-05-13 00:00'da 0,00005'te bitiyor; aynı sembol 2022-05-31'de yeni LUNA olarak 8,6'dan
+    devam ediyor. Kesilmezse eski LUNA'da açık bir long yeni LUNA'nın fiyatıyla kapanırdı.
+  - BNX: 2023-02-16 → 02-22 boşluk ve 1:100 bölünme (175,5 → 1,68). Kesilmezse −%99'luk sahte bir düşüş long
+    açtırırdı.
+  - Diğer büyük mum değişimleri LUNA'nın Mayıs 2022 çöküşünün kendisi (gerçek). Boşluk sonrası atılan veri: LUNA
+    2022-05-31 → 12-31, BNX 2023-02-22 → 12-31.
+- **Semboller / periyot:** 4h, vadeli (USDT perpetual), fiyat Binance spot (araç, EXP-022/024 ile aynı). Beş blok;
+  her bloğun listesi bloğun başında o gün bilinen bilgiyle seçildi, sonradan kapanan kontratlar dahil
+  (`universe.py`):
+  - Seçim: bloktan önceki takvim ayının vadeli USDT hacmine (data.binance.vision aylık arşivi; sonradan kapanan
+    kontratlar da orada) göre ilk 80 kontrat; stabil/fiat/emtia tabanlılar hariç; Binance spot'ta aynı adla USDT
+    paritesi olan ve o ay spot'ta en az 25 gün işlem görmüşler. Fiyat hareketine bakılmadı.
+  - **2020-07-01 → 2020-12-31** (hacim 2020-06; o ay verisi olan 30 vadeli; 28 sembol): BTC, ETH, ADA, BCH, LINK, VET, EOS, XRP, XTZ, LTC, ETC, IOST, TRX, XLM, BNB, ONT, BAT, ZEC, NEO, THETA, ALGO, ATOM, ZIL, XMR, DASH, QTUM, IOTA, ZRX. Spot şartından dışarıda: KNC (19 gün), COMP (6 gün).
+  - **2021-01-01 → 2021-12-31** (hacim 2020-12; o ay verisi olan 80 vadeli; 77 sembol): BTC, ETH, XRP, LTC, LINK, BCH, YFI, SUSHI, XLM, ADA, EOS, BNB, DOT, UNI, ZIL, AAVE, EGLD, THETA, TRX, ETC, COMP, WAVES, FIL, CRV, VET, YFII, XMR, SNX, SXP, MKR, BAND, XTZ, ZEC, ALGO, OMG, AVAX, DASH, KSM, ATOM, CVC, AXS, SOL, NEO, DOGE, RSR, BZRX, TRB, RUNE, BEL, NEAR, CTK, KAVA, REN, SRM, BAL, SKL, ALPHA, ZEN, ONT, IOTA, BAT, OCEAN, FLM, QTUM, RLC, KNC, IOST, ICX, ZRX, TOMO, LRC, FTM, STORJ, HNT, BLZ, MATIC, ENJ. Spot şartından dışarıda: GRT (15 gün), 1INCH (7 gün), DEFI (0 gün).
+  - **2022-01-01 → 2022-12-31** (hacim 2021-12; o ay verisi olan 138 vadeli; 78 sembol): BTC, ETH, LUNA, SAND, MATIC, SOL, GALA, AVAX, MANA, NEAR, XRP, BNB, ADA, DOGE, DOT, FTM, SUSHI, ATOM, LINK, EOS, LTC, CRV, LRC, ALICE, XTZ, DYDX, FIL, AXS, EGLD, YFI, ALGO, BTT, AAVE, GTC, ICP, ONE, SFP, ENJ, TLM, CHR, UNI, BCH, ETC, VET, 1INCH, CELR, XLM, ZEC, THETA, BAT, TRX, CTK, IOTX, SXP, CHZ, RUNE, LINA, IOTA, DENT, REN, BLZ, ICX, STORJ, OMG, HOT, RSR, WAVES, AR, GRT, COTI, OCEAN, MASK, HBAR, HNT, C98, RLC, QTUM, BEL. Spot şartından dışarıda: 1000SHIB (0 gün), BZRX (20 gün).
+  - **2023-01-01 → 2023-12-31** (hacim 2022-12; o ay verisi olan 154 vadeli; 75 sembol): BTC, ETH, DOGE, BNB, XRP, LTC, SOL, AXS, MASK, MATIC, APE, LINK, CHZ, BNX, FTM, DYDX, ETC, ADA, WAVES, OCEAN, APT, EOS, DOT, OP, FIL, REN, BAND, NEAR, AVAX, RLC, GMT, CRV, MTL, LIT, SAND, CELO, BCH, ATOM, TRX, SUSHI, MANA, PEOPLE, DASH, GRT, XMR, GALA, ALGO, UNI, TRB, ANT, SFP, RUNE, ZEC, YFI, UNFI, SNX, AAVE, CTSI, KAVA, JASMY, ICP, EGLD, THETA, 1INCH, DENT, KNC, DGB, AR, FLOW, NEO, XLM, NKN, COMP, ENS, LDO. Spot şartından dışarıda: 1000LUNC (0 gün), 1000SHIB (0 gün), HNT (0 gün), FOOTBALL (0 gün), LUNA2 (0 gün).
+  - **2024-01-01 → 2024-06-19** (hacim 2023-12; o ay verisi olan 251 vadeli; 69 sembol): BTC, ETH, SOL, ORDI, AVAX, TRB, DOGE, XRP, ADA, OP, TIA, MATIC, BNB, LINK, INJ, ARB, BAKE, DOT, SEI, FIL, NEAR, JTO, WLD, MEME, ICP, ATOM, STX, DYDX, LTC, BCH, ETC, FTM, APT, SUI, BLUR, GALA, STORJ, MINA, GMT, APE, SAND, IMX, FET, UNI, IOTA, RUNE, AXS, EOS, RNDR, AAVE, CFX, EGLD, ALGO, AUCTION, LDO, BEAMX, SNX, CRV, ALPHA, MASK, SUPER, NTRN, WOO, SUSHI, KSM, ASTR, IOTX, MANA, CAKE. Spot şartından dışarıda: 1000BONK (0 gün), BIGTIME (0 gün), 1000LUNC (0 gün), 1000SATS (20 gün), 1000PEPE (0 gün), 1000SHIB (0 gün), ACE (14 gün), BSV (0 gün), PYTH (0 gün), 1000RATS (0 gün), LUNA2 (0 gün).
+  - Bloklar içinde biten seriler (sonradan delist): BZRX 2021-12-20, BTT (eski) 2022-01-17, HNT 2022-10-14,
+    LUNA (eski) 2022-05-13. Fonlama geçmişi 327 sembol-bloğun hepsinde var; atlanacak sembol beklenmiyor.
+  - Giriş sayımı (kuralın girişleri, stopsuz, sadece sayı; `count_events.py`): ~918 giriş, 117 farklı gün.
+    Bloklara göre ~40 (7 gün), ~581 (53 gün), ~212 (29 gün), ~46 (18 gün), ~39 (10 gün). 2021 girişlerin ~%63'ü;
+    5'ten fazla sembolün aynı gün girdiği günler 2021'de 15, 2022'de 9.
+- **Portföy:** her blok ayrı çalıştırma, başlangıç 1000 USDT, `--positions=80` (her blokta pozisyon başına
+  sermaye / 80, bloklar arasında aynı büyüklük), 1x, sinyal atlanmaz (sembol sayısı ≤ 80). Getiri yüzdesi küçük
+  çıkar; karar R, PF ve BTC'ye göre getiriyle.
+- **Veri bölümü:** bloğun tamamı test verisi. Araç her bloğu kendi varsayılanıyla 60:20:20 böler; bu parçalar
+  kararda kullanılmaz (sadece komşuluk aracın kuralıyla geliştirme + doğrulama parçasında, ~%80). Her blok bir kez,
+  `--show-holdout` ile çalıştırılır. Pencereler 45 gün, örtüşmeyen. `--history-bars=60` (EXP-024 ile aynı; yeni
+  listelenen coinin ilk 60 mumu teste girmez).
+- **Parametreler:** `threshold_pct` 20, `move_hours` 24, `hold_hours` 72, `stop_frac` 0,5, `sides` "long".
+  Komşuluk: `threshold_pct`, `hold_hours`, `stop_frac` ±%20.
+- **Denenen varyant sayısı:** 1.
+- **Maliyet varsayımı:** komisyon 10 bps, kayma 2 bps, fonlama geçmiş (Binance vadeli), kaldıraç 1x. Stop mum
+  içinde stop fiyatından, açılış stopun altındaysa açılıştan dolar. Çöküş anında gerçek kayma daha büyük olabilir;
+  maliyet ×1,5 ve ×2 raporda.
+- **Komut (her blok):** `node scripts/experiment_report.cjs --name="EXP-025 Cokus sonrasi alis 4h <blok>"
+  --exp=EXP-025 --strategy=spike_reversal.py --params={"sides":"long"} --symbols=<blok listesi> --intervals=4h
+  --positions=80 --start=<blok başı> --end=<blok sonu> --variants=1 --funding=historical --leverage=1
+  --capital=1000 --fee-bps=10 --slippage-bps=2 --history-bars=60 --max-gap-hours=24
+  --neighbors=threshold_pct,hold_hours,stop_frac --show-holdout --timeout-min=120`
+- **Geçti/kaldı kriteri** (beş blok birlikte, maliyet ×1 aksi yazılmadıkça; `kriterler.py`, çalıştırmalardan
+  önce yazıldı, sha256 3178efdcdb6b):
+  1. Toplam ≥ 100 işlem ve ≥ 30 farklı giriş günü.
+  2. Ortalama R > 0 (maliyet ×1 ve ×1,5).
+  3. PF ≥ 1,2 (toplam brüt kâr / toplam brüt zarar).
+  4. Blokların en az 3'ünde ortalama R > 0.
+  5. En iyi blok (toplam R) çıkarılınca ortalama R > 0 ve PF ≥ 1,0.
+  6. En iyi 3 giriş günü (o gün açılan işlemlerin net kârı) çıkarılınca ortalama R > 0.
+  7. İşlem olan 45 günlük pencerelerin en az %60'ı pozitif (işlemsiz pencereler sayılmaz: kural seyrek işlem
+     açar).
+  8. Komşuluk: altı komşunun hepsinde (blokların geliştirme + doğrulama parçaları toplamında) PF > 1.
+  9. BTC'ye göre ortalama fazla getiri > 0: işlem başına coin getirisi − BTC getirisi (aynı giriş ve çıkış
+     anları; BTC girişi giriş mumunun açılışı, çıkışı "signal" çıkışta çıkış mumunun açılışı, diğerlerinde
+     kapanışı; komisyon ve fonlama hariç; beta 1 kabul).
+  10. Her blokta en büyük düşüş ≤ %25.
+  - **Karar kuralı:**
+    - Hepsi geçerse "İleriye dönük teste hazır": bugünün likit vadelilerinde ayrı kayıtlı bir paper testi
+      önerilir (EXP-023 gibi; karar en az 6 ay sonra).
+    - Ortalama R ≤ 0 ya da BTC'ye göre fazla getiri ≤ 0 ise "Kaldı, kapatılır": çöküşte alış bu kuralla
+      sürdürülmez.
+    - Diğer durumlarda "Kaldı".
+- **Yürütme sırası:**
+  1. Beş blok sırayla, her biri bir kez (komşulukla).
+  2. Elle kontrol: eski LUNA (2022, boşluk kesmesi), BNX (2023, bölünme) ve 2021'de en çok işlemi olan sembolün
+     işlemleri Binance spot 4h mumlarından bağımsız bir modelle yeniden hesaplanır (yön, giriş, çıkış, sebep).
+     Amaç hata aramak. Hata bulunursa düzeltilip kayda yazılır ve beş blok yeniden çalıştırılır; ayar değişmez.
+  3. `kriterler.py` beş raporla çalıştırılır; karar yukarıdaki kurala göre.
+- **Sonuç:** maliyet ×1, beş blok, 327 sembol-blok; hiçbir sembol atlanmadı. İki boşluk kesmesi (LUNA, BNX)
+  beklendiği gibi uygulandı.
+
+  | Blok | Sembol | İşlem | Ort. R | PF | En büyük düşüş | Getiri | BTC'ye göre fazla getiri |
+  |---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 28 | 44 | +0.320R | 2.10 | %2.5 | +%1,9 | +%0,10 |
+  | 2021 | 77 | 766 | +0.012R | 1.00 | %26.5 | −%0,05 | −%0,90 |
+  | 2022 | 78 | 272 | −0.461R | 0.35 | %20.5 | −%16,8 | −%3,46 |
+  | 2023 | 75 | 41 | +0.146R | 1.65 | %1.1 | +%0,9 | +%0,83 |
+  | 2024-01 → 06-19 | 69 | 42 | −0.452R | 0.40 | %4.4 | −%2,5 | −%3,62 |
+  | **Toplam** | | **1165** | **−0.099R** | **0.84** | | net −165,8 USDT | **−%1,50** |
+
+  - Maliyet: maliyetsiz −0.078R (PF 0,87), ×1,5 −0.109R, ×2 −0.119R. Maliyetsiz de eksi.
+  - Kriterler: geçen 2 (işlem/gün sayısı: 1165 işlem, 117 gün; blokların 3/5'inde ort. R > 0, 2021 +0.012R
+    ile sınırda). Kalan 9: ort. R (×1 ve ×1,5), PF 0,84, en iyi blok (2020 sonu) çıkınca −0.115R / PF 0,81,
+    en iyi 3 gün (2021-04-23, 05-23, 01-11) çıkınca −0.273R, işlemli pencerelerin 14/28'i pozitif (%50),
+    komşuluk (6'nın 5'inde PF < 1: `hold_hours` 58 / 86 → 0,79 / 0,91; `stop_frac` 0,4 / 0,6 → 0,70 / 0,84;
+    `threshold_pct` 16 / 24 → 0,88 / 1,32), BTC'ye göre fazla getiri −%1,50, 2021'de düşüş %26,5 (sınır %25).
+  - Çıkışlar: 662 stop, 502 süre dolumu, 1 veri sonu (CFX, 2024-06-19'da açık). Eski LUNA'nın iki işlemi boşluktan önce kapanmıştı (biri süre dolumu, biri 2022-05-09'da giriş mumunda stop).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Hipotezin özü kaybetti: aynı gün 10'dan fazla girişin olduğu 27 piyasa çapında çöküş günü 1002 işlem,
+    ort. R −0.127, −178 USDT. Diğer günlerin 163 işlemi +0.075R, +12,5 USDT (küçük örnek).
+  - Çöküş günleri iki uçlu: düşüşün ilk ayağında alınırsa düşüş sürüp stop gelir (2021-05-19: 79 işlem, ort.
+    R −1,01, −145 USDT; 2022-05-11 LUNA günü 55 işlem, −71 USDT), dipte alınırsa toparlanma kazanır
+    (2021-05-23: +83 USDT; 2021-04-23: +97 USDT). Kural ilk −%20 geçişinde aldığı için hangisine denk
+    geleceğini seçemiyor.
+  - 2022 düşüş yılında kural ağır kaybetti (−%16,8; LUNA ve FTX dahil); 2021 yükseliş yılında başabaş. BTC'ye
+    göre de dört bloğun ikisinde eksi: kâr, bilinen piyasa yönünden bile gelmiyor.
+  - EXP-024'te long tarafının artısı (2024-06 → 2026-11) bu dönemde tekrarlanmadı: o dönemin 4 çöküş günü
+    dipte alınan günlerdi.
+- **Elle kontrol:** eski LUNA (2022; 2 işlem, boşluk kesmesiyle), BNX (2023; 0 işlem: bölünme sahte sinyal
+  üretmedi) ve 2021'in en çok işlemli üç sembolü BLZ (17), FTM (16), AXS (15) Binance spot 4h mumlarından
+  bağımsız bir modelle yeniden hesaplandı (`elle_kontrol.py`): 50 işlemin hepsi (yön, giriş, çıkış, sebep)
+  birebir aynı. Hata bulunmadı; yeniden çalıştırma yok.
+- **Tuzak kontrol listesi:**
+  - Otomatik doğrulandı: geleceği görme, repaint (strateji son 60 mumu görüyor), kaldıraç (yok), maliyet.
+  - Hayatta kalan yanlılığı: yok sayılabilir; her blok kendi başında o gün bilinen hacimle seçildi, sonradan
+    kapananlar dahil (eski LUNA, BTT, BZRX, HNT bloklarda).
+  - Veri boşluğu: LUNA 2022-05-13 → 05-31 ve BNX 2023-02-16 → 02-22, sonrası atıldı (raporda ve tuzak
+    listesinde).
+  - Çalıştırma kaydı: 5 satır, her blok bir kez ve holdout'u gösterilerek. Kayıt "5 farklı ayar" diyor: her
+    bloğun sembol listesi farklı olduğu için ayar izi farklı (varyant "kayıtta 5"); parametreler aynı.
+  - Dönemin yönünün bilinmesi: yukarıda. BTC'ye göre kriter de kaldı.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı** (önceden yazılan kural: toplam ort. R ≤ 0 ve BTC'ye göre fazla
+  getiri ≤ 0). Çöküşten sonra alış bu kuralla sürdürülmüyor; ileriye dönük paper testi önerilmiyor.
+- **Rapor dosyaları:** `data/experiments/EXP_025_Cokus_sonrasi_alis_4h_2020H2_20261202-2105.md`,
+  `..._2021_20261202-2106.md`, `..._2022_20261202-2107.md`, `..._2023_20261202-2108.md`,
+  `..._2024H1_20261202-2108.md` (`.json` ile; zaman damgası UTC). Çalıştırma kaydında 5 satır
+  ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
+  - Kayıt satırları `@ a24e093 (commit edilmemiş değişiklik)` diyor: strateji ve araç değişikliği
+    çalıştırmadan sonra commit edildi (`71399f2`, `23d6d26`). Rapordaki kod özeti (`sha256 826029607e90`)
+    commit edilen dosyayla aynı.
+  - Sembol seçimi, veri kontrolü, sayım, kriter (`kriter_sonucu.json`) ve elle kontrol script'leri ana
+    klasörde `data/experiments/EXP-025_hazirlik/`.
+- **Sonraki adım:** bu aile (sert hareketten sonra geri dönüş) iki yönde de kapandı. Yöntem olarak kazanç:
+  2024-06 öncesi veri, o günün listesiyle (sonradan kapananlar dahil, data.binance.vision) ve `--max-gap-hours`
+  ile, sonradan bulunan bir kuralı hızlıca sınamak için kullanılabilir; dönemin yönü bilindiği için BTC'ye göre
+  kriter gerekir.
