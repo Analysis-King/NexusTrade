@@ -150,6 +150,19 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
    - Günlük trend: **yapıldı (EXP-021, 2026-12-01), kaldı.** 2018 sonunun en likit 10 coininde holdout'ta
      (2025-04-01 → 2026-11-30) 110 işlem, ort. R +0,03, PF 0,89; pozitif pencere %47. Holdout öncesindeki
      artı birkaç büyük trendden ([EXP-021](arastirma/DENEY-KAYDI.md)).
+   - Listeleme sonrası düşüş: **2026-12-02'de ertelendi.** Temiz holdout'ta (2026-06-20 → 11-30) sadece 13
+     yeni kripto vadeli listeleme var; protokol 30 işlem ister. Binance'in kripto vadeli listelemesi
+     2026'da ayda 2-8'e düştü (2025'te 20-30).
+   - Yerine 2026-12-02'de üç öneri: 4h kanal kırılımı (turtle) long ve short, 30 likit vadeli; 19 Haziran
+     yavaş trend kuralının ileriye dönük testi; ani yükselişten sonra geri çekilme (short). İlki seçildi:
+     EXP-022.
+   - 4h turtle: **yapıldı (EXP-022, 2026-12-02), kaldı.** Holdout'ta (2026-06-20 → 11-30) 152 işlem, ort. R
+     +0,62, PF 2,11; ama kârın %77'si veri sonunda açık duran short'lardan, kapanan işlemlerde ort. R
+     +0,37, PF 1,26. Pozitif pencere (%50) ve komşuluk (`exit_days` ±%20'de PF 0,94) holdout'tan önce
+     kalmıştı ([EXP-022](arastirma/DENEY-KAYDI.md)).
+     - Kuralı değiştirilmeden ileriye dönük paper testte: **EXP-023, 2026-12-02 → 2027-06-02** (protokolde
+       bu yol yok; kullanıcının kararıyla istisna). Ara kontrol 42 gün ve 30 kapanan işlemden sonra, son
+       karar 6 ay sonra ([EXP-023](arastirma/DENEY-KAYDI.md)).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
@@ -162,6 +175,8 @@ hesaplanmadan kullanılmamalı.
 ### Faz 3 · İleriye dönük paper
 
 - En fazla 3 aday aynı anda; yeni çekirdekle, gerçek zamanlı mumlarla.
+- Şu an testte: EXP-023 (EXP-022 kuralı; "hazır" kriterlerini geçmeden, istisna olarak; 2027-06-02'ye
+  kadar).
 - Başlarken backtest'ten beklenen dağılım kaydedilir (işlem başına R, aylık işlem sayısı, en kötü düşüş).
 - Haftalık rapor: gerçekleşen sonuç beklentinin neresinde (Y-5).
 - Süre: en az 6-8 hafta **ve** en az 30 kapanan işlem; hangisi daha geç dolarsa.

@@ -49,7 +49,7 @@ NexusTrade Baslat.exe
 | `scripts/archive/` | Kapanmış deneylerin 48 araştırma script'i; bakımı yapılmıyor | evet |
 | `data/` | `bots.json`, `trades.json`, paper portföy durumları, **555 araştırma raporu**, mum önbelleği (~600 MB) | **hayır**; yedek: `npm run backup:data` (`../nexustrade-backups`) |
 | `logs/` | `backend.log`, çökme raporları (`logs/reports/`) | hayır |
-| `tests/` | 149 test (vitest), hepsi geçiyor (2026-12-01) | evet |
+| `tests/` | 153 test (vitest), hepsi geçiyor (2026-12-02) | evet |
 
 ## Sık kullanılan komutlar
 
@@ -194,6 +194,11 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    2026-12-01). 2019-2025'te ort. R +0,82 ama bu artı birkaç büyük trendden; 2025-04 → 2026-11 holdout'ta
    110 işlem, ort. R +0,03, PF 0,89. Geliştirmede düşüş %69. Kaldı. Ayrıntı:
    [DENEY-KAYDI EXP-021](arastirma/DENEY-KAYDI.md).
+9. **4h kanal kırılımı (turtle), long ve short, 30 likit vadeli: görülmemiş veride artı ama kaldı**
+   (EXP-022, 2026-12-02). Holdout (2026-06-20 → 11-30) 152 işlem, ort. R +0,62, PF 2,11; kârın %77'si veri
+   sonunda açık duran short'lardan, kapanan işlemlerde +0,37R, PF 1,26. Örneklem içinde zayıf (PF 1,03,
+   pozitif pencere %44, `exit_days` ±%20'de PF 0,94). Ayrıntı: [DENEY-KAYDI EXP-022](arastirma/DENEY-KAYDI.md).
+   Kural değiştirilmeden ileriye dönük paper testte: EXP-023, 2026-12-02 → 2027-06-02.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
 yüzden aynı anda en fazla 3 adayın test edilmesini ve testlerin önceden belirlenen süre
@@ -204,6 +209,43 @@ dolmadan bırakılmamasını şart koşuyor.
 ## Son durum
 
 > Her oturum sonunda burayı güncelle. En yeni kayıt en üstte.
+
+### 2026-12-02
+
+- **Faz:** Faz 2'nin 4. maddesi: ikinci yeni hipotez (EXP-022) de kaldı; görülmemiş veride artı ama
+  örneklem içi kriterlerden ikisi kalmıştı. Kuralı değiştirilmeden ileriye dönük paper testte (EXP-023)
+- **Bu oturumda yapılanlar:**
+  - Listeleme sonrası düşüş (short) hipotezi ertelendi: temiz holdout'ta (2026-06-20 → 11-30) sadece 13
+    yeni kripto vadeli listeleme var, protokol 30 işlem ister. Binance'in kripto vadeli listelemesi 2026'da
+    ayda 2-8'e düştü (2025'te 20-30). Ayrıntı DENEY-KAYDI EXP-013 e).
+  - Yerine üç öneri: 4h kanal kırılımı (turtle) long ve short; 19 Haziran yavaş trend kuralının ileriye
+    dönük testi; ani yükselişten sonra geri çekilme (short). İlki seçildi.
+  - EXP-022: 4h'de kapanış önceki 20 günün en yükseğini / en düşüğünü kırınca long / short, ters yönde 10
+    günlük kanalda çıkış, ilk stop 2N; 2026-06-19'un en likit 30 vadelisi (spot'u olanlar), 1x, fonlama
+    dahil, 2024-06-20 → 2026-11-30. **Kaldı:**
+    - Holdout'ta 152 işlem, ort. R +0,62, PF 2,11, +%22. Ama kârın %77'si veri bittiğinde açık olan 26
+      short'tan (Kasım'daki düşüş); kapanan 126 işlemde ort. R +0,37, PF 1,26.
+    - Pozitif pencere %50 ve komşuluk (`exit_days` ±%20'de PF 0,94) holdout'tan önce kalmıştı.
+    - Yeni strateji dosyası `python/strategies/donchian_turtle_ls.py`; 4 test eklendi (153), 10 bilerek
+      bozmanın hepsi yakalandı. BTC, ASTER ve TON işlemleri bağımsız bir modelle birebir doğrulandı.
+    - Raporlar ve sembol seçim script'i ana klasörde `data/experiments/` altında.
+- **Açık işler:**
+  - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10-#15'in sırayla birleştirilmesi)
+    aynen duruyor.
+  - EXP-022 kaydı ve stratejisi `feat/faz2-exp-022` branch'inde, PR #15'in üstünde; henüz commit
+    edilmedi.
+  - **EXP-023 ileriye dönük paper testte** (kullanıcının kararı, 2026-12-02). EXP-022 kuralı aynen; TON
+    ve STG işlem görmediği için 28 sembol. Paper 2026-12-02 04:35 UTC'de açıldı.
+    - Ara kontrol (K1): en az 42 gün ve 30 kapanan işlem; ort. R ≤ −0,54 ya da düşüş > %35,8 ise biter.
+    - Son karar (K2): 2027-06-02. Geçti: ≥ 100 kapanan işlem, ort. R > 0, PF ≥ 1,2, düşüş hiç > %35,8 değil.
+    - Backtest doğru olsa bile 6 haftalık sonuç yarı yarıya eksi; bu yüzden karar 6 ay sonra.
+    - Zamanlanmış görev yok: paper kaçırılan mumları sonradan sırayla işliyor. Kontrol ayda bir, komutlar
+      [DENEY-KAYDI EXP-023](arastirma/DENEY-KAYDI.md)'te. Dosyalar ana klasörde
+      `data/experiments/EXP-023_paper/`; çalışan backend bu klasörü taramıyor.
+    - Açılışta teknik kontrol: kayıttan önceki veride paper'ın bir kopyası bağımsız modelle 28/28 aynı.
+- **Sıradaki adım:** EXP-023'ün ilk kontrolü (2026-12-16'dan sonra, teknik: paper işlemleri bağımsız
+  modelle). Araştırmada sıradaki öneriler: 19 Haziran yavaş trend kuralının ileriye dönük testi ya da ani
+  yükselişten sonra geri çekilme (short).
 
 ### 2026-12-01
 
