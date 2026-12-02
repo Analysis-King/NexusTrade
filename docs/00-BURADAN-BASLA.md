@@ -199,6 +199,10 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    sonunda açık duran short'lardan, kapanan işlemlerde +0,37R, PF 1,26. Örneklem içinde zayıf (PF 1,03,
    pozitif pencere %44, `exit_days` ±%20'de PF 0,94). Ayrıntı: [DENEY-KAYDI EXP-022](arastirma/DENEY-KAYDI.md).
    Kural değiştirilmeden ileriye dönük paper testte: EXP-023, 2026-12-02 → 2027-06-02.
+10. **Sert hareketten sonra geri dönüş, iki yönlü, 58 likit vadeli: kaldı** (EXP-024, 2026-12-02). Holdout'ta
+   125 işlem, ort. R +0,05, PF 1,01; artı tek sembolden. Yükselişten sonra short üç dönemde de eksi ya da
+   başabaş; düşüşten sonra long artı ama kanıtı birkaç piyasa çapında çöküş günü. Ayrıntı:
+   [DENEY-KAYDI EXP-024](arastirma/DENEY-KAYDI.md).
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
 yüzden aynı anda en fazla 3 adayın test edilmesini ve testlerin önceden belirlenen süre
@@ -212,8 +216,8 @@ dolmadan bırakılmamasını şart koşuyor.
 
 ### 2026-12-02
 
-- **Faz:** Faz 2'nin 4. maddesi: ikinci yeni hipotez (EXP-022) de kaldı; görülmemiş veride artı ama
-  örneklem içi kriterlerden ikisi kalmıştı. Kuralı değiştirilmeden ileriye dönük paper testte (EXP-023)
+- **Faz:** Faz 2'nin 4. maddesi: üçüncü yeni hipotez (EXP-024, sert hareketten sonra geri dönüş) de kaldı.
+  EXP-022 kuralı değiştirilmeden ileriye dönük paper testte (EXP-023)
 - **Bu oturumda yapılanlar:**
   - Listeleme sonrası düşüş (short) hipotezi ertelendi: temiz holdout'ta (2026-06-20 → 11-30) sadece 13
     yeni kripto vadeli listeleme var, protokol 30 işlem ister. Binance'in kripto vadeli listelemesi 2026'da
@@ -229,12 +233,27 @@ dolmadan bırakılmamasını şart koşuyor.
     - Yeni strateji dosyası `python/strategies/donchian_turtle_ls.py`; 4 test eklendi (153), 10 bilerek
       bozmanın hepsi yakalandı. BTC, ASTER ve TON işlemleri bağımsız bir modelle birebir doğrulandı.
     - Raporlar ve sembol seçim script'i ana klasörde `data/experiments/` altında.
+  - Yeni öneri (H6): sert hareketten sonra geri dönüş, iki yönlü. Sadece short olan öneri (H5) bırakıldı:
+    holdout döneminin yönü önceki deneylerden biliniyor (Ekim-Kasım düşüşü).
+  - EXP-024: 4h'de 24 saatlik değişim +%20'yi geçince short, −%20'yi geçince long; en fazla 3 gün (son
+    geçişten), stop hareketin yarısı; 2026-06-19'un en likit 80 vadelisinden spot'u olan 58'i, 1x, fonlama
+    dahil, 2024-06-20 → 2026-11-30. Ek kriter: BTC'ye göre fazla getiri > 0. **Kaldı:**
+    - Holdout'ta 125 işlem, ort. R +0,05, PF 1,01, getiri −%0,9; ort. R'nin artısı tek sembolden (HOME).
+    - Short tarafı (yükselişten sonra) üç dönemde de eksi ya da başabaş (PF 0,76 / 0,90 / 0,97).
+    - Long tarafı (düşüşten sonra) üç dönemde artı, ama geliştirmedeki kârın çoğu 4 piyasa çapında çöküş
+      gününden.
+    - Pozitif pencere (%50) ve holdout PF kaldı; komşuluk 6/6 geçti, maliyete duyarsız.
+    - Yeni strateji dosyası `python/strategies/spike_reversal.py` (durum tutmaz; paper'a aynı kodla
+      geçebilir); 4 test eklendi (157), 15 bilerek bozmanın hepsi yakalandı. ZEC, NIL ve 币安人生 işlemleri
+      bağımsız bir modelle birebir doğrulandı.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10-#15'in sırayla birleştirilmesi)
     aynen duruyor.
   - EXP-022 kaydı, stratejisi ve EXP-023 kaydı PR #16'da (https://github.com/Analysis-King/NexusTrade/pull/16),
     PR #15'in üstüne açıldı. Birleştirme sırası #10 → #16; her biri bir öncekinden sonra hedefi `main`
     yapılarak.
+  - EXP-024 kaydı ve stratejisi PR #17'de (https://github.com/Analysis-King/NexusTrade/pull/17), PR #16'nın
+    üstüne açıldı. Birleştirme sırası #10 → #17.
   - **EXP-023 ileriye dönük paper testte** (kullanıcının kararı, 2026-12-02). EXP-022 kuralı aynen; TON
     ve STG işlem görmediği için 28 sembol. Paper 2026-12-02 04:35 UTC'de açıldı.
     - Ara kontrol (K1): en az 42 gün ve 30 kapanan işlem; ort. R ≤ −0,54 ya da düşüş > %35,8 ise biter.
@@ -245,8 +264,9 @@ dolmadan bırakılmamasını şart koşuyor.
       `data/experiments/EXP-023_paper/`; çalışan backend bu klasörü taramıyor.
     - Açılışta teknik kontrol: kayıttan önceki veride paper'ın bir kopyası bağımsız modelle 28/28 aynı.
 - **Sıradaki adım:** EXP-023'ün ilk kontrolü (2026-12-16'dan sonra, teknik: paper işlemleri bağımsız
-  modelle). Araştırmada sıradaki öneriler: 19 Haziran yavaş trend kuralının ileriye dönük testi ya da ani
-  yükselişten sonra geri çekilme (short).
+  modelle). Araştırmada: 2026-06-20 → 11-30 holdout'u artık üç kez kullanıldı ve yönü biliniyor; yeni
+  hipotezler için temiz veri bundan sonra sadece ileriye dönük veri. Öneriler: 19 Haziran yavaş trend
+  kuralının ileriye dönük testi; çöküş gününde alış (sadece ileriye dönük, olay az).
 
 ### 2026-12-01
 
