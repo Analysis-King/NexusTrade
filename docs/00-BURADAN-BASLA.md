@@ -252,7 +252,8 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-022 kaydı, stratejisi ve EXP-023 kaydı PR #16'da (https://github.com/Analysis-King/NexusTrade/pull/16),
     PR #15'in üstüne açıldı. Birleştirme sırası #10 → #16; her biri bir öncekinden sonra hedefi `main`
     yapılarak.
-  - EXP-024 kaydı ve stratejisi `feat/faz2-exp-024` branch'inde (`ed52804`), PR #16'nın üstünde.
+  - EXP-024 kaydı ve stratejisi PR #17'de (https://github.com/Analysis-King/NexusTrade/pull/17), PR #16'nın
+    üstüne açıldı. Birleştirme sırası #10 → #17.
   - **EXP-023 ileriye dönük paper testte** (kullanıcının kararı, 2026-12-02). EXP-022 kuralı aynen; TON
     ve STG işlem görmediği için 28 sembol. Paper 2026-12-02 04:35 UTC'de açıldı.
     - Ara kontrol (K1): en az 42 gün ve 30 kapanan işlem; ort. R ≤ −0,54 ya da düşüş > %35,8 ise biter.
