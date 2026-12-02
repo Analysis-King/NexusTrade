@@ -902,7 +902,7 @@ ettikleri için rakamlar değişebilir.
   ve `..._20261202-0000.md` (holdout gösterildi), `.json` ile. Çalıştırma kaydında 2 satır
   ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
   - Kayıt satırları `@ 1bc0fd3 (commit edilmemiş değişiklik)` diyor: strateji dosyası çalıştırmadan sonra
-    commit edildi. Rapordaki kod özeti (`sha256 92ce583abfc7`) commit edilen dosyayla aynı.
+    commit edildi (`db1e900`). Rapordaki kod özeti (`sha256 92ce583abfc7`) commit edilen dosyayla aynı.
 - **Sonraki adım:** kullanıcı 2026-12-02'de kuralın değiştirilmeden ileriye dönük izlenmesine karar verdi:
   EXP-023 (paper, 6 ay). Diğer öneri: 19 Haziran yavaş trend kuralının ileriye dönük testi. Bu strateji
   dosyası için 2026-06-20 sonrası veri artık görüldü.

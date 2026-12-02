@@ -232,8 +232,9 @@ dolmadan bırakılmamasını şart koşuyor.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10-#15'in sırayla birleştirilmesi)
     aynen duruyor.
-  - EXP-022 kaydı ve stratejisi `feat/faz2-exp-022` branch'inde, PR #15'in üstünde; henüz commit
-    edilmedi.
+  - EXP-022 kaydı, stratejisi ve EXP-023 kaydı PR #16'da (https://github.com/Analysis-King/NexusTrade/pull/16),
+    PR #15'in üstüne açıldı. Birleştirme sırası #10 → #16; her biri bir öncekinden sonra hedefi `main`
+    yapılarak.
   - **EXP-023 ileriye dönük paper testte** (kullanıcının kararı, 2026-12-02). EXP-022 kuralı aynen; TON
     ve STG işlem görmediği için 28 sembol. Paper 2026-12-02 04:35 UTC'de açıldı.
     - Ara kontrol (K1): en az 42 gün ve 30 kapanan işlem; ort. R ≤ −0,54 ya da düşüş > %35,8 ise biter.
