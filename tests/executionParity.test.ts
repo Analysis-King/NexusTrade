@@ -241,6 +241,13 @@ describe('paper window: a 500-candle window gives the same trades as full histor
       label: 'channels and daily-equivalent N over the last N days (EXP-022)',
       params: { entry_days: 3, exit_days: 1, atr_days: 3 },
     },
+    // Esik dusuk: 1h veride yeterli olay olsun. Tutma suresi mumlardan (strateji durum tutmaz).
+    {
+      strategy: 'spike_reversal.py',
+      candles: ZEC,
+      label: 'holding time counted from the candles, no state (EXP-024)',
+      params: { threshold_pct: 5, move_hours: 24, hold_hours: 24 },
+    },
   ];
 
   for (const testCase of WINDOW_CASES) {
