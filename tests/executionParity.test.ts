@@ -227,24 +227,31 @@ describe('execution parity: backtest vs step-by-step paper', () => {
 });
 
 describe('paper window: a 500-candle window gives the same trades as full history', () => {
-  const WINDOW_CASES: Array<{ strategy: string; candles: Candle[]; label: string }> = [
+  const WINDOW_CASES: Array<{ strategy: string; candles: Candle[]; label: string; params?: Record<string, unknown> }> = [
     { strategy: 'dema_cross_trend.py', candles: TRX, label: 'cooldown' },
     { strategy: 'donchian_momentum.py', candles: ZEC, label: 'cooldown and max hold bars' },
     { strategy: 'most_rsi_stoch.py', candles: ZEC, label: 'cooldown and max hold bars' },
     { strategy: 'adaptive_trend_momentum.py', candles: ZEC, label: 'max hold bars in a helper' },
     { strategy: 'daily_momentum_breakout.py', candles: TRX, label: 'bars held in a helper' },
     { strategy: 'daily_trend_sma_long.py', candles: ZEC, label: 'SMA and ATR over the last N candles (EXP-021)' },
+    // 1h veride 20 gun 480 mum: kisa gunlerle pencere sonrasinda yeterli islem olsun.
+    {
+      strategy: 'donchian_turtle_ls.py',
+      candles: ZEC,
+      label: 'channels and daily-equivalent N over the last N days (EXP-022)',
+      params: { entry_days: 3, exit_days: 1, atr_days: 3 },
+    },
   ];
 
   for (const testCase of WINDOW_CASES) {
     test(`${testCase.strategy} (${testCase.label})`, { timeout: 60_000 }, async () => {
       const runs: Trade[][] = [];
       for (const max_history_bars of [0, PAPER_WINDOW]) {
-        const instance = await load(testCase.strategy, {});
+        const instance = await load(testCase.strategy, testCase.params ?? {});
         const result = await worker.request<BacktestResult>('backtest', {
           instance,
           candles: testCase.candles,
-          params: {},
+          params: testCase.params ?? {},
           max_history_bars,
           ...EXECUTION,
         });
