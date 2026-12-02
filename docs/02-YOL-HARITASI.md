@@ -163,6 +163,11 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      - Kuralı değiştirilmeden ileriye dönük paper testte: **EXP-023, 2026-12-02 → 2027-06-02** (protokolde
        bu yol yok; kullanıcının kararıyla istisna). Ara kontrol 42 gün ve 30 kapanan işlemden sonra, son
        karar 6 ay sonra ([EXP-023](arastirma/DENEY-KAYDI.md)).
+   - Sert hareketten sonra geri dönüş, iki yönlü: **yapıldı (EXP-024, 2026-12-02), kaldı.** 58 likit vadelide
+     holdout'ta 125 işlem, ort. R +0,05, PF 1,01; artı tek sembolden. Short tarafı üç dönemde de eksi ya da
+     başabaş; long tarafının kârı birkaç piyasa çapında çöküş gününden ([EXP-024](arastirma/DENEY-KAYDI.md)).
+   - 2026-06-20 → 11-30 holdout'u üç deneyde (EXP-021, 022, 024) kullanıldı ve yönü biliniyor; yeni
+     hipotezler için temiz veri bundan sonra ileriye dönük veri.
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
