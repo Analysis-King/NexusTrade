@@ -246,8 +246,9 @@ dolmadan bırakılmamasını şart koşuyor.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10-#17'nin sırayla birleştirilmesi)
     aynen duruyor.
-  - EXP-025 kaydı, `--max-gap-hours` ve `sides` `feat/faz2-exp-025` branch'inde, PR #17'nin üstünde
-    (`71399f2`, `23d6d26` ve kayıt commit'i).
+  - EXP-025 kaydı, `--max-gap-hours` ve `sides` PR #18'de (https://github.com/Analysis-King/NexusTrade/pull/18),
+    PR #17'nin üstüne açıldı. Birleştirme sırası #10 → #18; her biri bir öncekinden sonra hedefi `main`
+    yapılarak.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
 - **Sıradaki adım:** EXP-023'ün ilk kontrolü. Araştırmada sert hareketten sonra geri dönüş ailesi iki yönde de
