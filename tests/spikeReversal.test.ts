@@ -1,8 +1,9 @@
 /**
  * EXP-024 stratejisi (python/strategies/spike_reversal.py): son 24 saatteki degisim +esigi yukari gecince
  * short, -esigi asagi gecince long; pozisyon yonundeki son kesisimden `hold_hours` sonra cikis; ilk stop
- * sinyal kapanisindan hareketin `stop_frac` kati ters yonde. Beklenen islemler sentetik mumlarda testin
- * kendi modeliyle bulunur; strateji gercek worker'da (`backtest`) calisir.
+ * sinyal kapanisindan hareketin `stop_frac` kati ters yonde. `sides` ile tek yon (EXP-025: sadece long).
+ * Beklenen islemler sentetik mumlarda testin kendi modeliyle bulunur; strateji gercek worker'da
+ * (`backtest`) calisir.
  */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -19,7 +20,7 @@ interface Trade {
   rMultiple: number | null;
   reason: string;
 }
-interface Params { threshold_pct: number; move_hours: number; hold_hours: number; stop_frac: number }
+interface Params { threshold_pct: number; move_hours: number; hold_hours: number; stop_frac: number; sides?: 'both' | 'long' | 'short' }
 interface Expected { side: 'long' | 'short'; entryTime: number; exitTime: number; reason: string; sl: number }
 
 const HOUR = 3_600_000;
@@ -66,6 +67,19 @@ function spikeCloses(): number[] {
   return closes;
 }
 
+/** Ters pozisyon kilidi: yukari sicramadan (+%30) 3 mum sonra sert dusus (24 saatte -%26). */
+function flipCloses(): number[] {
+  const closes: number[] = [];
+  const flat = (n: number) => { const base = closes.at(-1) ?? 100; for (let i = 0; i < n; i += 1) closes.push(base * (1 + 0.003 * Math.sin(i))); };
+  const move = (n: number, total: number) => { const base = closes.at(-1)!; for (let i = 1; i <= n; i += 1) closes.push(base * (1 + total) ** (i / n)); };
+  flat(40);
+  move(2, 0.3);
+  flat(3);
+  move(2, -0.35);
+  flat(40);
+  return closes;
+}
+
 /**
  * Model: kapanista karar, sonraki acilista islem; stop giris mumundan itibaren fitil degince. Pozisyondayken
  * ayni yonde kesisim sureyi yeniler; son kesisimden `hold` mum sonra cikis karari.
@@ -108,8 +122,9 @@ function model(candles: Candle[], params: Params, step: number): Expected[] {
       if (i - open.lastCross >= hold) pendingExit = true;
       continue;
     }
-    if (cross === 'up') pendingEntry = { side: 'short', sl: bar.c * (1 + params.stop_frac * Math.abs(change(i))), lastCross: i };
-    else if (cross === 'down') pendingEntry = { side: 'long', sl: bar.c * (1 - params.stop_frac * Math.abs(change(i))), lastCross: i };
+    const sides = params.sides ?? 'both';
+    if (cross === 'up' && sides !== 'long') pendingEntry = { side: 'short', sl: bar.c * (1 + params.stop_frac * Math.abs(change(i))), lastCross: i };
+    else if (cross === 'down' && sides !== 'short') pendingEntry = { side: 'long', sl: bar.c * (1 - params.stop_frac * Math.abs(change(i))), lastCross: i };
   }
   return trades;
 }
@@ -231,5 +246,34 @@ describe('spike_reversal.py (EXP-024)', () => {
       // Durum tutmadigi icin kisa pencere (hold + move + 1 mumdan uzun) ayni islemleri verir.
       expect(await backtest(candles, params, 120)).toEqual(trades);
     }
+  });
+
+  test('sides: sadece long / sadece short modelle ayni; tek yon iki yonun suzulmesi degil; bilinmeyen deger hata', async () => {
+    // Iki yonde short acikken gelen dusus long acmaz; sadece long'da yukari sicrama yok sayilir, long acilir.
+    const flip = candlesFrom(flipCloses(), H4);
+    const flipBoth = model(flip, DEFAULTS, H4);
+    const flipLong = model(flip, { ...DEFAULTS, sides: 'long' }, H4);
+    expect(flipBoth.map((trade) => trade.side)).toEqual(['short']);
+    expect(flipLong.map((trade) => trade.side)).toEqual(['long']);
+    expect(flipLong[0]!.entryTime).toBeGreaterThan(flipBoth[0]!.entryTime);
+    expect(flipLong[0]!.entryTime).toBeLessThan(flipBoth[0]!.exitTime);
+    expectSameTrades(await backtest(flip, {}), flipBoth);
+    expectSameTrades(await backtest(flip, { sides: 'long' }), flipLong);
+    expectSameTrades(await backtest(flip, { sides: 'short' }), flipBoth);
+
+    const candles = randomWalk(6000, H4, 7);
+    const base: Params = { ...DEFAULTS, threshold_pct: 12 };
+    for (const sides of ['long', 'short'] as const) {
+      const want = model(candles, { ...base, sides }, H4);
+      expect(want.length).toBeGreaterThan(20);
+      expect(want.every((trade) => trade.side === (sides === 'long' ? 'long' : 'short'))).toBe(true);
+      expect(want.some((trade) => trade.reason === 'sl')).toBe(true);
+      const trades = await backtest(candles, { ...base, sides });
+      expectSameTrades(trades, want);
+      expect(await backtest(candles, { ...base, sides }, 120)).toEqual(trades);
+    }
+    // Varsayilan ve "both" ayni (EXP-024 degismedi).
+    expect(await backtest(candles, { ...base, sides: 'both' })).toEqual(await backtest(candles, base));
+    await expect(backtest(candles, { ...base, sides: 'longs' as 'long' })).rejects.toThrow(/sides/);
   });
 });
