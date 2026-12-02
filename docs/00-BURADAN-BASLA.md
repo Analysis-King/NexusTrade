@@ -154,6 +154,9 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 - **Diğer:** `--neighbors=breakout_period,stop_atr` ana parametreleri ±%20 değiştirip PF'ye bakar.
   Çok sembol için `--symbols=A,B,C` ve paper portföyün ayarları (`--intervals`, `--confirm-intervals`,
   `--positions`, `--score`). Tüm ayarlar script'in başında.
+- **Veri boşluğu (`--max-gap-hours=24`):** eski dönem testlerinde (delist olmuş ya da adı başka coine
+  verilmiş semboller) gerekli. Boşlukta sembol listeden çıkmış sayılır, açık pozisyon boşluktan önceki son
+  kapanıştan kapanır; boşluklar raporda ve tuzak listesinde.
 - **Çıktı:** `data/experiments/<ad>_<zaman>.md` ve `.json`. Markdown'un ilk bölümü deney kaydı
   şablonunun alanlarıyla aynı; [DENEY-KAYDI.md](arastirma/DENEY-KAYDI.md)'ye kopyalanabilir.
 - **Süre:** tek sembol 540 gün 1h yaklaşık 1 dakika. Çok sembolde sembol sayısıyla artar
@@ -203,6 +206,9 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    125 işlem, ort. R +0,05, PF 1,01; artı tek sembolden. Yükselişten sonra short üç dönemde de eksi ya da
    başabaş; düşüşten sonra long artı ama kanıtı birkaç piyasa çapında çöküş günü. Ayrıntı:
    [DENEY-KAYDI EXP-024](arastirma/DENEY-KAYDI.md).
+11. **Çöküşten sonra alış, 2020-07 → 2024-06, o günün likit vadelileri: kaldı, kapatıldı** (EXP-025,
+   2026-12-03). 1165 işlem, ort. R −0,10, PF 0,84; piyasa çapında çöküş günlerinde −0,13R, 2022'de −%16,8.
+   EXP-024'teki long artısı tekrarlanmadı. Ayrıntı: [DENEY-KAYDI EXP-025](arastirma/DENEY-KAYDI.md).
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
 yüzden aynı anda en fazla 3 adayın test edilmesini ve testlerin önceden belirlenen süre
@@ -213,6 +219,41 @@ dolmadan bırakılmamasını şart koşuyor.
 ## Son durum
 
 > Her oturum sonunda burayı güncelle. En yeni kayıt en üstte.
+
+### 2026-12-03
+
+- **Faz:** Faz 2'nin 4. maddesi: dördüncü yeni hipotez (EXP-025, çöküşten sonra alış) de kaldı ve kapatıldı.
+  EXP-022 kuralı ileriye dönük paper testte (EXP-023)
+- **Bu oturumda yapılanlar:**
+  - EXP-024 PR #17 olarak açıldı (https://github.com/Analysis-King/NexusTrade/pull/17), PR #16'nın üstüne.
+  - Yeni hipotez önerildi: H7 (çöküşten sonra alış, EXP-024'ün long tarafı) ve H8 (delta-nötr fonlama: spot
+    long + vadeli short). H7 seçildi.
+  - EXP-025: EXP-024'ün long tarafı ayarı değişmeden, bu projede hiç kullanılmamış 2020-07 → 2024-06'da; beş
+    blok, her bloğun listesi bloğun başında o günün vadeli hacmiyle seçildi, sonradan kapananlar dahil (eski
+    LUNA, BTT, BZRX, HNT). **Kaldı, kapatıldı:**
+    - 1165 işlem, ort. R −0,10, PF 0,84, BTC'ye göre −%1,5; maliyetsiz de eksi. Hipotezin özü kaybetti:
+      piyasa çapında çöküş günlerinde (27 gün, 1002 işlem) −0,13R. 2022'de −%16,8.
+    - Çöküş günleri iki uçlu: ilk ayakta alınırsa stop (2021-05-19: 79 işlem, −145 USDT), dipte alınırsa kazanç
+      (2021-05-23). Kural hangisine denk geleceğini seçemiyor.
+    - Kriterlerin 11'inden 9'u kaldı (kriterler çalıştırmadan önce `kriterler.py`'de sabitlendi). Ayrıntı
+      [DENEY-KAYDI EXP-025](arastirma/DENEY-KAYDI.md).
+  - Deney raporuna `--max-gap-hours` eklendi: mumlarda bu kadar saatten uzun boşluk varsa sembol o anda listeden
+    çıkmış sayılır (eski LUNA 2022-05-13'te bitip aynı sembol yeni LUNA olarak devam ediyor; BNX 2023-02'de 1:100
+    bölündü). Stratejiye `sides` ayarı ("both" varsayılan, "long", "short"). 5 test eklendi (162), 16 bilerek
+    bozmanın hepsi yakalandı. Elle kontrol: 6 sembolün 50 işlemi bağımsız modelle birebir aynı.
+  - Binance delist olmuş coinlerin eski spot mumlarını ve fonlama geçmişini hâlâ veriyor; bütün vadeli
+    kontratların listesi ve aylık hacmi data.binance.vision arşivinde (sonradan kapananlar dahil).
+- **Açık işler:**
+  - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10-#17'nin sırayla birleştirilmesi)
+    aynen duruyor.
+  - EXP-025 kaydı, `--max-gap-hours` ve `sides` `feat/faz2-exp-025` branch'inde, PR #17'nin üstünde
+    (`71399f2`, `23d6d26` ve kayıt commit'i).
+  - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
+    2027-06-02).
+- **Sıradaki adım:** EXP-023'ün ilk kontrolü. Araştırmada sert hareketten sonra geri dönüş ailesi iki yönde de
+  kapandı. Kalan öneriler: H8 delta-nötr fonlama (yöne bağlı değil; araç işi gerekiyor, getirisi düşük),
+  19 Haziran yavaş trend kuralının ileriye dönük testi. 2024-06 öncesi veri, o günün listesiyle, sonradan
+  bulunan kuralları hızlı sınamak için artık kullanılabilir (yön bilindiği için BTC'ye göre kriterle).
 
 ### 2026-12-02
 
