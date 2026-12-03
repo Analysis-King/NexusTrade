@@ -60,7 +60,7 @@ olduğundan iyi görünür.
 | EXP-026 | Listeleme sonrası düşüş (short), yeni USDT vadeliler, 1d, 2020-07 → 2023-05 listelemeleri | Backtest (deney raporu, portföy) | 2026-12-03 | 155 işlem, ort. R +0,11, PF 1,26; eski coin sepetine göre +%8,2; düşüş %25,5, pozitif pencere %52; 2023-06 → 2024-05 listelemelerinde (bilgi) −0,06R | Kaldı |
 | EXP-027 | Delta-nötr fonlama (vadeli short + aynı adette spot long), 1d, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok, iki bacak) | 2026-12-03 | 265 çift; fonlama +415, komisyon 58, fiyat bacakları −6 USDT; bileşik +%38,8 (yıllık +%8,6, 1x), düşüş ≤ %0,24; 2022'de 4 çift, −%0,04 | Kaldı |
 | EXP-028 | Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 3242 işlem, ort. R +0,41, PF 1,23; bileşik +%2258 (günde %0,22), ama bloklarda düşüş %40-79; 497 likidasyon | Kaldı |
-| EXP-029 | Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
+| EXP-029 | Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 326 işlem, ort. R +0,60, PF 2,36; beş bloğun hepsi artı, bileşik +%346 (günde %0,16), düşüş ≤ %30,6 | Sağlam ama hedefin altında |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -1893,8 +1893,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-029 · Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi
 
-- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Sağlam ama hedefin altında (10 kriterden 9'u). Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** EXP-028'deki turtle kenarı, aynı anda açık pozisyon sayısı 10 ile sınırlanınca (toplam açık risk en
   fazla ~%10) düşüşü %35'in altına indirirken artı kalıyor; ve bu haliyle günde %0,5'e ne kadar yaklaşıyor.
   - Kaynak: EXP-028'de kenar vardı (ort. R +0,41), ama 70'e yakın sembol aynı anda açık kaldığı için bloklarda
@@ -1938,3 +1938,57 @@ ettikleri için rakamlar değişebilir.
 - **Yürütme sırası:** beş blok sırayla, her biri bir kez; elle kontrol (2019-07 → 12 bloğunda BTC'nin ve ETH'nin
   ilk işlemleri, Binance spot 4h mumlarından bağımsız modelle; ayrıca tavanın uygulandığı, yani 10 pozisyon
   doluyken gelen bir sinyalin alınmadığı bir an); kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1, beş blok, 326 işlem. Atlanan sembol yok; BCC'nin 2018-11-15 boşluğundan sonrası atıldı.
+  Likidasyon yok.
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | R/gün |
+  |---|---|---|---|---|---|---|---|
+  | 2018-01 → 06 | 5 | 28 (11 +0,13 / 17 +0,55) | +0,38 | 2,29 | +%11,1 | %10,7 | 0,06 |
+  | 2018-07 → 12 | 12 | 78 (35 −0,74 / 43 +1,20) | +0,33 | 1,29 | +%13,4 | %30,6 | 0,14 |
+  | 2019-01 → 06 | 19 | 73 (43 +0,96 / 30 −0,46) | +0,38 | 1,70 | +%24,9 | %22,7 | 0,15 |
+  | 2019-07 → 12 | 41 | 83 (34 −0,56 / 49 +0,65) | +0,15 | 1,28 | +%11,5 | %17,4 | 0,07 |
+  | 2020-01 → 06 | 50 | 64 (39 +2,86 / 25 +0,32) | +1,87 | 6,25 | +%154,5 | %22,7 | 0,66 |
+  | **Toplam** | | **326 (162 +0,67 / 164 +0,53)** | **+0,60** | **2,36** | **bileşik +%346** | | **0,22** |
+
+  - Kriterler: 10'dan 9'u geçti. Kalan: K10, bileşik getiri günde %0,164 (912 gün; hedef %0,5).
+  - Geçenler:
+    - K1: +0,602R (maliyet ×1,5 ile +0,593R).
+    - K2: PF 2,363.
+    - K3: 2020H1 çıkınca kalan bileşik +%75,4.
+    - K4: beş bloğun hepsi artı.
+    - K5: pozitif pencere 13/20 (%65).
+    - K6: long +0,67R, short +0,53R.
+    - K7: en iyi üç sembol (ERD, ADA, DASH) çıkınca net +1288 USDT.
+    - K8: 6/6 komşu artı (PF 1,33-1,91).
+    - K9: düşüş en fazla %30,6.
+  - Bilgi: R/gün 0,22; günde %0,5 için gereken işlem başı risk ≈ %2,3 (doğrusal varsayımla; düşüş de aşağı yukarı
+    aynı oranda büyür).
+- **Elle kontrol** (`elle_kontrol.py`, Binance spot 4h mumlarından bağımsız model, tavan dahil): 2019-07 → 12
+  bloğunda BTC'nin bütün 5 işlemi ve ETH'nin 1 işlemi modelle aynı. İlk 4 işlemde yön, zaman, fiyatlar, sebep ve
+  fonlama dahil net kâr birebir (en büyük fark 0,0005 USDT).
+  - Tavan: model, diğer sembollerde 10 pozisyon doluyken gelen 21 BTC ve ETH sinyalini almadı. Rapor da almamış.
+    Raporda aynı anda en fazla 10 pozisyon açık.
+  - Hata bulunmadı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Kenar dokunulmamış veride de var: dört yıllık 2020-2024'ten (EXP-028) sonra iki buçuk yıllık 2018-2020'de de
+    ortalama R +0,6, her blok artı. Kural iki dönemde de hiç ayarlanmadı.
+  - Tavan düşüşü yarıya indirdi (EXP-028'de %40-79, burada %11-31). Ama sermaye başına getiri de düştü: R/gün
+    0,92'den 0,22'ye. Tavan, sonradan gelen artı beklentili sinyalleri de dışarıda bırakıyor.
+  - Getirinin büyük kısmı 2020 ilk yarısından: Mart çöküşünden sonraki toparlanmada long'lar +2,86R. Bu blok
+    çıkınca kalan +%75 (dört blokta iki yıl).
+  - Yön dönemle değişiyor: 2018 ikinci yarısı ve 2019 ikinci yarısı short'larla, 2019 ilk yarısı ve 2020 ilk yarısı
+    long'larla kazanıldı. İki yönlü olmak kuralı her rejimde artıda tuttu.
+  - Fonlama ve komisyon küçük: sabit fonlamada 50 USDT ödendi, komisyon 51 USDT.
+  - Hedefe göre: %1 riskle günde ~%0,16, yılda kabaca +%80. Günde %0,5 için riski ~2,3 katına çıkarmak gerekir;
+    düşüş de %30'lardan %60-70'lere çıkar. Bu yüzden tek başına hedefe yetmiyor.
+- **Karar ve gerekçe:** **Sağlam ama hedefin altında** (önceden yazılan kural: K1-K9 geçti, K10 kaldı). Serideki
+  ilk sağlam yapı taşı: turtle + 10 pozisyon tavanı + %1 risk.
+- **Rapor dosyaları:** `data/experiments/EXP_029_Turtle_10_pozisyon_spot_<blok>_<zaman>.md` (`.json` ile; zaman
+  damgası UTC): `2018H1_20261203-1518`, `2018H2_20261203-1519`, `2019H1_20261203-1519`, `2019H2_20261203-1519`,
+  `2020H1_20261203-1519`. Çalıştırma kaydında 5 satır.
+  - Listeler sonraki deneyler için `_seri/universe_2018_2020.json`'da tutuldu (seçim kuralı yukarıda). Liste,
+    veri kontrolü ve elle kontrol script'leri (`_seri/EXP-029/`) sonuç yazıldıktan sonra silindi.
+- **Sonraki adım:** sermaye başına getiriyi artırmak, düşüşü büyütmeden. Seçenekler: klasik turtle'ın kârdaki
+  pozisyona ekleme kuralı (pyramiding; araç işi gerekiyor), ilişkisi düşük ikinci bir kural (EXP-030: sert
+  yükselişten sonra aynı yönde işlem), daha kısa periyot. İleriye dönük paper için aday: bu kurulum (EXP-023'ün
+  sermaye / 30 büyüklüğü yerine).
