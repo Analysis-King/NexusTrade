@@ -208,6 +208,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        artış 2021'den).
      - EXP-040, turtle + düşüşte risk azaltma (her %10 düşüşte risk %20 az), iki dönem: **kaldı** (8/10 ve 7/10; oran
        1,04 ve 0,95 kat; işlemler aynı, sadece büyüklük).
+     - EXP-041, turtle + yön sınırı (aynı yönde en fazla 6 pozisyon), iki dönem: **kaldı** (9/10 ve 5/10; oran 0,96
+       ve 0,96 kat).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

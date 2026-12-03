@@ -72,7 +72,7 @@ olduğundan iyi görünür.
 | EXP-038 | Turtle günlük mumda (kuralların yazıldığı hâli: 20 / 10 gün, stop 2N, sinyal günlük kapanışta), 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + düzeltilmiş araçla 4h kontrol) | 2026-12-04 | A (2018-2020): 274 işlem, günde %0,098, düşüş ≤ %29,8, oran 0,0033 (4h A′: %0,164 / %30,6 / 0,0053); B (2020-2024): 625 işlem, günde %0,121, düşüş %38,4, oran 0,0032 (C′: 0,0029). 4h ile pencere korelasyonu 0,95-0,96 | Kaldı |
 | EXP-039 | Turtle + hacim teyidi (kırılım ancak son 24 saatin hacmi önceki 20 günün ortalama günlük hacminin 1,5 katıysa alınır), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 268 işlem, ort. R +0,52, günde %0,117, düşüş ≤ %29,6, oran 0,0040 (A′: 0,0053; 0,74 kat); B (2020-2024): 699 işlem, ort. R +0,50, günde %0,149, düşüş %37,2, oran 0,0040 (C′: 0,0029; 1,38 kat, artışın hepsi 2021'den) | Kaldı |
 | EXP-040 | Turtle + turtle'ın para yönetimi kuralı (portföy zirvesinden her %10 düşüşte işlem riski %20 azalır), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | İşlemler kontrolle birebir aynı (sadece büyüklük). A (2018-2020): günde %0,145, düşüş ≤ %25,9, oran 0,0056 (A′: %0,164 / %30,6 / 0,0053; 1,04 kat); B (2020-2024): günde %0,101, düşüş %36,7, oran 0,0028 (C′: %0,119 / %41,1 / 0,0029; 0,95 kat) | Kaldı |
-| EXP-041 | Turtle + yön sınırı (aynı yönde en fazla 6 pozisyon; turtle'ın yakın ilişkili piyasalarda birim sınırı), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
+| EXP-041 | Turtle + yön sınırı (aynı yönde en fazla 6 pozisyon; turtle'ın yakın ilişkili piyasalarda birim sınırı), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 271 işlem, günde %0,118, düşüş ≤ %23,1, oran 0,0051 (A′: 0,0053; 0,96 kat; 9/10); B (2020-2024): 610 işlem, günde %0,102, düşüş %36,7, oran 0,0028 (C′: 0,0029; 0,96 kat; 5/10). Sınırın attığı işlemler ortalamadan iyi; düşüş ve getiri birlikte iniyor | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3232,8 +3232,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-041 · Turtle + yön sınırı (aynı yönde en fazla 6 pozisyon), 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (A'da 10 kriterden 9, B'de 5); taban kuralı tutmadı (oran iki dönemde de 0,96 kat). Ayar
+  çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** turtle'ların ikinci para yönetimi kuralı birim sınırları: yakın ilişkili piyasalarda en fazla 6
   birim, bir yönde en fazla 12 (Curtis Faith, *Way of the Turtle*). Kriptoda altcoinlerin hepsi BTC ile birlikte
   hareket ediyor; aynı yönde 10 pozisyon fiilen tek büyük bahis, piyasa dönünce stoplar birlikte patlıyor (seri
@@ -3271,3 +3272,52 @@ ettikleri için rakamlar değişebilir.
   2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 c4186eb39794; `SIDE_CAP` eklendi, verilmezse davranış
      aynı), blokların hepsi (`SIDE_CAP=6`, `spot 48 150 turtle`, `futures 24 150 turtle`).
   3. Kriterler, karar, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez. Semboller ve atlananlar kontrollerle aynı.
+
+  **A: 2018-01 → 2020-06, spot.** 10 kriterden 9'u (yalnız K10 kaldı); A′ 9/10.
+
+  | Blok | Yön sınırlı: işlem, ort. R, PF, getiri, düşüş | 4h A′: işlem, ort. R, PF, getiri, düşüş |
+  |---|---|---|
+  | 2018-01 → 06 | 28, +0,38, 2,29, +%10,7, %10,7 | 28, +0,38, 2,30, +%10,7, %10,7 |
+  | 2018-07 → 12 | 60, +0,30, 1,28, +%9,8, %23,1 | 78, +0,33, 1,29, +%13,3, %30,6 |
+  | 2019-01 → 06 | 53, +0,70, 2,81, +%36,9, %14,6 | 73, +0,38, 1,70, +%23,4, %22,7 |
+  | 2019-07 → 12 | 70, +0,07, 1,11, +%4,3, %13,3 | 83, +0,15, 1,28, +%11,5, %17,4 |
+  | 2020-01 → 06 | 60, +1,01, 3,23, +%69,0, %13,8 | 64, +1,87, 6,25, +%157,0, %22,7 |
+  | **Toplam** | **271, +0,48, 1,98, bileşik +%193,5; günde %0,118, oran 0,0051** | **326, +0,60, 2,36, +%343,5; günde %0,164, oran 0,0053** |
+
+  **B: 2020-07 → 2024-06, vadeli.** 10 kriterden 5'i (K4, K5, K6, K9, K10 kaldı; K6: short tarafı net −141 USDT);
+  C′ 7/10.
+
+  | Blok | Yön sınırlı: işlem, ort. R, PF, getiri, düşüş | 4h C′: işlem, ort. R, PF, getiri, düşüş |
+  |---|---|---|
+  | 2020-07 → 12 | 68, +0,54, 2,26, +%37,9, %18,7 | 91, +0,44, 1,84, +%41,0, %29,0 |
+  | 2021 | 151, +0,49, 1,64, +%80,2, %36,7 | 197, +0,57, 1,55, +%110,5, %41,1 |
+  | 2022 | 154, −0,06, 0,88, −%9,1, %26,5 | 181, +0,05, 1,05, +%4,4, %31,7 |
+  | 2023 | 145, +0,79, 2,27, +%117,5, %21,9 | 176, +0,53, 1,82, +%96,7, %37,1 |
+  | 2024-01 → 06-19 | 92, −0,11, 0,75, −%11,4, %22,5 | 107, −0,04, 0,85, −%8,1, %26,2 |
+  | **Toplam** | **610, +0,34, 1,58, bileşik +%335,5; günde %0,102, oran 0,0028** | **752, +0,33, 1,49, +%460,1; günde %0,119, oran 0,0029** |
+
+- **Önceden yazılan bilgi:**
+  - Kontrolde aynı yönde 6'dan fazla pozisyonun açık olduğu 4h mum payı: A′ %54,7, C′ %77,6 (en çok 10 long ve
+    10 short). Sınır zamanın çoğunda devrede.
+  - Sınır yüzünden atlanan aday (modelden; aynı kırılım her mumda yeniden sayılır): A 2263, B 11698.
+  - İşlem eşleme (sembol, yön, giriş zamanı): A'da kontrolün 326 işleminden 127'si (%39) yok, ort. +0,70R (long
+    +1,12, short +0,34; kontrol +0,60); yeni giren 72 işlem +0,33R; ortak 199 işlem +0,54R. B'de 752'den 395'i
+    (%53) yok, ort. +0,36R (long +0,47, short +0,19; kontrol +0,33); yeni giren 253 işlem +0,40R; ortak 357
+    +0,30R. Kontrolün en iyi 10 işleminden kalan: A'da 6, B'de 4.
+  - En büyük blok düşüşü kontrolün %75'i (A) ve %89'u (B); günlük bileşik %72'si ve %85'i. B'de üç blokta
+    düşüş belirgin indi (2020H2 %29 → %19, 2022 %32 → %27, 2023 %37 → %22), 2021 %36,7'de kaldı.
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, `SIDE_CAP=6`, kural `turtle`; A sha256 c4186eb39794 ile, B
+  EXP-042 için `RISK_PCT` eklenmiş hâliyle, 343329bc8947, verilmezse risk %1): blokların
+  hepsinde işlemler birebir ve bitiş sermayesi aynı (A 271/271, B 610/610).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Sınırın attığı işlemler (çoğu aynı yönün 7.-10. pozisyonu) kontrolün ortalamasından iyi: güçlü ortak trendde
+    fazladan pozisyon kârın kaynağı. Düşüş ve getiri birlikte iniyor; oran iki dönemde de 0,96 kat.
+  - EXP-040 ve EXP-041 turtle'ın iki para yönetimi kuralı; ikisi de kaldıraç azaltmaya benzer çalıştı. Turtle'ın
+    getiri / düşüş oranı (A'da ~0,005, B'de ~0,003) bu kurallarla değişmiyor.
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: ikisinde de toplam ortalama R > 0 ve bileşik > 0; A
+  K1-K9'u geçti ama B geçmedi (K4, K5, K6, K9). Taban kuralı tutmadı (0,96 ve 0,96 kat); yön sınırı varsayılan
+  olarak kapalı kalır (motor seçeneği duruyor).
+- **Rapor dosyaları:** `data/experiments/EXP_041_Turtle_yon_siniri_spot_<blok>_20261203-2219…2221` ve
+  `EXP_041_Turtle_yon_siniri_vadeli_<blok>_20261203-2220…2225` (`.md` ve `.json`; zaman UTC). Çalıştırma
+  kaydında 10 satır. Strateji dosyası değişmedi; ayar ve kriter çıktıları (`_seri/EXP-041/`) silindi.
