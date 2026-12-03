@@ -53,6 +53,7 @@ const MAX_WORKER_TIMEOUT_MIN = 7 * 24 * 60;
 const NEIGHBOR_STEP = 0.2;
 const MARKETS = ['futures', 'spot'];
 const PRICE_SOURCES = ['spot', 'futures'];
+const HEDGES = ['none', 'spot'];
 const FILL_MODELS = ['pessimistic_ohlc', 'close_next_open'];
 const THRESHOLDS = {
   inSampleTrades: 100,
@@ -105,6 +106,13 @@ function buildExperimentConfig(input, now = Date.now()) {
   // listelenen sembolde ilk günlerde karar gerekiyorsa kapatılır; strateji o mumlarda elindeki kadarını görür.
   const requireFullWindow = !input.allowShortWindow;
   if (!requireFullWindow && mode === 'single') throw new Error('--allow-short-window sadece çok sembolde (tek sembolde pencere kuralı yok).');
+  // Spot bacağı (EXP-027): her vadeli short'un yanında aynı adette spot long; ikisi birlikte açılıp kapanır
+  // (delta-nötr fonlama). Vadeli bacak vadeli mumlarından, spot bacağı spot mumlarından.
+  const hedge = String(input.hedge || 'none');
+  if (!HEDGES.includes(hedge)) throw new Error(`Bilinmeyen hedge: ${hedge} (${HEDGES.join(', ')})`);
+  if (hedge === 'spot' && (mode === 'single' || priceSource !== 'futures')) {
+    throw new Error('--hedge=spot sadece çok sembolde ve vadeli fiyatla (--market=futures --price-source=futures).');
+  }
   if (input.fillModel && !FILL_MODELS.includes(String(input.fillModel))) {
     throw new Error(`Bilinmeyen dolum modeli: ${input.fillModel} (${FILL_MODELS.join(', ')})`);
   }
@@ -183,6 +191,7 @@ function buildExperimentConfig(input, now = Date.now()) {
     fillModel: input.fillModel ? String(input.fillModel) : null,
     historyBars: base.maxHistoryBars,
     requireFullWindow,
+    hedge,
     maxGapHours,
     params,
     startTime: range.startTime,
@@ -575,7 +584,7 @@ function evaluateCriteria({ config, scenarios, windows, neighbors, history = nul
 }
 
 /** Protokol 6. bölüm: tuzak kontrol listesi. ok = otomatik doğrulandı; warn = dikkat; manual = elle. */
-function trapChecklist({ config, scenarios, leverage, skippedSymbols, dataGaps = [], history = null }) {
+function trapChecklist({ config, scenarios, leverage, skippedSymbols, dataGaps = [], history = null, hedgeMissing = 0 }) {
   const base = scenarios.base;
   const items = [];
   const add = (id, item, status, note) => items.push({ id, item, status, note });
@@ -593,8 +602,13 @@ function trapChecklist({ config, scenarios, leverage, skippedSymbols, dataGaps =
   if (skippedSymbols.length) {
     add('skipped_symbols', 'Atlanan semboller', 'warn', `${skippedSymbols.length} sembol rapora girmedi: ${skippedSymbols.slice(0, 12).map((row) => `${row.symbol} (${row.reason})`).join(', ')}${skippedSymbols.length > 12 ? ', ...' : ''}`);
   }
+  if (config.hedge === 'spot') {
+    add('hedge', 'Spot bacağı', hedgeMissing ? 'warn' : 'manual', 'Her vadeli short aynı adette spot long ile açıldı ve kapandı; maliyet iki bacakta. '
+      + 'Açılışta kapanan çiftte spot açılışı, veri sonunda spot kapanışı kullanıldı; mum içi çıkışta (stop, likidasyon) spot fiyatı vadeli çıkış × (spot açılış / vadeli açılış) varsayıldı. '
+      + (hedgeMissing ? `${hedgeMissing} kez o anda spot mumu yoktu (girişte giriş yapılmadı, çıkışta son spot kapanışı kullanıldı).` : 'Her giriş ve çıkışta spot mumu vardı.'));
+  }
   if (dataGaps.length) {
-    const rows = dataGaps.map((gap) => `${gap.symbol} ${isoDay(gap.from)} → ${isoDay(gap.to)} (${gap.side === 'after' ? 'sonrası' : 'öncesi'} atıldı)`);
+    const rows = dataGaps.map((gap) => `${gap.symbol}${gap.leg ? ` (${gap.leg})` : ''} ${isoDay(gap.from)} → ${isoDay(gap.to)} (${gap.side === 'after' ? 'sonrası' : 'öncesi'} atıldı)`);
     add('data_gaps', 'Veri boşluğu', 'warn', `${dataGaps.length} yerde ${config.maxGapHours} saatten uzun boşluk; sembol o anda listeden çıkmış sayıldı, açık pozisyon boşluktan önceki son kapanıştan kapandı: ${rows.slice(0, 12).join(', ')}${rows.length > 12 ? ', ...' : ''}`);
   }
   add('reuse', 'Aynı veride tekrar tekrar ayar', ...reuseTrap(config, history));
@@ -667,7 +681,8 @@ function buildReport({ config: inputConfig, runs, resolvedParams, leverage, symb
       stats: scenarioStats(run, config.segments, { ...config, showHoldout: false }).inSample,
     }));
   const criteria = evaluateCriteria({ config, scenarios, windows, neighbors, history });
-  const traps = trapChecklist({ config, scenarios, leverage, skippedSymbols, dataGaps, history });
+  const hedgeMissing = Number(runs.base.counters?.hedge_missing) || 0;
+  const traps = trapChecklist({ config, scenarios, leverage, skippedSymbols, dataGaps, history, hedgeMissing });
   const visibleEnd = config.showHoldout ? config.endTime : config.segments.find((segment) => segment.id === 'validation').end;
   const trades = runs.base.trades
     .filter((trade) => Number(trade.exitTime) <= visibleEnd)
@@ -727,6 +742,7 @@ function compactTrade(trade, segments) {
     rMultiple: trade.rMultiple ?? null,
     fundingFee: trade.fundingFee ?? 0,
     reason: trade.reason,
+    ...(trade.hedge ? { hedge: { entryPrice: trade.hedge.entryPrice, exitPrice: trade.hedge.exitPrice, netPnl: trade.hedge.netPnl } } : {}),
   };
 }
 
@@ -737,6 +753,7 @@ function reportNotes(config) {
     'Maliyet senaryoları komisyon ve kaymayı çarpar; fonlama her senaryoda aynı.',
     'R = net kâr / girişteki risk (|giriş - ilk SL| × adet). Getiri ve düşüş pozisyon büyüklüğüne bağlıdır; karşılaştırma için risk bazlı büyüklük önerilir.',
   ];
+  if (config.hedge === 'spot') notes.push('Spot bacağı: her işlem vadeli short + aynı adette spot long çiftidir; net kâr, R ve PF çiftin toplamıyla. Pozisyon büyüklüğü sermaye / pozisyon × kaldıraç / (1 + kaldıraç): çiftin sermayesi vadeli marjin + spot tutarı.');
   if (!config.showHoldout) notes.push('Holdout gizli: rapor holdout\'tan türeyen sayı içermez. Göstermek için --show-holdout (protokol: bir kez bak, kayda yaz).');
   if (config.mode === 'single') notes.push('Tek sembolde çıkan avantaj "sembole özgü hipotez"dir; genel strateji sayılmaz (protokol 2. bölüm).');
   return notes;
@@ -896,7 +913,9 @@ function symbolsLine(report) {
   if (s.mode === 'single') return `${s.symbol} / ${intervals} (${s.market === 'spot' ? 'spot' : 'vadeli'})`;
   const list = report.symbols.length <= 12 ? report.symbols.join(', ') : `${report.symbols.slice(0, 12).join(', ')}, ... (${report.symbols.length})`;
   const source = s.symbolSource === 'volume_today' ? 'bugünün hacmine göre ilk ' + s.symbolCount : 'liste';
-  const market = s.market === 'spot' ? 'spot' : s.priceSource === 'futures' ? 'vadeli, fiyat vadeli mumlarından' : 'vadeli';
+  const market = s.market === 'spot' ? 'spot'
+    : s.hedge === 'spot' ? 'vadeli short + aynı adette spot long, fiyat vadeli ve spot mumlarından'
+      : s.priceSource === 'futures' ? 'vadeli, fiyat vadeli mumlarından' : 'vadeli';
   return `${list} (${source}) / ${intervals}; en fazla ${s.maxPositions} pozisyon, puan ${s.scoreMode} (${market})`;
 }
 
@@ -906,7 +925,8 @@ function costLine(s, params, leverage) {
     : params.funding_mode === 'fixed' ? `sabit ${params.funding_rate_bps} bps / 8 saat` : 'yok';
   const margin = params.margin_mode === 'isolated' ? `izole, bakım %${params.maintenance_margin_pct}` : 'yok';
   const sizing = params.position_sizing === 'risk' ? `risk %${params.risk_per_trade_pct} / işlem` : 'notional';
-  return `komisyon ${s.feeBps} bps, kayma ${s.slippageBps} bps, fonlama ${funding}, marjin ${margin}, kaldıraç ${leverage}x, büyüklük ${sizing}, sermaye ${s.initialCapital} USDT`;
+  const legs = s.hedge === 'spot' ? ' (iki bacakta da)' : '';
+  return `komisyon ${s.feeBps} bps, kayma ${s.slippageBps} bps${legs}, fonlama ${funding}, marjin ${margin}, kaldıraç ${leverage}x, büyüklük ${sizing}, sermaye ${s.initialCapital} USDT`;
 }
 
 function fmtCriterionValue(row) {
@@ -969,7 +989,13 @@ async function runExperiment(config, deps = {}) {
   if (funding) symbols = symbols.filter((symbol) => symbol in funding);
   const datasets = await loadCandles(config, symbols, deps, skippedSymbols, log, dataGaps);
   symbols = symbols.filter((symbol) => config.intervals.every((interval) => datasets[`${symbol}|${interval}`]?.length));
+  let hedgeDatasets = null;
+  if (config.hedge === 'spot') {
+    hedgeDatasets = await loadCandles({ ...config, priceSource: 'spot' }, symbols, deps, skippedSymbols, log, dataGaps, 'spot');
+    symbols = symbols.filter((symbol) => config.intervals.every((interval) => hedgeDatasets[`${symbol}|${interval}`]?.length));
+  }
   if (!symbols.length) throw new Error('Test aralığında verisi olan sembol yok.');
+  if (funding) attachFunding(datasets, funding);
 
   const workers = [];
   try {
@@ -989,7 +1015,7 @@ async function runExperiment(config, deps = {}) {
     await Promise.all(workers.map(async (worker) => {
       while (next < plan.length) {
         const run = plan[next++];
-        const result = await executeRun(worker, config, run, { datasets, symbols, funding, timeoutMs });
+        const result = await executeRun(worker, config, run, { datasets, hedgeDatasets, symbols, funding, timeoutMs });
         runs[run.id] = { ...run, ...result };
         done += 1;
         const visible = result.trades.filter((trade) => Number(trade.exitTime) <= visibleEnd).length;
@@ -1075,12 +1101,16 @@ async function executeRun(worker, config, run, context) {
     confirm_bars: config.confirmBars,
     require_full_window: config.requireFullWindow !== false,
     ...(context.funding ? { funding_rates: Object.fromEntries(context.symbols.map((symbol) => [symbol, context.funding[symbol]])) } : {}),
+    ...(config.hedge === 'spot' ? { hedge: 'spot', hedge_datasets: Object.fromEntries(Object.keys(datasets).map((key) => [key, context.hedgeDatasets[key]])) } : {}),
   }, context.timeoutMs);
-  return { trades: result.closed || [], equity: result.equity_curve || [], execution: result.execution || null };
+  return { trades: result.closed || [], equity: result.equity_curve || [], execution: result.execution || null, counters: result.counters || null };
 }
 
+// Binance'in borsada olmayan sembol cevabı (delist olmuş ya da hiç açılmamış kontrat): HTTP 400, kod -1121.
+const INVALID_SYMBOL = /^HTTP 400:.*"code":\s*-1121\b/;
+
 /** Isınma dahil mumlar: başlangıçtan `historyBars` mum önce → bitişten önceki son kapanmış mum. */
-async function loadCandles(config, symbols, deps, skippedSymbols, log, dataGaps = []) {
+async function loadCandles(config, symbols, deps, skippedSymbols, log, dataGaps = [], leg = null) {
   const fetchPage = deps.fetchCandles
     || ((symbol, interval, options) => portfolio.fetchBinanceCandles(symbol, interval, options, portfolio.fetchJson));
   const keys = symbols.flatMap((symbol) => config.intervals.map((interval) => [symbol, interval]));
@@ -1093,7 +1123,15 @@ async function loadCandles(config, symbols, deps, skippedSymbols, log, dataGaps 
     const rows = [];
     let cursor = startTime;
     while (cursor <= endTime) {
-      const page = await fetchPage(symbol, interval, { startTime: cursor, limit: 1000, market: config.priceSource || 'spot' });
+      let page;
+      try {
+        page = await fetchPage(symbol, interval, { startTime: cursor, limit: 1000, market: config.priceSource || 'spot' });
+      } catch (error) {
+        // EXP-027: çok sembolde borsada olmayan sembol boş sayfa gibi atlanır; başka her hata raporu durdurur.
+        if (config.mode === 'single' || !INVALID_SYMBOL.test(String(error?.message ?? ''))) throw error;
+        skippedSymbols.push({ symbol, reason: `${interval}${leg ? ` ${leg}` : ''} borsada yok (Invalid symbol)` });
+        return;
+      }
       if (!page.length) break;
       for (const candle of page) {
         if (candle.t >= cursor && candle.t <= endTime) rows.push({ t: candle.t, o: candle.o, h: candle.h, l: candle.l, c: candle.c, v: candle.v });
@@ -1106,14 +1144,14 @@ async function loadCandles(config, symbols, deps, skippedSymbols, log, dataGaps 
       const trimmed = trimAtGaps(rows, config.startTime, config.maxGapHours * HOUR);
       rows.splice(0, rows.length, ...trimmed.rows);
       for (const gap of trimmed.gaps) {
-        dataGaps.push({ symbol, interval, ...gap, hours: round((gap.to - gap.from) / HOUR, 1) });
-        log(`Veri boşluğu: ${symbol} ${interval} ${new Date(gap.from).toISOString().slice(0, 16)} → ${new Date(gap.to).toISOString().slice(0, 16)}; ${gap.side === 'after' ? 'sonrası' : 'öncesi'} atıldı (${gap.dropped} mum)`);
+        dataGaps.push({ symbol, interval, ...(leg ? { leg } : {}), ...gap, hours: round((gap.to - gap.from) / HOUR, 1) });
+        log(`Veri boşluğu: ${symbol}${leg ? ` (${leg})` : ''} ${interval} ${new Date(gap.from).toISOString().slice(0, 16)} → ${new Date(gap.to).toISOString().slice(0, 16)}; ${gap.side === 'after' ? 'sonrası' : 'öncesi'} atıldı (${gap.dropped} mum)`);
       }
     }
     const inRange = rows.filter((candle) => candle.t >= config.startTime).length;
     if (!inRange) {
       if (config.mode === 'single') throw new Error(`${symbol} ${interval}: test aralığında mum yok.`);
-      skippedSymbols.push({ symbol, reason: `${interval} mum yok` });
+      skippedSymbols.push({ symbol, reason: `${interval}${leg ? ` ${leg}` : ''} mum yok` });
       return;
     }
     datasets[`${symbol}|${interval}`] = rows;
@@ -1147,6 +1185,33 @@ function trimAtGaps(rows, startTime, maxGapMs) {
   if (a > 0) gaps.push({ side: 'before', from: rows[a - 1].t, to: rows[a].t, dropped: a });
   if (b < rows.length) gaps.push({ side: 'after', from: rows[b - 1].t, to: rows[b].t, dropped: rows.length - b });
   return { rows: rows.slice(a, b), gaps };
+}
+
+/**
+ * Fonlama mumlara (EXP-027): her mumun `fr` alanı, mumun (açılış, kapanış] aralığındaki fonlama oranlarının
+ * toplamı; kapanışta bilinir. Sembolün ilk fonlama anından önce kapanan ve son fonlama anından sonra açılan
+ * mumlarda `fr` yok (null): orada fonlama bilinmiyor, sıfır değil.
+ */
+function attachFunding(datasets, funding) {
+  for (const [key, rows] of Object.entries(datasets)) {
+    const [symbol, interval] = key.split('|');
+    const rates = (funding[symbol] || []).slice().sort((a, b) => a[0] - b[0]);
+    const step = portfolio.intervalMs(interval);
+    const first = rates.length ? rates[0][0] : Infinity;
+    const last = rates.length ? rates.at(-1)[0] : -Infinity;
+    let lo = 0;
+    for (const candle of rows) {
+      const close = candle.t + step;
+      if (close < first || candle.t > last) {
+        candle.fr = null;
+        continue;
+      }
+      while (lo < rates.length && rates[lo][0] <= candle.t) lo += 1;
+      let sum = 0;
+      for (let i = lo; i < rates.length && rates[i][0] <= close; i += 1) sum += rates[i][1];
+      candle.fr = sum;
+    }
+  }
 }
 
 /** Geçmiş fonlama; vadeli kontratı olmayan sembol tek sembolde hata, portföyde atlanır. */
@@ -1256,6 +1321,7 @@ module.exports = {
   renderMarkdown,
   runExperiment,
   trimAtGaps,
+  attachFunding,
   strategyProvenance,
   workerTimeoutMs,
 };

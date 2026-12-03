@@ -225,6 +225,46 @@ describe('ayarlar ve protokol kuralları', () => {
     expect(print({ priceSource: 'futures', allowShortWindow: true })).not.toBe(print({ priceSource: 'futures' }));
   });
 
+  test('spot bacağı (EXP-027): varsayılan yok; çok sembol ve vadeli fiyat ister; verilince parmak izine girer', () => {
+    const multi = { ...base, symbol: undefined, symbols: ['BTCUSDT', 'ETHUSDT'], priceSource: 'futures' };
+    expect(lib.buildExperimentConfig(multi, NOW).hedge).toBe('none');
+    expect(lib.buildExperimentConfig({ ...multi, hedge: 'spot' }, NOW).hedge).toBe('spot');
+    expect(() => lib.buildExperimentConfig({ ...multi, hedge: 'perp' }, NOW)).toThrow(/Bilinmeyen hedge/);
+    expect(() => lib.buildExperimentConfig({ ...multi, priceSource: 'spot', hedge: 'spot' }, NOW)).toThrow(/--hedge=spot/);
+    expect(() => lib.buildExperimentConfig({ ...base, priceSource: 'futures', hedge: 'spot' }, NOW)).toThrow(/--hedge=spot/);
+    const print = (extra: Row) => logLib.runDescriptor({ config: lib.buildExperimentConfig({ ...multi, ...extra }, NOW), resolvedParams: {}, leverage: 1, symbols: ['BTCUSDT', 'ETHUSDT'] }).fingerprint;
+    expect(print({ hedge: 'none' })).toBe(print({}));
+    expect(print({ hedge: 'spot' })).not.toBe(print({}));
+  });
+
+  test('fonlama mumlara (EXP-027): `fr` = (açılış, kapanış] aralığındaki oranların toplamı; kapsam dışında null', () => {
+    const t0 = Date.UTC(2021, 0, 1);
+    const candles = (n: number, step: number) => Array.from({ length: n }, (_, i) => ({ t: t0 + i * step, o: 1, h: 1, l: 1, c: 1, v: 1 } as Row));
+    const daily = candles(5, 24 * H);
+    const hourly = candles(30, H);
+    // İlk fonlama ilk günün 16:00'sında; sonra her 8 saatte; son fonlama 3. günün 16:00'sı.
+    const rates: Array<[number, number]> = [];
+    for (let k = 0; k < 7; k += 1) rates.push([t0 + 16 * H + k * 8 * H, (k + 1) / 10_000]);
+    const datasets = { 'AAAUSDT|1d': daily, 'AAAUSDT|1h': hourly, 'BBBUSDT|1d': candles(2, 24 * H) };
+    lib.attachFunding(datasets, { AAAUSDT: rates.slice().reverse() });
+    const sum = (from: number, to: number) => rates.filter(([t]) => t > from && t <= to).reduce((s, [, r]) => s + r, 0);
+    expect(daily.map((candle) => candle.fr)).toEqual([
+      sum(t0, t0 + 24 * H), // 16:00 (kapanış 00:00 dahil)
+      sum(t0 + 24 * H, t0 + 48 * H),
+      sum(t0 + 48 * H, t0 + 72 * H),
+      null, // son fonlamadan sonra açılan mum
+      null,
+    ].map((value) => (value === null ? null : expect.closeTo(value, 12))));
+    expect(daily[0]!.fr).toBeCloseTo(0.0001 + 0.0002, 12);
+    // Saatlik: ilk fonlamadan önce kapanan mumlar null; fonlama anında kapanan mumda oran, diğerlerinde 0.
+    expect(hourly.slice(0, 15).every((candle) => candle.fr === null)).toBe(true);
+    expect(hourly[15]!.fr).toBeCloseTo(0.0001, 12);
+    expect(hourly[16]!.fr).toBe(0);
+    expect(hourly[23]!.fr).toBeCloseTo(0.0002, 12);
+    // Fonlaması olmayan sembolde her mum null.
+    expect(datasets['BBBUSDT|1d'].every((candle) => candle.fr === null)).toBe(true);
+  });
+
   test('mum kaynağı: varsayılan spot, market futures ise vadeli (fapi)', async () => {
     const urls: string[] = [];
     const fetchJson = async (url: URL) => { urls.push(String(url)); return [[1, '1', '2', '0.5', '1.5', '10']]; };
@@ -761,6 +801,78 @@ describe('uçtan uca (gerçek worker)', () => {
     expect(strict.trades).toEqual([]);
     expect(strict.traps.find((item) => item.id === 'repaint')!.note).not.toContain('--allow-short-window');
   }, 180_000);
+
+  test('spot bacağı (EXP-027): vadeli ve spot mumları ayrı istenir; rapor doğrudan portfolio_backtest ile aynı', async () => {
+    const input = {
+      strategyFile: 'funding_carry.py', symbols: ['ZECUSDT', 'TRXUSDT'], entryIntervals: ['1h'], maxPositions: 2,
+      start: '2026-03-13', end: '2026-04-25', variants: 1, fundingMode: 'historical', historyBars: 100, windowDays: 7,
+      showHoldout: true, priceSource: 'futures', hedge: 'spot', marginMode: 'isolated', leverage: 1,
+    };
+    const config = lib.buildExperimentConfig(input, NOW);
+    // Spot fiyatı vadeliden %0,1 aşağıda; ZEC'in fonlaması günde bir kez yüksek.
+    const spotOf = (candle: Candle) => ({ ...candle, o: candle.o * 0.999, h: candle.h * 0.999, l: candle.l * 0.999, c: candle.c * 0.999 });
+    const markets = new Set<unknown>();
+    const twoMarkets = async (symbol: string, _interval: string, options: { startTime: number; limit: number; market?: string }) => {
+      markets.add(options.market);
+      const rows = DATA[symbol].filter((candle) => candle.t >= options.startTime).slice(0, options.limit);
+      return options.market === 'spot' ? rows.map(spotOf) : rows;
+    };
+    const rates = (symbol: string, start: number, end: number) => FUNDING(start, end)
+      .map(([t]) => [t, symbol === 'ZECUSDT' && (t / (8 * H)) % 3 === 0 ? 0.003 : 0.0001] as [number, number]);
+    const fetchFunding = async (symbol: string, start: number, end: number) => rates(symbol, start, end);
+    const report = await lib.runExperiment(config, deps({ fetchCandles: twoMarkets, fetchFunding }));
+    expect([...markets].sort()).toEqual(['futures', 'spot']);
+    expect(report.settings.hedge).toBe('spot');
+    expect(report.trades.length).toBeGreaterThan(5);
+    expect(report.trades.every((trade) => trade.side === 'short' && trade.hedge)).toBe(true);
+    expect(report.traps.find((item) => item.id === 'hedge')).toMatchObject({ status: 'manual' });
+    const markdown = lib.renderMarkdown(report);
+    expect(markdown).toContain('spot long');
+    expect(markdown).toContain('iki bacakta da');
+
+    const warmup = config.startTime - 100 * H;
+    const slice = (candles: Candle[]) => candles.filter((candle) => candle.t >= warmup && candle.t <= config.endTime);
+    const datasets = { 'ZECUSDT|1h': slice(ZEC).map((candle) => ({ ...candle })), 'TRXUSDT|1h': slice(TRX).map((candle) => ({ ...candle })) };
+    const funding = { ZECUSDT: rates('ZECUSDT', warmup, config.endTime), TRXUSDT: rates('TRXUSDT', warmup, config.endTime) };
+    lib.attachFunding(datasets, funding);
+    const direct = await worker.request<{ closed: Trade[] }>('portfolio_backtest', {
+      strategy_file: 'funding_carry.py', params: config.params, datasets, funding_rates: funding,
+      hedge: 'spot', hedge_datasets: { 'ZECUSDT|1h': slice(ZEC).map(spotOf), 'TRXUSDT|1h': slice(TRX).map(spotOf) },
+      initial_capital: 1000, fee_bps: 10, slippage_bps: 2, max_positions: 2, leverage: 1,
+      score_mode: 'target_distance', entry_intervals: ['1h'], confirm_intervals: [], confirm_bars: 3,
+      max_history_bars: 100, start_time: config.startTime, require_full_window: true,
+    });
+    expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
+
+    // Spot mumu olmayan sembol atlanır.
+    const noSpot = async (symbol: string, interval: string, options: { startTime: number; limit: number; market?: string }) =>
+      (options.market === 'spot' && symbol === 'TRXUSDT' ? [] : twoMarkets(symbol, interval, options));
+    const partial = await lib.runExperiment(config, deps({ fetchCandles: noSpot, fetchFunding }));
+    expect(partial.symbols).toEqual(['ZECUSDT']);
+    expect(partial.skippedSymbols).toEqual([{ symbol: 'TRXUSDT', reason: '1h spot mum yok' }]);
+
+    // Borsada olmayan sembol (Binance -1121) atlanır, vadelide de spot'ta da; başka hata raporu durdurur.
+    const invalid = new Error('HTTP 400: {"code":-1121,"msg":"Invalid symbol."}');
+    const noFutures = async (symbol: string, interval: string, options: { startTime: number; limit: number; market?: string }) => {
+      if (options.market === 'futures' && symbol === 'TRXUSDT') throw invalid;
+      return twoMarkets(symbol, interval, options);
+    };
+    const missing = await lib.runExperiment(config, deps({ fetchCandles: noFutures, fetchFunding }));
+    expect(missing.symbols).toEqual(['ZECUSDT']);
+    expect(missing.skippedSymbols).toEqual([{ symbol: 'TRXUSDT', reason: '1h borsada yok (Invalid symbol)' }]);
+    expect(missing.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(partial.trades.map((trade) => [trade.symbol, ...pick(trade)]));
+    const noSpotSymbol = async (symbol: string, interval: string, options: { startTime: number; limit: number; market?: string }) => {
+      if (options.market === 'spot' && symbol === 'TRXUSDT') throw invalid;
+      return twoMarkets(symbol, interval, options);
+    };
+    const spotMissing = await lib.runExperiment(config, deps({ fetchCandles: noSpotSymbol, fetchFunding }));
+    expect(spotMissing.skippedSymbols).toEqual([{ symbol: 'TRXUSDT', reason: '1h spot borsada yok (Invalid symbol)' }]);
+    const serverError = async (symbol: string, interval: string, options: { startTime: number; limit: number; market?: string }) => {
+      if (symbol === 'TRXUSDT') throw new Error('HTTP 500: {"code":-1000,"msg":"Unknown error."}');
+      return twoMarkets(symbol, interval, options);
+    };
+    await expect(lib.runExperiment(config, deps({ fetchCandles: serverError, fetchFunding }))).rejects.toThrow('HTTP 500');
+  }, 240_000);
 
   test('strateji kökeni: kodun sha256\'sı ve git commit\'i', async () => {
     const config = lib.buildExperimentConfig({ ...INPUT, start: '2026-04-10' }, NOW);
