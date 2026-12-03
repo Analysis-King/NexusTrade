@@ -71,6 +71,7 @@ olduğundan iyi görünür.
 | EXP-037 | Turtle + fonlama kalabalık filtresi (son 3 günün yıllık fonlaması ≥ %50 ise long kırılım, ≤ −%50 ise short kırılım alınmaz), 10 pozisyon, 4h, 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 5 blok + düzeltilmiş araçla kontrol) | 2026-12-03 | 743 işlem, günde %0,118, düşüş ≤ %37,1, oran 0,0032 (C′: %0,119 / %41,1 / 0,0029; 1,10 kat). Filtrenin attığı long'lar ort. +0,75R (kontrolün ortalamasından iyi): kalabalık long kırılımlar kötü değil | Kaldı, kapatıldı |
 | EXP-038 | Turtle günlük mumda (kuralların yazıldığı hâli: 20 / 10 gün, stop 2N, sinyal günlük kapanışta), 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + düzeltilmiş araçla 4h kontrol) | 2026-12-04 | A (2018-2020): 274 işlem, günde %0,098, düşüş ≤ %29,8, oran 0,0033 (4h A′: %0,164 / %30,6 / 0,0053); B (2020-2024): 625 işlem, günde %0,121, düşüş %38,4, oran 0,0032 (C′: 0,0029). 4h ile pencere korelasyonu 0,95-0,96 | Kaldı |
 | EXP-039 | Turtle + hacim teyidi (kırılım ancak son 24 saatin hacmi önceki 20 günün ortalama günlük hacminin 1,5 katıysa alınır), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 268 işlem, ort. R +0,52, günde %0,117, düşüş ≤ %29,6, oran 0,0040 (A′: 0,0053; 0,74 kat); B (2020-2024): 699 işlem, ort. R +0,50, günde %0,149, düşüş %37,2, oran 0,0040 (C′: 0,0029; 1,38 kat, artışın hepsi 2021'den) | Kaldı |
+| EXP-040 | Turtle + turtle'ın para yönetimi kuralı (portföy zirvesinden her %10 düşüşte işlem riski %20 azalır), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3136,3 +3137,48 @@ ettikleri için rakamlar değişebilir.
   `Turtle_hacim_teyidi_vadeli_<blok>_20261203-2128…2134` (`.md` ve `.json`; dosya adında deney numarası yok, ad
   ayarına yazılmamış; zaman UTC). Çalıştırma kaydında 10 satır. Strateji dosyası ve testi kaldırıldı (git
   geçmişinde: d75d7fc); ayar ve kriter çıktıları (`_seri/EXP-039/`) silindi.
+
+### EXP-040 · Turtle + düşüşte risk azaltma (turtle'ın para yönetimi kuralı), 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Hipotez:** turtle kurallarının para yönetimi kısmı seride hiç uygulanmadı: turtle'lar hesap her %10 düştüğünde
+  işlem büyüklüğünün hesaplandığı sermayeyi %20 küçültürdü (Curtis Faith, *Way of the Turtle*). Trend takibinde
+  kayıplar kümelenir (yatay piyasa dönemleri); düşüş derinleştikçe riski azaltmak düşüşün devamını sığlaştırır,
+  toparlanma biraz yavaşlar. Giriş ve çıkışlar değişmez, sadece büyüklük: işlemler kontrolle neredeyse aynı olmalı.
+  Beklenti: en büyük blok düşüşü kontrolün ~%75-85'i, günlük bileşik ~%85-95'i, oran 1,0-1,25 kat. Hedefe yetmesi
+  beklenmiyor.
+- **Neden bu dönemler ve sızıntı:** serinin iki veri seti, aynı listeler. Turtle'ın bu verilerdeki düşüş yollarını
+  biliyorum (blok düşüşleri A′'de %10-31, C′'de %26-41); kuralın %10 / %20 değerleri kitaptan, ayar aranmadı.
+- **Kural (motor seçeneği, `9215352`):** `--dd-step-pct=10 --dd-cut-pct=20`. Giriş kararının verildiği mumun
+  kapanışında portföyün piyasa değerli sermayesi (açık pozisyonların gerçekleşmemiş kâr / zararı dahil) o ana kadarki
+  zirvesinin (blok başı 1000 dahil) d puan altındaysa işlem riski %1 × max(0, 1 − ⌊d / 10⌋ × 0,2): %10'a kadar ×1,
+  %10-20 ×0,8, %20-30 ×0,6, %30-40 ×0,4, %40-50 ×0,2, %50 ve üstü giriş yok. Kitaptaki kural sermayeyi
+  küçültüyor (%10 düşüşte risk mevcut sermayenin ~%0,89'u); burada risk doğrudan çarpılıyor (%0,8), biraz daha sert.
+  Zirve her blokta sıfırlanıyor (blok başında 1000); canlıda zirve taşınırdı.
+- **Strateji:** `python/strategies/donchian_turtle_ls.py` (sha256 92ce583abfc7; değişmiyor), boş `params`. Komşuluk
+  `entry_days`, `exit_days`, `stop_n` ±%20 (komşular da ölçekle); 6 komşu (`neighborCount` 6).
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla, 10 pozisyon, `4h`, pencere
+  150 mum. Ayarlar A′ ve C′ ile aynı, üstüne `--dd-step-pct=10 --dd-cut-pct=20`.
+  - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1) + `--sizing=risk --risk-pct=1 --margin=isolated
+    --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=48
+    --variants=1 --timeout-min=180`.
+  - **B:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) + `--price-source=futures --sizing=risk
+    --risk-pct=1 --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=24 --variants=1 --timeout-min=180`.
+  - **Kontroller (yeniden çalışmıyor):** A′ (EXP-038 raporları: günde %0,164, en büyük blok düşüşü %30,6, oran
+    0,0053) ve C′ (EXP-037 raporları: %0,119 / %41,1 / 0,0029).
+- **Kriterler ve karar:** serinin kuralları, iki yönlü, A ve B'de ayrı ayrı (`_seri/kriterler.py`, sha256
+  f5a571f0462d).
+  - İkisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil); ikisinde de K1-K9 → "Sağlam
+    ama hedefin altında"; birinde toplam ortalama R ≤ 0 ya da bileşik ≤ 0 → "Kaldı, kapatılır"; diğerleri "Kaldı".
+  - **Taban kuralı (önceden yazıldı):** oran iki dönemde de kontrolün (A′, C′) en az 1,2 katıysa düşüş ölçeği
+    sonraki deneylerin varsayılan büyüklük kuralı olur; değilse kapalı kalır.
+- **Bilgi olarak (karar değil, önceden yazıldı):** işlemlerin kontrolle (sembol, yön, giriş ve çıkış zamanı) aynı
+  olan payı; blok blok en büyük düşüş ve getiri kontrolle yan yana; ölçek kademelerine göre giriş sayısı ve bu
+  girişlerin ortalama R'si (modelden).
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, B'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 a6a4054a945f; `DD_STEP` / `DD_CUT` eklendi, verilmezse
+     davranış aynı), blokların hepsi (`DD_STEP=10 DD_CUT=20`, `spot 48 150 turtle`, `futures 24 150 turtle`).
+  3. Kriterler, karar, bilgi.
