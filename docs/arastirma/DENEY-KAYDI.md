@@ -63,6 +63,7 @@ olduğundan iyi görünür.
 | EXP-029 | Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 326 işlem, ort. R +0,60, PF 2,36; beş bloğun hepsi artı, bileşik +%346 (günde %0,16), düşüş ≤ %30,6 | Sağlam ama hedefin altında |
 | EXP-030 | Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1656 işlem, ort. R +0,07, PF 1,08; sadece 2021 artı (+%109), BTC'ye göre −335 puan, düşüş %59 | Kaldı (ileri götürülmedi) |
 | EXP-031 | Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 227 işlem, bileşik +%449 (günde %0,19), düşüş %35,5; B (2020-2024): ort. R −0,18, günde %0,08; aynı veride eklemesiz kontrol günde %0,13. Ekleme getiri / düşüş oranını iyileştirmedi | Kaldı, kapatıldı |
+| EXP-032 | Turtle + trend filtresi (50 günlük EMA 100 günlüğün üstündeyse sadece long, altındaysa sadece short), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2226,3 +2227,57 @@ ettikleri için rakamlar değişebilir.
     commit `203971c`) ileri götürülmediği için bu sonuç commit'inde geri alındı; gerekirse o commit'ten geri
     getirilir. Ayar, kriter çıktıları ve elle kontrol script'leri (`_seri/EXP-031/`) sonuç yazıldıktan sonra
     silindi.
+
+### EXP-032 · Turtle + trend filtresi (EMA 50 / 100 gün), aynı anda en fazla 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** turtle girişleri uzun vadeli trend yönüne sınırlanınca (50 günlük EMA 100 günlüğün üstündeyse sadece
+  long, altındaysa sadece short) ters trend kırılımları elenir; getiri / düşüş oranı eklemesiz turtle'a göre
+  iyileşir. Ayrıca: bu haliyle günde %0,5'e ne kadar yaklaşıyor.
+  - Filtre Andreas Clenow'un trend takip sisteminin filtresi (*Following the Trend*, 2013): 50 ve 100 günlük
+    üstel ortalama. Parametreler oradan; bu verilerde ayarlanmadı.
+- **Neden bu dönemler ve sızıntı:** EXP-031'in iki veri seti, aynı listeler ve ayarlar. Filtre ikisinde de hiç
+  çalıştırılmadı. Ama bu filtreyi, eklemesiz turtle'ın bu bloklardaki long / short sonuçlarını gördükten sonra
+  seçtim: kayıpların büyük kısmı ters trend girişlerinden (ayı dönemlerinde long kırılımlar: 2018H2 −0,78R,
+  2019H2 −0,56R, 2024H1 −0,77R; boğada short'lar: 2020H2 −0,43R, 2021 −0,29R). Yani filtrenin bu verilerde işe
+  yarayacağını kısmen biliyorum; sonuç iyimser okunmalı. Karşılaştırma aynı veride filtresiz kuralla: A'da
+  EXP-029, B'de EXP-031'in kontrolü C.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_trend.py` sürüm 1.0 (sha256 ccd75241e968).
+  - Giriş, çıkış ve ilk stop `donchian_turtle_ls.py` 1.0 ile aynı. O dosya EXP-023 paper'ında çalıştığı için
+    değiştirilmedi.
+  - Filtre: günlük kapanışlar son mumdan geriye her 6 mumda bir (4h). EMA'lar bu kapanışlarla eskiden yeniye:
+    ilk değer ilk kapanış, sonra ema += 2 / (gün + 1) × (kapanış − ema). Pencerede olan bütün günler kullanılır.
+  - Pencerede en az 100 gün (601 mum) yoksa giriş yok. Çıkış ve stop filtreden bağımsız.
+  - Parametreler: `entry_days` 20, `exit_days` 10, `atr_days` 20, `stop_n` 2, `fast_days` 50, `slow_days` 100.
+    Komşuluk: `fast_days`, `slow_days`, `stop_n` ±%20 (6 komşu: 40 / 60, 80 / 120, 1,6 / 2,4).
+  - EMA pencerenin uzunluğuna bağlı; pencere `--history-bars=1200` (200 gün).
+  - Testler: `tests/turtleTrend.test.ts`, 2 test.
+    - Rastgele yürüyüşte her işlem testin kendi modeliyle aynı: 4h ve 1d, bütün geçmiş ve sınırlı pencere. Filtre
+      her senaryoda filtresiz kuralın en az 4 girişini eliyor.
+    - 100 günden kısa veride giriş yok.
+  - 4 bilerek bozma yakalandı: filtre yönü ters, EMA katsayısı 1 / gün, günlük kapanışlar baştan hizalı, yetersiz
+    veri sınırı hızlı EMA'ya göre.
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla. Ayar
+  `{"strategy":"donchian_turtle_trend.py","params":{},"interval":"4h","historyBars":1200,
+  "neighbors":"fast_days,slow_days,stop_n","positions":10}`.
+  - **A:** + `--sizing=risk --risk-pct=1 --margin=isolated --leverage=2 --funding=fixed --funding-bps=1
+    --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=48 --variants=1 --timeout-min=180` (fiyat spot;
+    EXP-029'un ayarı).
+  - **B:** + `--price-source=futures --sizing=risk --risk-pct=1 --margin=isolated --leverage=2
+    --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=24 --variants=1
+    --timeout-min=180` (EXP-031 C'nin ayarı).
+  - Pencere 1200 mum olduğu için yeni listelenen sembol ancak 100 gün sonra girebilir (filtresizde 20 gün).
+- **Kriterler ve karar:** serinin ortak kuralları, iki yönlü, A ve B'de ayrı ayrı `kriterler.py` (sha256
+  f5a571f0462d).
+  - İki veri setinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+  - İkisinde de K1-K9 → "Sağlam ama hedefin altında".
+  - Birinde toplam ortalama R ≤ 0 ya da bileşik getiri ≤ 0 → "Kaldı, kapatılır".
+  - Diğerleri "Kaldı".
+- **Bilgi olarak (karar değil, önceden yazıldı):** filtresiz kurala göre (A: EXP-029, B: C) bileşik günlük
+  getiri, en büyük blok düşüşü ve oranları; işlem sayısı; %0,5 için gereken risk.
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, sonra B'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol: bütün portföyün Binance mumlarından bağımsız modeli (EXP-031'deki modelin filtreli hali),
+     A'da 2019-07 → 12 ve B'de 2020-07 → 12 blokları; bütün işlemler.
+  3. Kriterler, karar, gözlemler.
