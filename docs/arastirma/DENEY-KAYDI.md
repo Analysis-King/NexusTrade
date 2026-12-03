@@ -66,6 +66,7 @@ olduğundan iyi görünür.
 | EXP-032 | Turtle + trend filtresi (50 günlük EMA 100 günlüğün üstündeyse sadece long, altındaysa sadece short), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 203 işlem, günde %0,10, düşüş ≤ %19,8; B (2020-2024): 580 işlem, günde %0,11, düşüş %36,6. Aynı pencereyle filtresiz kontrole göre oran bir dönemde iyileşti, ötekinde kötüleşti | Kaldı |
 | EXP-033 | Turtle ALT/BTC paritelerinde (göreli trend: altcoin long + BTC short ya da tersi), 10 pozisyon, 4h, iki dönem, iki bacak maliyeti | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 456 işlem, ort. R +0,16, günde %0,07, düşüş ≤ %25,2; B (2020-2024): 740 işlem, ort. R +0,18, günde %0,06, düşüş %37,0. Getiri / düşüş oranı USDT turtle'ının yarısı | Kaldı |
 | EXP-034 | Turtle + aday puanı (yer azken aynı mumdaki kırılımlardan son 20 günde N cinsinden en çok gideni seç), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 328 işlem, günde %0,14, düşüş ≤ %30,4 (EXP-029: %0,16 / %30,6); B (2020-2024): 764 işlem, günde %0,10, düşüş %52,5 (C: %0,13 / %41,1). Puanla seçim oranı iki dönemde de düşürdü | Kaldı |
+| EXP-035 | Trend yönünde kısa geri çekilme (Connors RSI(2): 200 günlük ortalamanın üstünde RSI(2) < 10 long, altında > 90 short; 5 günlük ortalamada çıkış), 1d, 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2618,3 +2619,62 @@ ettikleri için rakamlar değişebilir.
   `EXP_034_Turtle_puanli_vadeli_<blok>_20261203-1656…1701` (`.md` ve `.json`). Çalıştırma kaydında 10 satır.
   - `donchian_turtle_ranked.py` ve `tests/turtleRanked.test.ts` (commit `a80e077`) bu sonuç commit'inde silindi;
     gerekirse o commit'ten geri getirilir. Ayar ve kriter çıktıları (`_seri/EXP-034/`) silindi.
+
+### EXP-035 · Trend yönünde kısa geri çekilme (Connors RSI(2)), günlük mum, aynı anda en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** uzun vadeli trend yönünde (200 günlük ortalamanın üstünde long, altında short) 2 günlük RSI uca
+  gidince (< 10 ya da > 90) girip 5 günlük ortalamaya dönüşte çıkmak, kısa süreli aşırı hareketlerin geri
+  dönüşünü yakalar. Kırılım turtle'ından farklı bir kenar: işlemler kısa (birkaç gün), girişler trendin içindeki
+  düşüşlerde. Beklenti: turtle'la ilişkisi düşük (45 günlük pencerelerde), kendi başına artı. Ayrıca: günde
+  %0,5'e ne kadar yaklaşıyor.
+  - Kaynak: Larry Connors ve Cesar Alvarez, *Short Term Trading Strategies That Work* (2008); hisse endeksleri
+    için yazıldı. Parametreler oradan; bu verilerde ayarlanmadı. Kitapta stop yok; risk bazlı büyüklük için 3N
+    stop eklendi (seçim benim; uzak tutuldu ki kuralı az değiştirsin).
+  - Haziran'daki taramalarda (DENEY-KAYDI "Denenen aileler") RSI ve EMA pullback aileleri 1h'de birkaç sembolde,
+    kayıtsız denendi ve dağıldı. Bu kural orada yoktu (günlük mum, 200 günlük trend, portföy).
+- **Neden bu dönemler ve sızıntı:** serinin iki veri seti, aynı listeler. Bu kural bu verilerde hiç çalışmadı.
+  Dönemlerin genel yönünü biliyorum (A: 2018 düşüş, 2019 ilk yarı yükseliş, Mart 2020; B: 2021 yükseliş, 2022
+  düşüş, 2023 toparlanma); kural her iki yönde işlem açtığı için K6 (long ve short ayrı ayrı artı) önemli.
+- **Strateji dosyası:** `python/strategies/rsi2_trend_pullback.py` sürüm 1.0 (sha256 8e9a7a4a8982).
+  - Günlük mum. Trend: kapanış > 200 günlük basit ortalama ise sadece long, < ise sadece short.
+  - Giriş: RSI(2) < 10 long, > 90 short; sinyal kapanışta, işlem sonraki açılışta.
+  - Çıkış: long'da kapanış > 5 günlük basit ortalama, short'ta < (kapanışta; sonraki açılışta kapanır).
+  - Stop: giriş sinyalinin kapanışından 3N (N: 20 günlük ortalama gerçek aralık), bir kez konur, taşınmaz.
+  - RSI Wilder'in yöntemiyle, penceredeki bütün kapanışlarla (ilk ortalama ilk 2 değişimden; 2 günlükte
+    başlangıcın etkisi her mumda yarıya iniyor, 200 mumda yok).
+  - Parametreler: `trend_days` 200, `exit_days` 5, `rsi_days` 2, `rsi_low` 10, `rsi_high` 90, `atr_days` 20,
+    `stop_n` 3. Komşuluk: `trend_days`, `exit_days`, `stop_n` ±%20 (6 komşu: 160 / 240, 4 / 6, 2,4 / 3,6). RSI
+    eşikleri komşulukta yok (90'ın %20 üstü anlamsız).
+  - Testler: `tests/rsi2TrendPullback.test.ts`, 2 test.
+    - Rejimli rastgele yürüyüşte her işlem testin kendi modeliyle aynı (yön, giriş / çıkış zamanı, sebep, stop):
+      bütün geçmiş, 260 mumluk pencere ve farklı ayar; her senaryoda long, short, stop ve sinyal çıkışı var.
+    - 200 günden kısa veride giriş yok.
+  - 5 bilerek bozma yakalandı: RSI yumuşatması farklı, trend ortalaması bir gün kayık, çıkış ortalaması 6 gün, ATR
+    bir gün kayık, short eşiği yanlış.
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla. Ayar
+  `{"strategy":"rsi2_trend_pullback.py","params":{},"interval":"1d","historyBars":210,
+  "neighbors":"trend_days,exit_days,stop_n","positions":10}`.
+  - **A:** `universe_2018_2020.json` + `--sizing=risk --risk-pct=1 --margin=isolated --leverage=2 --funding=fixed
+    --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=48 --variants=1 --timeout-min=180`
+    (EXP-029'un ayarı).
+  - **B:** `EXP-025_hazirlik/universe.json` + `--price-source=futures --sizing=risk --risk-pct=1 --margin=isolated
+    --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=24 --variants=1
+    --timeout-min=180` (C'nin ayarı).
+  - Pencere 210 gün: araç çok sembolde stratejiyi pencere dolmadan çalıştırmıyor, yeni listelenen sembol 210 gün
+    bekler. 2018'in ilk bloğu için gereken veri 2017-06'dan başlıyor; o tarihte verisi olmayan semboller (Binance
+    2017-07'de açıldı) ancak 210 gün dolunca girer.
+- **Kriterler ve karar:** serinin ortak kuralları, iki yönlü, A ve B'de ayrı ayrı `kriterler.py` (sha256
+  f5a571f0462d).
+  - İki veri setinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+  - İkisinde de K1-K9 → "Sağlam ama hedefin altında".
+  - Birinde toplam ortalama R ≤ 0 ya da bileşik getiri ≤ 0 → "Kaldı, kapatılır".
+  - Diğerleri "Kaldı".
+- **Bilgi olarak (karar değil, önceden yazıldı):** turtle'a göre (A: EXP-029, B: C) günlük getiri, en büyük blok
+  düşüşü, oran; 45 günlük pencere getirilerinin turtle'la korelasyonu; ortalama işlem süresi.
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, sonra B'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 8f593c0a4c7f; `rsi2` kuralı ve 1d desteği eklendi), A'da 2019-07
+     → 12 ve B'de 2022; bütün işlemler.
+  3. Kriterler, karar, gözlemler.
