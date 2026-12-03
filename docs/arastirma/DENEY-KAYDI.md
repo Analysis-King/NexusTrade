@@ -74,6 +74,7 @@ olduğundan iyi görünür.
 | EXP-040 | Turtle + turtle'ın para yönetimi kuralı (portföy zirvesinden her %10 düşüşte işlem riski %20 azalır), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | İşlemler kontrolle birebir aynı (sadece büyüklük). A (2018-2020): günde %0,145, düşüş ≤ %25,9, oran 0,0056 (A′: %0,164 / %30,6 / 0,0053; 1,04 kat); B (2020-2024): günde %0,101, düşüş %36,7, oran 0,0028 (C′: %0,119 / %41,1 / 0,0029; 0,95 kat) | Kaldı |
 | EXP-041 | Turtle + yön sınırı (aynı yönde en fazla 6 pozisyon; turtle'ın yakın ilişkili piyasalarda birim sınırı), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 271 işlem, günde %0,118, düşüş ≤ %23,1, oran 0,0051 (A′: 0,0053; 0,96 kat; 9/10); B (2020-2024): 610 işlem, günde %0,102, düşüş %36,7, oran 0,0028 (C′: 0,0029; 0,96 kat; 5/10). Sınırın attığı işlemler ortalamadan iyi; düşüş ve getiri birlikte iniyor | Kaldı |
 | EXP-042 | Turtle aynı toplam riskle daha çok pozisyon (20 pozisyon × %0,5 risk; kontrol 10 × %1), 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
+| EXP-043 | Turtle soup: başarısız kanal kırılımını ters yönde almak (Raschke), 10 pozisyon, 4h, iki dönem; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3364,3 +3365,64 @@ ettikleri için rakamlar değişebilir.
   2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 343329bc8947), blokların hepsi (`spot 48 150 turtle 20`,
      `futures 24 150 turtle 20`; risk %0,5 için modele `RISK_PCT` eklenir, verilmezse %1).
   3. Kriterler, karar, bilgi.
+
+### EXP-043 · Turtle soup (başarısız kanal kırılımını ters yönde almak), aynı anda en fazla 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli; turtle ile eşit sermayeli birleşim
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-031 → 042'nin hepsi turtle'ın kendisiydi ve oran kontrolün 0,6-1,4 katında kaldı; para yönetimi
+  ve çeşitlendirme kaldıraç gibi davrandı. Turtle'ın kayıplarının çoğu tutmayan kırılımlardan geliyor. Turtle soup
+  (L. Raschke, Street Smarts, 1995) tam bunu alır: fiyat 20 günlük kanalın dışına taşar ama mum kanalın içinde
+  kapanırsa ters yönde girer. Yapısı turtle'dan farklı (ortalamaya dönüş, birkaç gün tutma, dar stop) ve turtle'ın
+  kaybettiği yerde kazanması beklenir. İki soru: (1) tek başına pozitif mi; (2) turtle ile eşit sermayeli birleşim
+  orana bir şey katıyor mu. Beklenti: tek başına ortalama R 0 civarı (−0,10 ile +0,15 arası; kriptoda kırılımların
+  çoğu tutmasa da tutanlar büyük ve soup onlarda stop oluyor), turtle ile 45 günlük getiri korelasyonu negatif ya da
+  sıfıra yakın, birleşimin oranı turtle'ın 0,9-1,2 katı. Hedefe yetmesi beklenmiyor.
+- **Neden bu dönemler ve sızıntı:** serinin iki veri seti, aynı listeler. Turtle'ın bu dönemlerdeki sonuçlarını
+  biliyorum; soup'u hiçbir dönemde çalıştırmadım. Ayarlar Raschke'nin günlük kuralından (20 gün, önceki dip en az 4
+  gün önce) ve tutma süresi onun "2-3 gün"ünden; stop tabanı (0,5N) çok dar stoplarda maliyetin R'yi yemesini önleyen
+  mekanik bir sınır. Ayar aranmadı.
+- **Strateji:** `python/strategies/turtle_soup.py` (sha256 99d1aca4eae7, yeni; commit 9781c40), boş `params`
+  (varsayılanlar `entry_days` 20, `prior_days` 4, `hold_days` 3, `atr_days` 20, `min_stop_n` 0,5).
+  - Long: sinyal mumunun en düşüğü önceki 20 günün (sinyal mumu hariç; 4h'de 120 mum) en düşüğünün altında, kapanışı
+    o seviyenin üstünde; o dip en az 4 gün (24 mum) önce yapılmış (eşit diplerde en yakını sayılır). Short tersi;
+    ikisi aynı mumda olursa giriş yok.
+  - Giriş sonraki açılışta. Stop sinyal mumunun ucu, ama kapanıştan en az 0,5N (N: turtle'daki 20 günlük gerçek
+    aralık); taşınmaz. Kâr hedefi yok. Giriş mumu dahil 3 günlük mum (18) dolunca kapanışta kapat, sonraki açılışta
+    çıkış. Açılış stopun ötesindeyse motor stopu kabul etmez ve risk boyutlamasında işlem açılmaz.
+  - Motor: zaman çıkışı için stratejinin gördüğü portföy bilgisine açık pozisyonun giriş zamanı eklendi
+    (`entry_time`, aynı commit). Bu alanı okumayan stratejiler (turtle dahil) aynı; test takımı 200/200.
+  - Komşuluk `entry_days`, `prior_days`, `hold_days` ±%20 (16/24, 3/5, 2/4 gün); 6 komşu (`neighborCount` 6).
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla, 10 pozisyon, `4h`, pencere 150
+  mum. Ayarlar A′ ve C′ ile aynı (risk %1, izole marjin, kaldıraç 2).
+  - **Tavan tutar:** sermaye / 10 × 2 = sermayenin %20'si. Soup'un stopu dar (çoğunlukla 0,5N, kabaca %2-4); %1 risk
+    için %25-50 tutar gerekir, bu yüzden girişlerin çoğu tavana takılır ve gerçek işlem riski %1'in altında kalır.
+    Serinin ayarı bilerek değiştirilmedi; oran ölçekten büyük ölçüde bağımsız. Tavana takılan girişlerin payı
+    bilgi olarak yazılır.
+  - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1) + `--sizing=risk --risk-pct=1 --margin=isolated
+    --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=48
+    --variants=1 --timeout-min=180`.
+  - **B:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) + `--price-source=futures --sizing=risk
+    --risk-pct=1 --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=24 --variants=1 --timeout-min=180`.
+  - **Kontroller (yeniden çalışmıyor):** A′ (EXP-038 raporları: günde %0,164, en büyük blok düşüşü %30,6, oran
+    0,0053) ve C′ (EXP-037 raporları: %0,119 / %41,1 / 0,0029).
+- **Kriterler ve karar:**
+  - **Soup tek başına:** serinin kuralları, iki yönlü, A ve B'de ayrı ayrı (`_seri/kriterler.py`, sha256
+    f5a571f0462d). İkisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil); ikisinde de K1-K9
+    → "Sağlam ama hedefin altında"; birinde toplam ortalama R ≤ 0 ya da bileşik ≤ 0 → "Kaldı, kapatılır";
+    diğerleri "Kaldı".
+  - **Birleşim (taban kuralı, önceden yazıldı):** `_seri/kombine.py` (sha256 11cce2c840de) ile turtle (A′ / C′) ve
+    soup eşit sermaye, her blok başında yeniden eşitlenir; `base` turtle. Birleşik oran iki dönemde de turtle'ın kendi
+    oranının en az 1,2 katıysa ve soup "Kaldı, kapatılır" değilse sonraki deneylerde taban turtle + soup olur; değilse
+    turtle tek başına kalır. Birleşimin kriterleri (kombine.py) bilgi olarak yazılır.
+- **Bilgi olarak (karar değil, önceden yazıldı):** turtle ile 45 günlük pencere getirilerinin korelasyonu
+  (kombine.py); çıkış nedenlerinin payı (süre / stop) ve her birinin ortalama R'si; long ve short ortalama R;
+  tavana takılan girişlerin payı; adım başına ortalama açık pozisyon; blok blok getiri ve düşüş.
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, B'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol ve eğriler: `_seri/portfoy_modeli.py` (sha256 2e29db456291; `soup` kuralı bu deney için eklendi),
+     blokların hepsi `spot 48 150 soup` ve `futures 24 150 soup`, `EGRI` ile soup eğrileri. Turtle eğrileri aynı
+     modelle A′ ve C′ raporlarından (`spot 48 150 turtle`, `futures 24 150 turtle`, `EGRI`); bu da kontrollerin
+     yeniden elle kontrolü (hepsi birebir aynı olmalı).
+  3. Kriterler (`kriterler.py`; A′ / C′ için de), birleşim (`kombine.py`), karar, bilgi.
