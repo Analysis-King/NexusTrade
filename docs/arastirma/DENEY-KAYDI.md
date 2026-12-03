@@ -2662,6 +2662,9 @@ ettikleri için rakamlar değişebilir.
   - **B:** `EXP-025_hazirlik/universe.json` + `--price-source=futures --sizing=risk --risk-pct=1 --margin=isolated
     --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=24 --variants=1
     --timeout-min=180` (C'nin ayarı).
+    **Düzeltme (B'nin hiçbir bloğu çalışmadan önce):** araç günlük mumda `--max-gap-hours=24`'ü reddetti (sınır en
+    uzun periyottan uzun olmalı); B `--max-gap-hours=48` ile çalıştırıldı (bir günlük mum eksikse sembol kesilir).
+    A'nın beş bloğu bu sırada bitmişti; B'nin sonucu görülmeden değişti.
   - Pencere 210 gün: araç çok sembolde stratejiyi pencere dolmadan çalıştırmıyor, yeni listelenen sembol 210 gün
     bekler. 2018'in ilk bloğu için gereken veri 2017-06'dan başlıyor; o tarihte verisi olmayan semboller (Binance
     2017-07'de açıldı) ancak 210 gün dolunca girer.
