@@ -61,6 +61,7 @@ olduğundan iyi görünür.
 | EXP-027 | Delta-nötr fonlama (vadeli short + aynı adette spot long), 1d, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok, iki bacak) | 2026-12-03 | 265 çift; fonlama +415, komisyon 58, fiyat bacakları −6 USDT; bileşik +%38,8 (yıllık +%8,6, 1x), düşüş ≤ %0,24; 2022'de 4 çift, −%0,04 | Kaldı |
 | EXP-028 | Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 3242 işlem, ort. R +0,41, PF 1,23; bileşik +%2258 (günde %0,22), ama bloklarda düşüş %40-79; 497 likidasyon | Kaldı |
 | EXP-029 | Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 326 işlem, ort. R +0,60, PF 2,36; beş bloğun hepsi artı, bileşik +%346 (günde %0,16), düşüş ≤ %30,6 | Sağlam ama hedefin altında |
+| EXP-030 | Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -1992,3 +1993,38 @@ ettikleri için rakamlar değişebilir.
   pozisyona ekleme kuralı (pyramiding; araç işi gerekiyor), ilişkisi düşük ikinci bir kural (EXP-030: sert
   yükselişten sonra aynı yönde işlem), daha kısa periyot. İleriye dönük paper için aday: bu kurulum (EXP-023'ün
   sermaye / 30 büyüklüğü yerine).
+
+### EXP-030 · Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri
+
+- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** 24 saatte %20'den fazla yükselen likit vadelide aynı yönde (long) girip son yükseliş geçişinden 72
+  saat tutmak, maliyet ve fonlama sonrası pozitif beklenti veriyor ve bu getiri BTC'nin aynı dönemdeki
+  yükselişinden gelmiyor.
+  - Kaynak: EXP-024'te (2024-06 → 2026-11) yükselişi short'layan taraf üç dönemde de zarar ya da başabaş oldu, yani
+    yükselişler geri dönmedi. Bu kural onun aynası. Kanıtı zayıf: başabaş short'un aynası maliyetten sonra eksi de
+    olabilir.
+  - Mekanizma: dikkat ve momentum; sert yükselen altcoine yeni alıcı gelir, açık short'lar kapanır.
+  - Sadece long: aynı kuralın short tarafı (sert düşüşten sonra short), EXP-025'te bu bloklarda sınanan çöküşten
+    sonra alışın aynası; sonucu bilindiği için dışarıda.
+- **Neden bu dönem ve sızıntı:** seri verisi (EXP-025'in beş bloğu ve listeleri). Bu kural ve bu yön bu bloklarda
+  hiç çalıştırılmadı. Ama bu bloklarda turtle long'larının 2020 sonu, 2021 ve 2023'te güçlü olduğunu (EXP-028) ve
+  genel yükselişi biliyorum. Bu yüzden K6 tek yönlü haliyle: blok getirisi − BTC al-tut getirisi toplamı > 0. BTC
+  al-tut (vadeli günlük mumlar, bloğun ilk açılışından son kapanışına): 2020H2 +%216,8, 2021 +%59,6, 2022
+  −%64,2, 2023 +%155,9, 2024H1 +%53,5 (toplam +%421,6). Yani kuralın blok getirilerinin toplamı %421,6'yı
+  geçmeli.
+- **Strateji dosyası:** `python/strategies/spike_reversal.py` sürüm 1.2 (sha256 b4e8577bc58a, commit `9e1fda2`),
+  `{"mode":"momentum","sides":"long"}`; diğer parametreler EXP-024'ün değerleri: `threshold_pct` 20,
+  `move_hours` 24, `hold_hours` 72, `stop_frac` 0,5. Komşuluk: `threshold_pct`, `hold_hours`, `stop_frac` ±%20
+  (6 komşu).
+  - Kural: değişim = son kapanış / 24 saat (6 mum) önceki kapanış − 1; +%20'yi yukarı geçince (önceki mumda
+    altındaydı) sonraki açılışta long. İlk stop sinyal kapanışı × (1 − 0,5 × değişim), taşınmaz. Son yükseliş
+    geçişinden 72 saat (18 mum) sonra kapanışta karar, sonraki açılışta çıkış; pozisyondayken yeni bir yükseliş
+    geçişi süreyi yeniler.
+  - Testler: `tests/spikeReversal.test.ts`'e 1 test (momentum, iki yön ve tek yön, testin kendi modeliyle; 120
+    mumluk pencere; "reversal" varsayılanla aynı; bilinmeyen mod hata). 3 bilerek bozma yakalandı.
+- **Semboller, büyüklük, maliyet, çalıştırma:** serinin ortak kuralları (vadeli fiyat, %1 risk, 5x izole, bloğun
+  bütün sembolleri, `--max-gap-hours=24`). `--history-bars=60`.
+- **Kriterler ve karar:** serinin ortak kuralları, tek yönlü (K6: BTC'ye göre, yukarıda).
+- **Yürütme sırası:** beş blok sırayla, her biri bir kez; elle kontrol (2021 bloğunun ilk iki işlemi ve stopla
+  kapanan ilk işlem, Binance vadeli 4h mumlarından bağımsız modelle); kriterler, karar, gözlemler.
