@@ -52,6 +52,7 @@ const DEFAULT_WORKER_TIMEOUT_MIN = 60;
 const MAX_WORKER_TIMEOUT_MIN = 7 * 24 * 60;
 const NEIGHBOR_STEP = 0.2;
 const MARKETS = ['futures', 'spot'];
+const PRICE_SOURCES = ['spot', 'futures'];
 const FILL_MODELS = ['pessimistic_ohlc', 'close_next_open'];
 const THRESHOLDS = {
   inSampleTrades: 100,
@@ -95,6 +96,15 @@ function buildExperimentConfig(input, now = Date.now()) {
   }
   const market = String(input.market || 'futures');
   if (!MARKETS.includes(market)) throw new Error(`Bilinmeyen piyasa: ${market} (${MARKETS.join(', ')})`);
+  // Mumların kaynağı (EXP-026). Varsayılan spot (eski davranış); vadeli kontratın spot karşılığı yoksa ya da
+  // spot'ta çok daha eskiyse vadeli mumlar gerekir.
+  const priceSource = String(input.priceSource || 'spot');
+  if (!PRICE_SOURCES.includes(priceSource)) throw new Error(`Bilinmeyen fiyat kaynağı: ${priceSource} (${PRICE_SOURCES.join(', ')})`);
+  if (priceSource === 'futures' && market === 'spot') throw new Error('Spot piyasada vadeli fiyat olmaz: --price-source=futures sadece --market=futures ile.');
+  // Pencere kuralı (EXP-026): portföyde strateji normalde sembolün ilk `historyBars` mumunda çalışmaz. Yeni
+  // listelenen sembolde ilk günlerde karar gerekiyorsa kapatılır; strateji o mumlarda elindeki kadarını görür.
+  const requireFullWindow = !input.allowShortWindow;
+  if (!requireFullWindow && mode === 'single') throw new Error('--allow-short-window sadece çok sembolde (tek sembolde pencere kuralı yok).');
   if (input.fillModel && !FILL_MODELS.includes(String(input.fillModel))) {
     throw new Error(`Bilinmeyen dolum modeli: ${input.fillModel} (${FILL_MODELS.join(', ')})`);
   }
@@ -152,6 +162,7 @@ function buildExperimentConfig(input, now = Date.now()) {
     experimentId: experimentLog.experimentId(name, input.experimentId),
     mode,
     market,
+    priceSource,
     strategyFile,
     strategyCode: input.strategyCode ? String(input.strategyCode) : null,
     symbol: mode === 'single' ? String(input.symbol).trim().toUpperCase() : null,
@@ -171,6 +182,7 @@ function buildExperimentConfig(input, now = Date.now()) {
     slippageBps: base.slippageBps,
     fillModel: input.fillModel ? String(input.fillModel) : null,
     historyBars: base.maxHistoryBars,
+    requireFullWindow,
     maxGapHours,
     params,
     startTime: range.startTime,
@@ -568,7 +580,9 @@ function trapChecklist({ config, scenarios, leverage, skippedSymbols, dataGaps =
   const items = [];
   const add = (id, item, status, note) => items.push({ id, item, status, note });
   add('lookahead', 'Geleceği görme', 'ok', 'NexusTrade çekirdeği: strateji her adımda sadece o ana kadarki mumları görüyor, giriş sonraki mumun açılışında.');
-  add('repaint', 'Repaint', 'ok', `Backtest adım adım yürütüldü; strateji her mumda son ${config.historyBars} mumu görüyor (paper ile aynı).`);
+  add('repaint', 'Repaint', 'ok', config.requireFullWindow === false
+    ? `Backtest adım adım yürütüldü; strateji her mumda son ${config.historyBars} mumu görüyor, sembolün ilk ${config.historyBars} mumunda elindeki kadarını (--allow-short-window; paper bu mumlarda bekler).`
+    : `Backtest adım adım yürütüldü; strateji her mumda son ${config.historyBars} mumu görüyor (paper ile aynı).`);
   if (config.mode === 'single') {
     add('survivorship', 'Hayatta kalan yanlılığı', 'manual', `Tek sembol (${config.symbol}): bugün listede olan bir sembol seçildi; sonuç sembole özgü hipotezdir (protokol 2. bölüm).`);
   } else if (config.symbolSource === 'volume_today') {
@@ -882,7 +896,8 @@ function symbolsLine(report) {
   if (s.mode === 'single') return `${s.symbol} / ${intervals} (${s.market === 'spot' ? 'spot' : 'vadeli'})`;
   const list = report.symbols.length <= 12 ? report.symbols.join(', ') : `${report.symbols.slice(0, 12).join(', ')}, ... (${report.symbols.length})`;
   const source = s.symbolSource === 'volume_today' ? 'bugünün hacmine göre ilk ' + s.symbolCount : 'liste';
-  return `${list} (${source}) / ${intervals}; en fazla ${s.maxPositions} pozisyon, puan ${s.scoreMode} (${s.market === 'spot' ? 'spot' : 'vadeli'})`;
+  const market = s.market === 'spot' ? 'spot' : s.priceSource === 'futures' ? 'vadeli, fiyat vadeli mumlarından' : 'vadeli';
+  return `${list} (${source}) / ${intervals}; en fazla ${s.maxPositions} pozisyon, puan ${s.scoreMode} (${market})`;
 }
 
 function costLine(s, params, leverage) {
@@ -1058,7 +1073,7 @@ async function executeRun(worker, config, run, context) {
     entry_intervals: config.entryIntervals,
     confirm_intervals: config.confirmIntervals,
     confirm_bars: config.confirmBars,
-    require_full_window: true,
+    require_full_window: config.requireFullWindow !== false,
     ...(context.funding ? { funding_rates: Object.fromEntries(context.symbols.map((symbol) => [symbol, context.funding[symbol]])) } : {}),
   }, context.timeoutMs);
   return { trades: result.closed || [], equity: result.equity_curve || [], execution: result.execution || null };
@@ -1078,7 +1093,7 @@ async function loadCandles(config, symbols, deps, skippedSymbols, log, dataGaps 
     const rows = [];
     let cursor = startTime;
     while (cursor <= endTime) {
-      const page = await fetchPage(symbol, interval, { startTime: cursor, limit: 1000 });
+      const page = await fetchPage(symbol, interval, { startTime: cursor, limit: 1000, market: config.priceSource || 'spot' });
       if (!page.length) break;
       for (const candle of page) {
         if (candle.t >= cursor && candle.t <= endTime) rows.push({ t: candle.t, o: candle.o, h: candle.h, l: candle.l, c: candle.c, v: candle.v });

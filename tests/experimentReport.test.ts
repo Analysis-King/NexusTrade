@@ -104,6 +104,7 @@ const logLib = require('../scripts/lib/experiment_log.cjs') as {
 };
 const paper = require('../scripts/lib/paper_portfolio.cjs') as {
   startWorker: (options: Row) => { request: (cmd: string, payload: Row, timeout?: number) => Promise<unknown>; close: () => void };
+  fetchBinanceCandles: (symbol: string, interval: string, options: Row, fetchJson: (url: URL) => Promise<unknown>) => Promise<Candle[]>;
 };
 
 const D = 86_400_000;
@@ -203,6 +204,37 @@ describe('ayarlar ve protokol kuralları', () => {
     expect(print({})).toBe(print({ maxGapHours: undefined }));
     expect(print({ maxGapHours: 24 })).not.toBe(print({}));
     expect(print({ maxGapHours: 24 })).not.toBe(print({ maxGapHours: 48 }));
+  });
+
+  test('fiyat kaynağı ve kısa pencere (EXP-026): varsayılan spot ve tam pencere; verilince parmak izine girer', () => {
+    const multi = { ...base, symbol: undefined, symbols: ['BTCUSDT', 'ETHUSDT'] };
+    const config = lib.buildExperimentConfig(multi, NOW);
+    expect(config.priceSource).toBe('spot');
+    expect(config.requireFullWindow).toBe(true);
+    const futures = lib.buildExperimentConfig({ ...multi, priceSource: 'futures', allowShortWindow: true }, NOW);
+    expect(futures.priceSource).toBe('futures');
+    expect(futures.requireFullWindow).toBe(false);
+    expect(() => lib.buildExperimentConfig({ ...multi, priceSource: 'perp' }, NOW)).toThrow(/fiyat kaynağı/);
+    expect(() => lib.buildExperimentConfig({ ...multi, priceSource: 'futures', market: 'spot' }, NOW)).toThrow(/Spot piyasada vadeli fiyat/);
+    expect(() => lib.buildExperimentConfig({ ...base, allowShortWindow: true }, NOW)).toThrow(/--allow-short-window/);
+    const print = (extra: Row) => logLib.runDescriptor({ config: lib.buildExperimentConfig({ ...multi, ...extra }, NOW), resolvedParams: {}, leverage: 1, symbols: ['BTCUSDT', 'ETHUSDT'] }).fingerprint;
+    // Eski çalıştırmaların izi değişmez; verilen her biri ayrı ayar sayılır.
+    expect(print({ priceSource: 'spot', allowShortWindow: false })).toBe(print({}));
+    expect(print({ priceSource: 'futures' })).not.toBe(print({}));
+    expect(print({ allowShortWindow: true })).not.toBe(print({}));
+    expect(print({ priceSource: 'futures', allowShortWindow: true })).not.toBe(print({ priceSource: 'futures' }));
+  });
+
+  test('mum kaynağı: varsayılan spot, market futures ise vadeli (fapi)', async () => {
+    const urls: string[] = [];
+    const fetchJson = async (url: URL) => { urls.push(String(url)); return [[1, '1', '2', '0.5', '1.5', '10']]; };
+    const spot = await paper.fetchBinanceCandles('BTCUSDT', '1d', { startTime: 5 }, fetchJson);
+    await paper.fetchBinanceCandles('BZRXUSDT', '1d', { startTime: 5, limit: 3, market: 'futures' }, fetchJson);
+    expect(urls).toEqual([
+      'https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1d&startTime=5&limit=1000',
+      'https://fapi.binance.com/fapi/v1/klines?symbol=BZRXUSDT&interval=1d&startTime=5&limit=3',
+    ]);
+    expect(spot).toEqual([{ t: 1, o: 1, h: 2, l: 0.5, c: 1.5, v: 10 }]);
   });
 
   test('veri boşluğu: teste uzanan ilk parça tutulur; öncesi ve ilk boşluktan sonrası atılır', () => {
@@ -702,6 +734,32 @@ describe('uçtan uca (gerçek worker)', () => {
     const open = await lib.runExperiment(lib.buildExperimentConfig({ ...input, maxGapHours: undefined }, NOW), deps({ fetchCandles: gapped }));
     expect(open.dataGaps).toEqual([]);
     expect(open.trades.some((trade) => trade.symbol === 'TRXUSDT' && trade.entryTime > gapTo)).toBe(true);
+  }, 180_000);
+
+  test('yeni listelenen sembol (EXP-026): vadeli mumlar istenir, kısa pencereyle strateji ilk mumdan çalışır', async () => {
+    const input = {
+      strategyFile: 'listing_short.py', symbols: ['ZECUSDT', 'TRXUSDT'], entryIntervals: ['1h'], maxPositions: 2,
+      start: '2026-03-13', end: '2026-04-25', variants: 1, fundingMode: 'fixed', historyBars: 100, windowDays: 7,
+      showHoldout: true, priceSource: 'futures', allowShortWindow: true,
+    };
+    const config = lib.buildExperimentConfig(input, NOW);
+    const listed = config.startTime + 5 * D + 7 * H;
+    const markets = new Set<unknown>();
+    const fresh = async (symbol: string, _interval: string, options: { startTime: number; limit: number; market?: string }) => {
+      markets.add(options.market);
+      return DATA[symbol].filter((candle) => candle.t >= options.startTime && (symbol !== 'TRXUSDT' || candle.t >= listed)).slice(0, options.limit);
+    };
+    const report = await lib.runExperiment(config, deps({ fetchCandles: fresh }));
+    expect([...markets]).toEqual(['futures']);
+    // Sadece yeni sembolde giriş: listeleme mumundan sonraki açılışta short. ZEC'in verisi pencereden önce başlıyor.
+    expect(report.trades.map((trade) => [trade.symbol, trade.side, trade.entryTime])).toEqual([['TRXUSDT', 'short', listed + H]]);
+    expect(report.traps.find((item) => item.id === 'repaint')!.note).toContain('--allow-short-window');
+    expect(lib.renderMarkdown(report)).toContain('fiyat vadeli mumlarından');
+
+    // Pencere kuralı açıkken aynı veride yeni sembol ilk 100 mumda beklenir: giriş yok.
+    const strict = await lib.runExperiment(lib.buildExperimentConfig({ ...input, allowShortWindow: false }, NOW), deps({ fetchCandles: fresh }));
+    expect(strict.trades).toEqual([]);
+    expect(strict.traps.find((item) => item.id === 'repaint')!.note).not.toContain('--allow-short-window');
   }, 180_000);
 
   test('strateji kökeni: kodun sha256\'sı ve git commit\'i', async () => {

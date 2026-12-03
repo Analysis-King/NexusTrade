@@ -157,6 +157,9 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 - **Veri boşluğu (`--max-gap-hours=24`):** eski dönem testlerinde (delist olmuş ya da adı başka coine
   verilmiş semboller) gerekli. Boşlukta sembol listeden çıkmış sayılır, açık pozisyon boşluktan önceki son
   kapanıştan kapanır; boşluklar raporda ve tuzak listesinde.
+- **Vadeli mumlar ve yeni semboller:** `--price-source=futures` mumları Binance vadeliden alır (delist olanlar
+  dahil; varsayılan spot). `--allow-short-window` ile strateji sembolün ilk `--history-bars` mumunda da çalışır
+  (yeni listelenen sembol için; paper bu mumlarda bekler). İkisi de verilmedikçe ayar izine girmez.
 - **Çıktı:** `data/experiments/<ad>_<zaman>.md` ve `.json`. Markdown'un ilk bölümü deney kaydı
   şablonunun alanlarıyla aynı; [DENEY-KAYDI.md](arastirma/DENEY-KAYDI.md)'ye kopyalanabilir.
 - **Süre:** tek sembol 540 gün 1h yaklaşık 1 dakika. Çok sembolde sembol sayısıyla artar
@@ -209,6 +212,10 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 11. **Çöküşten sonra alış, 2020-07 → 2024-06, o günün likit vadelileri: kaldı, kapatıldı** (EXP-025,
    2026-12-03). 1165 işlem, ort. R −0,10, PF 0,84; piyasa çapında çöküş günlerinde −0,13R, 2022'de −%16,8.
    EXP-024'teki long artısı tekrarlanmadı. Ayrıntı: [DENEY-KAYDI EXP-025](arastirma/DENEY-KAYDI.md).
+12. **Listeleme sonrası short, 2020-07 → 2023-05'te listelenen 155 vadeli: kaldı** (EXP-026, 2026-12-03). Ort. R
+   +0,109, PF 1,26, eski coin sepetine göre +%8,2; ama pozitif pencere %52, düşüş %25,5 ve 2023-06 → 2024-05
+   listelemelerinde −0,06R. Göreli etki var, mutlak short yükselişte zarar ediyor. Ayrıntı:
+   [DENEY-KAYDI EXP-026](arastirma/DENEY-KAYDI.md).
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
 yüzden aynı anda en fazla 3 adayın test edilmesini ve testlerin önceden belirlenen süre
@@ -222,8 +229,9 @@ dolmadan bırakılmamasını şart koşuyor.
 
 ### 2026-12-03
 
-- **Faz:** Faz 2'nin 4. maddesi: dördüncü yeni hipotez (EXP-025, çöküşten sonra alış) de kaldı ve kapatıldı.
-  EXP-022 kuralı ileriye dönük paper testte (EXP-023)
+- **Faz:** Faz 2'nin 4. maddesi: dördüncü yeni hipotez (EXP-025, çöküşten sonra alış) kaldı ve kapatıldı;
+  beşinci (EXP-026, listeleme sonrası short) kaldı ama kapatılmadı (12 kriterden 10'u). EXP-022 kuralı ileriye
+  dönük paper testte (EXP-023)
 - **Bu oturumda yapılanlar:**
   - EXP-024 PR #17 olarak açıldı (https://github.com/Analysis-King/NexusTrade/pull/17), PR #16'nın üstüne.
   - Yeni hipotez önerildi: H7 (çöküşten sonra alış, EXP-024'ün long tarafı) ve H8 (delta-nötr fonlama: spot
@@ -243,15 +251,35 @@ dolmadan bırakılmamasını şart koşuyor.
     bozmanın hepsi yakalandı. Elle kontrol: 6 sembolün 50 işlemi bağımsız modelle birebir aynı.
   - Binance delist olmuş coinlerin eski spot mumlarını ve fonlama geçmişini hâlâ veriyor; bütün vadeli
     kontratların listesi ve aylık hacmi data.binance.vision arşivinde (sonradan kapananlar dahil).
+  - Yeni hipotez önerildi: H9 (yeni listelenen vadelileri short; Haziran'daki ertelenen H2), H8, H3. H9 seçildi.
+  - EXP-026: listelemenin ertesi günü short, 30 gün, stop %40; 2020-07 → 2023-05'te listelenen 155 USDT vadeli
+    (endeks, stabil ve aynı coinin yeniden listelenmesi hariç; sonradan kapananlar dahil). **Kaldı** (12
+    kriterden 10'u geçti):
+    - 155 işlem, ort. R +0,109, PF 1,26, getiri +%24 (3 yıl, 1x); eski coin sepetine göre işlem başına +%8,2,
+      dört dönemin üçünde artı; komşu ayarların hepsinde PF > 1.
+    - Kalan iki kriter: işlemli pencerelerin %52'si pozitif (eşik %60), en büyük düşüş %25,5 (sınır %25). Kayıplar
+      güçlü altcoin yükselişlerinde (2021 Ocak-Şubat, 2020 Temmuz, 2023 Ocak).
+    - Bilgi penceresi (2023-06 → 2024-05 listelemeleri, kararda yok): −0,06R, PF 0,84; ama sepete göre yine +%7,1.
+      Yeni listeleme eski coinlerden kötü gidiyor, short'u ise yükseliş döneminde zarar ediyor. Ayrıntı
+      [DENEY-KAYDI EXP-026](arastirma/DENEY-KAYDI.md).
+  - Deney raporuna `--price-source=futures` (mumlar vadeliden, delist olanlar dahil) ve `--allow-short-window`
+    (strateji yeni sembolün ilk mumundan çalışır) eklendi; yeni strateji `listing_short.py`. 7 test (169), 16
+    bilerek bozmanın hepsi yakalandı. Elle kontrol: 7 sembol bağımsız modelle birebir aynı.
+  - Vadeli API, kontrat yeniden kurulunca eski geçmişi vermiyor (BNX, ICP, TLM); listeleme tarihi
+    data.binance.vision arşiviyle karşılaştırılmalı.
 - **Açık işler:**
-  - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10-#17'nin sırayla birleştirilmesi)
-    aynen duruyor.
-  - EXP-025 kaydı, `--max-gap-hours` ve `sides` PR #18'de (https://github.com/Analysis-King/NexusTrade/pull/18),
-    PR #17'nin üstüne açıldı. Birleştirme sırası #10 → #18; her biri bir öncekinden sonra hedefi `main`
-    yapılarak.
+  - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
+  - PR #11-#18 birleştirildi, ama her biri `main`'e değil kendi taban branch'ine (#18 → `feat/faz2-exp-024`,
+    #17 → `feat/faz2-exp-022`, ...). Bu yüzden #10-#18'in hepsi `feat/faz2-exp-024`'te; `main`'e açık tek PR
+    olan #10'un branch'inde sadece #10 ve #11 var. #12-#18'in `main`'e gitmesi için ayrıca bir PR gerekiyor.
+  - EXP-026 kaydı, `listing_short.py`, `--price-source` ve `--allow-short-window` PR #19'da
+    (https://github.com/Analysis-King/NexusTrade/pull/19), taban `feat/faz2-exp-024` (#18'in birleştirildiği
+    branch).
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-- **Sıradaki adım:** EXP-023'ün ilk kontrolü. Araştırmada sert hareketten sonra geri dönüş ailesi iki yönde de
+- **Sıradaki adım:** EXP-023'ün ilk kontrolü. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
+  coin sepetini long (piyasa yönünden arındırılmış); bu veriyle sınanamaz, sadece ileriye dönük paper testiyle
+  (ayda 2-8 listeleme; araç işi gerekiyor). Araştırmada sert hareketten sonra geri dönüş ailesi iki yönde de
   kapandı. Kalan öneriler: H8 delta-nötr fonlama (yöne bağlı değil; araç işi gerekiyor, getirisi düşük),
   19 Haziran yavaş trend kuralının ileriye dönük testi. 2024-06 öncesi veri, o günün listesiyle, sonradan
   bulunan kuralları hızlı sınamak için artık kullanılabilir (yön bilindiği için BTC'ye göre kriterle).

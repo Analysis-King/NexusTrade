@@ -101,6 +101,9 @@ function fingerprint({ strategy = {}, params = {}, settings = {}, symbols = [], 
     fillModel: settings.fillModel || null,
     // Sonradan eklendi (EXP-025): verilmediğinde eski parmak izleri değişmesin diye sadece verildiğinde.
     ...(settings.maxGapHours ? { maxGapHours: Number(settings.maxGapHours) } : {}),
+    // EXP-026: aynı sebeple sadece varsayılandan farklıysa.
+    ...(settings.priceSource === 'futures' ? { priceSource: 'futures' } : {}),
+    ...(settings.requireFullWindow === false ? { requireFullWindow: false } : {}),
   };
   return crypto.createHash('sha256').update(canonical(body)).digest('hex').slice(0, 16);
 }
