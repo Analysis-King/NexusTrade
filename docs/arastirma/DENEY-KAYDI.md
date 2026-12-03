@@ -60,6 +60,7 @@ olduğundan iyi görünür.
 | EXP-026 | Listeleme sonrası düşüş (short), yeni USDT vadeliler, 1d, 2020-07 → 2023-05 listelemeleri | Backtest (deney raporu, portföy) | 2026-12-03 | 155 işlem, ort. R +0,11, PF 1,26; eski coin sepetine göre +%8,2; düşüş %25,5, pozitif pencere %52; 2023-06 → 2024-05 listelemelerinde (bilgi) −0,06R | Kaldı |
 | EXP-027 | Delta-nötr fonlama (vadeli short + aynı adette spot long), 1d, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok, iki bacak) | 2026-12-03 | 265 çift; fonlama +415, komisyon 58, fiyat bacakları −6 USDT; bileşik +%38,8 (yıllık +%8,6, 1x), düşüş ≤ %0,24; 2022'de 4 çift, −%0,04 | Kaldı |
 | EXP-028 | Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 3242 işlem, ort. R +0,41, PF 1,23; bileşik +%2258 (günde %0,22), ama bloklarda düşüş %40-79; 497 likidasyon | Kaldı |
+| EXP-029 | Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -1889,3 +1890,51 @@ ettikleri için rakamlar değişebilir.
 - **Sonraki adım:** aynı kural, aynı anda açık pozisyon sayısına tavanla (portföy riskini sınırlamak). Bu tavan
   EXP-028'in sonucunu gördükten sonra düşünüldüğü için bu beş blokta sınanamaz. Bu deneyde hiç kullanılmamış
   dönemde sınanır: 2018-01 → 2020-06, Binance spot fiyatları, o günün spot listesi (EXP-029).
+
+### EXP-029 · Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi
+
+- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-028'deki turtle kenarı, aynı anda açık pozisyon sayısı 10 ile sınırlanınca (toplam açık risk en
+  fazla ~%10) düşüşü %35'in altına indirirken artı kalıyor; ve bu haliyle günde %0,5'e ne kadar yaklaşıyor.
+  - Kaynak: EXP-028'de kenar vardı (ort. R +0,41), ama 70'e yakın sembol aynı anda açık kaldığı için bloklarda
+    düşüş %40-79 oldu. Tavan EXP-028'in sonucunu gördükten sonra düşünüldü; bu yüzden o beş blokta sınanamaz.
+- **Neden bu dönem ve sızıntı:** 2018-01-01 → 2020-06-30 bu projede hiçbir kuralla çalıştırılmadı (Binance'in o
+  dönem vadeli kontratı çok az: 2020-01-01'de 3 USDT vadeli). Fiyat Binance spot 4h mumlarından; short da spot
+  fiyatıyla, sanki vadeli varmış gibi hesaplanır.
+  - Ayarı yazan (Claude) dönemin genel seyrini biliyor: 2018 düşüşü (~%80), 2019 ilk yarısı yükseliş, 2019 ikinci
+    yarısı düşüş, Mart 2020 çöküşü ve toparlanma. Kriterlerdeki en iyi blok, 4/5 blok ve iki yön ayrı ayrı (K3,
+    K4, K6) bu yüzden.
+  - 2018'in başında Binance'te USDT paritesi azdı (2017-12'de 6 parite); ilk blokların listeleri küçük.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_ls.py` sürüm 1.0 (sha256 92ce583abfc7), değişiklik yok;
+  parametreler varsayılan. Komşuluk `entry_days`, `exit_days`, `stop_n` ±%20 (6 komşu).
+- **EXP-028'den farklar** (çalıştırmadan önce seçildi):
+  - Aynı anda en fazla 10 pozisyon (`--positions=10`). Bir mumda yer olandan çok sinyal gelirse aracın sırası:
+    puan yok, sembol adına göre. Bu keyfi ama geleceğe bakmıyor; önceki mumlarda gelen sinyal yerini korur.
+  - Kaldıraç 2x izole: pozisyon tavanı sermaye / 10 × 2 = %20, likidasyon fiyatı ~%49 uzakta (EXP-028'deki 5x'in
+    stoptan önce likidasyonları olmasın diye). Risk yine işlem başına %1.
+  - Fiyat spot, fonlama sabit 8 saatte 1 bps (Binance'in taban oranı; o dönemin altcoin vadeli fonlaması yok).
+  - `--max-gap-hours=48`: veri kontrolünde 2018-02-08'de Binance'in 32 saatlik kesintisi bütün sembollerde var;
+    24 saatte bütün 2018 başı listesi kesilirdi. 48 saat BCC'nin 2018-11-15'teki 104 saatlik boşluğunu (çatallanma)
+    yine keser.
+- **Semboller / periyot:** 4h, beş altı aylık blok. Her bloğun listesi bloğun başında o gün bilinen bilgiyle
+  (`universe.py`): bloktan önceki takvim ayının Binance spot USDT hacmine (1d mumlar) göre ilk 50 parite, o ay en
+  az 25 gün işlem görmüş; stabil/fiat/emtia tabanlılar ve kaldıraçlı tokenlar hariç; sembol evreni
+  data.binance.vision spot arşivinin listesi (sonradan kapananlar dahil). Fiyat hareketine bakılmadı. Eski USDS
+  stabil coini (`USDSOLD`) kuraldan kaçtığı için elle çıkarıldı.
+  - **2018-01 → 06** (hacim 2017-12; o ay verisi olan 6 USDT paritesi; 5 sembol): BTC, ETH, BCC, NEO, BNB. 25 gün şartından dışarıda: LTC (19 gün).
+  - **2018-07 → 12** (hacim 2018-06; o ay verisi olan 17 USDT paritesi; 12 sembol): BTC, EOS, ETH, BNB, BCC, XRP, ADA, LTC, IOTA, NEO, XLM, QTUM. 25 gün şartından dışarıda: ONT (23 gün), TRX (20 gün), ETC (19 gün), ICX (18 gün), VEN (9 gün).
+  - **2019-01 → 06** (hacim 2018-12; o ay verisi olan 19 USDT paritesi; 19 sembol): BTC, ETH, XRP, BCHABC, EOS, BCHSV, TRX, BNB, ADA, XLM, LTC, NEO, ETC, ONT, VET, ICX, IOTA, QTUM, NULS.
+  - **2019-07 → 12** (hacim 2019-06; o ay verisi olan 44 USDT paritesi; 41 sembol): BTC, ETH, BNB, XRP, LTC, EOS, BCHABC, TRX, LINK, ONE, MATIC, ADA, FET, BTT, NEO, ETC, ATOM, VET, ONT, CELR, XLM, ZIL, QTUM, IOTA, ICX, ZEC, HOT, TFUEL, MITH, BAT, XMR, IOST, WAVES, NULS, OMG, NANO, DASH, ENJ, THETA, ZRX, ONG. 25 gün şartından dışarıda: ALGO (9 gün), FTM (20 gün).
+  - **2020-01 → 06** (hacim 2019-12; o ay verisi olan 83 USDT paritesi; 50 sembol): BTC, ETH, MATIC, BNB, TRX, XRP, EOS, LTC, BCH, VET, LINK, ATOM, BTT, TROY, XTZ, ETC, FET, WIN, ADA, TOMO, IOST, ZEC, XMR, WAVES, ONT, XLM, NEO, ALGO, RVN, DASH, BAT, ENJ, QTUM, ONE, KAVA, IOTA, ERD, ZIL, THETA, ARPA, STX, BEAM, CELR, HBAR, HOT, DUSK, COCOS, FTM, DOGE, BAND. 25 gün şartından dışarıda: FTT (12 gün).
+  - Veri kontrolü (`data_check.py`, strateji çalıştırılmadan): tek mumda 2,5 kattan büyük değişim yok. Blok bitmeden
+    verisi biten: BCC (2018-11-20, BCH çatallanması), BCHSV (2019-04-22, Binance'ten kaldırıldı), BCHABC
+    (2019-11-28, BCH adına geçti); açık pozisyon son kapanışından kapanır.
+- **Komut:** `run_blocks.py`, ayar `{"strategy":"donchian_turtle_ls.py","params":{},"interval":"4h","historyBars":150,
+  "neighbors":"entry_days,exit_days,stop_n","positions":10}` + `--sizing=risk --risk-pct=1 --margin=isolated
+  --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=48
+  --variants=1 --timeout-min=180` (fiyat spot, aracın varsayılanı).
+- **Kriterler ve karar:** serinin ortak kuralları (EXP-028'in üstündeki bölüm), iki yönlü.
+- **Yürütme sırası:** beş blok sırayla, her biri bir kez; elle kontrol (2019-07 → 12 bloğunda BTC'nin ve ETH'nin
+  ilk işlemleri, Binance spot 4h mumlarından bağımsız modelle; ayrıca tavanın uygulandığı, yani 10 pozisyon
+  doluyken gelen bir sinyalin alınmadığı bir an); kriterler, karar, gözlemler.
