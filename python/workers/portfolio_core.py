@@ -19,6 +19,10 @@ ExecutionCore ile ayni sekilde okunur. Burada sadece portfoy katmani var:
   - istege bagli spot bacagi (`hedge: spot`, EXP-027, sadece backtest): her vadeli short'un yaninda
     ayni adette spot long acilir ve ayni anda kapanir (delta-notr fonlama). Ayrintilar
     `_enter_hedge` ve `_hedge_exit_price`'ta.
+  - istege bagli dusus olcegi (`drawdown_step_pct`, `drawdown_cut_pct`, EXP-040, sadece risk bazli
+    buyuklukte): portfoyun mark zirvesinden her `drawdown_step_pct` puanlik dususte islem riski
+    `drawdown_cut_pct` puan azalir (turtle'in para yonetimi kurali; %10 / %20 ile %15 dususte risk
+    x0,8, %25'te x0,6). Dusus giris kararinin verildigi mumun kapanisindaki mark ile; 0 = kapali.
 
 Backtest (pool_worker `portfolio_backtest`) ve paper (`portfolio_run`) ayni `run` metodunu
 kullanir. Paper her calismada durumu geri yukler ve kaldigi mumdan devam eder; kapali kalinan
@@ -114,6 +118,12 @@ class PortfolioCore:
         # Paper: penceresi dolmamis mumda strateji calismaz (backtest'te ilk mumlar kisa pencereyle
         # calisir). SL/TP her mumda islenir.
         self.require_full_window = bool(options.get('require_full_window'))
+        self.drawdown_step_pct = float(options.get('drawdown_step_pct') or 0.0)
+        self.drawdown_cut_pct = float(options.get('drawdown_cut_pct') or 0.0)
+        if not (math.isfinite(self.drawdown_step_pct) and math.isfinite(self.drawdown_cut_pct))                 or self.drawdown_step_pct < 0 or self.drawdown_cut_pct < 0                 or (self.drawdown_step_pct > 0) != (self.drawdown_cut_pct > 0):
+            raise ValueError('drawdown_step_pct ve drawdown_cut_pct ikisi birden 0dan buyuk ya da ikisi birden 0 olmali')
+        if self.drawdown_step_pct > 0 and self.rules.position_sizing != 'risk':
+            raise ValueError('drawdown_step_pct sadece position_sizing: risk ile')
         funding_rates = options.get('funding_rates')
         if self.rules.funding_mode == 'historical' and not isinstance(funding_rates, dict):
             raise ValueError("Portfoyde funding_rates {sembol: [[zaman, oran], ...]} olmali")
@@ -323,7 +333,8 @@ class PortfolioCore:
                     entry = {
                         **entry,
                         'notional': self._position_notional(),
-                        'risk_budget': rules.risk_budget(self.equity),
+                        'risk_budget': self._risk_budget(),
+                        **self._scale_field(),
                     }
                 self._enter(key, key_info, entry, candle)
 
@@ -345,7 +356,7 @@ class PortfolioCore:
         notional = float(pending.get('notional') or 0.0)
         risk_budget = pending.get('risk_budget')
         if rules.position_sizing == 'risk' and risk_budget is None:
-            risk_budget = rules.risk_budget(self.equity)
+            risk_budget = self._risk_budget()
         spot = None
         if self.hedge == 'spot':
             # Spot bacagi sadece vadeli short'un karsisinda (spot long); o anda spot mumu yoksa giris yok.
@@ -394,6 +405,8 @@ class PortfolioCore:
             'score': pending.get('score'),
             'target_pct': pending.get('target_pct'),
         })
+        if 'risk_scale' in pending:
+            position['risk_scale'] = pending['risk_scale']
         self.positions[key] = position
         self.opened.append(dict(position))
         self.counters['entries'] += 1
@@ -652,7 +665,8 @@ class PortfolioCore:
         reserved = len(self.positions) + sum(1 for item in self.pending.values() if item.get('entry'))
         slots = max(0, self.max_positions - reserved)
         notional = self._position_notional()
-        risk_budget = self.rules.risk_budget(self.equity)
+        risk_budget = self._risk_budget()
+        scale = self._scale_field()
         if not notional > 0:
             slots = 0
         # Python siralamasi kararli: esit puanda once ust periyot, sonra anahtar adi.
@@ -661,6 +675,7 @@ class PortfolioCore:
             entry['notional'] = notional
             if risk_budget is not None:
                 entry['risk_budget'] = risk_budget
+            entry.update(scale)
             self.pending[key] = entry
         self.counters['rejected_signals'] += max(0, len(candidates) - slots)
 
@@ -694,7 +709,29 @@ class PortfolioCore:
             return {'interval': interval, **item}
         return None
 
-    def _mark(self, time):
+    def _risk_budget(self):
+        """Bu anki risk butcesi (notional modda None); dusus olcegi aciksa `drawdown_scale` ile carpilir."""
+        budget = self.rules.risk_budget(self.equity)
+        if budget is None or not self.drawdown_step_pct > 0:
+            return budget
+        return budget * self.drawdown_scale()
+
+    def _scale_field(self):
+        """Dusus olcegi aciksa girise yazilan `risk_scale` (pozisyon kaydinda da kalir); kapaliysa bos."""
+        return {'risk_scale': self.drawdown_scale()} if self.drawdown_step_pct > 0 else {}
+
+    def drawdown_scale(self):
+        """Mark zirvesinden dusus: her `drawdown_step_pct` puanda risk `drawdown_cut_pct` puan azalir, en az 0."""
+        if not self.drawdown_step_pct > 0:
+            return 1.0
+        mark = self._mark_value()
+        peak = max(self.mark_peak_equity, mark)
+        if not peak > 0:
+            return 0.0
+        steps = math.floor((peak - mark) / peak * 100.0 / self.drawdown_step_pct)
+        return max(0.0, 1.0 - steps * self.drawdown_cut_pct / 100.0)
+
+    def _mark_value(self):
         mark = self.equity
         for key, position in self.positions.items():
             mark += _unrealized_pnl(position, self.last_marks.get(key, position['entry_price']))
@@ -702,6 +739,10 @@ class PortfolioCore:
             if hedge is not None:
                 price = self.hedge_marks.get(key, hedge['entry_price'])
                 mark += (float(price) - float(hedge['entry_price'])) * float(hedge['qty'])
+        return mark
+
+    def _mark(self, time):
+        mark = self._mark_value()
         self.mark_equity = mark
         self.mark_peak_equity = max(self.mark_peak_equity, mark)
         if self.mark_peak_equity > 0:

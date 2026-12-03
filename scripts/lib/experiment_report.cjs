@@ -164,6 +164,19 @@ function buildExperimentConfig(input, now = Date.now()) {
     }
   }
 
+  // Düşüş ölçeği (EXP-040): portföyün mark zirvesinden her `drawdownStepPct` puan düşüşte işlem riski
+  // `drawdownCutPct` puan azalır (turtle'ın para yönetimi kuralı). Sadece çok sembolde, risk bazlı büyüklükte.
+  const given = (value) => value !== undefined && value !== null && value !== '';
+  if (given(input.drawdownStepPct) !== given(input.drawdownCutPct)) throw new Error('--dd-step-pct ve --dd-cut-pct birlikte verilmeli.');
+  const drawdownStepPct = given(input.drawdownStepPct) ? Number(input.drawdownStepPct) : null;
+  const drawdownCutPct = given(input.drawdownCutPct) ? Number(input.drawdownCutPct) : null;
+  if (drawdownStepPct !== null) {
+    if (!(drawdownStepPct > 0 && drawdownStepPct < 100) || !(drawdownCutPct > 0 && drawdownCutPct <= 100)) {
+      throw new Error("Düşüş ölçeği: --dd-step-pct 0-100 arası, --dd-cut-pct 0'dan büyük ve en fazla 100 olmalı.");
+    }
+    if (mode === 'single' || base.params.position_sizing !== 'risk') throw new Error('Düşüş ölçeği (--dd-step-pct) sadece çok sembolde ve --sizing=risk ile.');
+  }
+
   const name = String(input.name || '').trim() || defaultName(strategyFile, mode, input.symbol, listed, symbolCount);
   return {
     name,
@@ -193,6 +206,8 @@ function buildExperimentConfig(input, now = Date.now()) {
     requireFullWindow,
     hedge,
     maxGapHours,
+    drawdownStepPct,
+    drawdownCutPct,
     params,
     startTime: range.startTime,
     endTime: range.endTime,
@@ -940,7 +955,8 @@ function costLine(s, params, leverage) {
     ? 'geçmiş (Binance)'
     : params.funding_mode === 'fixed' ? `sabit ${params.funding_rate_bps} bps / 8 saat` : 'yok';
   const margin = params.margin_mode === 'isolated' ? `izole, bakım %${params.maintenance_margin_pct}` : 'yok';
-  const sizing = params.position_sizing === 'risk' ? `risk %${params.risk_per_trade_pct} / işlem` : 'notional';
+  const scale = s.drawdownStepPct ? `; zirveden her %${s.drawdownStepPct} düşüşte risk ${s.drawdownCutPct} puan azalır` : '';
+  const sizing = params.position_sizing === 'risk' ? `risk %${params.risk_per_trade_pct} / işlem${scale}` : 'notional';
   const legs = s.hedge === 'spot' ? ' (iki bacakta da)' : '';
   return `komisyon ${s.feeBps} bps, kayma ${s.slippageBps} bps${legs}, fonlama ${funding}, marjin ${margin}, kaldıraç ${leverage}x, büyüklük ${sizing}, sermaye ${s.initialCapital} USDT`;
 }
@@ -1118,6 +1134,7 @@ async function executeRun(worker, config, run, context) {
     require_full_window: config.requireFullWindow !== false,
     ...(context.funding ? { funding_rates: Object.fromEntries(context.symbols.map((symbol) => [symbol, context.funding[symbol]])) } : {}),
     ...(config.hedge === 'spot' ? { hedge: 'spot', hedge_datasets: Object.fromEntries(Object.keys(datasets).map((key) => [key, context.hedgeDatasets[key]])) } : {}),
+    ...(config.drawdownStepPct ? { drawdown_step_pct: config.drawdownStepPct, drawdown_cut_pct: config.drawdownCutPct } : {}),
   }, context.timeoutMs);
   return { trades: result.closed || [], equity: portfolioEquity(result.equity_curve, result.equity), execution: result.execution || null, counters: result.counters || null };
 }

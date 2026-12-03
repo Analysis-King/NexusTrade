@@ -105,6 +105,8 @@ function fingerprint({ strategy = {}, params = {}, settings = {}, symbols = [], 
     // EXP-026: aynı sebeple sadece varsayılandan farklıysa.
     ...(settings.priceSource === 'futures' ? { priceSource: 'futures' } : {}),
     ...(settings.requireFullWindow === false ? { requireFullWindow: false } : {}),
+    // EXP-040: düşüş ölçeği sadece verildiğinde.
+    ...(settings.drawdownStepPct ? { drawdownStepPct: Number(settings.drawdownStepPct), drawdownCutPct: Number(settings.drawdownCutPct) } : {}),
   };
   return crypto.createHash('sha256').update(canonical(body)).digest('hex').slice(0, 16);
 }

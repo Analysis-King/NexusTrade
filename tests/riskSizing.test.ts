@@ -20,6 +20,9 @@ type Candle = { t: number; o: number; h: number; l: number; c: number; v: number
 
 interface Trade {
   side: 'long' | 'short';
+  symbol?: string;
+  entryTime: number;
+  exitTime: number;
   entryPrice: number;
   exitPrice: number;
   slPrice: number | null;
@@ -39,6 +42,9 @@ interface BacktestResult {
 
 const FIXTURES = path.join(process.cwd(), 'tests', 'fixtures');
 const ZEC = JSON.parse(readFileSync(path.join(FIXTURES, 'candles', 'ZECUSDT_1h_1200.json'), 'utf8')) as Candle[];
+// Iki anahtar ayni zamanlarda (experimentReport.test.ts'teki gibi).
+const TRX = (JSON.parse(readFileSync(path.join(FIXTURES, 'candles', 'TRXUSDT_1h_1200.json'), 'utf8')) as Candle[])
+  .map((candle, index) => ({ ...candle, t: ZEC[index]!.t }));
 const BREAKOUT = readFileSync(path.join(FIXTURES, 'strategies', 'window_breakout.py'), 'utf8');
 const FIXED_STOP = { stop_loss_mode: 'target_ratio', stop_loss_target_ratio: 0.3 };
 const INITIAL = 1000;
@@ -193,6 +199,95 @@ describe('risk sizing', () => {
     expect(result.opened[0]!.notional).toBeLessThan(2000);
     expect(result.opened[0]!.risk_amount).toBeCloseTo(INITIAL * 0.01, 6);
     expect(result.closed.every((trade) => trade.rMultiple !== null)).toBe(true);
+  });
+});
+
+describe('drawdown scale (EXP-040)', () => {
+  type Opened = { symbol: string; entry_time: number; risk_amount: number; notional: number; risk_scale?: number };
+  async function scaled(extra: Record<string, unknown>) {
+    return worker.request<{ opened: Opened[]; closed: Trade[]; equity_curve: Array<{ t: number; value: number }> }>('portfolio_backtest', {
+      strategy_code: BREAKOUT,
+      params: { ...FIXED_STOP, position_sizing: 'risk', risk_per_trade_pct: 2 },
+      datasets: { 'ZECUSDT|1h': ZEC },
+      max_positions: 1,
+      leverage: 20,
+      initial_capital: INITIAL,
+      fee_bps: 10,
+      slippage_bps: 2,
+      ...extra,
+    });
+  }
+
+  test('off by default: zero settings change nothing', { timeout: 60_000 }, async () => {
+    const plain = await scaled({});
+    const zero = await scaled({ drawdown_step_pct: 0, drawdown_cut_pct: 0 });
+    expect(zero.closed).toEqual(plain.closed);
+  });
+
+  test('risk = 2% of equity x (1 - cut x whole steps of drawdown from the mark peak at the decision close)', { timeout: 60_000 }, async () => {
+    const step = 3;
+    const cut = 25;
+    const result = await scaled({ drawdown_step_pct: step, drawdown_cut_pct: cut });
+    // Tek anahtar, en fazla 1 pozisyon: karar aninda acik pozisyon yok, mark = sermaye. Karar mumunun
+    // kapanisindaki mark egride giris mumunun acilis zamaniyla damgali.
+    const curve = new Map(result.equity_curve.map((point) => [point.t, point.value]));
+    const scales = new Set<number>();
+    let checked = 0;
+    for (const entry of result.opened) {
+      const mark = curve.get(entry.entry_time);
+      if (mark === undefined) continue;
+      const peak = Math.max(INITIAL, ...result.equity_curve.filter((point) => point.t <= entry.entry_time).map((point) => point.value));
+      const scale = Math.max(0, 1 - Math.floor(((peak - mark) / peak) * 100 / step) * cut / 100);
+      scales.add(scale);
+      expect(Math.abs(entry.risk_amount - mark * 0.02 * scale)).toBeLessThan(mark * 0.02 * 1e-4 + 1e-9);
+      checked += 1;
+    }
+    expect(checked).toBeGreaterThan(10);
+    // Olcek gercekten calisti: en az iki kademe kucultme ve hic kucultmeyen girisler.
+    expect(scales.has(1)).toBe(true);
+    expect([...scales].filter((value) => value < 1).length).toBeGreaterThanOrEqual(2);
+  });
+
+  test('with open positions the scale uses the mark (unrealized PnL) at the decision close', { timeout: 60_000 }, async () => {
+    const step = 1;
+    const cut = 10;
+    const result = await scaled({
+      datasets: { 'ZECUSDT|1h': ZEC, 'TRXUSDT|1h': TRX },
+      max_positions: 2,
+      drawdown_step_pct: step,
+      drawdown_cut_pct: cut,
+    });
+    const curve = new Map(result.equity_curve.map((point) => [point.t, point.value]));
+    let peak = INITIAL;
+    const peakAt = new Map<number, number>();
+    for (const point of result.equity_curve) {
+      peak = Math.max(peak, point.value);
+      peakAt.set(point.t, peak);
+    }
+    let checked = 0;
+    let whileOpen = 0;
+    const levels = new Set<number>();
+    for (const entry of result.opened) {
+      const mark = curve.get(entry.entry_time);
+      if (mark === undefined) continue;
+      const top = peakAt.get(entry.entry_time)!;
+      const want = Math.max(0, 1 - Math.floor(((top - mark) / top) * 100 / step) * cut / 100);
+      expect(entry.risk_scale).toBeCloseTo(want, 9);
+      levels.add(want);
+      checked += 1;
+      // Karar aninda baska pozisyon acik mi (daha once girmis, bu girisin acilisinda ya da sonra kapanmis).
+      const open = result.closed.some((trade) => trade.symbol !== entry.symbol && trade.entryTime < entry.entry_time && trade.exitTime >= entry.entry_time);
+      if (open) whileOpen += 1;
+    }
+    expect(checked).toBeGreaterThan(20);
+    expect(whileOpen).toBeGreaterThan(5);
+    expect(levels.size).toBeGreaterThanOrEqual(3);
+  });
+
+  test('invalid settings are rejected', { timeout: 60_000 }, async () => {
+    await expect(scaled({ drawdown_step_pct: 10 })).rejects.toThrow(/drawdown_cut_pct/);
+    await expect(scaled({ drawdown_step_pct: -1, drawdown_cut_pct: 20 })).rejects.toThrow(/drawdown_step_pct/);
+    await expect(scaled({ params: FIXED_STOP, drawdown_step_pct: 10, drawdown_cut_pct: 20 })).rejects.toThrow(/position_sizing: risk/);
   });
 });
 

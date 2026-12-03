@@ -238,6 +238,21 @@ describe('ayarlar ve protokol kuralları', () => {
     expect(print({ hedge: 'spot' })).not.toBe(print({}));
   });
 
+  test('düşüş ölçeği (EXP-040): varsayılan kapalı; ikisi birlikte, çok sembol ve risk bazlı büyüklük ister; verilince parmak izine girer', () => {
+    const multi = { ...base, symbol: undefined, symbols: ['BTCUSDT', 'ETHUSDT'], positionSizing: 'risk', riskPerTradePct: 1 };
+    expect(lib.buildExperimentConfig(multi, NOW).drawdownStepPct).toBeNull();
+    const on = lib.buildExperimentConfig({ ...multi, drawdownStepPct: 10, drawdownCutPct: 20 }, NOW);
+    expect([on.drawdownStepPct, on.drawdownCutPct]).toEqual([10, 20]);
+    expect(() => lib.buildExperimentConfig({ ...multi, drawdownStepPct: 10 }, NOW)).toThrow(/birlikte/);
+    expect(() => lib.buildExperimentConfig({ ...multi, drawdownStepPct: 0, drawdownCutPct: 20 }, NOW)).toThrow(/Düşüş ölçeği/);
+    expect(() => lib.buildExperimentConfig({ ...multi, drawdownStepPct: 10, drawdownCutPct: 120 }, NOW)).toThrow(/Düşüş ölçeği/);
+    expect(() => lib.buildExperimentConfig({ ...multi, positionSizing: undefined, drawdownStepPct: 10, drawdownCutPct: 20 }, NOW)).toThrow(/--sizing=risk/);
+    expect(() => lib.buildExperimentConfig({ ...base, positionSizing: 'risk', riskPerTradePct: 1, drawdownStepPct: 10, drawdownCutPct: 20 }, NOW)).toThrow(/çok sembolde/);
+    const print = (extra: Row) => logLib.runDescriptor({ config: lib.buildExperimentConfig({ ...multi, ...extra }, NOW), resolvedParams: {}, leverage: 1, symbols: ['BTCUSDT', 'ETHUSDT'] }).fingerprint;
+    expect(print({ drawdownStepPct: 10, drawdownCutPct: 20 })).not.toBe(print({}));
+    expect(print({ drawdownStepPct: 10, drawdownCutPct: 30 })).not.toBe(print({ drawdownStepPct: 10, drawdownCutPct: 20 }));
+  });
+
   test('fonlama mumlara (EXP-027): `fr` = (açılış, kapanış] aralığındaki oranların toplamı; kapsam dışında null', () => {
     const t0 = Date.UTC(2021, 0, 1);
     const candles = (n: number, step: number) => Array.from({ length: n }, (_, i) => ({ t: t0 + i * step, o: 1, h: 1, l: 1, c: 1, v: 1 } as Row));
@@ -760,6 +775,26 @@ describe('uçtan uca (gerçek worker)', () => {
     expect(skipped.skippedSymbols).toEqual([{ symbol: 'TRXUSDT', reason: 'vadeli kontrat yok' }]);
     expect(skipped.trades.every((trade) => trade.symbol === 'ZECUSDT')).toBe(true);
     expect(skipped.traps.find((item) => item.id === 'skipped_symbols')).toMatchObject({ status: 'warn' });
+  }, 180_000);
+
+  test('düşüş ölçeği (EXP-040): ayar çekirdeğe gider; rapor doğrudan portfolio_backtest ile aynı ve ölçeksizden farklı', async () => {
+    const input = { ...INPUT, symbol: undefined, symbols: ['ZECUSDT', 'TRXUSDT'], maxPositions: 2, showHoldout: true, drawdownStepPct: 1, drawdownCutPct: 30 };
+    const config = lib.buildExperimentConfig(input, NOW);
+    const report = await lib.runExperiment(config, deps());
+    const warmup = config.startTime - 100 * H;
+    const slice = (candles: Candle[]) => candles.filter((candle) => candle.t >= warmup && candle.t <= config.endTime);
+    const request = {
+      strategy_code: ROTATE, params: config.params,
+      datasets: { 'ZECUSDT|1h': slice(ZEC), 'TRXUSDT|1h': slice(TRX) },
+      initial_capital: 1000, fee_bps: 10, slippage_bps: 2, max_positions: 2, leverage: 1,
+      score_mode: 'target_distance', entry_intervals: ['1h'], confirm_intervals: [], confirm_bars: 3,
+      max_history_bars: 100, start_time: config.startTime, require_full_window: true,
+    };
+    const direct = await worker.request<{ closed: Trade[] }>('portfolio_backtest', { ...request, drawdown_step_pct: 1, drawdown_cut_pct: 30 });
+    const plain = await worker.request<{ closed: Trade[] }>('portfolio_backtest', request);
+    expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
+    expect(direct.closed.map((trade) => trade.netPnl)).not.toEqual(plain.closed.map((trade) => trade.netPnl));
+    expect(lib.renderMarkdown(report)).toContain('zirveden her %1 düşüşte risk 30 puan azalır');
   }, 180_000);
 
   test('veri boşluğu: sembol boşlukta listeden çıkar, açık pozisyon boşluktan önce kapanır; rapor doğrudan portfolio_backtest ile aynı', async () => {
