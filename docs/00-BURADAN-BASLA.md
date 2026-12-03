@@ -269,12 +269,12 @@ dolmadan bırakılmamasını şart koşuyor.
     data.binance.vision arşiviyle karşılaştırılmalı.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
-  - PR #11-#18 birleştirildi, ama her biri `main`'e değil kendi taban branch'ine (#18 → `feat/faz2-exp-024`,
-    #17 → `feat/faz2-exp-022`, ...). Bu yüzden #10-#18'in hepsi `feat/faz2-exp-024`'te; `main`'e açık tek PR
-    olan #10'un branch'inde sadece #10 ve #11 var. #12-#18'in `main`'e gitmesi için ayrıca bir PR gerekiyor.
-  - EXP-026 kaydı, `listing_short.py`, `--price-source` ve `--allow-short-window` PR #19'da
-    (https://github.com/Analysis-King/NexusTrade/pull/19), taban `feat/faz2-exp-024` (#18'in birleştirildiği
-    branch).
+  - PR #11-#19 birleştirildi, ama her biri `main`'e değil kendi taban branch'ine (#19 ve #18 →
+    `feat/faz2-exp-024`, #17 → `feat/faz2-exp-022`, ...). Hepsi `feat/faz2-exp-024`'te toplandı; EXP-026
+    PR #19 ile oraya girdi.
+  - #10-#19'u `main`'e taşıyan PR #20 (https://github.com/Analysis-King/NexusTrade/pull/20), branch
+    `chore/merge-stack-to-main`. #10'un içeriği de onda: #10 önce birleştirilirse #20 yine temiz birleşir;
+    #20 önce birleştirilirse #10 kapatılabilir.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
 - **Sıradaki adım:** EXP-023'ün ilk kontrolü. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
