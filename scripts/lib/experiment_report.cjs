@@ -742,6 +742,7 @@ function compactTrade(trade, segments) {
     rMultiple: trade.rMultiple ?? null,
     fundingFee: trade.fundingFee ?? 0,
     reason: trade.reason,
+    ...(trade.units ? { units: trade.units } : {}),
     ...(trade.hedge ? { hedge: { entryPrice: trade.hedge.entryPrice, exitPrice: trade.hedge.exitPrice, netPnl: trade.hedge.netPnl } } : {}),
   };
 }
