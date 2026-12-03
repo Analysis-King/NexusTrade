@@ -59,6 +59,7 @@ olduğundan iyi görünür.
 | EXP-025 | Çöküşten sonra alış (EXP-024'ün long tarafı), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1165 işlem, ort. R −0,10, PF 0,84, BTC'ye göre −%1,5; piyasa çapında çöküş günlerinde −0,13R; 2022'de −%16,8 | Kaldı, kapatıldı |
 | EXP-026 | Listeleme sonrası düşüş (short), yeni USDT vadeliler, 1d, 2020-07 → 2023-05 listelemeleri | Backtest (deney raporu, portföy) | 2026-12-03 | 155 işlem, ort. R +0,11, PF 1,26; eski coin sepetine göre +%8,2; düşüş %25,5, pozitif pencere %52; 2023-06 → 2024-05 listelemelerinde (bilgi) −0,06R | Kaldı |
 | EXP-027 | Delta-nötr fonlama (vadeli short + aynı adette spot long), 1d, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok, iki bacak) | 2026-12-03 | 265 çift; fonlama +415, komisyon 58, fiyat bacakları −6 USDT; bileşik +%38,8 (yıllık +%8,6, 1x), düşüş ≤ %0,24; 2022'de 4 çift, −%0,04 | Kaldı |
+| EXP-028 | Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -1748,9 +1749,88 @@ ettikleri için rakamlar değişebilir.
     sonra commit edildi (`97837fa`, `646270e`). Rapordaki kod özeti (`sha256 08a03d7492dd`) commit edilen
     dosyayla aynı.
   - Veri kontrolü, çalıştırma, kriter (`kriter_sonucu.json`), elle kontrol ve gözlem script'leri ana klasörde
-    `data/experiments/EXP-027_hazirlik/`.
+    `data/experiments/EXP-027_hazirlik/` idi; deney bitince silindi (kullanıcı talimatı, 2026-12-03: her
+    hipotezden sonra gerekmeyen dosyalar silinir). Kriterler, kural ve sonuçlar bu kayıtta.
 - **Sonraki adım:** fonlama taşıması bu veride çalışıyor: düşük düşüşlü, fiyat yönünden bağımsız bir getiri
   kaynağı. Ama küçük (1x'te yılda ~%8,6) ve fonlama düzeyine bağlı; günlük %0,8 hedefine ana yol olamaz. Boşta
   duran sermayeye getiri olarak düşünülebilir.
   - Kurala göre ileriye dönük paper testi önerilmiyor.
   - Yapılacaksa (kullanıcı kararıyla, EXP-023 gibi istisna) önce paper aracına spot bacak eklenmeli.
+
+### Faz 2 hedef serisi (EXP-028 ve sonrası): ortak kurallar
+
+- **Neden:** kullanıcı 2026-12-03'te hipotezlerin, günde %0,5'in üstüne çıkabilen bir sistem bulunana kadar,
+  onay beklemeden arka arkaya denenmesini istedi. Bu bölüm serinin her deneyinde aynen geçerli; çalıştırmalardan
+  önce yazıldı. Bir deney bunlardan farklı bir şey kullanırsa kendi kaydında, çalıştırmadan önce yazılır.
+- **Veri:** EXP-025'in beş bloğu ve listeleri (`universe.json`; bloğun başında, önceki ayın vadeli hacmine göre ilk
+  80, spot paritesi olanlar, sonradan kapananlar dahil): 2020-07-01 → 12-31, 2021, 2022, 2023, 2024-01-01 →
+  06-19 (1450 gün). Fiyat Binance vadeli mumlarından (`--price-source=futures`), fonlama geçmiş,
+  `--max-gap-hours=24`. Borsada olmayan ya da mumu olmayan sembol atlanır ve rapora yazılır.
+  - Sızıntı: ayarı yazan (Claude) bu dönemin genel seyrini biliyor (2020 sonu-2021 yükseliş, 2022 düşüşü, 2023
+    toparlanma, 2024 başı yükseliş) ve EXP-025/027'de bu blokların bazı sonuçlarını gördü (çöküşten sonra alış,
+    fonlama düzeyleri). Bu yüzden kriterlerde en iyi blok, tek yön ve en iyi semboller ayrıca çıkarılıyor
+    (K3, K4, K6, K7).
+  - Aynı beş blokta her yeni deney, şans eseri geçen bir kuralın çıkma olasılığını artırır. Seriden "hedefe
+    ulaştı" çıkan bir kural canlıya değil, önce ileriye dönük paper teste gider.
+- **Maliyet:** komisyon 10 bps, kayma 2 bps (her dolum), fonlama geçmiş; senaryolar ×0, ×1, ×1,5, ×2.
+- **Büyüklük (yönlü kurallar):** risk bazlı, işlem başına sermayenin %1'i (`--sizing=risk --risk-pct=1`), izole
+  marjin, kaldıraç 5x, başlangıç 1000 USDT. Pozisyon sayısı bloğun sembol sayısı (her sinyal alınır; aracın
+  pozisyon tavanı sermaye / pozisyon × kaldıraç, stopu çok dar işlemde risk %1'in altında kalır). Likidasyon
+  fiyatı stoptan yakınsa önce likidasyon olur; kaybı marjin kadardır.
+- **Çalıştırma:** her blok bir kez, holdout gösterilerek (blok içinde aracın 60:20:20 bölümü; kriterler bloğun
+  tamamıyla), komşulukla (`_seri/run_blocks.py`, ana klasörde `data/experiments/_seri/`).
+- **Kriterler** (`_seri/kriterler.py`, sha256 16c5c9e3db1b; beş blok birlikte, maliyet ×1, aksi yazılmadıkça):
+  1. Toplam ortalama R > 0 ve maliyet ×1,5'te > 0.
+  2. Toplam PF (para) ≥ 1,2.
+  3. Bileşik getiri > 0 ve en iyi blok çıkınca kalanların bileşik getirisi > 0.
+  4. En az 4 blokta getiri > 0.
+  5. 45 günlük pencerelerin en az %60'ı pozitif.
+  6. Yön sızıntısına karşı: iki yönlü kuralda long ve short ayrı ayrı ortalama R > 0; tek yönlü kuralda bloklarda
+     (strateji getirisi − aynı yönde BTC al-tut getirisi) toplamı > 0.
+  7. Toplam net kârı en yüksek 3 sembol çıkınca net > 0.
+  8. Komşuluk (parametreler ±%20): her komşuda beş bloğun geliştirme + doğrulama net kârı > 0 ve PF > 1.
+  9. Her blokta en büyük düşüş ≤ %35.
+  10. **Hedef:** beş bloğun bileşik getirisi güne çevrilince ≥ %0,5.
+- **Karar kuralı:**
+  - Hepsi geçerse "Hedefe ulaştı": ileriye dönük paper teste hazır (canlı değil).
+  - 1-9 geçer, 10 kalırsa "Sağlam ama hedefin altında": yapı taşı olarak not edilir.
+  - Toplam ortalama R ≤ 0 ya da bileşik getiri ≤ 0 ise "Kaldı, kapatılır".
+  - Diğerleri "Kaldı".
+  - Bilgi (karar değil): R/gün = toplam R / gün; günde %0,5 için gereken işlem başı risk ≈ 0,5 / (R/gün) %.
+- **Elle kontrol:** her deneyde en az iki işlem Binance mumlarından bağımsız bir modelle yeniden hesaplanır
+  (çalıştırmadan sonra, karardan önce; amaç hata aramak).
+- **Dosyalar:** kullanıcı talimatıyla (2026-12-03), kapatılan ya da ileri götürülmeyen deneyin strateji dosyası ve
+  testi doküman commit'inde silinir (kayıttaki commit'ten geri alınabilir); deneye özel script'ler ve önbellekler
+  deney bitince silinir. Rapor dosyaları kalır.
+
+### EXP-028 · Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri
+
+- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-022'nin turtle kuralı (4h, 20 günlük kanal kırılımında long ya da short, 10 günlük ters kanalda
+  çıkış, ilk stop 2N), hiç görmediği 2020-07 → 2024-06 döneminde, o günün likit vadelilerinde maliyet ve fonlama
+  sonrası pozitif beklenti veriyor; ve %1 riskle hedefin (günde %0,5) ne kadar yakınına geldiği.
+  - Neden bu: kayıtta görülmemiş veride yönünü artıda tutan tek aile trend takibi (EXP-019, EXP-022 holdout'u
+    kapanan işlemlerde +0,37R). EXP-022 kuralı ileriye dönük paper testte (EXP-023); bu deney aynı kuralı dört yıllık
+    başka bir dönemde sınıyor. Ayrıca R/gün, hedefe hangi riskle varılacağını gösteriyor.
+  - Sızıntı: trend takibinin 2020 sonu-2022'deki güçlü trendlerde iyi gittiği genel bilgiyle tahmin edilebilir.
+    Bu yüzden en iyi blok çıkınca (K3), 5 bloğun 4'ü (K4) ve long ile short ayrı ayrı (K6) aranıyor.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_ls.py` sürüm 1.0 (sha256 92ce583abfc7, EXP-022 ile
+  aynı; testleri `tests/donchianTurtle.test.ts`). Değişiklik yok. Parametreler varsayılan: `entry_days` 20,
+  `exit_days` 10, `atr_days` 20, `stop_n` 2. Komşuluk: `entry_days`, `exit_days`, `stop_n` ±%20 (6 komşu).
+- **EXP-022'den farklar** (çalıştırmadan önce seçildi): fiyat vadeli mumlarından (EXP-022'de spot; araç o zaman
+  vadeli fiyatı desteklemiyordu), büyüklük sermaye / 30 yerine risk %1 ve 5x izole, semboller bloğun listesi
+  (28-78), `--history-bars=150`.
+- **Semboller / periyot:** 4h; seri verisi (yukarıda). Komut: `run_blocks.py`, ayar
+  `{"strategy":"donchian_turtle_ls.py","params":{},"interval":"4h","historyBars":150,
+  "neighbors":"entry_days,exit_days,stop_n","positions":"all"}` + seri ayarları (`--price-source=futures
+  --sizing=risk --risk-pct=1 --margin=isolated --leverage=5 --funding=historical --fee-bps=10 --slippage-bps=2
+  --capital=1000 --max-gap-hours=24 --variants=1 --timeout-min=180`).
+- **Kriterler ve karar:** serinin ortak kuralları (yukarıda), iki yönlü (K6: long ve short ayrı ayrı).
+- **Bilgi olarak (karar değil, önceden yazıldı):** her bloğun hacimce ilk 30 sembolündeki işlemlerin ortalama R'si
+  (EXP-022/023'ün 30 sembollük kurulumuna yakın).
+- **Yürütme sırası:**
+  1. Beş blok sırayla, her biri bir kez.
+  2. Elle kontrol: 2021 bloğunda BTC'nin ve bir altcoinin ilk işlemleri Binance vadeli 4h mumlarından bağımsız
+     bir modelle (yön, giriş, çıkış, sebep, stop, adet).
+  3. Kriterler, karar, gözlemler.
