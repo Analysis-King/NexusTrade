@@ -67,7 +67,7 @@ olduğundan iyi görünür.
 | EXP-033 | Turtle ALT/BTC paritelerinde (göreli trend: altcoin long + BTC short ya da tersi), 10 pozisyon, 4h, iki dönem, iki bacak maliyeti | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 456 işlem, ort. R +0,16, günde %0,07, düşüş ≤ %25,2; B (2020-2024): 740 işlem, ort. R +0,18, günde %0,06, düşüş %37,0. Getiri / düşüş oranı USDT turtle'ının yarısı | Kaldı |
 | EXP-034 | Turtle + aday puanı (yer azken aynı mumdaki kırılımlardan son 20 günde N cinsinden en çok gideni seç), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 328 işlem, günde %0,14, düşüş ≤ %30,4 (EXP-029: %0,16 / %30,6); B (2020-2024): 764 işlem, günde %0,10, düşüş %52,5 (C: %0,13 / %41,1). Puanla seçim oranı iki dönemde de düşürdü | Kaldı |
 | EXP-035 | Trend yönünde kısa geri çekilme (Connors RSI(2): 200 günlük ortalamanın üstünde RSI(2) < 10 long, altında > 90 short; 5 günlük ortalamada çıkış), 1d, 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 643 işlem, ort. R −0,06, bileşik −%32,9; B (2020-2024): 1922 işlem, ort. R −0,01, bileşik −%20,5. İki yönde de kenar yok | Kaldı, kapatıldı |
-| EXP-036 | Turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, her biri 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok × 2 yeni hız + kontroller) | 2026-12-03 | | Kayıtlı, çalışmadı |
+| EXP-036 | Turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, her biri 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok × 2 yeni hız + kontroller) | 2026-12-03 | A (2018-2020): günde %0,141, düşüş ≤ %21,7, oran 0,0065 (20/10: 0,0054); B (2020-2024): günde %0,148, düşüş %44,2, oran 0,0033 (C: 0,0031). Birleşim düşüşü azaltıyor ama oran A'da 1,21, B'de 1,09 kat; rapor aracında blok sonu hatası bulundu ve düzeltildi | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2729,8 +2729,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-036 · Turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-03 (bu bölüm çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (A'da 10 kriterden 8, B'de 6); taban kuralı tutmadı (oran A'da 1,21, B'de 1,09 kat). Ayar
+  çalıştırmadan önce sabitlendi; tek değişiklik `stop_n` komşuları (aşağıda, B çalışmadan önce).
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** farklı kanal uzunlukları farklı trendleri yakalar: 10 günlük kanal kısa salınımları, 55 günlük kanal
   uzun trendleri. Üç hızın 45 günlük pencere getirileri tam ilişkili değilse, eşit sermayeli birleşimin getiri /
   düşüş oranı tek başına 20/10'unkinden yüksek olur. Kaldıraç ve risk ayarı bu oranı değiştirmediği için serideki
@@ -2790,3 +2791,72 @@ ettikleri için rakamlar değişebilir.
   1. Hızlı A, yavaş A, hızlı B, yavaş B; her blok bir kez.
   2. Model eğrileri ve elle kontrol: 30 alt blok (orta hızın 10 bloğu dahil).
   3. `kriterler.py` her alt portföy ve dönem için (K8); `kombine.py` A ve B; karar.
+- **Sonuç:** maliyet ×1, her blok bir kez (A'nın iki hızı düzeltmeden sonra bir kez daha; aşağıda). Atlanan
+  semboller kontrollerle aynı (B'de 2021 ve 2022'de 3, 2023'te 2). Likidasyon: A'da yavaşta 1; B'de hızlıda 1,
+  ortada 1, yavaşta 3. İşlem: A hızlı 591 / orta 326 / yavaş 184; B 1304 / 752 / 448.
+
+  **A: 2018-01 → 2020-06, spot.** 10 kriterden 8'i geçti (K8 ve K10 kaldı; K8 hızlının `exit_days` 6 komşusu:
+  net −80,7, PF 0,96).
+
+  | Blok | Birleşik getiri | Birleşik düşüş | Hızlı | Orta (EXP-029) | Yavaş |
+  |---|---|---|---|---|---|
+  | 2018-01 → 06 | +%7,7 | %7,7 | +%17,0 | +%11,1 | −%5,1 |
+  | 2018-07 → 12 | +%29,4 | %21,7 | +%34,6 | +%13,4 | +%40,1 |
+  | 2019-01 → 06 | +%38,1 | %17,3 | +%41,6 | +%24,9 | +%48,0 |
+  | 2019-07 → 12 | +%2,1 | %16,8 | −%18,3 | +%11,5 | +%13,2 |
+  | 2020-01 → 06 | +%84,4 | %19,0 | +%44,1 | +%154,5 | +%54,7 |
+  | **Günlük / en büyük blok düşüşü / oran** | **%0,141 / %21,7 / 0,0065** | | %0,106 / %24,9 / 0,0043 | %0,164 / %30,6 / 0,0054 | %0,136 / %25,2 / 0,0054 |
+
+  **B: 2020-07 → 2024-06, vadeli.** 10 kriterden 6'sı geçti (K4, K5, K9, K10 kaldı).
+
+  | Blok | Birleşik getiri | Birleşik düşüş | Hızlı | Orta (C) | Yavaş |
+  |---|---|---|---|---|---|
+  | 2020-07 → 12 | +%50,0 | %30,5 | +%32,5 | +%41,2 | +%76,1 |
+  | 2021 | +%236,0 | %44,2 | +%130,5 | +%109,1 | +%468,3 |
+  | 2022 | −%7,4 | %28,7 | −%18,7 | +%4,1 | −%7,5 |
+  | 2023 | +%117,7 | %36,3 | +%160,2 | +%118,3 | +%74,7 |
+  | 2024-01 → 06-19 | −%16,5 | %31,5 | −%20,6 | −%8,2 | −%20,7 |
+  | **Günlük / en büyük blok düşüşü / oran** | **%0,148 / %44,2 / 0,0033** | | %0,113 / %37,7 / 0,0030 | %0,125 / %41,1 / 0,0031 | %0,176 / %57,5 / 0,0031 |
+
+  - Blok getirileri raporların `returnPct`'i (kayıttaki ölçü); düşüş birleşik eğriden. 2023 satırı için aşağıdaki
+    araç hatasına bakın.
+  - Kendi başına K1-K10: hızlı A 8/10, B 5/10; yavaş A 9/10 (K10 kaldı), B 7/10.
+- **Önceden yazılan bilgi:** 45 günlük pencere korelasyonları A'da hızlı-orta 0,84, hızlı-yavaş 0,83, orta-yavaş
+  0,90; B'de 0,85, 0,52, 0,57. Beklentinin (0,5-0,8) A'da üstünde, B'de içinde.
+- **Araç hatası (sonuçtan sonra bulundu, düzeltildi):** birleşik eğrinin getirisi alt getirilerin ortalamasıyla
+  aynı olmalıydı (kayıttaki iç kontrol); B 2023'te 21 puan farklı çıktı.
+  - Sebep: portföy motoru sermaye noktasını mumun kapanışından 1 ms sonraya (sonraki mumun açılışı)
+    damgalıyor, rapor aracı ise noktayı zamanına göre kesiyordu. Portföy raporlarında her bloğun son 4 saatlik
+    mumu ve test sonu kapanışları bloğun dışında kalıyordu.
+  - 2023'ün son mumunda TRB (üç hızda da long) sert yükselişten geri döndü; üç alt portföy o mumda ~200 USDT
+    kaybetti. Raporlar 2023'ü hızlıda +%160,2 / orta +%118,3 / yavaş +%74,7 gösterdi; işlemlerin toplamı
+    +%138,4 / +%96,7 / +%54,6. Diğer 27 alt blokta fark 1,5 puanın altında (A 2019H1 yavaşta −4,3, A 2020H1
+    ortada +2,5).
+  - Düzeltme `596dc7e` (`scripts/lib/experiment_report.cjs`, `portfolioEquity`): portföy noktaları 1 ms geri
+    alınır, test sonu kapanışlarından sonraki sermaye sona eklenir. Birim testi ve gerçek motorla uçtan uca
+    test (dönem sonu sermayesi = başlangıç + işlemlerin net toplamı); ikisi de hatayı bozunca yakalıyor.
+  - Düzeltilmiş getirilerle (model eğrisinin son değeri): A birleşik günde %0,140, oran 0,0064, orta 0,0053
+    (1,21 kat); B birleşik %0,141, oran 0,0032, orta 0,0029 (1,10 kat). Karar ve taban kuralının sonucu
+    değişmiyor.
+  - Serinin önceki sonuçları (EXP-028 → 035) eski ölçüyle; fark çoğu blokta 1 puanın altında, en büyüğü C'nin
+    2023'ü (+%118,3 yerine +%96,7; B'de C'nin günlüğü %0,125 yerine %0,119). Hiçbir kararı değiştirmiyor (hepsi
+    hedefin çok altında); bundan sonraki raporlar düzeltilmiş ölçüyle.
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, sha256 18d6517dc019, kural `turtle`): 30 alt bloğun hepsinde
+  işlemler birebir (yön, zamanlar, sebep, giriş / çıkış, net) ve bitiş sermayesi iki tarafta aynı. A'nın ilk
+  koşusu ile düzeltmeden sonraki koşusunun ana senaryosu (işlemler, maliyet ×1 ve ×1,5) birebir aynı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - A'da hızlar yüksek ilişkili olsa da en kötü blokları farklı (ortanın %30,6'lık düşüşü 2018H2'de, o blokta
+    yavaş %13,8); birleşik düşüş %21,7'ye indi. B'de yavaş 2021'de %57,5 düştü; birleşim %44,2.
+  - Çeşitlendirmenin getirisi beklenen aralıkta (1,1-1,2 kat). Hedef için A'da ~2,2, B'de ~4,2 kat daha
+    gerekiyor; hız çeşitlemesi bu farkı kapatmıyor.
+  - 55/20 tek başına A'da 9/10 (K10 hariç hepsi) ve B'de en yüksek günlük getiri (%0,176), ama B'deki düşüşü
+    (%57,5) en büyük.
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: ikisinde de toplam ortalama R > 0 ve bileşik > 0, ama
+  K1-K9'u ikisi birden geçmedi (A'da K8; B'de K4, K5, K9). Taban kuralı (iki dönemde de ≥ 1,2 kat) B'de tutmadı;
+  sonraki deneylerde taban turtle 20/10 kalır.
+- **Rapor dosyaları:** `data/experiments/EXP_036_Turtle_hizli_10_5_spot_<blok>_20261203-1735/1736`,
+  `EXP_036_Turtle_yavas_55_20_spot_<blok>_20261203-1736…1738`, `EXP_036_Turtle_hizli_10_5_vadeli_<blok>_20261203-1723…1727`,
+  `EXP_036_Turtle_yavas_55_20_vadeli_<blok>_20261203-1727…1735` (`.md` ve `.json`). Çalıştırma kaydında 30 satır:
+  20'si karar için, 10'u A'nın `stop_n` düzeltmesinden önceki ilk koşusu (raporları silindi).
+  - Strateji dosyası değişmedi. Ayar, eğri ve kriter çıktıları (`_seri/EXP-036/`) silindi; `kombine.py` ve
+    `portfoy_modeli.py` `_seri/`'de kalıyor.

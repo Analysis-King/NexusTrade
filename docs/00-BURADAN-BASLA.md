@@ -234,7 +234,11 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    kaldı). Günde %0,5 için bu oranın ~2,7 kat iyileşmesi gerekiyor.
 16. **Trend içinde kısa geri çekilmede giriş (Connors RSI(2), günlük): kaldı, kapatıldı** (EXP-035). İki dönemde de
    eksi (−%33 ve −%21); kriptoda 2 günlük aşırı hareket trend içinde de geri dönmüyor.
-17. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+17. **Turtle'ı üç hızda (10/5, 20/10, 55/20) birleştirmek düşüşü azaltıyor ama yetmiyor: kaldı** (EXP-036). Oran
+   2018-2020'de 1,21, 2020-2024'te 1,09 kat. Bu deneyde rapor aracında bir hata bulundu ve düzeltildi: portföy
+   raporlarında her bloğun son 4 saatlik mumu bloğun dışında kalıyordu (çoğu blokta < 1 puan; 2023'te TRB'nin
+   son mumdaki geri dönüşü yüzünden ~20 puan).
+18. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -284,6 +288,12 @@ dolmadan bırakılmamasını şart koşuyor.
     ortalamada çıkış), günlük, 10 pozisyon, iki dönem. **Kaldı, kapatıldı:** A ort. R −0,06, bileşik −%32,9 (1/10);
     B −0,01R, −%20,5 (2/10). Turtle'la 45 günlük korelasyon A'da −0,70 ama kendisi eksi. Elle kontrol 173/173 ve
     512/512. Bağımsız modele piyasa değerli sermaye eğrisi çıktısı eklendi (raporun düşüşüyle aynı).
+  - EXP-036: turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, iki
+    dönem. **Kaldı:** A günde %0,141, düşüş %21,7 (8/10), oran 0,0065 (20/10: 0,0054); B günde %0,148, düşüş %44,2
+    (6/10), oran 0,0033 (C: 0,0031). Taban kuralı (iki dönemde de ≥ 1,2 kat) B'de tutmadı. `stop_n` komşuları ilk
+    ayarda tam sayı verildiği için 1 / 3 çalıştı; B'den önce düzeltildi, A tekrarlandı. Birleşimin iç kontrolü
+    rapor aracındaki blok sonu hatasını buldu: düzeltme `596dc7e` (portföy noktaları mumun kapanışına, test sonu
+    kapanışlarından sonraki sermaye sona). Elle kontrol 30 alt blokta birebir.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
@@ -347,9 +357,9 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 035) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 036) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (bir sonraki EXP-036: turtle'ı üç hızda ayrı alt portföyler olarak birleştirmek). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (bir sonraki EXP-037: turtle + fonlama kalabalık filtresi, 2020-2024 vadeli; düzeltilmiş araçla kontrol yeniden). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
