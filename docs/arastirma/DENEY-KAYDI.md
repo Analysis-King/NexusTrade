@@ -58,6 +58,7 @@ olduğundan iyi görünür.
 | EXP-024 | Sert hareketten sonra geri dönüş, iki yönlü, 4h, 58 vadeli | Backtest (deney raporu, portföy) | 2026-12-02 | Holdout'ta 125 işlem, ort. R +0,05, PF 1,01 (HOME çıkarılınca eksi); short'lar üç dönemde de eksi ya da başabaş | Kaldı |
 | EXP-025 | Çöküşten sonra alış (EXP-024'ün long tarafı), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1165 işlem, ort. R −0,10, PF 0,84, BTC'ye göre −%1,5; piyasa çapında çöküş günlerinde −0,13R; 2022'de −%16,8 | Kaldı, kapatıldı |
 | EXP-026 | Listeleme sonrası düşüş (short), yeni USDT vadeliler, 1d, 2020-07 → 2023-05 listelemeleri | Backtest (deney raporu, portföy) | 2026-12-03 | 155 işlem, ort. R +0,11, PF 1,26; eski coin sepetine göre +%8,2; düşüş %25,5, pozitif pencere %52; 2023-06 → 2024-05 listelemelerinde (bilgi) −0,06R | Kaldı |
+| EXP-027 | Delta-nötr fonlama (vadeli short + aynı adette spot long), 1d, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok, iki bacak) | 2026-12-03 | 265 çift; fonlama +415, komisyon 58, fiyat bacakları −6 USDT; bileşik +%38,8 (yıllık +%8,6, 1x), düşüş ≤ %0,24; 2022'de 4 çift, −%0,04 | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -1511,3 +1512,245 @@ ettikleri için rakamlar değişebilir.
   tutarda eski coin sepetini long), bu verilerle sınanamaz (ikisi de artık görüldü): ancak ayrı kayıtlı bir ileriye
   dönük paper testiyle. 2026'da ayda 2-8 listeleme olduğu için 30 işlem 4-15 ay sürer; paper portföyün sepet
   bacağını taşıması için araç işi gerekir.
+
+### EXP-027 · Delta-nötr fonlama (vadeli short + spot long), 1d, 2020-07 → 2024-06, o günün likit vadelileri
+
+- **Durum:** Kaldı. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Binance USDT vadelilerinde son 3 günün fonlaması yıllık %15'in üstündeyken vadeli short + aynı adette
+  spot long kurup, fonlama yıllık %5'in altına inince ikisini birden kapatmak; komisyon, kayma ve iki bacağın fiyat
+  farkı (baz) sonrası pozitif ve istikrarlı getiri veriyor. Getiri fiyat yönünden değil, fonlama ödemesinden geliyor.
+  - Mekanizma: kaldıraçlı long talebi vadeli fiyatı spot'un üstüne itiyor; Binance farkı fonlamayla kapatıyor ve
+    short taraf fonlamayı alıyor. Talep sürdükçe fonlama yüksek kalıyor ve çift taşınıyor.
+  - Kaynak: 2026-12-03 önerisinde H8. EXP-013 b) (Haziran 2026) fonlamaya dayalı kuralları denedi ve dağıldı; orada
+    spot bacak yoktu, yani getiri fiyat yönüne bağlıydı. Bu deney yön riskini spot bacakla kaldırıyor.
+  - Beklenti: bu bir taşıma getirisi; hedefteki günlük %0,8'e ulaşamaz (fonlama yıllık %30 olsa ve sermayenin
+    tamamı bağlı kalsa bile 1x iki bacakla yılda ~%15). Sorulan: fiyat yönünden bağımsız, düşük düşüşlü bir getiri
+    kaynağı var mı.
+- **Neden bu dönem ve sızıntı:**
+  - 2020-07-01 → 2024-06-19 bu projede bu kuralla (iki bacaklı fonlama taşıması) hiç çalıştırılmadı. Bloklar ve
+    listeleri EXP-025'ten (çöküşten sonra alış); orada fonlama sadece maliyetti, fonlama düzeyine göre işlem
+    seçilmedi ve fonlama dağılımına bakılmadı.
+  - EXP-013 b) fonlama kurallarını yaklaşık 2023-06 → 2026-06 verisinde denedi: 2023 bloğunun ikinci yarısı ve
+    2024 bloğu o verinin içinde. Ayar oradan alınmadı (o çalışmanın ayarları kayıtlı değil).
+  - Ayarı yazan (Claude) dönemin fonlama düzeyini genel olarak biliyor: 2021 yükselişinde altcoin fonlaması uzun
+    süre yüksekti, 2022 ve 2023'ün çoğunda taban ya da altı, 2024 başında yine yüksek. Kuralın 2021'de kazanacağı
+    genel bilgiyle tahmin edilebilir. Bu yüzden her blok ayrı artı olmalı (kriter 1), en iyi blok çıkınca da artı
+    kalmalı (kriter 8) ve pencerelerin çoğu artı olmalı (kriter 6).
+  - Ayar önceden ve tek seçildi: giriş %15, tabanın (8 saatte %0,01, yılda ~%10,95) belirgin üstü; çıkış %5; 3 gün;
+    stop %40. Bu dönemde hiçbir fonlama değeri ya da getiri hesaplanmadı; veri kontrolü sadece varlık ve zaman
+    damgalarına baktı.
+  - Kod denemeleri test döneminin dışında, 2025-01 → 2025-03'te yapıldı (BTC, ETH, SOL, DOGE; `--no-log`, kayda
+    yazılmadı): `fr`'nin gerçek veriye eklendiğini ve iki bacağın açıldığını görmek için.
+- **Strateji dosyası ve commit:** `python/strategies/funding_carry.py` sürüm 1.0 (sha256 08a03d7492dd). Çalıştırmalar
+  HEAD'i kayda yazar.
+  - Fonlama: her mumun `fr` alanı, mumun (açılış, kapanış] aralığındaki fonlama oranlarının toplamı. Günlük mumda
+    08:00, 16:00 ve ertesi 00:00 fonlamaları. Sonuncusu kapanışla aynı an: kapanıştan sonra verilen kararda
+    biliniyor, yeni açılan pozisyona yazılmıyor. Sembolün fonlama geçmişinin dışındaki mumlarda `fr` yok (sıfır
+    değil) ve strateji işlem yapmaz.
+  - Yıllık oran = son `lookback_bars` mumun `fr` ortalaması × yıldaki mum sayısı × 100. Pozisyon yokken oran ≥
+    `entry_apr` ise kapanışta karar, sonraki açılışta vadeli short; çekirdek aynı adette spot long açar.
+    Pozisyondayken oran < `exit_apr` ise sonraki açılışta iki bacak birden kapanır.
+  - İlk stop vadeli bacakta sinyal kapanışının %`stop_pct` üstü, taşınmaz. 1x izole marjinde likidasyon ~%99
+    yükselişte; stop çifti ondan önce kapatır (çift fiyattan etkilenmez, stop dengeleme içindir).
+  - Puan (`quality`) yıllık oran: yer kalmazsa en yüksek fonlamalılar girer. Açık çift, daha iyisi çıktı diye
+    kapanmaz.
+- **Araç değişikliği** (`python/workers/portfolio_core.py`, `pool_worker.py`, `scripts/lib/experiment_report.cjs`,
+  `experiment_log.cjs`):
+  - Portföy çekirdeğinde `hedge: spot` (deney raporunda `--hedge=spot`): her vadeli short girişinde aynı adette spot
+    long. Spot girişi spot açılışı × (1 + kayma), çıkışı × (1 − kayma), iki bacakta da komisyon.
+    - Spot çıkış fiyatı: sinyal çıkışında spot açılışı, veri sonunda spot kapanışı.
+    - Mum içi çıkışta (stop, likidasyon): vadeli çıkış fiyatı × spot açılışı / vadeli açılışı. O mumun açılıştaki
+      bazı korunur; yaklaşık.
+    - Spot mumu yoksa giriş yapılmaz; çıkışta son bilinen spot kapanışı kullanılır. İkisi de `hedge_missing`
+      sayacında ve tuzak listesinde. Long sinyali reddedilir.
+  - Sermaye: izole marjin ve spot tutarı boş sermayeden ödenir. Çift başına vadeli tutar = sermaye / pozisyon ×
+    kaldıraç / (1 + kaldıraç); 1x'te sermaye / pozisyonun yarısı. Piyasa değeri iki bacağın toplamı. İşlem satırı
+    iki bacağın toplamı; vadeli bacak `perp`, spot bacak `hedge` altında.
+  - Deney raporu: spot mumları ayrıca yüklenir (`--max-gap-hours` iki bacağa da uygulanır). `--funding=historical`
+    ile `fr` mumlara eklenir. `--hedge=spot` sadece çok sembolde ve `--price-source=futures` ile verilebilir; paper
+    henüz desteklemiyor (hata verir). Ayar izine sadece `spot` iken girer (eski izler aynı, testle sabit).
+  - Testler:
+    - `tests/fundingCarry.test.ts`, 10 test. Çekirdek tarafı:
+      - Çift, testin kendi modeliyle aynı (fonlama ve piyasa değeri dahil).
+      - Mum içi stopta baz oranı ve veri sonunda kapanış.
+      - Long ve spotsuz giriş reddedilir; çıkışta spot yoksa son kapanış kullanılır.
+      - Sermaye sınırı ve paper koruması.
+    - Aynı dosyada strateji tarafı:
+      - Giriş, çıkış, stop ve puan; eksik `fr`.
+      - Sıralama ve ayar sınırları.
+    - `tests/experimentReport.test.ts`'e 3 test:
+      - Ayar doğrulaması ve iz.
+      - `fr` ekleme kuralı.
+      - Uçtan uca rapor doğrudan `portfolio_backtest` ile aynı.
+    - `tests/experimentLog.test.ts`'e 1 satır.
+    - 24 yer bilerek bozuldu, hepsi yakalandı. Testler 182/182, tsc temiz.
+- **Semboller / periyot:** 1d. Vadeli bacak USDT perpetual (fiyat Binance vadeli günlük mumları), spot bacak aynı
+  adlı USDT spot paritesi.
+  - Beş blok ve listeleri EXP-025'ten (`universe.json`, sha256 e93c64316fba): bloğun başında o gün bilinen hacimle
+    seçildi, sonradan kapananlar dahil, spot paritesi şartlı.
+  - Blok başına sembol: 2020-07 → 12 (28), 2021 (77), 2022 (78), 2023 (75), 2024-01 → 06-19 (69). Toplam 327
+    sembol-blok.
+  - Veri kontrolü (`data_check.py`, sadece varlık ve zaman damgası; fiyat ve fonlama değerine bakılmadı):
+    - Vadeli API'de hiç mumu olmayan 8 sembol, araç bunları atlayacak:
+      - 2021: SXP, CVC, CTK.
+      - 2022: TLM, CTK, SXP.
+      - 2023: LIT, ANT (bu ikisinin fonlaması da yok).
+      - Hayatta kalan yanlılığı: sonradan kapanan ya da yeniden kurulan bu kontratlar düşüyor.
+    - Geç başlayanlar:
+      - ICP 2022: vadeli 2022-09-27'den başlıyor; öncesinde işlem yok.
+      - BNX 2023: vadeli 2023-02-22'den başlıyor. Spot'ta 02-16 → 02-22 boşluk ve 1:100 bölünme var. Spot bacak
+        boşlukta kesildiği için BNX'te hiç çift kurulmaz.
+      - ZRX 2020: vadeli 2020-06-24'ten başlıyor; ısınma 3 gün kısalıyor.
+    - Blok içinde bitenler:
+      - BZRX 2021-12-19.
+      - Eski LUNA 2022-05-13 (spot da orada kesilir).
+      - BTT: vadeli 2022-01-26'da, spot 01-17'de bitiyor; aradaki 9 gün spot yok.
+      - HNT: spot 2022-10-14'te bitiyor, vadeli sürüyor; sonrasında spot yok.
+    - Kalan 319 sembol-bloğun hepsinde iki bacak ve fonlama bloğun tamamında var.
+- **Portföy:** her blok ayrı çalıştırma, başlangıç 1000 USDT, `--positions=10`, izole marjin 1x, `--score=quality`.
+  Çift başına vadeli tutar ~50 USDT (sermaye / 10 / 2), spot da aynı adette; on çift açıkken sermayenin tamamı
+  bağlı. Sembol sayısı 10'dan fazla olduğu için sinyal atlanabilir: en yüksek fonlamalılar girer.
+- **Veri bölümü:** bloğun tamamı test verisi. Araç her bloğu 60:20:20 böler; bu parçalar kararda kullanılmaz
+  (sadece komşulukta, aracın kuralıyla geliştirme + doğrulama). Her blok bir kez, `--show-holdout` ile çalıştırılır.
+  Pencereler 45 gün, örtüşmeyen. `--history-bars=10`, `--max-gap-hours=48`.
+- **Parametreler:** `lookback_bars` 3, `entry_apr` 15, `exit_apr` 5, `stop_pct` 40.
+  - Komşuluk ±%20: `lookback_bars` 2 / 4, `entry_apr` 12 / 18, `exit_apr` 4 / 6, `stop_pct` 32 / 48.
+- **Denenen varyant sayısı:** 1.
+- **Maliyet varsayımı:**
+  - Komisyon 10 bps ve kayma 2 bps, iki bacakta da: çift başına gidiş-dönüş tutarın ~%0,48'i. Binance vadeli
+    taker komisyonu 5 bps olduğu için vadeli bacakta ihtiyatlı.
+  - Fonlama geçmiş (Binance), mum açılış fiyatından. Gerçekte o anın işaret fiyatından; günlük mumda 08:00 ve
+    16:00 olayları için yaklaşık.
+  - Spot'ta borç yok (spot alınıyor). Maliyet ×1,5 ve ×2 raporda.
+- **Komut** (her blok; `run_blocks.py`, sha256 3d10821ba20b):
+  `node scripts/experiment_report.cjs --name="EXP-027 Delta notr fonlama 1d <blok>" --exp=EXP-027
+  --strategy=funding_carry.py --symbols=<blok listesi> --intervals=1d --positions=10 --score=quality
+  --start=<blok başı> --end=<blok sonu> --variants=1 --market=futures --price-source=futures --hedge=spot
+  --funding=historical --margin=isolated --leverage=1 --capital=1000 --fee-bps=10 --slippage-bps=2
+  --history-bars=10 --max-gap-hours=48 --neighbors=lookback_bars,entry_apr,exit_apr,stop_pct --show-holdout
+  --timeout-min=120`
+- **Geçti/kaldı kriteri:** beş blok birlikte, maliyet ×1 aksi yazılmadıkça, her bloğun tamamı. `kriterler.py`
+  çalıştırmalardan önce yazıldı (sha256 6874ebce47dc).
+  1. Her blokta getiri > 0 (piyasa değeriyle; blok sonunda açık çiftler kapanır).
+  2. Blokların bileşik getirisi yıllıklandırılınca ≥ %5.
+  3. Maliyet ×2 ile bileşik getiri > 0.
+  4. Alınan fonlama − (komisyon + kayma) > 0. Fiyat bacakları hariç; kayma ≈ komisyon × 2 / 10.
+  5. Her blokta en büyük düşüş ≤ %10.
+  6. 45 günlük pencerelerin (beş blok) en az %60'ı pozitif.
+  7. Toplam net kârı en yüksek 3 sembol çıkarılınca toplam net kâr > 0.
+  8. En iyi blok çıkarılınca kalan blokların bileşik getirisi > 0.
+  9. Komşuluk: sekiz komşunun her birinde beş bloğun geliştirme + doğrulama net kârı toplamı > 0 ve PF > 1.
+  10. Likidasyon yok.
+  - **Karar kuralı:**
+    - Hepsi geçerse "İleriye dönük teste hazır": ayrı kayıtlı bir paper testi önerilir. Önce paper aracına spot
+      bacak eklenmeli.
+    - Bileşik getiri ≤ 0 ya da kriter 4 kalırsa "Kaldı, kapatılır".
+    - Diğer durumlarda "Kaldı".
+  - Kararda R kullanılmıyor: çiftin riski fiyat değil, stop zararı vadeli bacakla sınırlamıyor. Karar getiri, düşüş
+    ve fonlama eksi maliyetle veriliyor.
+- **Yürütme sırası:**
+  1. Beş blok sırayla, her biri bir kez (komşulukla; `run_blocks.py`).
+  2. Elle kontrol (`elle_kontrol.py`, çalıştırmadan sonra yazılır). Binance vadeli ve spot günlük mumları ve fonlama
+     geçmişinden bağımsız bir modelle şu çiftler yeniden hesaplanır:
+     - 2021 bloğunun ilk 2 çifti.
+     - Stopla kapanan ilk çift (varsa).
+     - Veri sonuyla kapanan bir çift.
+     - Eski LUNA (2022, işlem varsa).
+     - Karşılaştırılan: giriş ve çıkış günü, iki bacağın fiyatları, adet, alınan fonlama, komisyon, net.
+     - Hata bulunursa düzeltilip kayda yazılır ve yeniden çalıştırılır; ayar değişmez.
+  3. `kriterler.py`; karar yukarıdaki kurala göre.
+- **Çalıştırma sırasında araç düzeltmesi (2026-12-03, 2021 bloğundan önce):** 2020H2 bloğu çalıştı ve kayda
+  yazıldı. 2021 bloğu ise vadeli mumları yüklerken durdu: Binance, vadeli kontratı olmayan bir sembol için
+  `HTTP 400` (`-1121 Invalid symbol`) döndü (rapora göre SXP; CVC ve CTK boş sayfa döndü). Araç boş sayfayı
+  atlıyordu, bu cevabı atlamıyordu. Durma strateji çalışmadan önceydi; kayda satır yazılmadı ve holdout'a
+  bakılmadı.
+  - Düzeltme (`scripts/lib/experiment_report.cjs`): çok sembolde `-1121` cevabı alan sembol boş sayfa gibi
+    atlanır (sebep `1d borsada yok (Invalid symbol)`, spot bacakta `1d spot borsada yok`). Başka her hata
+    raporu yine durdurur; tek sembolde de durdurur. Kayıtta "araç atlayacak" diye yazılan davranış bu.
+  - Test: `tests/experimentReport.test.ts`'deki uçtan uca spot bacağı testine eklendi. Vadelide ve spot'ta
+    atlanır, işlemler sembol hiç verilmemiş gibi; HTTP 500 raporu durdurur. 3 bozmanın hepsi yakalandı.
+  - 2020H2'de bu yol hiç çalışmadı (blok hatasız bitti), sonucu değişmez; yeniden çalıştırılmadı. Kalan dört
+    blok aynı komutla (`run_blocks.py`, `universe.json`'un 2021-2024 blokları aynen; `universe_kalan.json`).
+- **Sonuç:** maliyet ×1, beş blok, 265 çift. Atlanan 8 sembol-blok veri kontrolündeki gibi (2021 CVC, CTK, SXP;
+  2022 TLM, CTK, SXP; 2023 LIT, ANT). Spot mumu olmayan an: 2022'de 1, 2023'te 5 (giriş yapılmadı ya da çıkışta
+  son spot kapanışı kullanıldı). Likidasyon yok.
+
+  | Blok | Çift | Çıkış: sinyal / stop / veri sonu | Ort. açık çift (/10) | Fonlama | Komisyon | Fiyat bacakları | Net | Getiri | Yıllık | Düşüş |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 61 | 25 / 26 / 10 | 9,3 | +86,0 | 13,3 | −3,6 | +69,2 | +%6,98 | +%14,3 | %0,11 |
+  | 2021 | 99 | 40 / 57 / 2 | 7,2 | +242,5 | 23,5 | −2,0 | +217,0 | +%21,73 | +%21,7 | %0,24 |
+  | 2022 | 4 | 4 / 0 / 0 | 0,1 | +0,3 | 0,7 | +0,1 | −0,3 | −%0,04 | −%0,03 | %0,06 |
+  | 2023 | 68 | 34 / 24 / 10 | 3,9 | +36,3 | 14,3 | −0,8 | +21,3 | +%2,15 | +%2,15 | %0,17 |
+  | 2024-01 → 06-19 | 33 | 18 / 9 / 6 | 7,3 | +49,6 | 6,4 | −0,1 | +43,2 | +%4,38 | +%9,6 | %0,13 |
+  | **Toplam** | **265** | **121 / 116 / 28** | | **+414,8** | **58,2** | **−6,3** | **+350,3** | **bileşik +%38,8** | **+%8,6** | |
+
+  - Tutarlar USDT; her blok 1000 USDT'den başlar. "Fiyat bacakları" iki bacağın fiyat kârı toplamı, yani baz ve
+    kayma (net − fonlama + komisyon).
+  - Bileşik getiri maliyetsiz +%47,8, ×1 +%38,8, ×1,5 +%34,5, ×2 +%30,4 (1450 gün).
+  - Kriterler: 10'dan 9'u geçti. Kalan: kriter 1, 2022 bloğu −%0,04 (4 çift; kural o yıl neredeyse hiç girmedi).
+    Geçenler:
+    - Yıllık bileşik +%8,61; maliyet ×2 ile +%30,4.
+    - Fonlama − (komisyon + kayma) +344,9 USDT.
+    - Bloklarda düşüş en fazla %0,24.
+    - Pozitif pencere 22/35 (%62,9).
+    - En iyi 3 sembol (XLM, EGLD, ZRX) çıkınca net +298,8.
+    - En iyi blok (2021) çıkınca kalan bileşik +%14,0.
+    - Komşuluk 8/8: net +278 ile +309, PF 11 ile 59 arası.
+    - Likidasyon yok.
+- **Gözlemler (karardan sonra, bilgi; `gozlem.py`):**
+  - Getiri fonlamadan geliyor; fiyat riski kapanmış. Alınan fonlama 414,8 USDT, komisyon 58,2, iki bacağın fiyat
+    kârı toplamı −6,3. Düşüş hiçbir blokta %0,24'ü geçmedi.
+  - Getiri fonlamanın düzeyine bağlı ve dönemden döneme çok değişiyor. Sermaye kullanımı da öyle: ortalama açık
+    çift 2020 ikinci yarısında 9,3/10, 2022'de 0,1/10. 2022'de taban fonlama girişin altında kaldı; kural
+    neredeyse hiç girmedi, getiri sıfır ama zarar da yok.
+  - Stop 116 kez çalıştı (çiftlerin %44'ü), çoğu 2021'de. Vadeli fiyat %40 yükselince çift kapanıyor, fonlama
+    yüksek kaldıysa ertesi gün yeniden kuruluyor. Her biri bir gidiş-dönüş maliyeti; toplam komisyon fonlamanın
+    %14'ü.
+  - Hedefe göre: yılda %8,6, günde ~%0,023 (1x, sermayenin yarısı vadeli marjin, yarısı spot). Hedefteki günlük
+    %0,8'in ~35'te biri. Vadeli bacakta kaldıraç sermaye başına getiriyi artırır (3x'te ~1,5 kat), ama
+    likidasyon payı küçülür ve stop daha sık çalışır; test edilmedi.
+  - Modelle gerçek arasındaki farklar:
+    - Binance vadeli taker komisyonu 5 bps; modelde 10 bps, yani ihtiyatlı.
+    - Fonlama gerçekte işaret fiyatından alınıyor, modelde günlük açılıştan.
+    - Vadeli ve spot ayrı cüzdanlarda; bacakları kurmak için cüzdanlar arası transfer gerekiyor.
+    - Delist olan coinde spot bacak erken bitebilir (HNT, BTT örnekleri).
+    - Mum içi stopta spot fiyatı yaklaşık (açılıştaki baz korunuyor).
+- **Elle kontrol** (`elle_kontrol.py`, Binance vadeli ve spot günlük mumları ve fonlama geçmişinden bağımsız
+  model): 4 çift. Giriş sinyali, çıkış günü ve sebebi, iki bacağın giriş ve çıkış fiyatları, alınan fonlama
+  (38-401 fonlama anı) ve vadeli bacağın neti birebir aynı (en büyük fark 0,0001 USDT):
+  - 2021'in ilk iki çifti: ATOM (stop) ve BNB (sinyal). İkisinde de tutar 50,00 USDT.
+  - Stopla kapanan ilk çift: ZEC, 2020-07.
+  - Veri sonuyla kapanan ilk çift: ALGO, 2020-08 → 12, 401 fonlama anı.
+  - 2022'de LUNA çifti yok.
+  - Hata bulunmadı; yeniden çalıştırma yok. Mum içi stopta spot fiyatı yaklaşımı iki modelde aynı. Bu kontrol
+    yaklaşımın doğru uygulandığını gösteriyor, gerçekçi olduğunu değil.
+- **Tuzak kontrol listesi:**
+  - Otomatik doğrulandı: geleceği görme, repaint, kaldıraç (1x izole, likidasyon 0), maliyet. 2022'de maliyet
+    uyarısı var: 4 çift, maliyet ×1,5'te ortalama eksi.
+  - Hayatta kalan yanlılığı: listeler bloğun başında o gün bilinen hacimle seçildi; sonradan kapananlar dahil
+    (BZRX, eski LUNA, BTT, HNT). Vadeli API'de olmayan 8 sembol-blok atlandı.
+  - Spot bacak: mum içi çıkış yaklaşımı (yukarıda). İki bacağın fiyat kârı toplamı −6,3 USDT; etki fonlamaya göre
+    küçük.
+  - Çalıştırma kaydı: 5 satır, her blok bir kez ve holdout gösterilerek. 2021'in ilk denemesi veri yüklenirken
+    durdu, kayda satır yazılmadı. Satırlar "kayıtta 2-5 farklı ayar" diyor: sembol listeleri farklı, holdout
+    aralıkları örtüşmüyor; parametreler aynı.
+  - Dönemin bilinmesi: en iyi bloğun 2021 olacağı genel bilgiyle tahmin edilebilirdi. 2021 çıkınca kalan bileşik
+    +%14,0 (kriter 8 geçti).
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kurala göre "ileriye dönük teste hazır" için 10 kriterin hepsi
+  gerekir; 2022 bloğu −%0,04 ile kaldı. Bileşik getiri artı ve fonlama maliyeti karşıladığı için "kapatılır" değil.
+  Kalan kriter kuralın yapısından: fonlama düşükken kural girmiyor, o dönemde getiri sıfır. Ayar bu veride
+  değiştirilmeyecek.
+- **Rapor dosyaları:** `data/experiments/EXP_027_Delta_notr_fonlama_1d_<blok>_<zaman>.md` (`.json` ile; zaman
+  damgası UTC): `2020H2_20261203-1008`, `2021_20261203-1012`, `2022_20261203-1012`, `2023_20261203-1013`,
+  `2024H1_20261203-1013`. Çalıştırma kaydında 5 satır ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
+  - Kayıt satırları `@ d4e6a23 (commit edilmemiş değişiklik)` diyor: strateji ve araç değişikliği çalıştırmadan
+    sonra commit edildi (`97837fa`, `646270e`). Rapordaki kod özeti (`sha256 08a03d7492dd`) commit edilen
+    dosyayla aynı.
+  - Veri kontrolü, çalıştırma, kriter (`kriter_sonucu.json`), elle kontrol ve gözlem script'leri ana klasörde
+    `data/experiments/EXP-027_hazirlik/`.
+- **Sonraki adım:** fonlama taşıması bu veride çalışıyor: düşük düşüşlü, fiyat yönünden bağımsız bir getiri
+  kaynağı. Ama küçük (1x'te yılda ~%8,6) ve fonlama düzeyine bağlı; günlük %0,8 hedefine ana yol olamaz. Boşta
+  duran sermayeye getiri olarak düşünülebilir.
+  - Kurala göre ileriye dönük paper testi önerilmiyor.
+  - Yapılacaksa (kullanıcı kararıyla, EXP-023 gibi istisna) önce paper aracına spot bacak eklenmeli.

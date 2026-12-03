@@ -176,6 +176,11 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      10'u). 2020-07 → 2023-05'te listelenen 155 vadeli: ort. R +0,109, PF 1,26, eski coin sepetine göre +%8,2;
      pozitif pencere %52 ve düşüş %25,5 kaldı ([EXP-026](arastirma/DENEY-KAYDI.md)). Piyasa yönünden arındırılmış
      hali (short + eski coin sepeti long) sadece ileriye dönük paper testiyle sınanabilir.
+   - Delta-nötr fonlama (H8; vadeli short + aynı adette spot long): **yapıldı (EXP-027, 2026-12-03), kaldı** (10
+     kriterden 9'u). EXP-025'in blokları ve listeleriyle 2020-07 → 2024-06: 265 çift, fonlama 415 − komisyon 58
+     USDT, fiyat bacakları −6; yıllık +%8,6 (1x), düşüş ≤ %0,24. 2022'de fonlama düşük, kural neredeyse hiç
+     girmedi (−%0,04) ([EXP-027](arastirma/DENEY-KAYDI.md)). Taşıma getirisi var ama küçük; hedefe ana yol
+     olamaz.
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
