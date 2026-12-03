@@ -359,6 +359,22 @@ function planRuns(config, resolvedParams, paramTypes = {}) {
 
 // ── Metrikler ──────────────────────────────────────────────────
 
+/**
+ * Portföy motoru sermaye noktasını mumun kapanışından 1 ms sonraya (`t + periyot`, sonraki mumun açılışı)
+ * damgalıyor, tek sembol motoru mumun açılış zamanına. `periodStats` noktayı zamanına göre kestiği için
+ * portföyde bloğun son mumu (ve test sonu kapanışları) bloğun dışında kalıyordu (EXP-036'da bulundu:
+ * 2023'ün son mumunda TRB'nin geri dönüşü blok getirisini ~20 puan yüksek gösterdi). Portföy noktaları 1 ms
+ * geri alınır: nokta temsil ettiği mumun kapanış anına düşer. Son nokta test sonu kapanışlarından önceki
+ * piyasa değeri; `finalEquity` (kapanışlardan sonraki sermaye) verilirse aynı zamanla sona eklenir, böylece
+ * dönem sonu sermayesi = başlangıç + işlemlerin net toplamı.
+ */
+function portfolioEquity(curve, finalEquity = null) {
+  const out = (curve || []).map((point) => ({ ...point, t: Number(point.t) - 1 }));
+  const final = Number(finalEquity);
+  if (out.length && finalEquity !== null && Number.isFinite(final)) out.push({ t: out[out.length - 1].t, value: round(final, 2) });
+  return out;
+}
+
 /** Bir zaman aralığının metrikleri. İşlem çıkış zamanına göre; sermaye eğrisi [start, end]. */
 function periodStats(trades, equity, range, initialCapital) {
   const rows = trades.filter((trade) => Number(trade.exitTime) >= range.start && Number(trade.exitTime) <= range.end);
@@ -1103,7 +1119,7 @@ async function executeRun(worker, config, run, context) {
     ...(context.funding ? { funding_rates: Object.fromEntries(context.symbols.map((symbol) => [symbol, context.funding[symbol]])) } : {}),
     ...(config.hedge === 'spot' ? { hedge: 'spot', hedge_datasets: Object.fromEntries(Object.keys(datasets).map((key) => [key, context.hedgeDatasets[key]])) } : {}),
   }, context.timeoutMs);
-  return { trades: result.closed || [], equity: result.equity_curve || [], execution: result.execution || null, counters: result.counters || null };
+  return { trades: result.closed || [], equity: portfolioEquity(result.equity_curve, result.equity), execution: result.execution || null, counters: result.counters || null };
 }
 
 // Binance'in borsada olmayan sembol cevabı (delist olmuş ya da hiç açılmamış kontrat): HTTP 400, kod -1121.
@@ -1314,6 +1330,7 @@ module.exports = {
   neighborValues,
   planRuns,
   periodStats,
+  portfolioEquity,
   windowTable,
   evaluateCriteria,
   trapChecklist,

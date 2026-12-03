@@ -89,6 +89,7 @@ const lib = require('../scripts/lib/experiment_report.cjs') as {
   checkProtocol: (config: Row, leverage: number) => void;
   neighborValues: (name: string, value: unknown, type?: string | null) => number[];
   periodStats: (trades: Trade[], equity: Array<{ t: number; value: number }>, range: { start: number; end: number }, initial: number) => Stats;
+  portfolioEquity: (curve: Array<{ t: number; value: number }>, finalEquity?: number | null) => Array<{ t: number; value: number }>;
   windowTable: (run: Row, segments: Segment[], config: Row) => Report['windows'];
   buildReport: (input: Row) => Report;
   renderMarkdown: (report: Report) => string;
@@ -320,6 +321,21 @@ describe('dönem metrikleri ve pencereler', () => {
     const second = lib.periodStats(trades, equity, { start: S + 10 * D, end: S + 20 * D - 1 }, 1000);
     expect(second).toMatchObject({ trades: 1, avgR: null, rTrades: 0, profitFactor: null, noLoss: true, startEquity: 995, endEquity: 1015, maxDrawdownPct: 0 });
     expect(second.returnPct).toBeCloseTo((1015 / 995 - 1) * 100, 2);
+  });
+
+  test('portföy eğrisi (EXP-036): nokta mumun kapanışından 1 ms sonra damgalı; son mum kendi döneminde', () => {
+    const step = 4 * H;
+    // Portföy motoru: t'de açılan mumun noktası t + step'te. Dönem [S, S + 3 step - 1] üç mum.
+    const curve = [1010, 1020, 990, 1100].map((value, k) => ({ t: S + (k + 1) * step, value }));
+    const shifted = lib.portfolioEquity(curve);
+    expect(lib.periodStats([], shifted, { start: S, end: S + 3 * step - 1 }, 1000)).toMatchObject({ startEquity: 1000, endEquity: 990 });
+    expect(lib.periodStats([], shifted, { start: S + 3 * step, end: S + 4 * step - 1 }, 1000)).toMatchObject({ startEquity: 990, endEquity: 1100 });
+    // Kaydırmadan bloğun son mumu dışarıda kalıyordu.
+    expect(lib.periodStats([], curve, { start: S, end: S + 3 * step - 1 }, 1000).endEquity).toBe(1020);
+    // Test sonu kapanışlarından sonraki sermaye son mumun zamanıyla sona eklenir.
+    const closed = lib.portfolioEquity(curve, 1097.5);
+    expect(closed.at(-1)).toEqual({ t: S + 4 * step - 1, value: 1097.5 });
+    expect(lib.periodStats([], closed, { start: S + 3 * step, end: S + 4 * step - 1 }, 1000).endEquity).toBe(1097.5);
   });
 
   test('pencereler parça sınırını geçmez; yarıdan kısa son pencere orana girmez; holdout gizliyse yok', () => {
@@ -726,6 +742,12 @@ describe('uçtan uca (gerçek worker)', () => {
     expect(direct.closed.length).toBeGreaterThan(40);
     expect(new Set(direct.closed.map((trade) => trade.symbol))).toEqual(new Set(['ZECUSDT', 'TRXUSDT']));
     expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
+    // Blok sonu sermayesi (EXP-036): son mum ve test sonu kapanışları dönemin içinde; sermaye = başlangıç +
+    // işlemlerin net toplamı.
+    const all = report.scenarios.base.stats.all as Stats;
+    const net = report.trades.reduce((sum, trade) => sum + Number(trade.netPnl), 0);
+    expect(report.trades.some((trade) => trade.reason === 'end_of_test')).toBe(true);
+    expect(all.endEquity).toBeCloseTo(1000 + net, 1);
 
     const historical = lib.buildExperimentConfig({ ...input, fundingMode: 'historical' }, NOW);
     const skipped = await lib.runExperiment(historical, deps({
