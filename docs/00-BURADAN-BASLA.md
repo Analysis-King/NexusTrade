@@ -228,8 +228,8 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    dönemde de artı: 2018-01 → 2020-06 spot, aynı anda en fazla 10 pozisyon, %1 risk: beş blok artı, günde %0,16,
    düşüş ≤ %30,6 (10 kriterden 9'u, "sağlam ama hedefin altında"). 2020-07 → 2024-06 vadelide aynı ayarla günde
    %0,13, düşüş %26-41. Tavansız (her sinyal, 5x) günde %0,22 ama düşüş %40-79. Klasik ekleme (pyramiding)
-   getiri / düşüş oranını iyileştirmedi (EXP-031, kapatıldı). Günde %0,5 için bu oranın ~2,7 kat iyileşmesi
-   gerekiyor.
+   getiri / düşüş oranını iyileştirmedi (EXP-031, kapatıldı); Clenow'un trend filtresi (EMA 50 / 100 gün) de
+   (EXP-032, kaldı). Günde %0,5 için bu oranın ~2,7 kat iyileşmesi gerekiyor.
 16. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
@@ -263,6 +263,11 @@ dolmadan bırakılmamasını şart koşuyor.
     −0,18, günde %0,08; aynı B verisinde eklemesiz kontrol günde %0,13. Ekleme oranı iyileştirmedi. Portföy
     çekirdeğine eklenen pozisyona ekleme özelliği bütün portföyün bağımsız modeliyle iki blokta 108/108 işlem
     birebir doğrulandı, sonra kural gereği geri alındı (commit `203971c`).
+  - EXP-032: turtle + trend filtresi (50 günlük EMA 100 günlüğün üstündeyse sadece long, altındaysa sadece
+    short), iki dönem. **Kaldı:** A günde %0,10, düşüş ≤ %19,8 (8/10, komşuların 4'ü PF < 1); B günde %0,11,
+    düşüş %36,6 (8/10). Aynı 1200 mumluk pencereyle filtresiz kontrol (D, sonradan eklendi): oran A'da filtreyle
+    kötüleşti (0,0074 → 0,0052), B'de iyileşti (0,0025 → 0,0031). Filtre trend dönüşlerinin ilk kırılımlarını da
+    eliyor. Strateji ve testi kural gereği silindi (commit `8c3158d`).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
   - EXP-024 PR #17 olarak açıldı (https://github.com/Analysis-King/NexusTrade/pull/17), PR #16'nın üstüne.
   - Yeni hipotez önerildi: H7 (çöküşten sonra alış, EXP-024'ün long tarafı) ve H8 (delta-nötr fonlama: spot
@@ -325,8 +330,8 @@ dolmadan bırakılmamasını şart koşuyor.
     #20 onu da `main`'e taşır.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 031) `feat/faz2-seri` branch'inde, `feat/faz2-exp-027`'nin (PR #21) üstünde.
-- **Sıradaki adım:** hedef serisi sürüyor (bir sonraki EXP-032). Turtle'ın getiri / düşüş oranını ~2,7 kat
+  - Hedef serisi (EXP-028 → 032) `feat/faz2-seri` branch'inde, `feat/faz2-exp-027`'nin (PR #21) üstünde.
+- **Sıradaki adım:** hedef serisi sürüyor (bir sonraki EXP-033: ALT/BTC paritelerinde turtle). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski

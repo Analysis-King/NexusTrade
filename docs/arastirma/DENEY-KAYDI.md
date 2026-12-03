@@ -63,7 +63,7 @@ olduğundan iyi görünür.
 | EXP-029 | Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 326 işlem, ort. R +0,60, PF 2,36; beş bloğun hepsi artı, bileşik +%346 (günde %0,16), düşüş ≤ %30,6 | Sağlam ama hedefin altında |
 | EXP-030 | Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1656 işlem, ort. R +0,07, PF 1,08; sadece 2021 artı (+%109), BTC'ye göre −335 puan, düşüş %59 | Kaldı (ileri götürülmedi) |
 | EXP-031 | Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 227 işlem, bileşik +%449 (günde %0,19), düşüş %35,5; B (2020-2024): ort. R −0,18, günde %0,08; aynı veride eklemesiz kontrol günde %0,13. Ekleme getiri / düşüş oranını iyileştirmedi | Kaldı, kapatıldı |
-| EXP-032 | Turtle + trend filtresi (50 günlük EMA 100 günlüğün üstündeyse sadece long, altındaysa sadece short), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
+| EXP-032 | Turtle + trend filtresi (50 günlük EMA 100 günlüğün üstündeyse sadece long, altındaysa sadece short), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 203 işlem, günde %0,10, düşüş ≤ %19,8; B (2020-2024): 580 işlem, günde %0,11, düşüş %36,6. Aynı pencereyle filtresiz kontrole göre oran bir dönemde iyileşti, ötekinde kötüleşti | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2230,8 +2230,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-032 · Turtle + trend filtresi (EMA 50 / 100 gün), aynı anda en fazla 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (A ve B'de 10 kriterden 8). Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** turtle girişleri uzun vadeli trend yönüne sınırlanınca (50 günlük EMA 100 günlüğün üstündeyse sadece
   long, altındaysa sadece short) ters trend kırılımları elenir; getiri / düşüş oranı eklemesiz turtle'a göre
   iyileşir. Ayrıca: bu haliyle günde %0,5'e ne kadar yaklaşıyor.
@@ -2268,6 +2268,9 @@ ettikleri için rakamlar değişebilir.
     --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=24 --variants=1
     --timeout-min=180` (EXP-031 C'nin ayarı).
   - Pencere 1200 mum olduğu için yeni listelenen sembol ancak 100 gün sonra girebilir (filtresizde 20 gün).
+    **Düzeltme (sonuçtan sonra):** yanlış; 200 gün. Araç çok sembolde stratejiyi pencere dolana kadar
+    çalıştırmıyor (`requireFullWindow`, varsayılan): yeni sembol 1200 mum (200 gün) bekliyor. Filtresiz EXP-029 ve
+    C'de pencere 150 mum, bekleme 25 gün. Bkz. "Sonuç"taki kontrol D.
 - **Kriterler ve karar:** serinin ortak kuralları, iki yönlü, A ve B'de ayrı ayrı `kriterler.py` (sha256
   f5a571f0462d).
   - İki veri setinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
@@ -2281,3 +2284,83 @@ ettikleri için rakamlar değişebilir.
   2. Elle kontrol: bütün portföyün Binance mumlarından bağımsız modeli (EXP-031'deki modelin filtreli hali),
      A'da 2019-07 → 12 ve B'de 2020-07 → 12 blokları; bütün işlemler.
   3. Kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1, her blok bir kez. A'da atlanan sembol yok, BCC'nin 2018-11-15 boşluğundan sonrası atıldı.
+  B'de EXP-031 C ile aynı semboller atlandı (2021 ve 2022'de SXP borsada yok, CVC / CTK / TLM mum yok; 2023'te LIT ve
+  ANT mum yok). Likidasyon B'de 2: REN short (2021), WAVES short (2022).
+
+  **A: 2018-01 → 2020-06, spot.** 10 kriterden 8'i geçti.
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | R/gün |
+  |---|---|---|---|---|---|---|---|
+  | 2018-01 → 06 | 5 | 8 (1 −1,02 / 7 +0,80) | +0,57 | 4,75 | +%4,9 | %1,9 | 0,03 |
+  | 2018-07 → 12 | 12 | 27 (0 / 27 +1,42) | +1,42 | 4,19 | +%34,2 | %13,9 | 0,21 |
+  | 2019-01 → 06 | 19 | 44 (30 +0,83 / 14 −0,34) | +0,46 | 2,22 | +%22,9 | %17,3 | 0,11 |
+  | 2019-07 → 12 | 41 | 61 (8 −0,99 / 53 +0,28) | +0,11 | 1,18 | +%4,7 | %18,7 | 0,04 |
+  | 2020-01 → 06 | 50 | 63 (37 +0,84 / 26 +0,35) | +0,64 | 2,61 | +%42,2 | %19,8 | 0,22 |
+  | **Toplam** | | **203 (76 +0,62 / 127 +0,50)** | **+0,54** | **2,29** | **bileşik +%158 (günde %0,104)** | | **0,12** |
+
+  - Geçenler: K1 (+0,542R, ×1,5 ile +0,533R), K2, K3 (2020H1 çıkınca +%81), K4 (beşi de artı), K5 (15/20), K6, K7
+    (ERD, BTC, BNB çıkınca +607 USDT), K9 (en büyük düşüş %19,8).
+  - Kalanlar: K8 (6 komşudan 4'ü PF < 1: `fast_days` 60 PF 0,88, `slow_days` 120 PF 0,83, `stop_n` 1,6 PF 0,92,
+    `stop_n` 2,4 PF 0,94), K10 (günde %0,104).
+
+  **B: 2020-07 → 2024-06, vadeli.** 10 kriterden 8'i geçti.
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | R/gün |
+  |---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 28 | 59 (47 +0,65 / 12 −0,54) | +0,41 | 1,68 | +%23,8 | %23,2 | 0,13 |
+  | 2021 | 74 | 159 (109 +0,64 / 50 −0,28) | +0,35 | 1,51 | +%59,2 | %28,3 | 0,15 |
+  | 2022 | 75 | 127 (28 −0,78 / 99 +0,50) | +0,22 | 1,47 | +%25,4 | %19,0 | 0,08 |
+  | 2023 | 73 | 144 (82 +1,02 / 62 +0,17) | +0,66 | 2,41 | +%131,8 | %36,6 | 0,26 |
+  | 2024-01 → 06-19 | 69 | 91 (69 −0,16 / 22 +0,33) | −0,04 | 0,83 | −%8,7 | %36,2 | −0,02 |
+  | **Toplam** | | **580 (335 +0,45 / 245 +0,19)** | **+0,34** | **1,62** | **bileşik +%423 (günde %0,114)** | | **0,14** |
+
+  - Geçenler: K1 (+0,343R, ×1,5 ile +0,334R), K2, K3 (2023 çıkınca +%126), K4 (4 blok artı), K5 (21/35, tam %60),
+    K6, K7 (SOL, ADA, BTC çıkınca +1011 USDT), K8 (6/6 komşu artı, PF 1,23-1,37).
+  - Kalanlar: K9 (2023 %36,6, 2024H1 %36,2), K10 (günde %0,114). %0,5 için gereken risk ~%3,6.
+
+  **D: kontrol, filtresiz turtle aynı 1200 mumluk pencereyle** (çalıştırmadan önce kayıtta yoktu; A ve B'nin
+  sonuçlarını gördükten sonra, 100 / 200 gün hatası fark edilince eklendi; bilgi, karar değil). Ayar A ve B ile aynı,
+  strateji `donchian_turtle_ls.py`, komşuluk `entry_days`, `exit_days`, `stop_n`.
+  - D-A: 279 işlem, +0,748R, PF 2,82, bileşik +%373 (günde %0,171); bloklar +%10,2 / +%7,7 / +%44,2 / +%1,0 /
+    +%174,0; düşüş %3,6 / %23,2 / %18,2 / %22,6 / %17,4. 10 kriterden 9'u (K10 kaldı).
+  - D-B: 720 işlem, +0,227R, PF 1,41, bileşik +%264 (günde %0,089); bloklar +%17,2 / +%71,1 / +%3,3 / +%117,7 /
+    −%19,2; düşüş %28,5 / %24,1 / %31,7 / %36,4 / %26,7. 10 kriterden 7'si (K5, K9, K10 kaldı).
+- **Filtrenin katkısı (önceden yazılan bilgi + D):**
+
+  | Veri | Filtresiz, pencere 150 | Filtresiz, pencere 1200 (D) | Filtreli, pencere 1200 |
+  |---|---|---|---|
+  | A: günde / en büyük düşüş / oran | %0,164 / %30,6 / 0,0054 (EXP-029) | %0,171 / %23,2 / 0,0074 | %0,104 / %19,8 / 0,0052 |
+  | B: günde / en büyük düşüş / oran | %0,126 / %41,1 / 0,0031 (C) | %0,089 / %36,4 / 0,0025 | %0,114 / %36,6 / 0,0031 |
+  | İşlem (A / B) | 326 / 752 | 279 / 720 | 203 / 580 |
+
+  - Aynı pencerede (D'ye göre) filtre oranı A'da kötüleştirdi (0,0074 → 0,0052), B'de iyileştirdi (0,0025 → 0,0031).
+    Tutarlı bir iyileşme yok.
+  - Pencerenin kendi etkisi (150 → 1200, yani yeni listelenen sembolün 25 yerine 200 gün beklemesi) de iki veride
+    ters yönde: A'da oran 0,0054 → 0,0074, B'de 0,0031 → 0,0025. Gürültü sayıyorum; hipotez değil.
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, bütün portföyün Binance mumlarından bağımsız modeli, kural `trend`,
+  pencere 1200):
+  - İlk denemede eşleşmedi (A 2019H2 ve B 2020H2'de işlemlerin hiçbiri). Sebep modeldeydi: araç çok sembolde
+    stratejiyi pencere dolana kadar çalıştırmıyor (yukarıdaki düzeltme); model pencere dolmadan da çalıştırıyordu.
+    Bu kural modele eklenince:
+  - A 2019-07 → 12 (41 sembol, sabit fonlama): 61/61 işlem birebir (yön, zamanlar, sebep, giriş / çıkış, net).
+  - B 2020-07 → 12 (28 sembol, geçmiş fonlama): 59/59 birebir.
+  - Aynı model EXP-029'un 2019-07 → 12 bloğunda (`turtle`, pencere 150) 83/83. Araçta hata bulunmadı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Filtre ters trend girişlerini eliyor (A'da 2018H2'de long hiç yok, 2019H2'de 8), ama trend dönüşlerinin ilk
+    kırılımlarını da eliyor: EMA 50 / 100 dönüşü haftalar sonra onaylıyor. A'daki en büyük kayıp 2020H1'in
+    long'ları (D +%174, filtreli +%42; long R toplamı 115 → 31): D'nin 2020-01-05/06 kırılımları (ZEC, DASH, ETC,
+    ETH, IOTA, EOS, LTC, ADA, XMR) ve Nisan başı (ERD +29,8R, ADA +7,6R) filtrede yok.
+  - A'da komşuların 4'ü PF < 1: sonuç EMA uzunluklarına duyarlı.
+  - Turtle ailesinde getiri / düşüş oranı A'da ~0,005-0,007, B'de ~0,0025-0,0031 bandından çıkmadı. Günde %0,5 ve
+    düşüş ≤ %35 için ~0,014 gerekiyor.
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: ikisinde de toplam ortalama R > 0 ve bileşik > 0 (kapatma
+  şartı yok), ama K1-K9'u ikisi birden geçmedi (A'da K8, B'de K9 kaldı). Filtre aynı pencereyle karşılaştırınca
+  oranı tutarlı iyileştirmedi; ileri götürülmüyor.
+- **Rapor dosyaları:** `data/experiments/EXP_032_Turtle_trend_filtresi_spot_<blok>_20261203-1606/1607`,
+  `EXP_032_Turtle_trend_filtresi_vadeli_<blok>_20261203-1608…1616`,
+  `EXP_032_Bilgi_filtresiz_pencere1200_spot_<blok>_20261203-1624/1625`,
+  `EXP_032_Bilgi_filtresiz_pencere1200_vadeli_<blok>_20261203-1626…1635` (`.md` ve `.json`). Çalıştırma kaydında 20
+  satır.
+  - `donchian_turtle_trend.py` ve `tests/turtleTrend.test.ts` (commit `8c3158d`) ileri götürülmediği için bu sonuç
+    commit'inde silindi; gerekirse o commit'ten geri getirilir. Ayar ve kriter çıktıları (`_seri/EXP-032/`) silindi.

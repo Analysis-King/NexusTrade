@@ -191,6 +191,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      - EXP-030, sert yükselişten sonra long: **kaldı** (1/10).
      - EXP-031, turtle + klasik ekleme, iki dönem: **kaldı, kapatıldı.** Ekleme getiri / düşüş oranını
        iyileştirmedi; eklemesiz turtle 2020-2024'te de günde %0,13.
+     - EXP-032, turtle + trend filtresi (EMA 50 / 100 gün), iki dönem: **kaldı** (8/10 ve 8/10). Aynı pencereyle
+       karşılaştırınca oranı bir dönemde iyileştirdi, ötekinde kötüleştirdi.
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
