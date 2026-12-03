@@ -64,6 +64,7 @@ olduğundan iyi görünür.
 | EXP-030 | Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1656 işlem, ort. R +0,07, PF 1,08; sadece 2021 artı (+%109), BTC'ye göre −335 puan, düşüş %59 | Kaldı (ileri götürülmedi) |
 | EXP-031 | Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 227 işlem, bileşik +%449 (günde %0,19), düşüş %35,5; B (2020-2024): ort. R −0,18, günde %0,08; aynı veride eklemesiz kontrol günde %0,13. Ekleme getiri / düşüş oranını iyileştirmedi | Kaldı, kapatıldı |
 | EXP-032 | Turtle + trend filtresi (50 günlük EMA 100 günlüğün üstündeyse sadece long, altındaysa sadece short), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 203 işlem, günde %0,10, düşüş ≤ %19,8; B (2020-2024): 580 işlem, günde %0,11, düşüş %36,6. Aynı pencereyle filtresiz kontrole göre oran bir dönemde iyileşti, ötekinde kötüleşti | Kaldı |
+| EXP-033 | Turtle ALT/BTC paritelerinde (göreli trend: altcoin long + BTC short ya da tersi), 10 pozisyon, 4h, iki dönem, iki bacak maliyeti | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2364,3 +2365,90 @@ ettikleri için rakamlar değişebilir.
   satır.
   - `donchian_turtle_trend.py` ve `tests/turtleTrend.test.ts` (commit `8c3158d`) ileri götürülmediği için bu sonuç
     commit'inde silindi; gerekirse o commit'ten geri getirilir. Ayar ve kriter çıktıları (`_seri/EXP-032/`) silindi.
+
+### EXP-033 · Turtle ALT/BTC paritelerinde (göreli trend), aynı anda en fazla 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 ve 2020-07 → 2024-06, o günün BTC paritesi listesi
+
+- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** turtle kuralı (EXP-022, aynen) altcoinin BTC cinsinden fiyatında (ALT/BTC) çalışınca piyasanın genel
+  yönünden büyük ölçüde arınmış bir göreli trend kenarı yakalar. USDT paritelerinde 10 pozisyon aynı ortak harekete
+  bağlı (hepsi BTC'yle birlikte iniyor ya da çıkıyor); ALT/BTC'de bu ortak hareketin büyük kısmı çıkıyor. Beklenti:
+  getiri / düşüş oranı USDT turtle'ına göre iyileşir. Ayrıca: bu haliyle günde %0,5'e ne kadar yaklaşıyor.
+  - Kaynak: EXP-029, 031, 032'de oran ~0,003-0,007'de kaldı; blok düşüşleri çoğu pozisyonun aynı anda ters
+    gitmesinden. ALT/BTC'deki uzun eğilimler (BTC hakimiyetinin arttığı yıllar, altcoin sezonları) piyasada genel
+    bilgi; bu projede sınanmadı.
+- **Gerçek uygulama ve yaklaşım:** ALT/BTC long = ALT vadeli long + aynı USDT tutarında BTC vadeli short; short
+  tersi. Backtest Binance spot ALT/BTC 4h mumlarıyla; kâr / zarar ve sermaye BTC cinsinden. İki bacaklı pozisyonun
+  USDT getirisi buna birinci dereceden eşit (çapraz terim, yani ALT/BTC değişimi × BTC değişimi × tutar, ve
+  bacaklar arası tutar kayması yok sayılıyor).
+  - 2018-2019'da altcoinlerin çoğunun vadelisi yoktu; o yıllar için bu bir araştırma yaklaşımı (spot BTC
+    paritesinde marjinle de kurulabilirdi).
+  - **Maliyet:** iki bacak için işlem başına komisyon 20 bps, kayma 4 bps (serinin tek bacak ayarının iki katı).
+    Fonlama sabit 8 saatte 1 bps (EXP-029 ile aynı; long öder, short alır). Gerçekte iki bacağın fonlama farkı;
+    işareti dönemden döneme değişir, işlem başına etkisi ~0,05R'nin altında.
+  - Kaldıraç 2x izole (EXP-029): tavan sermaye / 10 × 2 = %20. Gerçekte iki bacak, her biri 4x ile aynı marjin.
+    Modeldeki likidasyon ALT/BTC'nin ~%49 ters gitmesi; gerçekte bacaklar ayrı ayrı likide olabilir. Stoplar çok
+    daha yakın olduğu için önemli sayılmadı.
+- **Neden bu dönemler ve sızıntı:** serinin bütün verisi; USDT paritelerinde A'yı EXP-029, 031, 032, B'yi EXP-028,
+  030, 031, 032 kullandı. ALT/BTC paritelerinde bu projede hiçbir kural çalıştırılmadı. Ama ayarı yazan (Claude)
+  dönemlerin genel ALT/BTC seyrini biliyor: 2018 ve 2019'da altcoinlerin çoğu BTC'ye göre çok düştü, 2021'in ilk
+  yarısında altcoin sezonu, 2022-2023'te yine BTC'ye göre düşüş. Short tarafının artı çıkacağını kısmen biliyorum;
+  K6 (long ve short ayrı ayrı artı) bu yüzden önemli.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_ls.py` sürüm 1.0 (sha256 92ce583abfc7), değişiklik yok;
+  parametreler varsayılan (`entry_days` 20, `exit_days` 10, `atr_days` 20, `stop_n` 2). Komşuluk `entry_days`,
+  `exit_days`, `stop_n` ±%20 (6 komşu).
+- **Semboller / periyot:** 4h. A = 2018-01 → 2020-06 (beş altı aylık blok), B = 2020-07 → 2024-06-19 (EXP-025'in
+  blokları: 2020H2, 2021, 2022, 2023, 2024H1). Her bloğun listesi bloğun başında o gün bilinen bilgiyle
+  (`_seri/EXP-033/universe.py`; çıktı `universe_btc.json`, sha256 65e8aad9aec0):
+  - Evren data.binance.vision spot arşivindeki BTC pariteleri (489 parite, sonradan kapananlar dahil).
+  - Bloktan önceki takvim ayında en az 25 gün işlem görmüş; taban stabil / fiat / emtia / sarılı BTC değil (WBTC,
+    PAXG, USDS, USDC, TUSD, PAX, BUSD, USDT, EUR, GBP, AUD, TRY, BRL, RUB, DAI, FDUSD, BTCB, BKRW, IDRT, BIDR, UST,
+    USDP, XAUT, SUSD, USDSB) ve kaldıraçlı token değil (UP, DOWN, BULL, BEAR ile biten).
+  - O ayın son günlük kapanışı ≥ 1000 satoşi: fiyat adımı (1 satoşi) ≤ %0,1. Daha ucuz paritelerde adım kırılımları
+    ve stopları bozar; gerçek uygulamada (USDT vadelileri) bu sorun yok, yani bu şart sadece verinin kalitesi için.
+  - Bunlar arasında o ayın BTC hacmine (1d mumların quote hacmi) göre ilk 30. Fiyat hareketine bakılmadı.
+  - **2018-01 → 06** (hacim 2017-12; kurala uyan 78 BTC paritesi): ETH, XRP, XVG, IOTA, BCC, LTC, ADA, NEO, EOS, QTUM, ETC, HSR, DASH, VEN, BNB, POWR, MCO, OMG, QSP, STRAT, WTC, SNT, BTS, XMR, LSK, REQ, SALT, ZEC, STORJ, YOYO. 1000 satoşi altı diye atlanan: TRX, POE, MANA.
+  - **2018-07 → 12** (hacim 2018-06; kurala uyan 133 BTC paritesi): EOS, ETH, BNB, ONT, ICX, XLM, BCC, XRP, ADA, LTC, ETC, ARN, IOTA, THETA, SKYCOIN, VEN, QKC, NEO, NANO, CMT, ZIL, ZRX, WAVES, GVT, XMR, WAN, LUN, INS, NAV, DASH. 1000 satoşi altı diye atlanan: TRX, IOTX, BCN.
+  - **2019-01 → 06** (hacim 2018-12; kurala uyan 146 BTC paritesi): ETH, XRP, BCHABC, WAVES, BCHSV, EOS, BNB, XLM, ADA, LTC, MITH, MDA, STRAT, NEO, QKC, ONT, ETC, XMR, DASH, ZEC, MANA, ICX, ZRX, LINK, IOTA, ARN, NANO, GVT, BAT, THETA. 1000 satoşi altı diye atlanan: TRX, ZIL, VET, REN, RVN, IOST.
+  - **2019-07 → 12** (hacim 2019-06; kurala uyan 148 BTC paritesi): BNB, ETH, XRP, LINK, LTC, BCHABC, EOS, FET, NEO, ATOM, XMR, ZEC, WAVES, GXS, BAT, ICX, ONT, NULS, IOTA, HC, ETC, QTUM, NANO, MTL, NAS, THETA, DASH, WTC, ENJ, EVX. 1000 satoşi altı diye atlanan: ONE, MATIC, ADA, TRX, CELR, ZIL, RVN, VET, XLM, BTT, QKC, MITH, TFUEL, PHB, TNT, MTH, FUEL, MFT, HOT, IOST, AST, POE, DENT.
+  - **2020-01 → 06** (hacim 2019-12; kurala uyan 166 BTC paritesi): ETH, BNB, XRP, TOMO, LINK, XTZ, WAVES, XMR, LTC, ENJ, ATOM, EOS, BCH, BAT, ZEC, NEO, ALGO, THETA, ETC, DASH, KAVA, IOTA, MTL, ONT, STRAT, INS, QTUM, ENG, STX, KNC. 1000 satoşi altı diye atlanan: MATIC, VET, FET, TROY, RVN, TRX, ONE, ADA, IOST, ERD, DATA, AION, DOCK, ARPA, XVG, ZIL, XLM, CHZ, FTM, CELR, DUSK, GO, VIB.
+  - **2020-07 → 12** (hacim 2020-06; kurala uyan 174 BTC paritesi): ETH, BNB, LINK, KNC, XRP, BCH, XTZ, LTC, EOS, XMR, BAT, THETA, ZEC, ENJ, ONT, ZRX, NEO, OGN, LEND, ATOM, REN, KAVA, ONG, BNT, REP, ETC, ALGO, NANO, WRX, OMG. 1000 satoşi altı diye atlanan: ADA, ZIL, VET, MATIC, TFUEL, XVG, ERD, XLM, IOST, RVN, TRX, SC, CHR, DREP, CHZ, LTO, LRC, CTSI.
+  - **2021** (hacim 2020-12; kurala uyan 227 BTC paritesi): ETH, LTC, BCH, LINK, BNB, YFI, XMR, DOT, SUSHI, EOS, EGLD, THETA, AAVE, UNFI, WAVES, SNX, UNI, INJ, FIL, ATOM, XTZ, NEO, DASH, ALGO, BNT, CRV, HARD, OMG, SXP, ZEC. 1000 satoşi altı diye atlanan: XRP, ADA, XEM, ZIL, XLM, VET, TFUEL, TRX, SKL, ROSE, CHZ, IOST, ANKR, NBS, CVC, COTI.
+  - **2022** (hacim 2021-12; kurala uyan 302 BTC paritesi): ETH, LUNA, MATIC, BNB, SOL, ADA, DOT, SAND, XRP, AVAX, LINK, MANA, LTC, GXS, FTM, NEAR, ATOM, SUSHI, XMR, LRC, ENJ, AAVE, CRV, CTXC, UNI, BRD, XTZ, NULS, EGLD, AXS. 1000 satoşi altı diye atlanan: DOGE, GALA, XLM, COS, VET, ROSE, REQ.
+  - **2023** (hacim 2022-12; kurala uyan 283 BTC paritesi): ETH, BNB, XRP, LTC, XMR, SOL, MATIC, HOOK, ADA, DOT, LINK, FTM, TWT, APE, WAVES, FIL, AVAX, APT, AXS, PYR, NEAR, SAND, YFII, QNT, ATOM, SNM, UNI, RUNE, TKO, RLC. 1000 satoşi altı diye atlanan: DOGE, QLC, CHZ, OAX, WABI, TRX, FET, CTXC, AGIX.
+  - **2024-01 → 06-19** (hacim 2023-12; kurala uyan 280 BTC paritesi): ETH, SOL, BNB, AVAX, XRP, ADA, MATIC, LINK, XMR, ORDI, DOT, LTC, FTM, SEI, INJ, ARB, TIA, NEAR, OP, RNDR, ATOM, WLD, STX, FET, FIL, ICP, BAKE, RUNE, SUI, QNT. 1000 satoşi altı diye atlanan: DOGE.
+  - Bloğun başında zaten kapanmış: YFII (2023 listesi; verisi 2022-12-27'de bitiyor). Araç "mum yok" diye atlar,
+    yerine sembol eklenmez.
+  - 2022'den sonra BTC paritelerinin hacmi düşük (30. sırada ayda ~1100-1500 BTC); mumlar USDT paritelerinden daha
+    gürültülü olabilir. Gerçek uygulamanın likiditesi vadeli bacaklarda.
+- **Veri kontrolü** (`_seri/EXP-033/data_check.py`, strateji çalıştırılmadan; her blok + 150 mum öncesi):
+  - Blok bitmeden verisi biten: BCC (2018-11-15'te 104 saatlik boşluk, sonrası atılır), VEN (2018-07-23'te 88
+    günlük boşluk, VET'e geçiş; sonrası atılır), BCHSV (2019-04-22), BCHABC (2019-11-28), LEND (2020-10-12), LUNA
+    (2022-05-13, çöküş), GXS (2022-04-25), BRD (2022-08-11), SNM (2023-08-22), XMR (2024-02-20). Açık pozisyon
+    sembolün son kapanışından kapanır.
+  - Tek mumda en yüksek / en düşük > 2 (hatalı fitil olabilir): WAVES 2019-04-17 (5163 kat, düşük fiyat ~0), CMT
+    2018-11-30 (58 kat), THETA 2018-11-30, NAV, REP, SUSHI, ALGO, NEAR, AXS (2-2,6 kat); blok öncesinde ZEC
+    2017-12-11 (101 kat), QTUM, HSR (8,5 kat); LUNA 2022-05 (gerçek çöküş). Hiçbiri çıkarılmıyor: araç mum içi
+    stopu stop fiyatından kapatıyor (fitil stopu tetikleyebilir, kayıp ~1R); fitil kanalı ve N'yi 20 gün bozar.
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla. Ayar
+  `{"strategy":"donchian_turtle_ls.py","params":{},"interval":"4h","historyBars":150,
+  "neighbors":"entry_days,exit_days,stop_n","positions":10}` + `--sizing=risk --risk-pct=1 --margin=isolated
+  --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=20 --slippage-bps=4 --capital=1000 --max-gap-hours=48
+  --variants=1 --timeout-min=180` (fiyat spot; EXP-029'un ayarı, maliyet iki katı). Yeni listelenen parite 150 mum
+  (25 gün) bekler.
+- **Kriterler ve karar:** serinin ortak kuralları, iki yönlü, A ve B'de ayrı ayrı `kriterler.py` (sha256
+  f5a571f0462d). K1'deki ×1,5 maliyet bu deneyde tek bacak ayarının 3 katı.
+  - İki veri setinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+  - İkisinde de K1-K9 → "Sağlam ama hedefin altında".
+  - Birinde toplam ortalama R ≤ 0 ya da bileşik getiri ≤ 0 → "Kaldı, kapatılır".
+  - Diğerleri "Kaldı".
+- **Bilgi olarak (karar değil, önceden yazıldı):**
+  - Getiri / düşüş oranı USDT turtle'ına göre: A'da EXP-029 (0,0054), B'de EXP-031 C (0,0031).
+  - 45 günlük pencere getirilerinin USDT turtle'ıyla korelasyonu (A: EXP-029, B: C; pencereler aynı): düşükse iki
+    kenar birlikte kullanılabilir.
+  - Long / short ayrı; %0,5 için gereken risk.
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, sonra B'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 c387a998da4a; komisyon ve kayma artık raporun ayarından),
+     kural `turtle`, pencere 150. A'da 2019-07 → 12, B'de 2022 (LUNA, GXS, BRD kapanışları); bütün işlemler.
+  3. Kriterler, karar, gözlemler.
