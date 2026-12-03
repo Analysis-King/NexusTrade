@@ -65,7 +65,7 @@ olduğundan iyi görünür.
 | EXP-031 | Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 227 işlem, bileşik +%449 (günde %0,19), düşüş %35,5; B (2020-2024): ort. R −0,18, günde %0,08; aynı veride eklemesiz kontrol günde %0,13. Ekleme getiri / düşüş oranını iyileştirmedi | Kaldı, kapatıldı |
 | EXP-032 | Turtle + trend filtresi (50 günlük EMA 100 günlüğün üstündeyse sadece long, altındaysa sadece short), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 203 işlem, günde %0,10, düşüş ≤ %19,8; B (2020-2024): 580 işlem, günde %0,11, düşüş %36,6. Aynı pencereyle filtresiz kontrole göre oran bir dönemde iyileşti, ötekinde kötüleşti | Kaldı |
 | EXP-033 | Turtle ALT/BTC paritelerinde (göreli trend: altcoin long + BTC short ya da tersi), 10 pozisyon, 4h, iki dönem, iki bacak maliyeti | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 456 işlem, ort. R +0,16, günde %0,07, düşüş ≤ %25,2; B (2020-2024): 740 işlem, ort. R +0,18, günde %0,06, düşüş %37,0. Getiri / düşüş oranı USDT turtle'ının yarısı | Kaldı |
-| EXP-034 | Turtle + aday puanı (yer azken aynı mumdaki kırılımlardan son 20 günde N cinsinden en çok gideni seç), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
+| EXP-034 | Turtle + aday puanı (yer azken aynı mumdaki kırılımlardan son 20 günde N cinsinden en çok gideni seç), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 328 işlem, günde %0,14, düşüş ≤ %30,4 (EXP-029: %0,16 / %30,6); B (2020-2024): 764 işlem, günde %0,10, düşüş %52,5 (C: %0,13 / %41,1). Puanla seçim oranı iki dönemde de düşürdü | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2520,8 +2520,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-034 · Turtle + aday puanı (en güçlü kırılımı seç), aynı anda en fazla 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (A'da 10 kriterden 9, B'de 7). Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** 10 pozisyonluk turtle'da aynı mumda boş yerden çok kırılım gelince araç adayları sembol adına göre
   seçiyor (EXP-029'da yazıldığı gibi keyfi). Bunun yerine son 20 günde N cinsinden en çok gideni seçmek ("en güçlü
   trendi al") ortalama R'yi ve getiri / düşüş oranını artırır. Ayrıca: bu haliyle günde %0,5'e ne kadar yaklaşıyor.
@@ -2568,3 +2568,53 @@ ettikleri için rakamlar değişebilir.
   2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 7ab72eb616b7; `ranked` kuralı eklendi: adaylar puana göre,
      eşitlikte ada göre), A'da 2019-07 → 12 ve B'de 2021; bütün işlemler.
   3. Kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1, her blok bir kez. Atlanan semboller kontrollerle aynı (A'da yok; B'de 2021 ve 2022'de 3,
+  2023'te 2). Likidasyon B'de 1 (2022).
+
+  **A: 2018-01 → 2020-06, spot.** 10 kriterden 9'u geçti (K10 kaldı).
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | Kontrolde olmayan işlem |
+  |---|---|---|---|---|---|---|---|
+  | 2018-01 → 06 | 5 | 28 (11 +0,13 / 17 +0,55) | +0,38 | 2,29 | +%11,1 | %10,7 | 0 / 28 |
+  | 2018-07 → 12 | 12 | 78 (35 −0,74 / 43 +1,21) | +0,33 | 1,29 | +%13,5 | %30,4 | 3 / 78 |
+  | 2019-01 → 06 | 19 | 73 (43 +1,05 / 30 −0,45) | +0,44 | 1,65 | +%23,6 | %17,4 | 16 / 73 |
+  | 2019-07 → 12 | 41 | 76 (31 −0,53 / 45 +0,85) | +0,28 | 1,63 | +%20,7 | %14,4 | 30 / 76 |
+  | 2020-01 → 06 | 50 | 73 (45 +1,50 / 28 +0,27) | +1,03 | 3,09 | +%86,9 | %18,7 | 40 / 73 |
+  | **Toplam** | | **328 (165 +0,43 / 163 +0,57)** | **+0,50** | **1,94** | **bileşik +%252 (günde %0,138)** | | **89 / 328** |
+
+  - Kriterler: K1 (+0,503R, ×1,5 ile +0,494R), K2-K9 geçti (K8: 6/6 komşu artı, PF 1,31-1,82); K10 günde %0,138.
+
+  **B: 2020-07 → 2024-06, vadeli.** 10 kriterden 7'si geçti.
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | Kontrolde olmayan işlem |
+  |---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 28 | 90 (55 +1,11 / 35 −0,39) | +0,53 | 2,01 | +%49,2 | %28,7 | 28 / 90 |
+  | 2021 | 74 | 199 (131 +0,70 / 68 −0,28) | +0,36 | 1,27 | +%48,9 | %52,5 | 94 / 199 |
+  | 2022 | 75 | 186 (94 −0,29 / 92 +0,39) | +0,05 | 1,06 | +%4,9 | %28,8 | 67 / 186 |
+  | 2023 | 73 | 181 (112 +0,71 / 69 +0,06) | +0,46 | 1,74 | +%106,3 | %38,3 | 78 / 181 |
+  | 2024-01 → 06-19 | 69 | 108 (65 −0,09 / 43 +0,10) | −0,02 | 0,88 | −%6,7 | %31,9 | 41 / 108 |
+  | **Toplam** | | **764 (457 +0,43 / 307 +0,04)** | **+0,28** | **1,37** | **bileşik +%349 (günde %0,104)** | | **308 / 764** |
+
+  - Geçenler: K1 (+0,275R, ×1,5 ile +0,266R), K2, K3 (2023 çıkınca +%118), K4, K6 (short +0,04R, net −39 USDT ama
+    ort. R artı), K7, K8 (6/6 komşu artı, PF 1,21-1,56).
+  - Kalanlar: K5 (17/35, %48,6), K9 (2021 %52,5, 2023 %38,3), K10 (günde %0,104).
+- **Kontrole göre (önceden yazılan bilgi):**
+
+  | Veri | Kontrol (puansız): işlem / ort. R / günde / en büyük düşüş / oran | Puanlı: işlem / ort. R / günde / en büyük düşüş / oran |
+  |---|---|---|
+  | A | 326 / +0,60 / %0,164 / %30,6 / 0,0054 (EXP-029) | 328 / +0,50 / %0,138 / %30,4 / 0,0045 |
+  | B | 752 / +0,33 / %0,126 / %41,1 / 0,0031 (C) | 764 / +0,28 / %0,104 / %52,5 / 0,0020 |
+
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, sha256 7ab72eb616b7, kural `ranked`): A 2019-07 → 12 (41 sembol, sabit fonlama): 76/76 işlem birebir (yön, zamanlar, sebep, giriş / çıkış, net); bitiş sermayesi iki tarafta da 1207,63. B 2021 (74 sembol, geçmiş fonlama): 199/199 birebir; bitiş sermayesi 1494,44. B kontrolü, modele 1d desteği ve `rsi2` kuralı eklendikten sonra başlamış olabilir (sha256 8f593c0a4c7f); 4h ve `ranked` için iki sürüm aynı hesaplıyor. Araçta hata bulunmadı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Puan işlemlerin %27'sini (A) ve %40'ını (B) değiştirdi; ortalama R ikisinde de düştü.
+  - Sonuç tek tük büyük işlemlere bağlı: A'nın 2020H1'inde kontrolün en büyük işlemi ERD long (+29,8R) puanlıda
+    yok (o mumda yer başka adaylara gitti); 2019H2'de ise puanlı +%20,7, kontrol +%11,5. Bu yüzden seçimin kenarı
+    olduğuna dair bir işaret yok; iki dönemde de oran düştü.
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: ikisinde de toplam ortalama R > 0 ve bileşik > 0, ama
+  K1-K9'u ikisi birden geçmedi (B'de K5, K9). Puanla seçim hipotezin beklediğinin tersine oranı iki dönemde de
+  düşürdü; ileri götürülmüyor.
+- **Rapor dosyaları:** `data/experiments/EXP_034_Turtle_puanli_spot_<blok>_20261203-1655/1656` ve
+  `EXP_034_Turtle_puanli_vadeli_<blok>_20261203-1656…1701` (`.md` ve `.json`). Çalıştırma kaydında 10 satır.
+  - `donchian_turtle_ranked.py` ve `tests/turtleRanked.test.ts` (commit `a80e077`) bu sonuç commit'inde silindi;
+    gerekirse o commit'ten geri getirilir. Ayar ve kriter çıktıları (`_seri/EXP-034/`) silindi.

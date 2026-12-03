@@ -195,6 +195,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        karşılaştırınca oranı bir dönemde iyileştirdi, ötekinde kötüleştirdi.
      - EXP-033, turtle ALT/BTC paritelerinde (piyasa yönünden arınmış), iki dönem: **kaldı** (8/10 ve 7/10).
        Ort. R ve getiri / düşüş oranı USDT turtle'ının yarısı; kenarın çoğu piyasanın kendi trendi.
+     - EXP-034, turtle + yer azken en güçlü kırılımı seçme, iki dönem: **kaldı** (9/10 ve 7/10). Oran iki dönemde
+       de puansız seçime göre düştü.
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
