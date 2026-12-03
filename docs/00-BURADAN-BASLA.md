@@ -292,6 +292,10 @@ dolmadan bırakılmamasını şart koşuyor.
   - #10-#19'u `main`'e taşıyan PR #20 (https://github.com/Analysis-King/NexusTrade/pull/20), branch
     `chore/merge-stack-to-main`. #10'un içeriği de onda: #10 önce birleştirilirse #20 yine temiz birleşir;
     #20 önce birleştirilirse #10 kapatılabilir.
+  - EXP-027 kaydı, `funding_carry.py`, spot bacak (`--hedge=spot`) ve mumlara fonlama PR #21'de
+    (https://github.com/Analysis-King/NexusTrade/pull/21), taban `chore/merge-stack-to-main` (PR #20'nin
+    branch'i). #20 önce `main`'e birleştirilirse #21'in hedefi `main` yapılmalı; #21 önce birleştirilirse
+    #20 onu da `main`'e taşır.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
 - **Sıradaki adım:** EXP-023'ün ilk kontrolü. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
