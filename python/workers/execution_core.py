@@ -252,6 +252,8 @@ class ExecutionCore:
         }
         if self.position is not None:
             portfolio['side'] = 'BUY' if self.position['side'] == 'long' else 'SELL'
+            # Giris mumunun acilis zamani (ms): stratejiler pozisyonun yasini bundan hesaplar.
+            portfolio['entry_time'] = int(self.position['entry_time'])
         return portfolio
 
     def close_bar(self, candle, signal_data, has_next_bar=True):

@@ -569,6 +569,7 @@ class PortfolioCore:
         view = {'usdt': self.equity, 'has_position': position is not None, 'pnl': self.realized_pnl}
         if position is not None:
             view['side'] = 'BUY' if position['side'] == 'long' else 'SELL'
+            view['entry_time'] = int(position['entry_time'])
         return view
 
     def _after_strategy(self, key, key_info, candle, signal_data, candidates):

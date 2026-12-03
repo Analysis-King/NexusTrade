@@ -86,6 +86,8 @@ class _Portfolio:
         self.has_position = data.get('has_position', False)
         self.pnl = data.get('pnl', 0)
         self.side = data.get('side')
+        # Acik pozisyonun giris mumunun acilis zamani (ms); pozisyon yoksa None.
+        self.entry_time = data.get('entry_time')
 
 
 class _Candle:
