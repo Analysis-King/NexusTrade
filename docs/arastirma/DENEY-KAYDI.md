@@ -71,7 +71,7 @@ olduğundan iyi görünür.
 | EXP-037 | Turtle + fonlama kalabalık filtresi (son 3 günün yıllık fonlaması ≥ %50 ise long kırılım, ≤ −%50 ise short kırılım alınmaz), 10 pozisyon, 4h, 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 5 blok + düzeltilmiş araçla kontrol) | 2026-12-03 | 743 işlem, günde %0,118, düşüş ≤ %37,1, oran 0,0032 (C′: %0,119 / %41,1 / 0,0029; 1,10 kat). Filtrenin attığı long'lar ort. +0,75R (kontrolün ortalamasından iyi): kalabalık long kırılımlar kötü değil | Kaldı, kapatıldı |
 | EXP-038 | Turtle günlük mumda (kuralların yazıldığı hâli: 20 / 10 gün, stop 2N, sinyal günlük kapanışta), 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + düzeltilmiş araçla 4h kontrol) | 2026-12-04 | A (2018-2020): 274 işlem, günde %0,098, düşüş ≤ %29,8, oran 0,0033 (4h A′: %0,164 / %30,6 / 0,0053); B (2020-2024): 625 işlem, günde %0,121, düşüş %38,4, oran 0,0032 (C′: 0,0029). 4h ile pencere korelasyonu 0,95-0,96 | Kaldı |
 | EXP-039 | Turtle + hacim teyidi (kırılım ancak son 24 saatin hacmi önceki 20 günün ortalama günlük hacminin 1,5 katıysa alınır), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 268 işlem, ort. R +0,52, günde %0,117, düşüş ≤ %29,6, oran 0,0040 (A′: 0,0053; 0,74 kat); B (2020-2024): 699 işlem, ort. R +0,50, günde %0,149, düşüş %37,2, oran 0,0040 (C′: 0,0029; 1,38 kat, artışın hepsi 2021'den) | Kaldı |
-| EXP-040 | Turtle + turtle'ın para yönetimi kuralı (portföy zirvesinden her %10 düşüşte işlem riski %20 azalır), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
+| EXP-040 | Turtle + turtle'ın para yönetimi kuralı (portföy zirvesinden her %10 düşüşte işlem riski %20 azalır), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | İşlemler kontrolle birebir aynı (sadece büyüklük). A (2018-2020): günde %0,145, düşüş ≤ %25,9, oran 0,0056 (A′: %0,164 / %30,6 / 0,0053; 1,04 kat); B (2020-2024): günde %0,101, düşüş %36,7, oran 0,0028 (C′: %0,119 / %41,1 / 0,0029; 0,95 kat) | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3140,8 +3140,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-040 · Turtle + düşüşte risk azaltma (turtle'ın para yönetimi kuralı), 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (A'da 10 kriterden 8, B'de 7); taban kuralı tutmadı (oran A'da 1,04, B'de 0,95 kat). Ayar
+  çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** turtle kurallarının para yönetimi kısmı seride hiç uygulanmadı: turtle'lar hesap her %10 düştüğünde
   işlem büyüklüğünün hesaplandığı sermayeyi %20 küçültürdü (Curtis Faith, *Way of the Turtle*). Trend takibinde
   kayıplar kümelenir (yatay piyasa dönemleri); düşüş derinleştikçe riski azaltmak düşüşün devamını sığlaştırır,
@@ -3182,3 +3183,48 @@ ettikleri için rakamlar değişebilir.
   2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 a6a4054a945f; `DD_STEP` / `DD_CUT` eklendi, verilmezse
      davranış aynı), blokların hepsi (`DD_STEP=10 DD_CUT=20`, `spot 48 150 turtle`, `futures 24 150 turtle`).
   3. Kriterler, karar, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez. Semboller ve atlananlar kontrollerle aynı.
+
+  **A: 2018-01 → 2020-06, spot.** 10 kriterden 8'i (K5 11/20 ve K10 kaldı); A′ 9/10.
+
+  | Blok | Ölçekli: işlem, ort. R, PF, getiri, düşüş | 4h A′: işlem, ort. R, PF, getiri, düşüş |
+  |---|---|---|
+  | 2018-01 → 06 | 28, +0,38, 2,29, +%10,7, %10,7 | 28, +0,38, 2,30, +%10,7, %10,7 |
+  | 2018-07 → 12 | 78, +0,33, 1,18, +%7,1, %25,9 | 78, +0,33, 1,29, +%13,3, %30,6 |
+  | 2019-01 → 06 | 73, +0,38, 1,80, +%23,3, %22,0 | 73, +0,38, 1,70, +%23,4, %22,7 |
+  | 2019-07 → 12 | 83, +0,15, 1,23, +%9,0, %16,2 | 83, +0,15, 1,28, +%11,5, %17,4 |
+  | 2020-01 → 06 | 64, +1,87, 5,90, +%134,9, %22,2 | 64, +1,87, 6,25, +%157,0, %22,7 |
+  | **Toplam** | **326, +0,60, 2,30, bileşik +%274,2; günde %0,145, oran 0,0056** | **326, +0,60, 2,36, +%343,5; günde %0,164, oran 0,0053** |
+
+  **B: 2020-07 → 2024-06, vadeli.** 10 kriterden 7'si (K5 14/35, K9 ve K10 kaldı); C′ 7/10.
+
+  | Blok | Ölçekli: işlem, ort. R, PF, getiri, düşüş | 4h C′: işlem, ort. R, PF, getiri, düşüş |
+  |---|---|---|
+  | 2020-07 → 12 | 91, +0,44, 1,97, +%34,7, %25,6 | 91, +0,44, 1,84, +%41,0, %29,0 |
+  | 2021 | 197, +0,57, 2,02, +%106,8, %36,7 | 197, +0,57, 1,55, +%110,5, %41,1 |
+  | 2022 | 181, +0,05, 1,02, +%1,3, %26,3 | 181, +0,05, 1,05, +%4,4, %31,7 |
+  | 2023 | 176, +0,53, 1,86, +%74,3, %30,9 | 176, +0,53, 1,82, +%96,7, %37,1 |
+  | 2024-01 → 06-19 | 107, −0,04, 0,74, −%11,9, %23,8 | 107, −0,04, 0,85, −%8,1, %26,2 |
+  | **Toplam** | **752, +0,33, 1,60, bileşik +%333,7; günde %0,101, oran 0,0028** | **752, +0,33, 1,49, +%460,1; günde %0,119, oran 0,0029** |
+
+- **Önceden yazılan bilgi:**
+  - İşlemler (sembol, yön, giriş ve çıkış zamanı) kontrolle birebir aynı: A 326/326, B 752/752; ort. R de aynı.
+    Fark sadece büyüklükte (PF dolar ağırlıklı olduğu için değişiyor).
+  - En büyük blok düşüşü kontrolün %85'i (A) ve %89'u (B); günlük bileşik %89'u ve %85'i. Beklenti düşüş
+    %75-85, getiri %85-95 idi: A beklentinin sınırında, B'de düşüş beklenenden az azaldı.
+  - Ölçek kademelerine göre giriş sayısı ve ortalama R (modelden; blok başına yuvarlanmış değerlerden, yaklaşık):
+    A'da ×1 196 işlem (~+0,47R), ×0,8 95 (~+0,64R), ×0,6 35 (~+1,25R); B'de ×1 174 (~+0,86R), ×0,8 225
+    (~+0,07R), ×0,6 234 (~+0,28R), ×0,4 119 (~+0,14R).
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, sha256 a6a4054a945f, `DD_STEP=10 DD_CUT=20`, kural `turtle`):
+  blokların hepsinde işlemler birebir ve bitiş sermayesi aynı (A 326/326, B 752/752).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Küçültülmüş riskle girilen işlemlerin ortalama R'si A'da ×1'dekilerden yüksek, B'de düşük: kümelenen
+    kayıplardan sonra gelen işlemlerin daha kötü olduğu dönemden döneme değişiyor. B'de girişlerin %77'si küçültülmüş
+    riskle (2021'de 197 işlemin 119'u ×0,4): düşüş uzun sürünce ölçek zirveye dönmeden toparlanma işlemleri de küçük
+    kalıyor. Net etki kaldıraç azaltmaya yakın: düşüş ve getiri birlikte iniyor.
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: ikisinde de toplam ortalama R > 0 ve bileşik > 0, ama
+  K1-K9'u ikisi birden geçmedi (A'da K5; B'de K5, K9). Taban kuralı tutmadı (1,04 ve 0,95 kat); düşüş ölçeği
+  varsayılan olarak kapalı kalır (motor seçeneği duruyor).
+- **Rapor dosyaları:** `data/experiments/EXP_040_Turtle_dusus_olcegi_spot_<blok>_20261203-2154…2155` ve
+  `EXP_040_Turtle_dusus_olcegi_vadeli_<blok>_20261203-2154…2159` (`.md` ve `.json`; zaman UTC). Çalıştırma
+  kaydında 10 satır. Strateji dosyası değişmedi; ayar ve kriter çıktıları (`_seri/EXP-040/`) silindi.
