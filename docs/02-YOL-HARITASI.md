@@ -197,6 +197,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        Ort. R ve getiri / düşüş oranı USDT turtle'ının yarısı; kenarın çoğu piyasanın kendi trendi.
      - EXP-034, turtle + yer azken en güçlü kırılımı seçme, iki dönem: **kaldı** (9/10 ve 7/10). Oran iki dönemde
        de puansız seçime göre düştü.
+     - EXP-035, trend içinde kısa geri çekilme (Connors RSI(2), günlük), iki dönem: **kaldı, kapatıldı** (1/10 ve
+       2/10; ikisinde de eksi).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

@@ -66,7 +66,7 @@ olduğundan iyi görünür.
 | EXP-032 | Turtle + trend filtresi (50 günlük EMA 100 günlüğün üstündeyse sadece long, altındaysa sadece short), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 203 işlem, günde %0,10, düşüş ≤ %19,8; B (2020-2024): 580 işlem, günde %0,11, düşüş %36,6. Aynı pencereyle filtresiz kontrole göre oran bir dönemde iyileşti, ötekinde kötüleşti | Kaldı |
 | EXP-033 | Turtle ALT/BTC paritelerinde (göreli trend: altcoin long + BTC short ya da tersi), 10 pozisyon, 4h, iki dönem, iki bacak maliyeti | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 456 işlem, ort. R +0,16, günde %0,07, düşüş ≤ %25,2; B (2020-2024): 740 işlem, ort. R +0,18, günde %0,06, düşüş %37,0. Getiri / düşüş oranı USDT turtle'ının yarısı | Kaldı |
 | EXP-034 | Turtle + aday puanı (yer azken aynı mumdaki kırılımlardan son 20 günde N cinsinden en çok gideni seç), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 328 işlem, günde %0,14, düşüş ≤ %30,4 (EXP-029: %0,16 / %30,6); B (2020-2024): 764 işlem, günde %0,10, düşüş %52,5 (C: %0,13 / %41,1). Puanla seçim oranı iki dönemde de düşürdü | Kaldı |
-| EXP-035 | Trend yönünde kısa geri çekilme (Connors RSI(2): 200 günlük ortalamanın üstünde RSI(2) < 10 long, altında > 90 short; 5 günlük ortalamada çıkış), 1d, 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
+| EXP-035 | Trend yönünde kısa geri çekilme (Connors RSI(2): 200 günlük ortalamanın üstünde RSI(2) < 10 long, altında > 90 short; 5 günlük ortalamada çıkış), 1d, 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 643 işlem, ort. R −0,06, bileşik −%32,9; B (2020-2024): 1922 işlem, ort. R −0,01, bileşik −%20,5. İki yönde de kenar yok | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2622,8 +2622,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-035 · Trend yönünde kısa geri çekilme (Connors RSI(2)), günlük mum, aynı anda en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı, kapatıldı (A'da 10 kriterden 1, B'de 2). Ayar çalıştırmadan önce sabitlendi; tek değişiklik B'nin
+  boşluk sınırı (aşağıda, B çalışmadan önce).
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** uzun vadeli trend yönünde (200 günlük ortalamanın üstünde long, altında short) 2 günlük RSI uca
   gidince (< 10 ya da > 90) girip 5 günlük ortalamaya dönüşte çıkmak, kısa süreli aşırı hareketlerin geri
   dönüşünü yakalar. Kırılım turtle'ından farklı bir kenar: işlemler kısa (birkaç gün), girişler trendin içindeki
@@ -2681,3 +2682,46 @@ ettikleri için rakamlar değişebilir.
   2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 8f593c0a4c7f; `rsi2` kuralı ve 1d desteği eklendi), A'da 2019-07
      → 12 ve B'de 2022; bütün işlemler.
   3. Kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1, her blok bir kez. Atlanan semboller kontrollerle aynı (B'de 2021 ve 2022'de 3, 2023'te 2).
+  Likidasyon A'da 1 (2020H1), B'de 3 (2021). Ortalama işlem süresi 3,1-3,8 gün.
+
+  **A: 2018-01 → 2020-06, spot.** 10 kriterden 1'i geçti (K9).
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş |
+  |---|---|---|---|---|---|---|
+  | 2018-01 → 06 | 5 | 12 (4 −0,03 / 8 −0,14) | −0,10 | 0,49 | −%1,2 | %2,9 |
+  | 2018-07 → 12 | 12 | 61 (3 −0,36 / 58 +0,02) | +0,00 | 0,97 | −%0,3 | %10,2 |
+  | 2019-01 → 06 | 19 | 140 (58 +0,07 / 82 −0,15) | −0,06 | 0,73 | −%5,8 | %14,0 |
+  | 2019-07 → 12 | 41 | 173 (41 −0,27 / 132 +0,01) | −0,05 | 0,72 | −%10,7 | %15,5 |
+  | 2020-01 → 06 | 50 | 257 (83 −0,01 / 174 −0,11) | −0,08 | 0,59 | −%18,9 | %27,4 |
+  | **Toplam** | | **643 (189 −0,05 / 454 −0,06)** | **−0,06** | **0,70** | **bileşik −%32,9** | |
+
+  **B: 2020-07 → 2024-06, vadeli.** 10 kriterden 2'si geçti (K5, K9).
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş |
+  |---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 28 | 124 (96 +0,02 / 28 −0,18) | −0,02 | 0,82 | −%3,3 | %9,7 |
+  | 2021 | 74 | 480 (286 −0,00 / 194 −0,06) | −0,02 | 0,82 | −%12,5 | %26,4 |
+  | 2022 | 75 | 512 (77 −0,19 / 435 +0,06) | +0,02 | 1,14 | +%11,3 | %15,1 |
+  | 2023 | 73 | 588 (246 +0,04 / 342 −0,05) | −0,01 | 0,88 | −%10,9 | %21,7 |
+  | 2024-01 → 06-19 | 69 | 218 (157 −0,09 / 61 +0,16) | −0,02 | 0,82 | −%5,2 | %17,3 |
+  | **Toplam** | | **1922 (862 −0,02 / 1060 +0,00)** | **−0,01** | **0,93** | **bileşik −%20,5** | |
+
+  - Maliyetsiz de kenar küçük: ×1,5 maliyetle ort. R A'da −0,065, B'de −0,013; maliyet ×1 ile farkı ~0,005R.
+  - Komşulardan `trend_days` 240 hiç işlem açmadı: pencere 210 gün, 240 günlük ortalama için yetmiyor. Kayıt hatası
+    (pencere en büyük komşuya göre seçilmeliydi); karar değişmiyor, kalan beş komşunun hepsi PF < 1.
+- **Önceden yazılan bilgi:** 45 günlük pencere getirilerinin turtle'la korelasyonu A'da −0,70 (20 pencere, EXP-029),
+  B'de −0,01 (35 pencere, C). A'da turtle'ın kazandığı pencerelerde bu kural kaybediyor; ama kendisi eksi olduğu
+  için birleşim turtle'ı iyileştirmez.
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, kural `rsi2`, pencere 210): A 2019-07 → 12 (41 sembol, sabit fonlama): 173/173 işlem birebir (yön, zamanlar, sebep, giriş / çıkış, net); bitiş sermayesi iki tarafta da 902,41. B 2022 (75 sembol, geçmiş fonlama): 512/512 birebir; bitiş 1111,89. Model sürümü kayıttakinin (8f593c0a4c7f) devamı: aynı koşuda piyasa değerli sermaye eğrisi çıktısı ve turtle kanal günleri için ayar eklendi (sha256 18d6517dc019; `rsi2` kuralı değişmedi). Eğrinin en büyük düşüşü raporla aynı: A %15,52 / rapor %15,5, B %15,09 / %15,1. Araçta hata bulunmadı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Kriptoda günlük mumda 2 günlük aşırı düşüş / yükseliş trend içinde de geri dönmüyor: girişlerin ortalaması sıfır
+    civarı, maliyetle eksi. Hisse endeksleri için yazılan kural burada çalışmıyor.
+  - Haziran'daki kayıtsız RSI / pullback taramalarının sonucu ile uyumlu (aile kapalı sayılabilir).
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** Önceden yazılan kural: A'da toplam ortalama R ≤ 0 ve bileşik ≤ 0 (B'de
+  de).
+- **Rapor dosyaları:** `data/experiments/EXP_035_RSI2_geri_cekilme_spot_<blok>_20261203-1709` ve
+  `EXP_035_RSI2_geri_cekilme_vadeli_<blok>_20261203-1710…1712` (`.md` ve `.json`). Çalıştırma kaydında 10 satır (B'nin
+  reddedilen ilk denemesi rapor ve kayıt satırı yazmadı).
+  - `rsi2_trend_pullback.py` ve `tests/rsi2TrendPullback.test.ts` (commit `c28e670`) bu sonuç commit'inde silindi;
+    gerekirse o commit'ten geri getirilir. Ayar ve kriter çıktıları (`_seri/EXP-035/`) silindi.
