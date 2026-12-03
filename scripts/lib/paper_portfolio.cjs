@@ -30,6 +30,7 @@ const SIZING_MODES = ['notional', 'risk'];
 const MARGIN_MODES = ['none', 'isolated'];
 const FUNDING_MODES = ['none', 'fixed', 'historical'];
 const FUNDING_API = 'https://fapi.binance.com/fapi/v1/fundingRate';
+const FUTURES_KLINES_API = 'https://fapi.binance.com/fapi/v1/klines';
 const FUNDING_PAGE_LIMIT = 1000;
 const INTERVAL_UNIT_MS = { m: 60_000, h: 3_600_000, d: DAY, w: 7 * DAY };
 // Sinyal anahtarlari ve test duzeni bu alanlara bagli; calisan bir testte degistirilemez.
@@ -671,9 +672,12 @@ function startWorker(options = {}) {
   };
 }
 
-/** Binance spot kline'lari; mum acilis zamanina gore. */
-async function fetchBinanceCandles(symbol, interval, { startTime, limit = KLINE_PAGE_LIMIT }, fetchJson) {
-  const url = new URL('https://api.binance.com/api/v3/klines');
+/**
+ * Binance kline'lari; mum acilis zamanina gore. Varsayilan spot; market 'futures' ise USD-M vadeli (fapi,
+ * delist olmus kontratlar dahil; EXP-026).
+ */
+async function fetchBinanceCandles(symbol, interval, { startTime, limit = KLINE_PAGE_LIMIT, market = 'spot' }, fetchJson) {
+  const url = new URL(market === 'futures' ? FUTURES_KLINES_API : 'https://api.binance.com/api/v3/klines');
   url.searchParams.set('symbol', symbol);
   url.searchParams.set('interval', interval);
   url.searchParams.set('startTime', String(startTime));

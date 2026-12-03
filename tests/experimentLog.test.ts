@@ -67,6 +67,10 @@ describe('ayar parmak izi', () => {
     // EXP-025 öncesi kodla hesaplanan iz.
     expect(fp()).toBe('5dbc78e1921cc4aa');
     expect(fp({ settings: { ...base.settings, maxGapHours: null } })).toBe('5dbc78e1921cc4aa');
+    // EXP-026: varsayılan fiyat kaynağı ve tam pencere de izi değiştirmez.
+    expect(fp({ settings: { ...base.settings, priceSource: 'spot', requireFullWindow: true } })).toBe('5dbc78e1921cc4aa');
+    expect(fp({ settings: { ...base.settings, priceSource: 'futures' } })).not.toBe(fp());
+    expect(fp({ settings: { ...base.settings, requireFullWindow: false } })).not.toBe(fp());
     expect(fp({ settings: { ...base.settings, maxGapHours: 24 } })).not.toBe(fp());
   });
 
