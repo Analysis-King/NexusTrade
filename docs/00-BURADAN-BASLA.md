@@ -49,7 +49,7 @@ NexusTrade Baslat.exe
 | `scripts/archive/` | Kapanmış deneylerin 48 araştırma script'i; bakımı yapılmıyor | evet |
 | `data/` | `bots.json`, `trades.json`, paper portföy durumları, **555 araştırma raporu**, mum önbelleği (~600 MB) | **hayır**; yedek: `npm run backup:data` (`../nexustrade-backups`) |
 | `logs/` | `backend.log`, çökme raporları (`logs/reports/`) | hayır |
-| `tests/` | 105 test (vitest), hepsi geçiyor (2026-11-29) | evet |
+| `tests/` | 153 test (vitest), hepsi geçiyor (2026-12-02) | evet |
 
 ## Sık kullanılan komutlar
 
@@ -78,7 +78,7 @@ Log: `logs/backend.log`. Saatler UTC yazılır (Türkiye saati = UTC + 3).
 | QualityTarget 4x | Paper portföy | aynı | 50 sembol 1h, 4x | Tamamlandı | −%39.9 (125 işlem) |
 | QualityTarget 10x | Paper portföy | aynı | 50 sembol 1h, 10x | Tamamlandı | −%94.0 (125 işlem) |
 | Tarayıcı V2 | Paper portföy | `harmonic_scanner_v2.py` | 380 sembol 1h+4h | Kapanıyor (2 açık) | −%16.8 (184 işlem) |
-| Tarayıcı V2 HTF Onay | Paper portföy | `harmonic_scanner_v2.py` + 4h/1d onay | 380 sembol 1h+4h | Kapanıyor (1 açık) | +%0.5 (sadece 8 işlem) |
+| Tarayıcı V2 HTF Onay | Paper portföy | `harmonic_scanner_v2.py` + 4h/1d onay | 380 sembol 1h+4h | Kapanıyor (1 açık) | +%0.5 (sadece 8 işlem; bir stop kaçırılmış). Backtest'te kaldı (EXP-020) |
 
 Bu beş portföy F1-7 öncesi script'lerle başladı. Script'ler yeni işlem açmıyor, süre uzatmıyor; kalan
 pozisyonlar kapanınca biter. Yeni paper portföy aşağıdaki gibi açılır.
@@ -120,6 +120,53 @@ Vadeli işlem maliyetleri (F1-3), varsayılan kapalı:
   sembolde geçmiş fonlama çalışmaz.
 - **Kural:** kaldıraçlı bir sonuç bu iki ayar açık olmadan değerlendirilmez (protokol, 3. bölüm).
 
+## Deney raporu (F1-4, F1-5)
+
+Her deneyin sonucu tek komutla, protokolün istediği biçimde üretilir:
+
+```powershell
+node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donchian_momentum.py --symbol=ZECUSDT --interval=1h --start=2025-01-01 --holdout-from=2026-06-12 --variants=1 --funding=historical --sizing=risk --risk-pct=1
+```
+
+- **Ne yapar:** stratejiyi paper ile aynı çekirdekte bir kez baştan sona çalıştırır. Sonucu geliştirme,
+  doğrulama ve holdout olarak böler (varsayılan 60/20/20; `--holdout-from` ile görülmemiş verinin
+  başladığı gün verilir). Her parça için işlem, ort. R, PF, getiri, günlük getiri, en büyük düşüş;
+  45 günlük örtüşmeyen pencereler; maliyet ×0 / ×1 / ×1,5 / ×2; protokolün 4. bölümündeki kriterler ve
+  6. bölümdeki tuzak listesi.
+- **Holdout varsayılan olarak gizli.** Rapor ve JSON holdout'tan türeyen hiçbir sayı içermez.
+  `--show-holdout` ile gösterilir; protokole göre bir kez bakılır. Geliştirme ve doğrulama kriterleri
+  zaten geçmiyorsa rapor bunu "holdout'a bakmadan" söyler.
+- **Çalıştırma kaydı (F1-5):** her çalıştırma
+  [arastirma/CALISTIRMALAR.md](arastirma/CALISTIRMALAR.md)'ye bir satır ekler (ayrıntısı
+  `calistirmalar.jsonl`'de). Holdout gösterilmeden önce yazılır. Rapor bu kayıttan iki şey hesaplar:
+  - **Holdout'a kaç kez bakıldı:** aynı deney (addaki EXP numarası ya da `--exp`) veya aynı strateji
+    dosyası için. Bakıldıktan sonra ayar değiştiyse holdout **kirli**: "Holdout görülmemiş" kriteri
+    kalır, artık tek görülmemiş veri ileriye dönük paper test. Aynı ayarla tekrar bakmak kirletmez;
+    maliyet varsayımı (komisyon, kayma, fonlama, marjin modeli) değişikliği ayar sayılmaz.
+    Aynı dosyanın önceden sabitlenmiş birden çok adayı ayrı deney numarasıyla test edilebilir: hepsi
+    holdout gizli kayda girdikten sonra bakılırsa birbirini kirletmez.
+  - **Denenen varyant:** beyan (`--variants`) ile kayıttaki farklı ayar sayısının büyüğü; sıkı eşikler
+    buna göre açılır.
+  - `--no-log` kaydı kapatır (deneme için); kriter sonucu "eksik" kalır ve `--show-holdout` ile
+    kullanılamaz. Kayıt dosyaları git'te; araştırma ilerledikçe commit edilir.
+- **Zorunlu:** `--variants` (denenen varyant sayısı; 20'den fazlaysa sıkı eşikler). Vadeli işlemde
+  `--funding`, kaldıraç 1'den büyükse `--margin=isolated` (spot için `--market=spot`).
+- **Diğer:** `--neighbors=breakout_period,stop_atr` ana parametreleri ±%20 değiştirip PF'ye bakar.
+  Çok sembol için `--symbols=A,B,C` ve paper portföyün ayarları (`--intervals`, `--confirm-intervals`,
+  `--positions`, `--score`). Tüm ayarlar script'in başında.
+- **Veri boşluğu (`--max-gap-hours=24`):** eski dönem testlerinde (delist olmuş ya da adı başka coine
+  verilmiş semboller) gerekli. Boşlukta sembol listeden çıkmış sayılır, açık pozisyon boşluktan önceki son
+  kapanıştan kapanır; boşluklar raporda ve tuzak listesinde.
+- **Vadeli mumlar ve yeni semboller:** `--price-source=futures` mumları Binance vadeliden alır (delist olanlar
+  dahil; varsayılan spot). `--allow-short-window` ile strateji sembolün ilk `--history-bars` mumunda da çalışır
+  (yeni listelenen sembol için; paper bu mumlarda bekler). İkisi de verilmedikçe ayar izine girmez.
+- **Çıktı:** `data/experiments/<ad>_<zaman>.md` ve `.json`. Markdown'un ilk bölümü deney kaydı
+  şablonunun alanlarıyla aynı; [DENEY-KAYDI.md](arastirma/DENEY-KAYDI.md)'ye kopyalanabilir.
+- **Süre:** tek sembol 540 gün 1h yaklaşık 1 dakika. Çok sembolde sembol sayısıyla artar
+  (3 sembol 90 gün 1 dakika); paralel çalıştırma için `--jobs`. Bir çalıştırmanın süre sınırı 60
+  dakika; yüzlerce sembollük portföyde `--timeout-min` ile artır (ör. harmonik tarayıcı 380 sembolde
+  mum başına ~7 ms, 236 günde senaryo başına ~5-6 saat).
+
 ## Unutulmaması gereken araştırma sonuçları
 
 1. **12 Haziran 2026 özeti** (`data/STRATEGY_RESEARCH_SUMMARY_20260612.md`):
@@ -137,6 +184,38 @@ Vadeli işlem maliyetleri (F1-3), varsayılan kapalı:
 4. **Harmonik Portföy'ün güzel backtest'i bir hataydı** (2026-11-27'de bulundu). Portföy replay'i giriş
    mumunda stop olan işlemleri (işlemlerin yarısı) atıyordu. Düzeltilince aynı veri günlük −%3.9 ile −%6.1
    veriyor. Ayrıntı: [DENEY-KAYDI EXP-016](arastirma/DENEY-KAYDI.md).
+5. **Haziran adayları görülmemiş veride kaldı** (EXP-019, 2026-11-29). Parametre değiştirmeden,
+   2026-06-13 → 2026-11-28 holdout'ta üçünde de işlem başına ort. R pozitif (+0,16 ile +0,29) ama PF
+   1,10-1,17; avantaj örneklem içine göre yarıya indi. Sıkı eşikler (PF ≥ 1,4, ≥ 200 işlem) geçilmedi.
+   Ayrıntı: [DENEY-KAYDI EXP-019](arastirma/DENEY-KAYDI.md).
+6. **Tarayıcı V2 HTF Onay görülmemiş veride kaldı** (EXP-020, 2026-11-30). 380 sembolde 2026-07-22 →
+   2026-11-29 holdout'ta 100 işlem, ort. R −0,37, PF 0,54; maliyetsiz de negatif. Paper'daki 8 işlem
+   script'in saatlerin çoğunda çalışmamasından; paper bir stopu da kaçırmıştı. Tarayıcı kapatıldı.
+   Ayrıntı: [DENEY-KAYDI EXP-020](arastirma/DENEY-KAYDI.md).
+7. **İç içe seçicinin "14 kör pencerenin 13'ü pozitif" sonucu pencere örtüşmesindendi** (EXP-013c,
+   2026-12-01). 45 günlük pencereler 15 günde bir kayıyor; seçimin kullandığı önceki pencere kör pencereyle
+   30 gün ortak. Örtüşme kaldırılınca aynı kural Haziran verisinde bile negatif (günlük −%0,19 / −%0,42).
+   İleriye dönük testi yapılmadı. Ayrıntı: [DENEY-KAYDI EXP-013](arastirma/DENEY-KAYDI.md).
+8. **Günlük trend (büyük coinler, spot, 100 günlük ortalama) görülmemiş veride başabaş** (EXP-021,
+   2026-12-01). 2019-2025'te ort. R +0,82 ama bu artı birkaç büyük trendden; 2025-04 → 2026-11 holdout'ta
+   110 işlem, ort. R +0,03, PF 0,89. Geliştirmede düşüş %69. Kaldı. Ayrıntı:
+   [DENEY-KAYDI EXP-021](arastirma/DENEY-KAYDI.md).
+9. **4h kanal kırılımı (turtle), long ve short, 30 likit vadeli: görülmemiş veride artı ama kaldı**
+   (EXP-022, 2026-12-02). Holdout (2026-06-20 → 11-30) 152 işlem, ort. R +0,62, PF 2,11; kârın %77'si veri
+   sonunda açık duran short'lardan, kapanan işlemlerde +0,37R, PF 1,26. Örneklem içinde zayıf (PF 1,03,
+   pozitif pencere %44, `exit_days` ±%20'de PF 0,94). Ayrıntı: [DENEY-KAYDI EXP-022](arastirma/DENEY-KAYDI.md).
+   Kural değiştirilmeden ileriye dönük paper testte: EXP-023, 2026-12-02 → 2027-06-02.
+10. **Sert hareketten sonra geri dönüş, iki yönlü, 58 likit vadeli: kaldı** (EXP-024, 2026-12-02). Holdout'ta
+   125 işlem, ort. R +0,05, PF 1,01; artı tek sembolden. Yükselişten sonra short üç dönemde de eksi ya da
+   başabaş; düşüşten sonra long artı ama kanıtı birkaç piyasa çapında çöküş günü. Ayrıntı:
+   [DENEY-KAYDI EXP-024](arastirma/DENEY-KAYDI.md).
+11. **Çöküşten sonra alış, 2020-07 → 2024-06, o günün likit vadelileri: kaldı, kapatıldı** (EXP-025,
+   2026-12-03). 1165 işlem, ort. R −0,10, PF 0,84; piyasa çapında çöküş günlerinde −0,13R, 2022'de −%16,8.
+   EXP-024'teki long artısı tekrarlanmadı. Ayrıntı: [DENEY-KAYDI EXP-025](arastirma/DENEY-KAYDI.md).
+12. **Listeleme sonrası short, 2020-07 → 2023-05'te listelenen 155 vadeli: kaldı** (EXP-026, 2026-12-03). Ort. R
+   +0,109, PF 1,26, eski coin sepetine göre +%8,2; ama pozitif pencere %52, düşüş %25,5 ve 2023-06 → 2024-05
+   listelemelerinde −0,06R. Göreli etki var, mutlak short yükselişte zarar ediyor. Ayrıntı:
+   [DENEY-KAYDI EXP-026](arastirma/DENEY-KAYDI.md).
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
 yüzden aynı anda en fazla 3 adayın test edilmesini ve testlerin önceden belirlenen süre
@@ -148,9 +227,179 @@ dolmadan bırakılmamasını şart koşuyor.
 
 > Her oturum sonunda burayı güncelle. En yeni kayıt en üstte.
 
+### 2026-12-03
+
+- **Faz:** Faz 2'nin 4. maddesi: dördüncü yeni hipotez (EXP-025, çöküşten sonra alış) kaldı ve kapatıldı;
+  beşinci (EXP-026, listeleme sonrası short) kaldı ama kapatılmadı (12 kriterden 10'u). EXP-022 kuralı ileriye
+  dönük paper testte (EXP-023)
+- **Bu oturumda yapılanlar:**
+  - EXP-024 PR #17 olarak açıldı (https://github.com/Analysis-King/NexusTrade/pull/17), PR #16'nın üstüne.
+  - Yeni hipotez önerildi: H7 (çöküşten sonra alış, EXP-024'ün long tarafı) ve H8 (delta-nötr fonlama: spot
+    long + vadeli short). H7 seçildi.
+  - EXP-025: EXP-024'ün long tarafı ayarı değişmeden, bu projede hiç kullanılmamış 2020-07 → 2024-06'da; beş
+    blok, her bloğun listesi bloğun başında o günün vadeli hacmiyle seçildi, sonradan kapananlar dahil (eski
+    LUNA, BTT, BZRX, HNT). **Kaldı, kapatıldı:**
+    - 1165 işlem, ort. R −0,10, PF 0,84, BTC'ye göre −%1,5; maliyetsiz de eksi. Hipotezin özü kaybetti:
+      piyasa çapında çöküş günlerinde (27 gün, 1002 işlem) −0,13R. 2022'de −%16,8.
+    - Çöküş günleri iki uçlu: ilk ayakta alınırsa stop (2021-05-19: 79 işlem, −145 USDT), dipte alınırsa kazanç
+      (2021-05-23). Kural hangisine denk geleceğini seçemiyor.
+    - Kriterlerin 11'inden 9'u kaldı (kriterler çalıştırmadan önce `kriterler.py`'de sabitlendi). Ayrıntı
+      [DENEY-KAYDI EXP-025](arastirma/DENEY-KAYDI.md).
+  - Deney raporuna `--max-gap-hours` eklendi: mumlarda bu kadar saatten uzun boşluk varsa sembol o anda listeden
+    çıkmış sayılır (eski LUNA 2022-05-13'te bitip aynı sembol yeni LUNA olarak devam ediyor; BNX 2023-02'de 1:100
+    bölündü). Stratejiye `sides` ayarı ("both" varsayılan, "long", "short"). 5 test eklendi (162), 16 bilerek
+    bozmanın hepsi yakalandı. Elle kontrol: 6 sembolün 50 işlemi bağımsız modelle birebir aynı.
+  - Binance delist olmuş coinlerin eski spot mumlarını ve fonlama geçmişini hâlâ veriyor; bütün vadeli
+    kontratların listesi ve aylık hacmi data.binance.vision arşivinde (sonradan kapananlar dahil).
+  - Yeni hipotez önerildi: H9 (yeni listelenen vadelileri short; Haziran'daki ertelenen H2), H8, H3. H9 seçildi.
+  - EXP-026: listelemenin ertesi günü short, 30 gün, stop %40; 2020-07 → 2023-05'te listelenen 155 USDT vadeli
+    (endeks, stabil ve aynı coinin yeniden listelenmesi hariç; sonradan kapananlar dahil). **Kaldı** (12
+    kriterden 10'u geçti):
+    - 155 işlem, ort. R +0,109, PF 1,26, getiri +%24 (3 yıl, 1x); eski coin sepetine göre işlem başına +%8,2,
+      dört dönemin üçünde artı; komşu ayarların hepsinde PF > 1.
+    - Kalan iki kriter: işlemli pencerelerin %52'si pozitif (eşik %60), en büyük düşüş %25,5 (sınır %25). Kayıplar
+      güçlü altcoin yükselişlerinde (2021 Ocak-Şubat, 2020 Temmuz, 2023 Ocak).
+    - Bilgi penceresi (2023-06 → 2024-05 listelemeleri, kararda yok): −0,06R, PF 0,84; ama sepete göre yine +%7,1.
+      Yeni listeleme eski coinlerden kötü gidiyor, short'u ise yükseliş döneminde zarar ediyor. Ayrıntı
+      [DENEY-KAYDI EXP-026](arastirma/DENEY-KAYDI.md).
+  - Deney raporuna `--price-source=futures` (mumlar vadeliden, delist olanlar dahil) ve `--allow-short-window`
+    (strateji yeni sembolün ilk mumundan çalışır) eklendi; yeni strateji `listing_short.py`. 7 test (169), 16
+    bilerek bozmanın hepsi yakalandı. Elle kontrol: 7 sembol bağımsız modelle birebir aynı.
+  - Vadeli API, kontrat yeniden kurulunca eski geçmişi vermiyor (BNX, ICP, TLM); listeleme tarihi
+    data.binance.vision arşiviyle karşılaştırılmalı.
+- **Açık işler:**
+  - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
+  - PR #11-#19 birleştirildi, ama her biri `main`'e değil kendi taban branch'ine (#19 ve #18 →
+    `feat/faz2-exp-024`, #17 → `feat/faz2-exp-022`, ...). Hepsi `feat/faz2-exp-024`'te toplandı; EXP-026
+    PR #19 ile oraya girdi.
+  - #10-#19'u `main`'e taşıyan PR #20 (https://github.com/Analysis-King/NexusTrade/pull/20), branch
+    `chore/merge-stack-to-main`. #10'un içeriği de onda: #10 önce birleştirilirse #20 yine temiz birleşir;
+    #20 önce birleştirilirse #10 kapatılabilir.
+  - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
+    2027-06-02).
+- **Sıradaki adım:** EXP-023'ün ilk kontrolü. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
+  coin sepetini long (piyasa yönünden arındırılmış); bu veriyle sınanamaz, sadece ileriye dönük paper testiyle
+  (ayda 2-8 listeleme; araç işi gerekiyor). Araştırmada sert hareketten sonra geri dönüş ailesi iki yönde de
+  kapandı. Kalan öneriler: H8 delta-nötr fonlama (yöne bağlı değil; araç işi gerekiyor, getirisi düşük),
+  19 Haziran yavaş trend kuralının ileriye dönük testi. 2024-06 öncesi veri, o günün listesiyle, sonradan
+  bulunan kuralları hızlı sınamak için artık kullanılabilir (yön bilindiği için BTC'ye göre kriterle).
+
+### 2026-12-02
+
+- **Faz:** Faz 2'nin 4. maddesi: üçüncü yeni hipotez (EXP-024, sert hareketten sonra geri dönüş) de kaldı.
+  EXP-022 kuralı değiştirilmeden ileriye dönük paper testte (EXP-023)
+- **Bu oturumda yapılanlar:**
+  - Listeleme sonrası düşüş (short) hipotezi ertelendi: temiz holdout'ta (2026-06-20 → 11-30) sadece 13
+    yeni kripto vadeli listeleme var, protokol 30 işlem ister. Binance'in kripto vadeli listelemesi 2026'da
+    ayda 2-8'e düştü (2025'te 20-30). Ayrıntı DENEY-KAYDI EXP-013 e).
+  - Yerine üç öneri: 4h kanal kırılımı (turtle) long ve short; 19 Haziran yavaş trend kuralının ileriye
+    dönük testi; ani yükselişten sonra geri çekilme (short). İlki seçildi.
+  - EXP-022: 4h'de kapanış önceki 20 günün en yükseğini / en düşüğünü kırınca long / short, ters yönde 10
+    günlük kanalda çıkış, ilk stop 2N; 2026-06-19'un en likit 30 vadelisi (spot'u olanlar), 1x, fonlama
+    dahil, 2024-06-20 → 2026-11-30. **Kaldı:**
+    - Holdout'ta 152 işlem, ort. R +0,62, PF 2,11, +%22. Ama kârın %77'si veri bittiğinde açık olan 26
+      short'tan (Kasım'daki düşüş); kapanan 126 işlemde ort. R +0,37, PF 1,26.
+    - Pozitif pencere %50 ve komşuluk (`exit_days` ±%20'de PF 0,94) holdout'tan önce kalmıştı.
+    - Yeni strateji dosyası `python/strategies/donchian_turtle_ls.py`; 4 test eklendi (153), 10 bilerek
+      bozmanın hepsi yakalandı. BTC, ASTER ve TON işlemleri bağımsız bir modelle birebir doğrulandı.
+    - Raporlar ve sembol seçim script'i ana klasörde `data/experiments/` altında.
+  - Yeni öneri (H6): sert hareketten sonra geri dönüş, iki yönlü. Sadece short olan öneri (H5) bırakıldı:
+    holdout döneminin yönü önceki deneylerden biliniyor (Ekim-Kasım düşüşü).
+  - EXP-024: 4h'de 24 saatlik değişim +%20'yi geçince short, −%20'yi geçince long; en fazla 3 gün (son
+    geçişten), stop hareketin yarısı; 2026-06-19'un en likit 80 vadelisinden spot'u olan 58'i, 1x, fonlama
+    dahil, 2024-06-20 → 2026-11-30. Ek kriter: BTC'ye göre fazla getiri > 0. **Kaldı:**
+    - Holdout'ta 125 işlem, ort. R +0,05, PF 1,01, getiri −%0,9; ort. R'nin artısı tek sembolden (HOME).
+    - Short tarafı (yükselişten sonra) üç dönemde de eksi ya da başabaş (PF 0,76 / 0,90 / 0,97).
+    - Long tarafı (düşüşten sonra) üç dönemde artı, ama geliştirmedeki kârın çoğu 4 piyasa çapında çöküş
+      gününden.
+    - Pozitif pencere (%50) ve holdout PF kaldı; komşuluk 6/6 geçti, maliyete duyarsız.
+    - Yeni strateji dosyası `python/strategies/spike_reversal.py` (durum tutmaz; paper'a aynı kodla
+      geçebilir); 4 test eklendi (157), 15 bilerek bozmanın hepsi yakalandı. ZEC, NIL ve 币安人生 işlemleri
+      bağımsız bir modelle birebir doğrulandı.
+- **Açık işler:**
+  - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10-#15'in sırayla birleştirilmesi)
+    aynen duruyor.
+  - EXP-022 kaydı, stratejisi ve EXP-023 kaydı PR #16'da (https://github.com/Analysis-King/NexusTrade/pull/16),
+    PR #15'in üstüne açıldı. Birleştirme sırası #10 → #16; her biri bir öncekinden sonra hedefi `main`
+    yapılarak.
+  - EXP-024 kaydı ve stratejisi PR #17'de (https://github.com/Analysis-King/NexusTrade/pull/17), PR #16'nın
+    üstüne açıldı. Birleştirme sırası #10 → #17.
+  - **EXP-023 ileriye dönük paper testte** (kullanıcının kararı, 2026-12-02). EXP-022 kuralı aynen; TON
+    ve STG işlem görmediği için 28 sembol. Paper 2026-12-02 04:35 UTC'de açıldı.
+    - Ara kontrol (K1): en az 42 gün ve 30 kapanan işlem; ort. R ≤ −0,54 ya da düşüş > %35,8 ise biter.
+    - Son karar (K2): 2027-06-02. Geçti: ≥ 100 kapanan işlem, ort. R > 0, PF ≥ 1,2, düşüş hiç > %35,8 değil.
+    - Backtest doğru olsa bile 6 haftalık sonuç yarı yarıya eksi; bu yüzden karar 6 ay sonra.
+    - Zamanlanmış görev yok: paper kaçırılan mumları sonradan sırayla işliyor. Kontrol ayda bir, komutlar
+      [DENEY-KAYDI EXP-023](arastirma/DENEY-KAYDI.md)'te. Dosyalar ana klasörde
+      `data/experiments/EXP-023_paper/`; çalışan backend bu klasörü taramıyor.
+    - Açılışta teknik kontrol: kayıttan önceki veride paper'ın bir kopyası bağımsız modelle 28/28 aynı.
+- **Sıradaki adım:** EXP-023'ün ilk kontrolü (2026-12-16'dan sonra, teknik: paper işlemleri bağımsız
+  modelle). Araştırmada: 2026-06-20 → 11-30 holdout'u artık üç kez kullanıldı ve yönü biliniyor; yeni
+  hipotezler için temiz veri bundan sonra sadece ileriye dönük veri. Öneriler: 19 Haziran yavaş trend
+  kuralının ileriye dönük testi; çöküş gününde alış (sadece ileriye dönük, olay az).
+
+### 2026-12-01
+
+- **Faz:** Faz 2'nin 3. maddesi kapandı; listedeki ilk üç deneyin hiçbiri geçmedi. 4. madde: ilk yeni
+  hipotez (EXP-021) de kaldı
+- **Bu oturumda yapılanlar:**
+  - EXP-013c (risk filtreli iç içe seçici) incelendi: Haziran'daki sonucu pencere örtüşmesinden.
+    - Seçici her kör pencerede bir önceki 45 günlük pencerenin sonucuna bakıyor; pencereler 15 günde bir
+      kaydığı için ikisi 30 gün ortak. Önceki ve şimdiki pencere getirisi arasındaki korelasyon ortak gün
+      varken 0,68, yokken 0,18.
+    - Haziran sonucu birebir yeniden üretildi (13/14 pozitif, günlük %0,49). Örtüşme kaldırılınca aynı
+      sabit kural 16 pencerenin 6'sında pozitif, günlük −%0,19 (%30 sınırda 4/16, −%0,42).
+    - Bu yüzden kuralın 14 Haziran sonrası testi yapılmadı (14 Haziran sonrası veri görülmedi). Ayrıntı
+      [DENEY-KAYDI EXP-013](arastirma/DENEY-KAYDI.md).
+  - Kontrol script'i: `scripts/nested_selector_overlap_check.cjs`; çıktı ana klasörde
+    `data/experiments/EXP-013c_overlap_check/`.
+  - Faz 2'nin 4. maddesi için üç hipotez önerildi: günlük trend (büyük coinler, spot), listeleme sonrası
+    düşüş (short), 19 Haziran yavaş trend kuralı. Kayıtta eksik olan 19 Haziran yavaş trend çalışması
+    EXP-013 e) olarak eklendi: artı sonucu sembol listesine bağlı, yeni listelenen coinler çıkınca eksi.
+  - İlk hipotez, EXP-021: günlük kapanış 100 günlük ortalamayı yukarı kesince long, altına inince çıkış,
+    ilk stop 3 ATR; 2018 sonunun en likit 10 coini, spot, 2019-01 → 2026-11. **Kaldı:** holdout'ta
+    (2025-04 → 2026-11) 110 işlem, ort. R +0,03, PF 0,89. Ayrıntı [DENEY-KAYDI EXP-021](arastirma/DENEY-KAYDI.md).
+    - Yeni strateji dosyası `python/strategies/daily_trend_sma_long.py`; 4 test eklendi (149), 8 bilerek
+      bozmanın hepsi yakalandı. BTC ve EOS işlemleri bağımsız bir modelle birebir doğrulandı.
+    - Raporlar ana klasörde `data/experiments/` altında.
+- **Açık işler:**
+  - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10-#13'ün sırayla birleştirilmesi)
+    aynen duruyor.
+  - EXP-013c kaydı PR #14'te (https://github.com/Analysis-King/NexusTrade/pull/14), PR #13'ün üstüne
+    açıldı. Birleştirme sırası #10, #11, #12, #13, #14; her biri bir öncekinden sonra hedefi `main`
+    yapılarak.
+  - EXP-021 kaydı ve stratejisi PR #15'te (https://github.com/Analysis-King/NexusTrade/pull/15), PR #14'ün
+    üstüne açıldı. Birleştirme sırası #10 → #15; her biri bir öncekinden sonra hedefi `main` yapılarak.
+- **Sıradaki adım:** ikinci hipotez: listeleme sonrası düşüş (short). Önce DENEY-KAYDI'na yazılır. Araç işi
+  gerekiyor: listeleme tarihine göre sembol seçimi ve stratejiye "listelemeden bu yana geçen gün".
+
+### 2026-11-30
+
+- **Faz:** Faz 2'nin 2. deneyi yapıldı
+- **Bu oturumda yapılanlar:**
+  - Faz 2, 2. deney (EXP-020): Tarayıcı V2 HTF Onay, Temmuz ayarıyla 380 sembolde, portföy backtest'i
+    (`portfolio_backtest`). Önce kayda yazıldı; ayar kilitli olduğu için tek çalıştırma, holdout
+    (2026-07-22 → 2026-11-29) gösterilerek. **Kaldı, tarayıcı kapatıldı:** holdout'ta 100 işlem, ort. R
+    −0,37, PF 0,54; maliyetsiz de negatif. Ayrıntı [DENEY-KAYDI EXP-020](arastirma/DENEY-KAYDI.md).
+    - Backtest paper'ın 8 işleminin 6'sını aynı saatte aynı sonuçla üretti. Paper script'i saatlerin
+      çoğunda çalışmamış (3144 saatte 732 döngü) ve TURBO'da vurulan bir stopu kaçırıp hedef yazmış.
+  - Deney raporuna `--timeout-min` eklendi: bir çalıştırmanın süre sınırı (varsayılan 60 dakika; büyük
+    portföyde gerekli). 1 test eklendi (145); 4 bilerek bozmanın hepsi yakalandı.
+  - Rapor ana klasörde `data/experiments/` altında.
+- **Açık işler:**
+  - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları, PR #10, #11, #12'nin birleştirilmesi)
+    aynen duruyor.
+  - EXP-020 kaydı ve `--timeout-min` PR #13'te (https://github.com/Analysis-King/NexusTrade/pull/13),
+    PR #12'nin üstüne açıldı. Birleştirme sırası #10, #11, #12, #13; her biri bir öncekinden sonra
+    hedefi `main` yapılarak.
+  - Kod özeti dosyanın satır sonlarına bağlı (CRLF/LF). Aynı ayarı başka bir kopyadan çalıştırmak farklı
+    ayar sayılabilir; temkinli yönde hata.
+- **Sıradaki adım:** Faz 2'nin 3. deneyi: EXP-013c risk filtreli iç içe seçici, 14 Haziran'da seçilen kural
+  sabit, sonrasındaki veride. Yol aynı: önce DENEY-KAYDI'na yaz, sonra çalıştır.
+
 ### 2026-11-29
 
-- **Faz:** Faz 1, Tek ölçüm hattı
+- **Faz:** Faz 1 bitti (F1-4 ve F1-5 PR'da); Faz 2'nin ilk deneyi yapıldı
 - **Bu oturumda yapılanlar:**
   - F1-2 PR #8 ile `main`'e birleştirildi (https://github.com/Analysis-King/NexusTrade/pull/8).
   - F1-3: vadeli işlem maliyet modeli.
@@ -165,6 +414,32 @@ dolmadan bırakılmamasını şart koşuyor.
       - Backtest özetinde Fonlama, Fonlama anı ve Likidasyon görünüyor.
     - **Doğrulama:** `tests/costModel.test.ts` (22 test) ve eşitlik testlerine eklenen marjin ve fonlama
       senaryoları. Ayrıntı yol haritasında (F1-3).
+  - F1-3 PR #9 ile `main`'e birleştirildi (https://github.com/Analysis-King/NexusTrade/pull/9).
+  - F1-4: standart deney raporu, `scripts/experiment_report.cjs` (kullanım yukarıda, "Deney raporu").
+    PR #10'da açıldı.
+    - Holdout varsayılan olarak gizli; varyant sayısı zorunlu; vadeli işlemde fonlama, kaldıraçta izole
+      marjin zorunlu.
+    - **Doğrulama:** `tests/experimentReport.test.ts` (22 test). Rapordaki işlemler aynı ayarla doğrudan
+      çalıştırılan worker ile birebir aynı (tek sembol ve portföy). Kod 23 yerden bilerek bozuldu, her
+      biri bir testle yakalandı.
+  - F1-5: çalıştırma kaydı. Her rapor [arastirma/CALISTIRMALAR.md](arastirma/CALISTIRMALAR.md)'ye ve
+    `calistirmalar.jsonl`'e satır yazar (kullanım yukarıda, "Deney raporu").
+    - Holdout'a bakış sayılır; bakıldıktan sonra ayar değişirse holdout kirli ve kriter kalır.
+    - Varyant sayısı kayıttaki farklı ayar sayısından az beyan edilemez.
+    - İlerleme satırları holdout işlemlerini artık hiç saymaz (gösterilecek olsa da); holdout ancak
+      kayda yazıldıktan sonra görünür.
+    - **Doğrulama:** `tests/experimentLog.test.ts` (10 test) ve deney raporu testlerine 6 test (gerçek
+      worker ile bakış, ayar değişikliği ve kirli holdout akışı dahil). Kod 25 yerden bilerek bozuldu,
+      hepsi yakalandı. Gerçek veriyle üç çalıştırmalık deneme (geçici kayıt klasöründe, 2026-06-12
+      öncesi veride) beklenen satırları yazdı.
+  - Faz 2, ilk deney (EXP-019): Haziran'ın üç adayı parametre değiştirmeden, 2026-06-13 sonrası
+    holdout'ta. Önce kayda yazıldı, üçü holdout gizli çalıştı, sonra her birinin holdout'u bir kez
+    gösterildi. **Üçü de kaldı:** holdout PF 1,10-1,17 (eşik 1,4); işlem sayısı da yetersiz. Ayrıntı
+    [DENEY-KAYDI EXP-019](arastirma/DENEY-KAYDI.md).
+    - F1-5 kuralına ek: aynı dosyanın önceden kayda girmiş ikinci adayı (019c), ilk adayın (019b)
+      bakışından kirlenmiyor; bakıştan sonra kayda giren ayar yine kirli. Rapor bu bakışları ayrı
+      yazıyor. 1 test eklendi (144); 5 bilerek bozmanın hepsi yakalandı.
+    - Raporlar ana klasörde `data/experiments/` altında (`data/` git'te değil, yedekleme script'i alır).
   - Gözlem (sadece deneme, karar değil):
     - ZEC 1h Donchian, 90 gün, 10x izole marjin, geçmiş fonlama: -%99.65.
     - 69 işlem, likidasyon yok, net fonlama +8.13 USDT (alındı).
@@ -172,11 +447,18 @@ dolmadan bırakılmamasını şart koşuyor.
       büyütüyor.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
-  - F1-3 PR #9'da (https://github.com/Analysis-King/NexusTrade/pull/9), birleştirilmeyi bekliyor.
-  - F1-7, F1-2 ve F1-3, PR #9 birleşip ana klasör `main`'e geçince ve backend yeniden başlayınca çalışan
-    sisteme yansır.
-- **Sıradaki adım:** F1-4 (standart deney raporu) ve F1-5 (otomatik deney kaydı) ya da Faz 2 yeniden
-  testleri. Kaldıraçlı adaylar artık izole marjin ve geçmiş fonlamayla test edilmeli.
+  - F1-4 PR #10'da (https://github.com/Analysis-King/NexusTrade/pull/10), birleştirilmeyi bekliyor.
+  - F1-5 PR #11'de (https://github.com/Analysis-King/NexusTrade/pull/11), PR #10'un üstüne açıldı;
+    önce #10 birleştirilir, sonra #11'in hedefi `main` yapılır.
+  - F1-5 ek kuralı PR #11'de (`bd4e08a`).
+  - EXP-019 kaydı ve çalıştırma kaydının 6 satırı PR #12'de
+    (https://github.com/Analysis-King/NexusTrade/pull/12), PR #11'in üstüne açıldı. Birleştirme
+    sırası #10, #11, #12; her biri bir öncekinden sonra hedefi `main` yapılarak.
+  - F1-7, F1-2 ve F1-3 `main`'de; ana klasör `main`'e geçip backend yeniden başlayınca çalışan sisteme
+    yansır. Deney raporu bir script; backend'e bağlı değil.
+- **Sıradaki adım:** Faz 2'nin 2. deneyi: Tarayıcı V2 HTF Onay, 380 sembolde 8 Temmuz sonrası
+  (`portfolio_backtest`, eski paper ayarı). Ya da 3.: EXP-013c seçici kuralı 14 Haziran sonrası. Yol
+  aynı: önce DENEY-KAYDI'na yaz, holdout gizli çalıştır, sonra bir kez göster.
 
 ### 2026-11-28
 

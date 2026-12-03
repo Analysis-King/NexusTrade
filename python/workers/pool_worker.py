@@ -158,6 +158,7 @@ class PoolWorker:
         }
         return {
             'config': config,
+            'param_types': _param_types(config),
             'file': strategy_file,
             'capabilities': {
                 'footprint': bool(getattr(module, 'REQUIRES_FOOTPRINT', False)),
@@ -183,6 +184,7 @@ class PoolWorker:
         }
         return {
             'config': config,
+            'param_types': _param_types(config),
             'file': strategy_file,
             'capabilities': {
                 'footprint': bool(getattr(module, 'REQUIRES_FOOTPRINT', False)),
@@ -1155,6 +1157,14 @@ def _summary(initial, final_equity, trades, max_dd):
         'fundingEvents': sum(int(t.get('fundingEvents') or 0) for t in trades),
         'liquidations': len([t for t in trades if t.get('reason') == 'liquidation']),
     }
+
+
+def _param_types(config):
+    """Parametre tipleri (int, float, bool, str...): JSON'da 2.0 ile 2 ayirt edilemiyor; deney
+    raporunun parametre komsulugu (F1-4) tam sayi parametreyi yuvarlamak icin bunu kullanir."""
+    if not isinstance(config, dict):
+        return {}
+    return {str(key): type(value).__name__ for key, value in config.items()}
 
 
 def _cost_model_info(rules, leverage):

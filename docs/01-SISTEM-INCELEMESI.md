@@ -163,6 +163,15 @@ Efor: **S** = birkaç saat, **M** = 1-3 gün, **L** = 1 hafta ve üstü.
 - **Öneri:** [arastirma/DENEY-KAYDI.md](arastirma/DENEY-KAYDI.md) (başlatıldı). Sonraki adımda her backtest
   çalıştırması otomatik bir satır yazsın: tarih, strateji dosyası ve git commit'i, parametreler, veri aralığı,
   denenen varyant sayısı, sonuçlar.
+- **Durum (2026-11-29):** Standart rapor yapıldı (F1-4): `scripts/experiment_report.cjs`.
+  - Rapor strateji dosyasının commit'ini ve içerik özetini, parametreleri, veri bölümünü ve varyant
+    sayısını (zorunlu) yazar.
+  - Holdout varsayılan olarak gizli.
+  - F1-5 (2026-11-29): her çalıştırma [arastirma/CALISTIRMALAR.md](arastirma/CALISTIRMALAR.md)'ye
+    otomatik satır yazar. Holdout'a kaç kez bakıldığı ve bakıldıktan sonra ayarın değişip değişmediği bu
+    kayıttan hesaplanır; varyant sayısı kayıttaki farklı ayar sayısından az beyan edilemez.
+  - Kapsam dışı: arayüzdeki backtest kayda yazmaz; deney sonucu sadece rapordan sayılır (protokol
+    7. bölüm).
 
 ### Y-4 · Pozisyon büyüklüğü risk bazlı değil
 

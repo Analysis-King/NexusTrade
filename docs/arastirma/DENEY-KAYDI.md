@@ -1,7 +1,11 @@
 # Deney Kaydı
 
 Şimdiye kadar denenen her şey ve sonucu. Yeni deney eklemeden önce
-[03-ARASTIRMA-PROTOKOLU.md](../03-ARASTIRMA-PROTOKOLU.md)'yu oku; şablon orada.
+[03-ARASTIRMA-PROTOKOLU.md](../03-ARASTIRMA-PROTOKOLU.md)'yu oku; şablon orada. Yeni deneylerin sonuç
+tablosu `scripts/experiment_report.cjs` ile üretilir (F1-4); raporun ilk bölümü şablonun alanlarıyla aynı.
+Raporun her çalıştırması otomatik olarak [CALISTIRMALAR.md](CALISTIRMALAR.md)'ye yazılır (F1-5): holdout'a
+kaç kez bakıldığı ve denenen varyant sayısı oradan hesaplanır. Bu dosyaya deney başına, karar verildiğinde
+elle yazılır.
 
 Aşağıdaki kayıtlar 2026-11-26'da `data/` altındaki 555 rapordan ve paper sonuçlarından geriye dönük derlendi
 (EXP-011 ile EXP-018 arası F0-7 kapsamında eklendi). "Denenen varyant sayısı" çoğunda kayıtlı değil; bu yüzden
@@ -35,17 +39,25 @@ olduğundan iyi görünür.
 | EXP-005 | Harmonik Portföy (12x) | Paper portföy | 2026-07-19 → | 249 işlem, kazanma %11.7, **−%46.6** | Kaldı; dayandığı backtest geçersiz (EXP-016) |
 | EXP-006 | Harmonik QualityTarget 4x / 10x | Paper portföy | 2026-07-19 → | 123 işlem, kazanma %10.6, **−%42.8 / −%94.8** | Kaldı; dayandığı backtest geçersiz (EXP-016) |
 | EXP-007 | Harmonik Tarayıcı V2 | Paper portföy | 2026-07-08 → | 183 işlem, kazanma %18.6, **−%16.2** | Kaldı |
-| EXP-008 | Harmonik Tarayıcı V2 HTF Onay | Paper portföy | 2026-07-21 → | 8 işlem, kazanma %37.5, +%0.8 | Karar verilemez |
+| EXP-008 | Harmonik Tarayıcı V2 HTF Onay | Paper portföy | 2026-07-21 → | 8 işlem, kazanma %37.5, +%0.8 | Karar verilemez; EXP-020'de kaldı |
 | EXP-009 | Harmonik bot (filtresiz) | Paper bot | 2026-05-31 → 11-25 | 93 işlem, kazanma %47.3, **−220 $ / 1000 $** | Kaldı |
 | EXP-010 | qwm3 / qwm5 (QM-Wolfe) | Paper bot | 2026-06-02 → | qwm3: kapanan işlem yok; qwm5: −61 $ / 1000 $ | Hipotez yok |
 | EXP-011 | Orphan Market Reader | Backtest | 2026-05-21 → 06-18 | Tek sembolde %0.75-1.08/gün (17 işlem); 50 sembolde ~%0.03/gün | Kaldı |
 | EXP-012 | MOST, QM/Wolfe, çoklu strateji 50 sembol | Backtest | 2026-06-13 → 06-14 | Hiçbir varyant 50 sembolde ortalama %0.1/gün'ü geçmedi | Kaldı |
-| EXP-013 | Kesitsel momentum, fonlama, iç içe seçiciler | Backtest | 2026-06-14 → 06-25 | Momentum ve fonlama dağıldı; risk filtreli seçici 13/14 pozitif | Karışık |
+| EXP-013 | Kesitsel momentum, fonlama, iç içe seçiciler | Backtest | 2026-06-14 → 06-25 | Momentum ve fonlama dağıldı; risk filtreli seçicinin 13/14'ü pencere örtüşmesinden (2026-12-01) | Kaldı; seçici geçersiz |
 | EXP-014 | Vadeli Orphan, kaldıraç taraması | Backtest | 2026-06-18 | Kaldıraç arttıkça ortalama kötüleşti | Kaldı |
 | EXP-015 | İnternet stratejileri, universal alpha, edge miner | Backtest | 2026-06-25 → 06-26 | Hepsi günlük −%0.22 ile +%0.0 arası | Kaldı |
 | EXP-016 | Harmonik çıkış optimizasyonu ve portföy adayı | Backtest | 2026-06-26 → 06-28 | ~209 varyant; portföy adayı 5 pencerede %0.84-1.59/gün; replay hatası düzeltilince −%3.9 ile −%6.1/gün | **Geçersiz** (replay hatası) |
 | EXP-017 | Harmonik V2 taramaları (matris, ABCD, çıkış) | Backtest | 2026-07-05 → 07-07 | 50 sembolde hiçbir periyot/süre ortalamada pozitif değil (1h 1 yıl −%19) | Kaldı |
 | EXP-018 | Harmonik dayanıklılık araması ve Yengeç nihai test | Backtest | 2026-07-08 | Train ve test'te PF>1 kalan 2 bearish pattern seçildi (test'te 46 ve 21 işlem) | Paper'da kaldı (EXP-007) |
+| EXP-019 | Haziran adaylarının görülmemiş veride testi (a: DEMA long TRX, b: Donchian EMA-eğim ZEC, c: Donchian kırılım ZEC) | Backtest (deney raporu) | 2026-11-29 | Holdout'ta ort. R +0,16 ile +0,29 ama PF 1,10-1,17 (eşik 1,4); işlem sayısı da yetersiz | Kaldı |
+| EXP-020 | Tarayıcı V2 HTF Onay'ın görülmemiş veride testi (380 sembol, Yengeç + 3 Basamak bearish, üst periyot onayı) | Backtest (deney raporu, portföy) | 2026-11-30 | Holdout'ta 100 işlem, ort. R −0,37, PF 0,54; maliyetsiz de negatif | Kaldı; kapatıldı |
+| EXP-021 | Günlük trend, sadece long, 2018 sonunun en likit 10 coini (spot) | Backtest (deney raporu, portföy) | 2026-12-01 | Holdout'ta 110 işlem, ort. R +0,03, PF 0,89; pozitif pencere %47 | Kaldı |
+| EXP-022 | 4h kanal kırılımı (turtle), long ve short, 2026-06-19'un en likit 30 vadelisi | Backtest (deney raporu, portföy) | 2026-12-02 | Holdout'ta 152 işlem, ort. R +0,62, PF 2,11; kârın %77'si veri sonunda açık short'lardan (kapananlarda +0,37R, PF 1,26) | Kaldı |
+| EXP-023 | EXP-022 kuralının ileriye dönük paper testi, ayar değişmeden, 28 vadeli | Paper (çok sembollü paper portföy) | 2026-12-02 → | Paper 2026-12-02 04:35 UTC'de açıldı; ara kontrol en erken 2027-01-13, son karar 2027-06-02 | İleriye dönük testte |
+| EXP-024 | Sert hareketten sonra geri dönüş, iki yönlü, 4h, 58 vadeli | Backtest (deney raporu, portföy) | 2026-12-02 | Holdout'ta 125 işlem, ort. R +0,05, PF 1,01 (HOME çıkarılınca eksi); short'lar üç dönemde de eksi ya da başabaş | Kaldı |
+| EXP-025 | Çöküşten sonra alış (EXP-024'ün long tarafı), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1165 işlem, ort. R −0,10, PF 0,84, BTC'ye göre −%1,5; piyasa çapında çöküş günlerinde −0,13R; 2022'de −%16,8 | Kaldı, kapatıldı |
+| EXP-026 | Listeleme sonrası düşüş (short), yeni USDT vadeliler, 1d, 2020-07 → 2023-05 listelemeleri | Backtest (deney raporu, portföy) | 2026-12-03 | 155 işlem, ort. R +0,11, PF 1,26; eski coin sepetine göre +%8,2; düşüş %25,5, pozitif pencere %52; 2023-06 → 2024-05 listelemelerinde (bilgi) −0,06R | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -99,7 +111,7 @@ ettikleri için rakamlar değişebilir.
   sayacını mum sırasıyla (`len(candles) - 1`) tutuyor; pencere dolunca bu sayı 499'da sabit kalıyor ve
   bekleme süresi hiç dolmuyor. Bot ilk sinyalden sonra backend yeniden başlayana kadar yeni giriş yapamıyor.
   DEMA botu için kesin (`dema_cross_trend.py` 31 Mayıs'tan beri değişmedi). Donchian dosyasının Haziran
-  sürümü git'te yok, bugünkü sürümde aynı hata var. Aynı mumlarda tam geçmişle 10 ve 20 işlem çıkan DEMA ve
+  sürümü git'te yok, bugünkü sürümde aynı hata var. (Düzeltme 2026-11-29: Haziran sürümü `0477e23`'teki ile aynı, bkz. EXP-019.) Aynı mumlarda tam geçmişle 10 ve 20 işlem çıkan DEMA ve
   Donchian, 500 mumluk pencereyle 1'er işlem üretiyor. Yani bu test stratejileri ölçmedi. F1-8 ile düzeltildi:
   düzeltmeden sonra pencere ile tam geçmiş aynı işlemleri veriyor.
 - **Not:** Bu adayların parametreleri 12 Haziran'da sabitlendi. O tarihten sonraki veri onlar için gerçekten
@@ -138,7 +150,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-008 · Harmonik Tarayıcı V2 HTF Onay
 
-- **Durum:** Karar verilemez (yetersiz örnek)
+- **Durum:** Karar verilemez (yetersiz örnek). Aynı ayar görülmemiş veride kaldı ve kapatıldı (EXP-020,
+  2026-11-30). Paper bu testte bir stopu kaçırmış ve saatlerin çoğunda çalışmamış; ayrıntı EXP-020'de.
 - **Kurulum:** EXP-007 + üst periyotta aynı yönde onay şartı; 380 sembol. Girişler 1h ve 4h'de; 1h girişi
   4h ya da 1d'de, 4h girişi 1d'de, son 3 mum içinde aynı yönde sinyal ister (kayıtlı ayar:
   `data/harmonic_scanner_htf_confirm_paper_report.json`). En fazla 15 pozisyon, 1x.
@@ -203,7 +216,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-013 · Kesitsel momentum, fonlama ve iç içe seçiciler
 
-- **Durum:** Karışık. Momentum ve fonlama kaldı; risk filtreli seçici yarım kaldı.
+- **Durum:** Kaldı. Momentum ve fonlama kaldı; risk filtreli seçicinin sonucu geçersiz (pencere örtüşmesi,
+  2026-12-01, aşağıda c).
 - **Tarih:** 2026-06-14 → 06-25
 - **Ortam:** 50 likit Binance USDT vadeli, 45 günlük bağımsız pencereler, her pencere için konfigürasyon
   sadece daha eski pencerelere bakılarak seçiliyor ("nested walk-forward").
@@ -230,8 +244,38 @@ ettikleri için rakamlar değişebilir.
   - Girdi stratejilerin parametreleri aynı veride geliştirildi; kural seçimi kör, stratejiler değil.
   - Düşüş "tahmini"; portföy aynı anda birçok sembolde pozisyon taşıyınca gerçek düşüş farklı olabilir.
   - 24.576 aday çok sayıda deneme demek (protokol 4. bölüm).
-- **Sonraki adım (yazılmamış, şimdi öneriliyor):** 14 Haziran'da seçilen kuralı sabitleyip 14 Haziran
-  sonrası veride çalıştırmak. Faz 2'de aday.
+- **Sonraki adım (2026-11, Faz 2'nin 3. maddesi):** 14 Haziran'da seçilen kuralı sabitleyip 14 Haziran
+  sonrası veride çalıştırmak. Yapılmadı, aşağıdaki kontrol yüzünden.
+- **Geçersiz (2026-12-01): sonuç pencere örtüşmesinden.**
+  - Kaynak raporlarda pencereler 45 gün ama 15 günde bir kayıyor. Seçici "önceki pencere" olarak bir
+    önceki satırı kullanıyor (`scripts/strategy_portfolio_blend.cjs`, `eligibleRows`: `windowIndex + 1`).
+    Bu pencere kör pencereyle 30 gün ortak; yani kör pencerenin 2/3'ü seçim anında biliniyordu (geleceği
+    görme). Geçmiş şartındaki diğer pencereler de kısmen örtüşüyor. Protokol 2. bölüm örtüşen pencereleri
+    bu yüzden yasaklıyor.
+  - Aynı profilde önceki ve şimdiki pencerenin günlük getirisi arasındaki korelasyon: 30 gün ortakken
+    0,68 (7300 çift), ortak gün yokken (3 pencere geri) 0,18 (6414 çift). "Önceki pencere momentumu"
+    büyük ölçüde ortak günler.
+  - Haziran sonucu aynı kaynaklarla birebir yeniden üretildi (%20 sınırda 13/14, günlük %0,49; %30
+    sınırda 14/14, %0,67). Sonra her 3. pencere alınarak örtüşme kaldırıldı (üç ayrı başlangıçla):
+
+    | Ölçüm (Haziran verisi, örneklem içi) | Örtüşen pencereler | Örtüşmesiz pencereler |
+    |---|---|---|
+    | Sabit kural, %20 sınır: Top strategy momentum, 1 profil, en fazla %60 | 16/16 pozitif, günlük %0,52 | 6/16 pozitif, günlük −%0,19 |
+    | Sabit kural, %30 sınır: Top strategy momentum, aile başına 3 profil, %100 | 16/16 pozitif, günlük %0,83 | 4/16 pozitif, günlük −%0,42 |
+    | İç içe seçim (her kör pencerede 24.576 aday) | 13/14 pozitif, günlük %0,49 | 3 başlangıçtan birinde 1 kör pencere: −%0,16 |
+
+    - Sabit kural: Haziran'ın en yeni kör pencerede seçtiği kural. Örtüşmesiz yolda "en az 6 geçmiş
+      pencere" şartı yaklaşık aynı gün sayısına çevrildi (6 örtüşen pencere 120 gün, 2 örtüşmesiz pencere
+      90 gün). Şart olduğu gibi bırakılınca 4 pencere kalıyor: %20'de 1/4 (−%0,09), %30'da 2/4 (+%0,11).
+    - Örtüşmesiz pencerelerde iç içe seçim neredeyse hiç yapılamıyor: kaynakların çoğunda 270 gün, yani 6
+      örtüşmesiz pencere var. Kuralın geçmiş şartı ve seçimin 4 doğrulama penceresi düşülünce kör pencere
+      kalmıyor.
+  - Kontrol script'i `scripts/nested_selector_overlap_check.cjs`. Sadece 2026-06-12/14 raporlarını okur,
+    sonrasındaki veriye dokunmaz. Çıktı `data/experiments/EXP-013c_overlap_check/`.
+- **Karar (2026-12-01):** risk filtreli seçicinin Haziran kanıtı örtüşmeden geliyor. Örtüşme kaldırılınca
+  sonuç geliştirme verisinde (örneklem içi) bile negatif. Faz 2'nin 3. maddesi, bu kuralın 14 Haziran
+  sonrası testi, bu yüzden yapılmadı: holdout'a ancak geliştirmede pozitif bir aday götürülür (protokol
+  1. bölüm). 14 Haziran sonrası veri bu kural için görülmemiş kalıyor.
 
 **d) Diğerleri (hepsi kaldı):**
 - Günlük volatilite kırılımı −%0.14
@@ -241,6 +285,24 @@ ettikleri için rakamlar değişebilir.
 - Rejim kapılı seçici %0.16 (7 pencerenin 5'i pozitif, en kötü düşüş %69)
 - Adaptive trend replikasyonu %0.00-0.08 (sadece ayar dönemi)
 - Robust alpha −%0.19 / −%0.25
+
+**e) Yavaş trend takibi (19 Haziran; kayda 2026-12-01'de eklendi):**
+- 50 USD-M vadeli, 4h ve 6h, 1080 gün, örtüşmeyen 90 günlük pencereler. 3240 ayar: SMA/EMA/DEMA, kısa 5-20
+  gün × uzun 30-120 gün, 1/4/8 mumda bir yeniden dengeleme, kaldıraç 0,75-2, long/short dengeli, hepsi ya da
+  long ağırlıklı. Her kör pencerede ayar sadece daha eski pencerelere bakılarak seçiliyor (örtüşme yok).
+  Maliyet tek yön 7 bps, fonlama yok, işlem sinyal mumunun kapanışından.
+- 4h: 7 kör pencerenin 6'sı pozitif, günlük %0,22, ortalama düşüş %27, en kötü %42. Seçilen ayar çoğunlukla
+  SMA 15 gün / 30 gün, 8 mumda bir dengeleme, 2x, dengeli.
+- Aynı gün sembol listesi değişince sonuç tersine döndü: ilk listedeki geçmişi kısa 20 yeni coin (ör. HYPE,
+  TRUMP, PUMP) yerine geçmişi uzun 20 coin girince 4/7 pozitif, günlük −%0,05, en kötü düşüş %69. 6h: 4/7,
+  günlük %0,16, alt güven sınırı ~0.
+- Ders: artı sonuç sembol listesine bağlı, büyük olasılıkla yeni listelenen coinlerdeki düşüşten (short
+  tarafı). Bu ipucu ayrı bir hipotez olarak önerildi (2026-12-01, "listeleme sonrası düşüş").
+  - 2026-12-02'de ertelendi: hipotez 2023 → Haziran 2026 verisinden çıktığı için temiz holdout
+    2026-06-20'den başlar; o tarihten 2026-11-30'a Binance'te sadece 13 yeni kripto USDT vadeli listelendi
+    (2025'te 246). Kural en fazla 13 işlem verir, protokol 30 ister. Sayım `exchangeInfo`'dan (kapanmış ama
+    listede duran kontratlar dahil); sadece tarih sayıldı, fiyata bakılmadı.
+- Script `scripts/archive/slow_trend_follow_research.cjs`; raporlar `data/slow_trend_follow_crypto50_*_20260619.*`.
 
 - **Rapor:** `data/consistent_momentum_*.md`, `data/perp_*.md`, `data/funding_*.md`,
   `data/nested_selector_*.md`, `data/regime_*.md`
@@ -333,3 +395,1119 @@ ettikleri için rakamlar değişebilir.
 - **Ders:** Test'te 21-46 işlemlik PF, 380 sembollük bir portföyü başlatmak için yetersizdi; protokol
   eşikleri (holdout ≥30 işlem, çok varyant varsa PF ≥1.4 ve ≥200 işlem) o zaman olsaydı geçmezdi.
 - **Rapor:** `data/harmonic_robustness_search_v2_*.md`, `data/harmonic_yengec_final_test_v2_*.md`
+
+### EXP-019 · Haziran adaylarının görülmemiş veride testi
+
+- **Durum:** Kaldı (üç aday da). Parametreler 2026-06-12'de sabitlendi; bu deneyde ayar yapılmadı.
+- **Tarih:** başlangıç ve bitiş 2026-11-29 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-001'de 540 günlük veride seçilen üç profilin maliyet sonrası avantajı, seçimden sonraki
+  5,5 ayda da sürüyor. Üçü de sembole özgü hipotez (aynı profiller tüm evrende ortalama negatifti).
+  - **EXP-019a:** DEMA long TRXUSDT 1h. Trend takibi: DEMA 20/30 kesişimi, sadece long, TP yok, ters
+    sinyalde çıkış.
+  - **EXP-019b:** Donchian EMA-eğim ZECUSDT 1h. 55 mumluk kırılım, EMA 100 rejimi ve 48 mumda en az %0,5
+    EMA eğimi, ADX ≥ 20, hacim ≥ 1,2 kat; stop 1,5 ATR, hedef 3,5R, sadece long.
+  - **EXP-019c:** Donchian kırılım 0,30 ATR ZECUSDT 1h. 019b'nin eğim filtresi yerine kırılımın en az
+    0,30 ATR olması şartı; geri kalanı aynı.
+- **Strateji dosyası ve commit:** `python/strategies/dema_cross_trend.py` (a),
+  `python/strategies/donchian_momentum.py` (b, c). Çalıştırmalar HEAD'i kayda yazar.
+  - Haziran'da test edilen kod: DEMA dosyası `fb66ab1`'deki ile aynı. Donchian dosyası 2026-06-12
+    08:35 UTC'de (filtre raporlarından bir dakika önce) kaydedilmiş, içeriği `0477e23`'teki ile aynı
+    (sha256 karşılaştırıldı; EXP-004'teki "Haziran sürümü git'te yok" notu bu yüzden eksik).
+  - O tarihten bu yana iki dosyada tek değişiklik F1-8 (`0855bed`): bekleme sayacı pencereden bağımsız
+    mum numarasıyla; tam geçmişte işlemler aynı.
+  - Altı çalıştırmanın kayıt satırında commit `d989e36`. Çalışma kopyasında F1-5 kirlilik kuralının eki
+    vardı, commit'i sonra geldi (`bd4e08a`). Ek sadece holdout bakışlarının sayımını ve rapor metnini
+    değiştirir; strateji, çekirdek ve backtest sonuçları `d989e36` ile aynı.
+- **Semboller / periyot:** TRXUSDT 1h (a), ZECUSDT 1h (b, c); vadeli.
+- **Veri bölümü:** 2024-12-19 → 2026-11-28.
+  - 2024-12-19 Haziran raporlarının 540 günlük penceresinin başı. Haziran raporları 2026-06-12
+    08:27-08:37 UTC'de üretildi; holdout bu yüzden 2026-06-13'ten başlar (`--holdout-from=2026-06-13`).
+  - Holdout öncesi aracın varsayılanıyla 60:20 bölünür (geliştirme ve doğrulama). **İkisi de Haziran
+    seçiminin verisi (örneklem içi);** tek görülmemiş parça holdout (2026-06-13 → 2026-11-28).
+- **Parametreler (Haziran raporlarındaki gibi, hiçbiri aranmıyor):**
+  - Hepsinde: `max_position_pct` 100, `stop_loss_mode` strategy, `exit_on_opposite_signal` true,
+    kaldıraç 2x, büyüklük notional (sermayenin tamamı × kaldıraç).
+  - a: `fast_period` 20, `slow_period` 30, `entry_mode` decc_cross, `cooldown_bars` 12, `allow_short`
+    false, `use_take_profit` false.
+  - b: `breakout_period` 55, `ema_period` 100, `ema_slope_lookback` 48, `min_ema_slope_pct` 0.5,
+    `adx_min` 20, `min_volume_ratio` 1.2, `stop_atr` 1.5, `reward_risk` 3.5, `allow_long` true,
+    `allow_short` false, `use_take_profit` true.
+  - c: b ile aynı, eğim filtresi yerine `min_breakout_atr` 0.3 (`ema_slope_lookback` ve
+    `min_ema_slope_pct` stratejinin varsayılanında: 24 ve 0).
+  - Parametre komşuluğu (±%20, geliştirme + doğrulama): a için `fast_period`, `slow_period`,
+    `cooldown_bars`; b için `breakout_period`, `ema_period`, `min_ema_slope_pct`, `stop_atr`,
+    `reward_risk`; c için `breakout_period`, `ema_period`, `min_breakout_atr`, `stop_atr`,
+    `reward_risk`.
+- **Denenen varyant sayısı:** 1762, her aday için. Bu bir alt sınır: 2026-06-12 08:37 UTC'ye kadar
+  üretilmiş 118 walk-forward raporundaki sembol × parametre kombinasyonu (`data/*.json`; 806'sı
+  `donchian_momentum.py`, 114'ü `dema_cross_trend.py`). Üç aday bütün taramanın en iyileri olarak
+  seçildi; bu yüzden sıkı eşikler geçerli.
+- **Maliyet varsayımı:** komisyon 10 bps, kayma 2 bps, fonlama geçmiş (Binance), marjin izole (bakım
+  %1), kaldıraç 2x.
+- **Geçti/kaldı kriteri:** protokol 4. bölüm, sıkı eşiklerle: holdout PF ≥ 1,4 ve toplam işlem (üç
+  parça) ≥ 200; ayrıca holdout ≥ 30 işlem, holdout ve maliyet ×1,5'te ortalama R > 0, pozitif pencere
+  ≥ %60, holdout düşüşü ≤ geliştirmenin 1,5 katı, komşulukta PF > 1, holdout görülmemiş.
+  - **Önceden bilinen:** Haziran'da 540 günde 86 (a), 82 (b), 108 (c) işlem vardı. Bu hızla 5,5 aylık
+    holdout ile toplam 110-145 işlem beklenir; yani "toplam ≥ 200" büyük ihtimalle kalır ve aday bu
+    veriyle "İleriye dönük teste hazır" olamaz. Deneyin asıl bilgisi holdout'un yönü (ortalama R, PF).
+  - **Karar kuralı:** kriterlerin hepsi geçerse "İleriye dönük teste hazır", yoksa "Kaldı". Holdout'ta
+    ortalama R ≤ 0 olan aday bu sembolde kapatılır.
+- **Yürütme sırası:** üç aday holdout gizli çalıştırılır (kayda girer), sonra her birinin holdout'u bir
+  kez gösterilir. Geliştirme ve doğrulama sonucu ne olursa olsun holdout gösterilir: ayar yapılmadığı
+  için geliştirmeye dönülecek bir adım yok. b ve c aynı dosyayı kullanır; ikisi de holdout'a bakılmadan
+  kayda girdiği için birbirini kirletmez (protokol 7. bölüm).
+- **Sonuç:** maliyet ×1. Geliştirme 2024-12-19 → 2026-01-28, doğrulama 2026-01-29 → 2026-06-12, holdout
+  2026-06-13 → 2026-11-28 (169 gün).
+
+  **EXP-019a · DEMA long TRXUSDT 1h**
+
+  | Dönem | İşlem | Ort. R | PF | Pozitif pencere | En büyük düşüş |
+  |---|---|---|---|---|---|
+  | Geliştirme | 70 | +0.601R | 1.49 | 6/9 | %15.5 |
+  | Doğrulama | 20 | +0.196R | 1.21 | 2/3 | %8.8 |
+  | Holdout | 23 | +0.286R | 1.10 | 2/4 | %15.3 |
+  | Maliyet ×1,5 (holdout) | 23 | −0.051R | 0.91 | – | %17.2 |
+
+  - Kalan kriterler: geliştirme + doğrulama 90 işlem (≥ 100), toplam 113 (≥ 200), holdout 23 (≥ 30),
+    maliyet ×1,5'te ort. R ≤ 0, holdout PF 1,10 (≥ 1,4), komşuluk 4/6 (`slow_period` 24 ve 36'da PF ≤ 1).
+  - Holdout getirisi %2,4 (günlük %0,014).
+
+  **EXP-019b · Donchian EMA-eğim ZECUSDT 1h**
+
+  | Dönem | İşlem | Ort. R | PF | Pozitif pencere | En büyük düşüş |
+  |---|---|---|---|---|---|
+  | Geliştirme | 68 | +0.345R | 1.53 | 5/9 | %47.3 |
+  | Doğrulama | 21 | +0.588R | 1.67 | 3/3 | %31.3 |
+  | Holdout | 30 | +0.158R | 1.13 | 2/4 | %42.9 |
+  | Maliyet ×1,5 (holdout) | 30 | +0.116R | 1.08 | – | %43.7 |
+
+  - Kalan kriterler: geliştirme + doğrulama 89 işlem (≥ 100), toplam 119 (≥ 200), holdout PF 1,13
+    (≥ 1,4). Komşuluk 10/10.
+  - Holdout getirisi %22,1 (günlük %0,118).
+
+  **EXP-019c · Donchian kırılım 0,30 ATR ZECUSDT 1h**
+
+  | Dönem | İşlem | Ort. R | PF | Pozitif pencere | En büyük düşüş |
+  |---|---|---|---|---|---|
+  | Geliştirme | 87 | +0.442R | 1.48 | 7/9 | %57.0 |
+  | Doğrulama | 28 | +0.759R | 1.55 | 3/3 | %37.1 |
+  | Holdout | 37 | +0.232R | 1.17 | 2/4 | %53.7 |
+  | Maliyet ×1,5 (holdout) | 37 | +0.189R | 1.13 | – | %55.1 |
+
+  - Kalan kriterler: toplam 152 işlem (≥ 200), holdout PF 1,17 (≥ 1,4). Gerisi geçti (komşuluk 10/10,
+    pozitif pencere %75, holdout düşüşü geliştirmenin 1,5 katından az).
+  - Holdout getirisi %44,0 (günlük %0,216).
+
+- **Gözlemler:**
+  - Yeni çekirdek Haziran'ı tutuyor: holdout öncesi 540 günde 90 / 89 / 115 işlem; Haziran'da eski
+    motorla aynı aralıkta 86 / 82 / 108.
+  - Avantaj görülmemiş veride sürdü ama zayıfladı. İşlem başına ort. R örneklem içine (geliştirme +
+    doğrulama) göre %44-61 düştü: 0,51 → 0,29; 0,40 → 0,16; 0,52 → 0,23. PF 1,43-1,60'tan 1,10-1,17'ye
+    indi; normal eşikle (PF ≥ 1,2) de geçmezdi.
+  - Holdout'un 45 günlük dört penceresinin üçünde de ikisi pozitif, ikisi negatif.
+  - Haziran'daki büyüklükle (sermayenin tamamı × 2x) Donchian'ın düşüşü %43-57; bu boyut canlıda
+    taşınmaz. Risk bazlı büyüklükle getiri ve düşüş küçülür, R değişmez.
+  - Fonlama küçük: holdout'ta 019a net 12,8 USDT aldı; 019b 31,9, 019c 78,6 USDT ödedi (1000 USDT
+    başlangıç). Likidasyon yok.
+- **Tuzak kontrol listesi:**
+  - Otomatik doğrulandı: geleceği görme, repaint, kaldıraç (izole marjin, likidasyon 0), maliyet.
+  - Hayatta kalan yanlılığı: tek sembol; sembole özgü hipotez.
+  - Holdout'a bakış: her aday bir kez. 019c'nin raporundaki "2. bakış" 019b'nin bakışı (aynı dosya, başka
+    deney). İki ayar da bakıştan önce kayıttaydı, bu yüzden kirletmez.
+  - Az işlem: a ve b'de geliştirme + doğrulama 100'ün altında, a'da holdout 30'un altında.
+- **Karar ve gerekçe:** üçü de **Kaldı** (önceden yazılan kural: kriterlerin hepsi geçmedi).
+  - Hiçbirinde holdout ort. R ≤ 0 değil; "sembolde kapatılır" kuralı işlemedi.
+  - Ama holdout PF eşiğin çok altında. Aynı ayarla daha uzun geçmişle tekrar çalıştırmak ayar değişikliği
+    sayılmaz, ama kararı değiştiremez: işlem sayısı artar, holdout aynı kalır.
+  - Bu adaylar Faz 3'e (ileriye dönük paper) geçmez.
+- **Rapor dosyaları:** `data/experiments/EXP_019a_DEMA_long_TRXUSDT_1h_20261129-1614.md` (gizli) ve
+  `-1622.md` (holdout gösterildi); 019b `-1618` / `-1626`, 019c `-1621` / `-1629` (aynı klasör, aynı ad
+  biçimi). Çalıştırma kaydında 6 satır ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
+  - 019c'nin holdout raporundaki "önceki bakışlar aynı ayarla" ifadesi eksik; önceki bakış 019b'nindi.
+    Rapor bundan sonra bunu ayrı yazıyor ("1 tanesi başka deneyde, bu ayar kayda girdikten sonra").
+- **Sonraki adım:** Faz 2 listesinin 2. ve 3. maddesi ([02-YOL-HARITASI.md](../02-YOL-HARITASI.md)).
+  - Bu iki strateji dosyası için 2026-06-13 sonrası veri artık görüldü. Aynı dosyalarla yeni bir ayar
+    denenirse bu holdout kirli sayılır; görülmemiş veri bundan sonraki veri.
+
+### EXP-020 · Tarayıcı V2 HTF Onay'ın görülmemiş veride testi
+
+- **Durum:** Kaldı; Tarayıcı V2 HTF Onay kapatıldı. Ayarlar 2026-07-21'de sabitlendi; bu deneyde ayar
+  yapılmadı.
+- **Tarih:** başlangıç ve bitiş 2026-11-30 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Yengeç ve 3 Basamak bearish harmonik formasyonlarında short açan tarayıcı, üst periyotta
+  aynı yönde formasyon onayı şartıyla, 380 sembollük portföyde maliyet sonrası pozitif beklenti veriyor.
+  EXP-008'in paper testi 4 ayda 8 işlemle karar veremedi; bu deney aynı ayarı paper ile aynı çekirdekte
+  (F1-7) ayarın sabitlendiği günden sonraki veride çalıştırıp işlem sayısını ve sonucu ölçer.
+- **Strateji dosyası ve commit:** `python/strategies/harmonic_scanner_v2.py`, çekirdek
+  `python/strategies/pine_harmonic_patterns.py`. Ayarlar dosyada kilitli: TP hedef 2, SL hedef
+  mesafesinin 0,2'si, stop dokunuşla, en az 0,5 R/R, repaint açık, son 3 mumdaki formasyon, sadece
+  Yengeç ve 3 Basamak bearish. Çalıştırmalar HEAD'i kayda yazar.
+  - İki dosyanın bugünkü içeriği ana klasördeki dosyalarla aynı (sha256). Ana klasördeki son değişiklik
+    tarihleri 2026-07-08 (tarayıcı) ve 2026-07-04 (çekirdek); yani paper testin (2026-07-21) kullandığı
+    kod. Git'e ilk girişleri `0477e23`, o tarihten bu yana değişmediler.
+  - Çalıştırma kaydındaki kod özeti sadece tarayıcı dosyasını kapsar, çekirdek dosyası özete girmez
+    (aracın bilinen sınırı; çekirdek bu deneyde değişmedi).
+  - HTF onayı Temmuz'da eski script'teydi (`scripts/harmonic_scanner_htf_confirm_paper.cjs`); bugün aynı
+    kural portföy çekirdeğinde (`python/workers/portfolio_core.py`). Eski script'e göre farklar F1-7
+    satırında: giriş ücreti girişte düşülüyor, giriş fiyatı hedefin maliyeti karşılayıp karşılamadığını
+    da kontrol ediyor, kaçan mumların sinyali kaybolmuyor, pencere 600 yerine 500 mum.
+- **Semboller / periyot:** paper testin kayıtlı 380 sembolü (`data/harmonic_scanner_htf_confirm_paper_report.json`,
+  2026-07-21'de sabitlenmiş liste; bugünün hacmine göre yeniden seçilmiyor). Girişler 1h ve 4h. Onay: 1h
+  girişi 4h ya da 1d'de, 4h girişi 1d'de, son 3 üst periyot mumu içinde aynı yönde formasyon ister. En
+  fazla 15 pozisyon, pozisyon başına sermaye / 15, 1x, puan hedef uzaklığı, başlangıç 1000 USDT.
+  - Mumlar Binance spot (paper testle aynı), fonlama Binance vadeli. Short ancak vadelide açılabildiği
+    için fonlama zorunlu; vadeli kontratı olmayan semboller atlanır, sayısı raporda yazar.
+- **Veri bölümü:** 2026-04-08 → 2026-11-29, `--holdout-from=2026-07-22`.
+  - Ayar 2026-07-21 20:49 UTC'de paper test başlarken sabitlendi; holdout bu yüzden 2026-07-22'den
+    başlar. HTF onayı o gün paper ile birlikte eklendi; 2026-07-08 → 07-21 arasındaki veri bu karar
+    verilirken görülebiliyordu (V2 tarayıcının paper testi, EXP-007, o günlerde çalışıyordu).
+  - Başlangıç 2026-04-08: Temmuz aramasının test döneminin (son 91 gün) başı. Holdout öncesi
+    (2026-04-08 → 07-21, 105 gün) aracın varsayılanıyla 60:20 bölünür (geliştirme ve doğrulama). **İkisi
+    de Temmuz seçiminin verisi (örneklem içi);** tek görülmemiş parça holdout (2026-07-22 → 2026-11-29,
+    131 gün).
+  - Neden daha uzun değil: tarayıcı her mumda 500 mumluk pencereyi baştan tarıyor (çağrı başına ~7 ms,
+    zamanın tamamı zigzag hesabı). 380 sembolde 236 gün maliyet senaryosu başına ~5-6 saat sürer. Temmuz
+    aramasının bütün yılı (2025-07-08'den) senaryo başına ~12 saat sürer ve worker isteği Node'un tek metin
+    sınırına (~512 MB) dayanır.
+- **Parametreler:** aranmıyor; strateji dosyasındaki kilitli ayarlar. `--params` verilmez.
+  - Parametre komşuluğu ölçülmez: ana ayarlar dosyada kilitli (her çağrıda üstüne yazılır), ±%20
+    değiştirilecek serbest bir ana parametre yok. "Komşulukta PF > 1" kriteri "ölçülmedi" kalır; bu
+    yüzden aday bu deneyle "İleriye dönük teste hazır" olamaz.
+- **Denenen varyant sayısı:** 311 (alt sınır). Temmuz'daki V2 yolu: 32 formasyon/yön kırılımı
+  (`harmonic_pattern_breakdown_v2_2026-07-07*`), 32 çıkış ayarı (`harmonic_exit_sweep_v2_*`), 20 AB=CD
+  ayarı (`harmonic_abcd_sweep_v2_*`), 18 formasyon × yön × rejim kombinasyonu (EXP-018) = 102. Aynı
+  çekirdekle Haziran'daki çıkış optimizasyonu (EXP-016) yaklaşık 209 varyant. HTF onay ayarı (4h/1d,
+  3 mum) için kayıtlı bir tarama yok; 2026-07-08 → 07-21 arasında `data/`'da harmonik rapor üretilmemiş.
+  Sıkı eşikler geçerli.
+- **Maliyet varsayımı:** komisyon 10 bps, kayma 2 bps, fonlama geçmiş (Binance vadeli), kaldıraç 1x
+  (marjin modeli gerekmez).
+- **Geçti/kaldı kriteri:** protokol 4. bölüm, sıkı eşiklerle: holdout PF ≥ 1,4 ve toplam işlem ≥ 200;
+  ayrıca holdout ≥ 30 işlem, holdout ve maliyet ×1,5'te ortalama R > 0, pozitif pencere ≥ %60, holdout
+  düşüşü ≤ geliştirmenin 1,5 katı, holdout görülmemiş. Komşuluk ölçülmediği için (yukarıda) en iyi sonuç
+  "kriterler komşuluk dışında geçti" olur.
+  - **Önceden bilinen:** eski paper testinde 131 günde 8 kapanan işlem ve 181 HTF onayından geçmeyen
+    sinyal vardı. Yeni çekirdekte kaçan mum kaybolmadığı için sayı artabilir ama holdout ≥ 30 işlem
+    büyük ihtimalle kalır. Deneyin asıl bilgisi işlem sayısı ve holdout'un yönü.
+  - **Karar kuralı:** kriterlerin hepsi geçerse "İleriye dönük teste hazır" (burada komşuluk yüzünden
+    mümkün değil), yoksa "Kaldı". Holdout'ta ortalama R ≤ 0 ise Tarayıcı V2 HTF Onay kapatılır ve paper
+    portföyü yeniden açılmaz. Holdout pozitif ama işlem az ise karar "Kaldı (yetersiz örnek)"; ayar
+    değiştirilmeden daha uzun ileriye dönük veri beklenir.
+- **Yürütme sırası:** tek çalıştırma, holdout gösterilerek (`--show-holdout`).
+  Ayarlar kilitli ve değiştirilecek bir şey yok; önce gizli çalıştırmak sadece süreyi ikiye katlar
+  (protokol gizli ön çalıştırmayı şart koşmuyor). Satır holdout gösterilmeden önce kayda yazılır. Kayıtta
+  bu deneyin ve bu strateji dosyasının önceki satırı yok; bakış 1. bakış olur.
+  - `--jobs=2` (4 maliyet senaryosu ikişer paralel, toplam ~12 saat; worker başına ~2,5-3 GB bellek:
+    ~3,4 milyon mum, 1140 strateji kopyası ve onların durumu), `--timeout-min=900`. Bu ayar aracın yeni seçeneği (worker süre sınırı,
+    varsayılan 60 dakika); sonuçları etkilemez.
+  - Hız için önceden bir deneme çalıştı: `--no-log`, ilk 20 sembol, 2026-03-01 → 04-30 (Temmuz seçiminin
+    gördüğü veri, holdout yok). Sadece süre ölçüldü; sonucu bu deneyde kullanılmaz.
+- **Sonuç:** maliyet ×1. Geliştirme 2026-04-08 → 06-25 (79 gün), doğrulama 06-26 → 07-21 (26 gün), holdout
+  2026-07-22 → 11-29 (131 gün). 380 sembolün hiçbiri atlanmadı; işlemlerin hepsi short.
+
+  | Dönem | İşlem | Ort. R | PF | Pozitif pencere | En büyük düşüş |
+  |---|---|---|---|---|---|
+  | Geliştirme | 93 | +0.165R | 1.44 | 1/2 | %4.5 |
+  | Doğrulama | 9 | +1.570R | 1.20 | 1/1 | %2.5 |
+  | Holdout | 100 | −0.372R | 0.54 | 0/3 | %9.8 |
+  | Maliyet ×1,5 (holdout) | 100 | −0.429R | 0.52 | – | %10.1 |
+
+  - Holdout getirisi −%8,4 (günlük −%0,067). Kazanma %13 (13/100); kazanan işlem ort. +4,54R, kaybeden
+    −1,11R. Bu oranla başabaş için ~%20 kazanma gerekir; holdout öncesinde %23,5'ti.
+  - Holdout ort. R maliyet senaryolarında: maliyetsiz −0,258R (PF 0,59), ×1 −0,372R, ×1,5 −0,429R,
+    ×2 −0,486R. Kayıp maliyetten değil.
+  - Kalan kriterler: holdout ort. R (×1 ve ×1,5), holdout PF 0,54 (≥ 1,4), pozitif pencere %33 (≥ %60),
+    holdout düşüşü %9,8 (≤ geliştirmenin 1,5 katı, %6,7). İşlem sayıları geçti: 102 / 202 / 100.
+    Komşuluk ölçülmedi.
+- **Gözlemler:**
+  - İşlem sayısı sorunu çözüldü: holdout'ta 100 işlem, 70 sembolde (90'ı 1h, 10'u 4h; 87 stop, 12 hedef,
+    1 test sonunda açık).
+  - Holdout öncesindeki artının tamamı Temmuz seçiminden hemen önceki iki aydan. 2026-04-08 → 05-22
+    penceresinde 71 işlem −0,36R (PF 0,76); 05-23 → 07-21 arasında 31 işlem +1,77R. Holdout'un 45 günlük
+    üç penceresi −0,56R, −0,26R ve −0,01R.
+  - Fonlama küçük: holdout'ta net 1,78 USDT alındı (1000 USDT başlangıç). Likidasyon yok (1x).
+  - Eski paper (EXP-008) aynı 131 günde 8 kapanan işlem ve 1 açık pozisyon kaydetti, backtest 100. Paper
+    script'i 3144 saatin sadece 732'sinde çalıştı (raporundaki döngü sayısı) ve kaçan mumları sonradan
+    taramıyordu.
+    - Paper'ın 8 işleminden 6'sı backtest'te aynı saatte aynı sonuçla var (QTUM, LUMIA ×2, XRP, PSG, ME).
+      ENSO'da giriş saati farklı, ikisinde de stop.
+    - TURBO'da paper 2026-10-30'da hedef yazdı (+5,96 USDT); backtest 2026-08-04 16:00'da stop. O mumun
+      tepesi 0,00084, stop 0,00082461: stop gerçekten vurulmuş, paper kaçırmış. Doğru işlense paper'ın
+      gerçekleşen sonucu +5,13 yerine yaklaşık −2,2 USDT olurdu.
+  - Rapordaki kod özeti (`sha256 36971fa98fed`) çalışma kopyasının CRLF satır sonlu hali
+    (`core.autocrlf=true`). Satır sonları LF'e çevrilince `8c9771ce…`: ana klasördeki dosya ve `0477e23`
+    ile aynı, kod aynı. Kod özetinin satır sonuna bağlı olması aracın sınırı: aynı ayarı LF'li bir
+    kopyadan çalıştırmak farklı ayar sayılır (temkinli yönde hata, holdout'u kirli gösterir).
+  - Çalıştırma 14,3 saat sürdü (51 602 sn; 4 senaryo ikişer paralel). Commit `9e11119`; çalışma
+    kopyasında commit edilmemiş `--timeout-min` değişikliği vardı (sadece süre sınırı, sonucu etkilemez).
+- **Tuzak kontrol listesi:**
+  - Otomatik doğrulandı: geleceği görme, repaint (her mumda son 500 mum, paper ile aynı), kaldıraç (1x),
+    az işlem, maliyet.
+  - Hayatta kalan yanlılığı: paper için 2026-07-21'de sabitlenmiş 380 sembol; bugünün listesine göre
+    seçilmedi. Hepsi veri verdi.
+  - Holdout'a bakış: 1. bakış, kayıtta önceki satır yok.
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: holdout ort. R ≤ 0 (−0,37) olduğu için
+  Tarayıcı V2 HTF Onay kapatıldı; paper portföyü yeniden açılmaz.
+  - Sonuç yetersiz örnekten değil: holdout'ta 100 işlem var, 45 günlük üç pencerenin hiçbiri pozitif değil.
+  - Temmuz'un harmonik adaylarının hepsi artık kaldı: EXP-006, EXP-007 ve EXP-008 (bu deneyle).
+- **Rapor dosyası:** `data/experiments/EXP_020_Tarayici_V2_HTF_Onay_20261130-1924.md` / `.json`. Çalıştırma
+  kaydında 1 satır ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
+- **Sonraki adım:** Faz 2 listesinin 3. maddesi, EXP-013c ([02-YOL-HARITASI.md](../02-YOL-HARITASI.md)).
+  - Eski HTF onay paper script'i hâlâ 1 açık pozisyonu izliyor (yeni işlem açmıyor). Bu kararla yeniden
+    açılmaz.
+  - Bu strateji dosyası için 2026-07-22 sonrası veri artık görüldü.
+
+### EXP-021 · Günlük trend, sadece long, büyük coinler (spot)
+
+- **Durum:** Kaldı. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-01 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Günlük kapanış 100 günlük basit ortalamayı yukarı kesince açılan, kapanış ortalamanın altına
+  inince kapanan long pozisyon, 2018 sonunun en likit 10 coininde maliyet sonrası pozitif beklenti veriyor.
+  - Gerekçe: kayıtta görülmemiş veride pozitif yönünü koruyan tek aile trend takibi (EXP-019: üç aday
+    holdout'ta ort. R +0,16 ile +0,29). 1h'de maliyet ve gürültü avantajı yiyordu; günlükte işlem az,
+    maliyetin payı küçük.
+  - Bu kural bu projede hiç çalıştırılmadı.
+- **Strateji dosyası ve commit:** `python/strategies/daily_trend_sma_long.py` (yeni). Çalıştırmalar HEAD'i
+  kayda yazar.
+  - Giriş: önceki kapanış önceki SMA'nın altında ya da eşit, son kapanış SMA'nın üstünde → sonraki açılışta
+    long.
+  - Çıkış: kapanış SMA'nın altında → sonraki açılışta; ya da ilk stop.
+  - İlk stop: sinyal kapanışı − 3 × ATR(14). ATR gerçek aralığın son 14 mumluk basit ortalaması. Stop
+    sonradan taşınmaz. Kâr hedefi ve short yok.
+  - Testler: `tests/dailyTrendSma.test.ts` (3 test: kesişim ve çıkış, stop, tohumlu rastgele yürüyüşte her
+    işlemin testin kendi modeliyle aynı olması) ve 500 mumluk pencere ile tüm geçmişin aynı işlemleri
+    vermesi (`tests/executionParity.test.ts`). Kod 8 yerden bilerek bozuldu, hepsi yakalandı.
+- **Parametrelerin kaynağı:** 100 günlük ortalama ve 3 ATR yaygın kullanılan değerler; bu projenin verisinde
+  aranmadı. Ayarı yazan (Claude) piyasanın 2019-2026 seyrini genel hatlarıyla biliyor; bu bilgiyle ayar
+  aranmadı ya da değiştirilmedi.
+- **Semboller / periyot:** 1d. Binance spot USDT paritelerinin Aralık 2018 USDT hacmine göre ilk 10'u,
+  2019-01-01'den önce en az 150 günlük verisi olanlar arasından: BTC, ETH, XRP, EOS, TRX, BNB, ADA, XLM,
+  LTC, NEO.
+  - Sıralama bugünün listesine bakmaz; Binance'te işlemi kapanmış pariteler de girdi (`exchangeInfo`'da
+    BREAK durumundakiler). 2018-11-16'da listelenen BCHABC (3.) ve BCHSV (6.) 150 günlük veri şartı
+    yüzünden dışarıda.
+  - EOSUSDT'nin verisi 2025-05-26'da bitiyor (işlem kapandı). Açık pozisyonu varsa son mumunun
+    kapanışından kapanır (`end_of_test`, çıkış tarihine göre holdout'a yazılır).
+  - Portföy: en fazla 10 pozisyon (her sembol kendi yerinde), pozisyon başına sermaye / 10, spot, 1x,
+    başlangıç 1000 USDT.
+- **Veri bölümü:** 2019-01-01 → 2026-11-30, `--holdout-from=2025-04-01` (holdout 609 gün, ~%21).
+  - Öncesi aracın varsayılanıyla 60:20 bölünür (geliştirme ~2019-01 → 2023-08, doğrulama ~2023-08 →
+    2025-03).
+  - Pencereler 90 gün, örtüşmeyen (`--window-days=90`).
+  - `--history-bars=150`: strateji 102 mum ister. Varsayılan 500 olsaydı 2018'de listelenen semboller 2019
+    sonuna kadar işlem yapamazdı. Pencereden bağımsızlık testle doğrulandı.
+- **Parametreler:** `sma_period` 100, `atr_period` 14, `stop_atr` 3. Komşuluk: `sma_period` ve `stop_atr`
+  ±%20 (geliştirme + doğrulama).
+- **Denenen varyant sayısı:** 1. Normal eşikler.
+- **Maliyet varsayımı:** komisyon 10 bps, kayma 2 bps; spot, fonlama ve kaldıraç yok.
+- **Geçti/kaldı kriteri:** protokol 4. bölüm, normal eşikler: geliştirme + doğrulama ≥ 100 işlem, holdout
+  ≥ 30 işlem, holdout ve maliyet ×1,5'te ortalama R > 0, holdout PF ≥ 1,2, pozitif pencere ≥ %60, holdout
+  düşüşü ≤ geliştirmenin 1,5 katı, komşulukta PF > 1, sadece long.
+  - **Önceden bilinen:** yok.
+  - **Karar kuralı:**
+    - Kriterlerin hepsi geçerse "İleriye dönük teste hazır" (Faz 3, paper).
+    - Holdout'ta ortalama R ≤ 0 ise kapatılır.
+    - Holdout pozitif ama 30 işlemden az ise "Kaldı (yetersiz örnek)"; ayar değiştirilmeden ileriye dönük
+      veri beklenir.
+    - Diğer durumlarda "Kaldı".
+    - Geliştirme + doğrulamada ortalama R ≤ 0 çıkarsa holdout gösterilmez ve kapatılır; holdout başka bir
+      ayar için harcanmaz.
+- **Yürütme sırası:**
+  1. Holdout gizli çalıştırma (komşulukla birlikte). İşlemler elle kontrol edilir: giriş ve çıkış zamanları,
+     stop, EOS'un sonu. Amaç hata aramak, ayar değil. Hata bulunursa düzeltilip kayda yazılır; parametre
+     değişmez.
+  2. Geliştirme + doğrulamada ortalama R > 0 ise holdout bir kez gösterilir.
+- **Sonuç:** maliyet ×1. Geliştirme 2019-01-01 → 2023-09-08, doğrulama 2023-09-09 → 2025-03-31, holdout
+  2025-04-01 → 2026-11-30 (609 gün). 10 sembolün hiçbiri atlanmadı; işlemlerin hepsi long.
+
+  | Dönem | İşlem | Ort. R | PF | Pozitif pencere (90 gün) | En büyük düşüş | Getiri |
+  |---|---|---|---|---|---|---|
+  | Geliştirme | 374 | +0.768R | 1.44 | 10/19 | %69.0 | +%320 |
+  | Doğrulama | 136 | +0.962R | 2.94 | 3/6 | %34.8 | +%114 |
+  | Holdout | 110 | +0.026R | 0.89 | 2/7 | %26.4 | −%3,9 |
+  | Maliyet ×1,5 (holdout) | 110 | +0.014R | 0.86 | – | %27.1 | – |
+
+  - Holdout'ta kazanma %18; ortanca işlem −0,23R. En iyi iki işlem çıkarılınca ort. R −0,08. Maliyetsiz
+    de PF 0,96 (ort. R +0,05).
+  - Kalan kriterler: holdout PF 0,89 (≥ 1,2), pozitif pencere %47 (32 pencerenin 15'i; ≥ %60). Pozitif
+    pencere holdout'tan önce de kalıyordu (%52).
+  - Geçenler: işlem sayıları (510 / 110), holdout ort. R > 0 (+0,026) ve ×1,5'te > 0 (+0,014), holdout
+    düşüşü (%26,4; geliştirmenin 1,5 katı %104, eşik geliştirmedeki büyük düşüş yüzünden anlamsız),
+    komşuluk 4/4 (`sma_period` 80/120, `stop_atr` 2,4/3,6; PF 1,79-1,85), sadece long.
+- **Gözlemler:**
+  - Holdout öncesindeki artı birkaç büyük trendden. Ortalama +0,82R'nin çoğu 2020-21 boğasındaki işlemlerden
+    (ETH, BTC, ADA, BNB: +40R ile +70R) ve 2024 sonundaki iki işlemden (XRP, XLM: +27R, +31R). Kazanma oranı
+    her dönemde %17-18. Bu çapta bir trend gelmeyince sonuç başabaş; holdout'un en iyi işlemi +5,9R.
+  - R ile para farklı: holdout ort. R hafif artı ama PF 0,89 ve getiri −%3,9. Büyüklük riske göre değil
+    sermayeye göre (sermaye / 10); stop mesafesi geniş işlemlerde 1R daha çok para. Holdout'taki stoplu
+    kayıplar bunlardan (ör. 2025-10-10 ADA, −1R, −151 USDT).
+  - Geliştirmedeki %69 düşüş 1x spotta bile büyük. Raporda sermaye eğrisi yok, zamanı kesin değil; ama
+    2021-09 → 2022-12 arasındaki beş pencerenin hepsi eksi (toplam yaklaşık −%50) ve 2021 Mart-Haziran
+    penceresinin kendi içindeki düşüşü %45. Ayı piyasasında yanlış kesişimler üst üste zarar ediyor.
+  - Pencere getirisi ile pencere R'si ters düşebiliyor: işlem çıkış tarihinin penceresine yazılıyor, getiri
+    ise açık pozisyonların piyasa değeriyle. Uzun süren kazançlı işlemler bu yüzden başka pencerelerde
+    görünüyor (ör. pencere 9: kapanan işlemler eksi, getiri +%177).
+  - EOS'un verisi 2025-05-26'da bitti; o gün açık olan pozisyon son kapanıştan kapandı (`end_of_test`,
+    +147 USDT, holdout'ta).
+- **Elle kontrol (gizli çalıştırmadan sonra, holdout'tan önce):** BTC ve EOS'un geliştirme + doğrulama
+  işlemleri Binance günlük mumlarından bağımsız bir modelle yeniden hesaplandı; 41 ve 52 işlemin giriş,
+  çıkış tarihleri ve çıkış sebepleri raporla birebir aynı. Hata bulunmadı, kod ve ayar değişmedi.
+- **Tuzak kontrol listesi:**
+  - Otomatik doğrulandı: geleceği görme, repaint (strateji son 150 mumu görüyor; pencereden bağımsızlık
+    testle doğrulandı), kaldıraç (yok), az işlem, maliyet.
+  - Hayatta kalan yanlılığı: liste Aralık 2018 hacmine göre, kapanmış pariteler de sıralamaya girdi; iki BCH
+    çatalı veri şartıyla dışarıda kaldı (yukarıda). EOS'un işlem kapanışı teste dahil.
+  - Holdout'a bakış: 1. bakış; önce gizli çalıştırma (kayıtta 2 satır, aynı ayar).
+- **Karar ve gerekçe:** **Kaldı** (önceden yazılan kural: kriterlerin hepsi geçmedi; holdout ort. R > 0 ve
+  ≥ 30 işlem olduğu için "kapatılır" ve "yetersiz örnek" kuralları işlemedi).
+  - Holdout'ta avantaj fiilen sıfır: ort. R +0,03, PF 0,89, 7 pencerenin 2'si pozitif.
+  - Kural büyük trend yıllarında kazanıyor, arada para kaybediyor; holdout'taki 20 ayda o çapta bir
+    trend yoktu. İleriye dönük teste geçmez.
+- **Rapor dosyaları:** `data/experiments/EXP_021_Gunluk_trend_SMA_long_20261201-1551.md` (gizli) ve
+  `-1552.md` (holdout gösterildi), `.json` ile. Çalıştırma kaydında 2 satır ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
+  - Kayıt satırları `@ 5fcb6f8 (commit edilmemiş değişiklik)` diyor: strateji dosyası çalıştırmadan sonra
+    commit edildi (`5f175b4`). Rapordaki kod özeti (`sha256 df3c0f3a1306`) commit edilen dosyayla aynı.
+- **Sonraki adım:** önerilen ikinci hipotez (listeleme sonrası düşüş, short). Bu strateji dosyası için
+  2025-04-01 sonrası veri artık görüldü.
+
+### EXP-022 · 4 saatlik kanal kırılımı (turtle), long ve short, 30 likit vadeli
+
+- **Durum:** Kaldı. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-02 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı; bitiş tarihi
+  çalıştırmadan önce 2026-12-01'den 11-30'a çekildi, çünkü araç bugünden önceki bir gün istiyor ve makinenin
+  UTC tarihi henüz 12-01'di)
+- **Hipotez:** 4 saatlik mumlarda kapanış önceki 20 günün en yükseğini kırınca long, en düşüğünü kırınca
+  short açan, ters yönde 10 günlük kanal kırılınca kapanan kural ("turtle" System 1, filtresiz),
+  2026-06-19'un en likit 30 Binance vadeli kontratında maliyet ve fonlama sonrası pozitif beklenti veriyor.
+  - Gerekçe: kayıtta görülmemiş veride yönünü artıda tutan tek aile trend takibi (EXP-019: holdout ort. R
+    +0,16 ile +0,29, PF 1,10-1,17). EXP-021'den (günlük, sadece long, 10 büyük coin, holdout'ta başabaş)
+    farkları: short tarafı, 30 sembol, 4h (aynı gün sayısıyla daha erken tepki).
+  - Bu kural bu projede hiç çalıştırılmadı. Yakın aileler: EXP-013 e) (4h ortalama kesişimi, volatiliteye
+    göre ağırlık; Haziran'da sembol listesine bağlı çıktı) ve EXP-019b/c (Donchian, sadece long, tek sembol,
+    filtreli).
+- **Strateji dosyası ve commit:** `python/strategies/donchian_turtle_ls.py` (yeni). Çalıştırmalar HEAD'i
+  kayda yazar.
+  - Giriş: kapanış önceki 20 günün (4h'de 120 mum, sinyal mumu hariç) en yükseğinin üstünde → sonraki
+    açılışta long; en düşüğünün altında → short.
+  - Çıkış: long'da kapanış önceki 10 günün (60 mum) en düşüğünün altında, short'ta en yükseğinin üstünde →
+    sonraki açılışta; ya da ilk stop. Aynı mumda ters yöne geçiş yok; yeni giriş yeni bir 20 günlük
+    kırılım ister.
+  - İlk stop: sinyal kapanışı ∓ 2N. N: son 20 günün günlük eşdeğer gerçek aralığının ortalaması (son 120
+    mum sondan 6'şar mumluk 20 gruba bölünür; her grubun aralığı önceki grubun kapanışına göre). 1d mumda
+    bu klasik 20 günlük ATR. Stop sonradan taşınmaz. Kâr hedefi yok.
+  - Testler: `tests/donchianTurtle.test.ts` (3 test: 4h ve 1d'de kırılım, çıkış ve stop; long ve short
+    stop; açılış boşluklu tohumlu rastgele yürüyüşte her işlemin testin kendi modeliyle aynı olması) ve
+    500 mumluk pencere ile tüm geçmişin aynı işlemleri vermesi (`tests/executionParity.test.ts`, 1h veride
+    kısa günlerle). Kod 10 yerden bilerek bozuldu, hepsi yakalandı.
+- **Parametrelerin kaynağı:** 20 / 10 gün ve 2N turtle kuralının bilinen değerleri; bu projenin verisinde
+  aranmadı. 4h periyodu ve N'nin 4h'de günlük eşdeğerle hesaplanması çalıştırmadan önce seçildi. Ayarı
+  yazan (Claude) piyasanın Haziran 2026'ya kadarki seyrini genel hatlarıyla biliyor; holdout bu yüzden
+  2026-06-20'den başlıyor (Haziran çalışmalarından da sonra).
+- **Semboller / periyot:** 4h, vadeli (USDT perpetual). 2026-05-20 → 06-19 vadeli USDT hacmine göre ilk 30
+  kontrat; stabil coinler, TradFi ve endeks kontratları hariç, o pencerede Binance spot'ta aynı adla en az
+  25 gün işlem görmüş olanlar: BTC, ETH, SOL, ZEC, XRP, WLD, BNB, NEAR, DOGE, XLM, SUI, ALLO, ADA, TAO, ENA,
+  ONDO, TON, FIL, AVAX, LINK, BCH, ASTER, TRUMP, EDEN, INJ, HOME, UNI, STG, OPN, FIDA.
+  - Sıralama bugünün listesine bakmaz; sonradan kapanan kontratlar da girdi (TON ve STG bugün kapalı).
+    Verisi biten sembolde açık pozisyon son mumunun kapanışından kapanır (`end_of_test`).
+  - Spot şartı aracın sınırı: araç fiyatı spot'tan, fonlamayı vadeliden alıyor. Hacimde ilk 43'ün 13'ü bu
+    yüzden dışarıda: HYPE ve LIT (o pencerede aynı adlı spot işlem görmemiş), 1000PEPE, LAB, BEAT, H, BSB,
+    VELVET, ESPORTS, PLAY, SKYAI, SIREN, VVV (spot paritesi yok). Liste bu yüzden spot'u olan, görece eski
+    coinlere kayık.
+  - Liste 2026-06-19'a göre: geliştirme ve doğrulama için hayatta kalan yanlılığı var (o gün likit olan
+    coinler), holdout için yok.
+  - Holdout öncesi 2026 verisinde (2026-01-01 → 06-19) giriş sayımı ayda ~30 (stopsuz, sadece sayı;
+    getiri hesaplanmadı). Holdout'ta beklenen ~150 işlem.
+  - Portföy: en fazla 30 pozisyon (her sembol kendi yerinde), pozisyon başına sermaye / 30, 1x, başlangıç
+    1000 USDT.
+  - Seçim ve sayım script'leri: ana klasörde `data/experiments/EXP-022_hazirlik/`.
+- **Veri bölümü:** 2024-06-20 → 2026-11-30, `--holdout-from=2026-06-20` (holdout 164 gün).
+  - Öncesi aracın varsayılanıyla 60:20 bölünür (geliştirme ~2024-06 → 2025-12, doğrulama ~2025-12 →
+    2026-06). İkisi de ayarı yazanın genel bilgisinin içinde; tek görülmemiş parça holdout.
+  - Pencereler 45 gün, örtüşmeyen (varsayılan).
+  - `--history-bars=150`: strateji 121 mum ister. Pencereden bağımsızlık testle doğrulandı.
+- **Parametreler:** `entry_days` 20, `exit_days` 10, `atr_days` 20, `stop_n` 2. Komşuluk: `entry_days`,
+  `exit_days` ve `stop_n` ±%20 (geliştirme + doğrulama).
+- **Denenen varyant sayısı:** 1. Normal eşikler.
+- **Maliyet varsayımı:** komisyon 10 bps, kayma 2 bps, fonlama geçmiş (Binance vadeli), kaldıraç 1x
+  (marjin modeli gerekmez).
+- **Geçti/kaldı kriteri:** protokol 4. bölüm, normal eşikler: geliştirme + doğrulama ≥ 100 işlem, holdout
+  ≥ 30 işlem, holdout ve maliyet ×1,5'te ortalama R > 0, holdout PF ≥ 1,2, pozitif pencere ≥ %60, holdout
+  düşüşü ≤ geliştirmenin 1,5 katı, komşulukta PF > 1.
+  - **Önceden bilinen:** EXP-019 (trend takibi holdout'ta hafif artı, PF eşiğin altında), EXP-021 (günlük
+    long-only trend 2025-04 → 2026-11'de başabaş), EXP-013 e).
+  - **Karar kuralı:**
+    - Kriterlerin hepsi geçerse "İleriye dönük teste hazır" (Faz 3, paper).
+    - Holdout'ta ortalama R ≤ 0 ise kapatılır.
+    - Holdout pozitif ama 30 işlemden az ise "Kaldı (yetersiz örnek)"; ayar değiştirilmeden ileriye dönük
+      veri beklenir.
+    - Diğer durumlarda "Kaldı".
+    - Geliştirme + doğrulamada ortalama R ≤ 0 çıkarsa holdout gösterilmez ve kapatılır; holdout başka bir
+      ayar için harcanmaz.
+- **Yürütme sırası:**
+  1. Holdout gizli çalıştırma (komşulukla birlikte). İşlemler elle kontrol edilir: BTC'nin ve 2025'te
+     listelenen bir coinin geliştirme + doğrulama işlemleri Binance 4h mumlarından bağımsız bir modelle
+     yeniden hesaplanır (yön, giriş, çıkış, sebep, stop). Amaç hata aramak, ayar değil. Hata bulunursa
+     düzeltilip kayda yazılır; parametre değişmez.
+  2. Geliştirme + doğrulamada ortalama R > 0 ise holdout bir kez gösterilir.
+- **Sonuç:** maliyet ×1. Geliştirme 2024-06-20 → 2025-12-19, doğrulama 2025-12-20 → 2026-06-19, holdout
+  2026-06-20 → 2026-11-30 (164 gün). 30 sembolün hiçbiri atlanmadı.
+
+  | Dönem | İşlem (long/short) | Ort. R | PF | Pozitif pencere (45 gün) | En büyük düşüş | Getiri |
+  |---|---|---|---|---|---|---|
+  | Geliştirme | 495 (225/270) | +0.163R | 0.95 | 5/12 | %35.8 | +%7,9 |
+  | Doğrulama | 204 (101/103) | +0.210R | 1.26 | 2/4 | %22.3 | +%7,4 |
+  | Holdout | 152 (73/79) | +0.617R | 2.11 | 3/4 | %13.1 | +%22,1 |
+  | Holdout, sadece kapanan işlemler | 126 | +0.368R | 1.26 | – | – | +78 USDT |
+  | Maliyet ×1,5 (holdout) | 152 | +0.605R | 2.08 | – | %13.2 | – |
+
+  - Kalan kriterler: pozitif pencere %50 (20 pencerenin 10'u; ≥ %60) ve komşuluk 4/6 (`exit_days` 8 ve
+    12'de PF 0,94). İkisi de holdout'tan önce kalmıştı (pencere 16'nın 7'si).
+  - Geçenler: işlem sayıları (699 / 152), holdout ort. R > 0 ve maliyet ×1,5'te > 0, holdout PF 2,11,
+    holdout düşüşü (%13,1; eşik %53,7).
+- **Gözlemler:**
+  - **Holdout'un başlık rakamları çoğunlukla açık pozisyonlardan.** 152 işlemin 26'sı veri bittiğinde
+    (2026-11-30) açık olan short'lar; son kapanıştan kapatıldılar (`end_of_test`). Holdout kârının %77'si
+    (+262 / +340 USDT) bunlardan. Çoğu Ekim-Kasım'da açılmış; Kasım'daki genel düşüşün kesildiği yerdeki
+    değerleri, sonuçları kesin değil.
+  - Sadece kapanan holdout işlemleri: 126 işlem, ort. R +0,37, PF 1,26, +78 USDT (5,4 ayda ~%7,8).
+    Geliştirme + doğrulamadan iyi (ort. R +0,18, PF 1,03), PF eşiğin (1,2) hemen üstünde.
+  - Kâr az sayıda işlemde (trend takibinin olağan profili): holdout'ta ortanca işlem −0,38R; en iyi iki
+    işlem (NEAR ve ZEC long, +16,8R ve +16,3R) çıkarılınca ort. R +0,40, en iyi 10 çıkarılınca +0,10.
+  - Çıkış ayına göre holdout: Haziran'ın son 10 günü +55, Temmuz −49, Ağustos −49, Eylül +47, Ekim +54,
+    Kasım +282 USDT. Temmuz ve Ağustos'ta zarar; Eylül-Ekim'de long'lar, Kasım'da short'lar kazandı.
+    Kasım'da 30 sembolün hepsi aynı yönde olduğu için o işlemler birbirinden bağımsız değil, fiilen tek bir
+    piyasa yönü.
+  - Kazanan yön dönemden döneme değişiyor: geliştirmede long'lar +373, short'lar −429 USDT; doğrulamada
+    long'lar −94, short'lar +203; holdout'ta ikisi de artı (+118 / +222).
+  - Holdout'ta 30 sembolün 24'ü artı; en çok NEAR (+62) ve ZEC (+42), en kötü INJ (−33 USDT).
+  - R ile para yine farklı: geliştirmede ort. R +0,16 ama PF 0,95. Büyüklük sermayeye göre (sermaye / 30);
+    stopu dar işlemler büyük R'li ama küçük tutarlı, geniş stoplu kayıplar daha çok para götürüyor.
+  - Fonlama küçük: holdout'ta net 8 USDT ödendi, doğrulamada 53 USDT alındı.
+- **Elle kontrol (gizli çalıştırmadan sonra, holdout'tan önce):** BTC, ASTER (2025'te listelendi) ve TON
+  (sonradan kapandı) geliştirme + doğrulama işlemleri Binance spot 4h mumlarından bağımsız bir modelle
+  yeniden hesaplandı; 30, 8 ve 20 işlemin yönü, giriş ve çıkış zamanları ve çıkış sebepleri raporla birebir
+  aynı (long, short ve stoplu çıkışlar dahil). Model sadece doğrulama sonuna kadarki veriyi çekti. Hata
+  bulunmadı, kod ve ayar değişmedi.
+- **Tuzak kontrol listesi:**
+  - Otomatik doğrulandı: geleceği görme, repaint (strateji son 150 mumu görüyor; pencereden bağımsızlık
+    testle doğrulandı), kaldıraç (yok), az işlem, maliyet.
+  - Hayatta kalan yanlılığı: liste 2026-06-19 hacmine göre; geliştirme ve doğrulama için yanlı, holdout
+    için değil. Sonradan kapanan TON ve STG dahil.
+  - Holdout'a bakış: 1. bakış; önce gizli çalıştırma (kayıtta 2 satır, aynı ayar izi).
+  - Veri sonunda açık pozisyonlar: holdout sonucunun çoğu bunlardan (yukarıda).
+- **Karar ve gerekçe:** **Kaldı** (önceden yazılan kural: kriterlerin hepsi geçmedi; holdout ort. R > 0 ve
+  ≥ 30 işlem olduğu için "kapatılır" ve "yetersiz örnek" kuralları işlemedi).
+  - Kalan iki kriter (pozitif pencere, komşuluk) holdout'tan önce kalmıştı; holdout bunları değiştirmedi.
+  - Görülmemiş veride yön artı: kapanan işlemlerde ort. R +0,37, PF 1,26. Ama başlıktaki PF 2,11 ve
+    +%22 çoğunlukla Kasım sonunda açık duran short'lardan, yani tek bir piyasa hareketinden.
+  - Protokolde bu durum için (holdout artı, örneklem içi kriterler kalmış) ileriye dönük teste geçiş yolu
+    yok. Kural değiştirilmeden ileriye dönük veriyle izlemek ayrı bir karar; önce kayda yazılır.
+- **Rapor dosyaları:** `data/experiments/EXP_022_Turtle_4h_long_short_30_vadeli_20261201-2358.md` (gizli)
+  ve `..._20261202-0000.md` (holdout gösterildi), `.json` ile. Çalıştırma kaydında 2 satır
+  ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
+  - Kayıt satırları `@ 1bc0fd3 (commit edilmemiş değişiklik)` diyor: strateji dosyası çalıştırmadan sonra
+    commit edildi (`db1e900`). Rapordaki kod özeti (`sha256 92ce583abfc7`) commit edilen dosyayla aynı.
+- **Sonraki adım:** kullanıcı 2026-12-02'de kuralın değiştirilmeden ileriye dönük izlenmesine karar verdi:
+  EXP-023 (paper, 6 ay). Diğer öneri: 19 Haziran yavaş trend kuralının ileriye dönük testi. Bu strateji
+  dosyası için 2026-06-20 sonrası veri artık görüldü.
+
+### EXP-023 · EXP-022 kuralının ileriye dönük paper testi (ayar değişmeden)
+
+- **Durum:** İleriye dönük testte (bu bölüm paper portföy açılmadan önce yazıldı)
+- **Tarih:** başlangıç 2026-12-02; son karar 2027-06-02
+- **Hipotez:** EXP-022 kuralı (4h kanal kırılımı, long ve short) yeni veride de maliyet ve fonlama sonrası
+  pozitif beklenti veriyor.
+  - Neden ayrı kayıt: EXP-022 "Kaldı". Pozitif pencere oranı ve parametre komşuluğu holdout'tan önce
+    kalmıştı; geliştirmede PF 0,95. Holdout yönü artı (kapanan işlemlerde ort. R +0,37, PF 1,26), ama
+    başlıktaki sonucun çoğu veri sonunda açık kalan short'lardan.
+  - Protokolde bu durum için ileriye dönük teste geçiş yolu yok. Bu test kullanıcının kararıyla
+    (2026-12-02) istisna olarak açıldı; kayıt veri gelmeden önce yazıldı.
+  - Bu test, kalmış örneklem içi kriterleri geçmiş saymaz. Sonuç onlarla birlikte okunur.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_ls.py`, EXP-022 ile aynı dosya (sha256
+  `92ce583abfc7…`). Parametreler varsayılan: `entry_days` 20, `exit_days` 10, `atr_days` 20, `stop_n` 2.
+  - Test boyunca kod ve ayar değişmez. Değişirse test biter ("Yarım kaldı"), yeni kayıt gerekir.
+  - Paper her çalıştırmada stratejiyi o anki dosyadan yükler. Bu yüzden her kontrolde dosyanın sha256'sı
+    kontrol edilir. Ortak çekirdek (`python/workers/portfolio_core.py`) bir hata düzeltmesiyle değişirse
+    kayda yazılır.
+- **Araç:** çok sembollü paper portföy (`scripts/paper_portfolio.cjs`, F1-7). Backtest ile aynı Python
+  çekirdeğini kullanır.
+  - Her çalıştırmada son işlenen mumdan bu yana kapanan bütün mumları sırayla işler. Sonuç çalıştırma
+    sıklığına bağlı değil (F1-7 testleri). Bu yüzden zamanlanmış görev yok; kontrol elle yapılır.
+  - Paper, açıldıktan sonra kapanan ilk mumdan itibaren karar verir ve boş başlar. EXP-022'de 30 Kasım'da
+    açık kalan short'lar bu teste girmez.
+  - Strateji penceresi 500 mum (EXP-022 raporunda 150). Strateji pencereden bağımsız; testle doğrulandı.
+  - Durum ve rapor dosyaları ana klasörde, `data/experiments/EXP-023_paper/` altında. Çalışan backend bu
+    klasörü taramaz.
+- **Semboller / periyot:** 4h, vadeli. EXP-022'nin listesinden TON ve STG çıkarıldı: 2026-12-02'de vadeli
+  kontratları `SETTLING`, spot'ları `BREAK` (işlem görmüyorlar, `exchangeInfo`).
+  - Kalan 28: BTC, ETH, SOL, ZEC, XRP, WLD, BNB, NEAR, DOGE, XLM, SUI, ALLO, ADA, TAO, ENA, ONDO, FIL, AVAX,
+    LINK, BCH, ASTER, TRUMP, EDEN, INJ, HOME, UNI, OPN, FIDA.
+  - Liste test boyunca değişmez. Test sırasında işlemi duran bir sembolün açık pozisyonu, son mumunun
+    kapanışından kapanmış sayılır; kayda yazılır.
+- **Portföy ayarları (EXP-022 ile aynı):** en fazla 30 pozisyon, pozisyon başına sermaye / 30, 1x, başlangıç
+  1000 USDT, komisyon 10 bps, kayma 2 bps, fonlama geçmiş (Binance vadeli), marjin modeli yok.
+- **Backtest beklentisi** (protokol 5. bölüm). Kaynak EXP-022'nin holdout'u gösterilmiş raporu
+  (2024-06-20 → 2026-11-30). Veri sonunda açık kalan işlemler hariç.
+  - Kapanan işlem başına ortalama R +0,21 (geliştirme +0,16, doğrulama +0,21, holdout +0,37). Medyan R
+    −0,61; para PF 1,07; kazanan işlem %28.
+  - Ayda ~28 kapanan işlem. En büyük düşüş %35,8 (geliştirme).
+  - R çok çarpık: standart sapma 4,2, tek işlemde +75R'ye kadar. Sonucu birkaç büyük trend belirliyor.
+  - Backtest'te her gün başlayan 42 günlük pencereler (o pencerede kapanan işlemler, en az 15):
+    - %49'unda ort. R > 0, %39'unda PF ≥ 1,2.
+    - Ort. R'nin alt %10'u −0,54.
+  - Aynı hesap 182 günlük pencerelerde: %81'inde ort. R > 0, %45'inde PF ≥ 1,2. Alt %10 −0,11.
+  - Okunuşu: backtest doğru olsa bile 6 haftalık bir test yarı yarıya eksi çıkar. Kısa test hata ve
+    backtest'le tutarsızlık yakalar, avantajı kanıtlamaz. Son karar bu yüzden 6 ay sonra.
+  - Hesap script'i: ana klasörde `data/experiments/EXP-023_paper/beklenti.py`.
+- **Ölçüm:**
+  - Karar kümesi: karar anına kadar kapanan işlemler (stop ya da sinyalle). Açık pozisyonlar karara
+    girmez, ayrıca raporlanır.
+  - Düşüş: paper'ın piyasa fiyatıyla ölçülen en büyük düşüşü (`markMaxDrawdownPct`), testin başından beri.
+- **Ara kontrol (K1):** açılıştan en az 42 gün geçtiği ve en az 30 işlem kapandığı ilk an; hangisi daha
+  geç dolarsa (en erken 2027-01-13).
+  - "Kaldı" ve test biter: karar kümesinde ortalama R ≤ −0,54 (backtest'in alt %10'u) ya da düşüş %35,8'i
+    aştı.
+  - Yoksa test sürer. K1'de "Geçti" verilmez.
+- **Son karar (K2):** açılıştan 182 gün sonra (paper'ın planlanan bitişi, 2027-06-02). O andan sonra yeni
+  işlem açılmaz.
+  - **Geçti:** kapanan işlem ≥ 100, ortalama R > 0, para PF ≥ 1,2 ve düşüş hiç %35,8'i aşmadı.
+    - Alt %10 şartı (182 günde −0,11) ortalama R > 0 ile zaten karşılanır.
+    - PF eşiği protokolün 5. bölümünde yok; burada eklendi. Bu stratejide ortalama R artıyken para
+      kaybedilebiliyor, çünkü büyüklük riske göre değil (EXP-022 geliştirme: ort. R +0,16, PF 0,95).
+  - Kapanan işlem 100'den azsa "Kaldı (yetersiz örnek)". Diğer durumlarda "Kaldı".
+  - Geçerse durum "Geçti (örneklem içi kriterleri kalmış)". Küçük canlıya geçiş ayrı bir karar; bu kayıtla
+    otomatik değil.
+  - Düşüş kuralı her an geçerli: %35,8 aşılırsa test erken biter, "Kaldı".
+- **Kontrol:** ayda bir ya da istendiğinde. Ara bakışlar kararı ve ayarı değiştirmez.
+  - İlk kontrolde (en az 2 hafta sonra) paper işlemleri, EXP-022 elle kontrolündeki gibi bağımsız bir
+    modelle Binance spot 4h mumlarından yeniden hesaplanır. Fark çıkarsa sebebi kayda yazılır; kural
+    değişmez.
+- **Açılış (kayıttan sonra):** paper 2026-12-02 04:35:52 UTC'de açıldı; planlanan bitiş 2027-06-02 04:35:52
+  UTC. İlk karar 08:00 UTC'de kapanan mumda.
+  - Ayar izi (durum dosyasında): 28 sembol, 4h, en fazla 30 pozisyon, 1x, 1000 USDT, komisyon 10 bps,
+    kayma 2 bps, fonlama geçmiş, strateji parametreleri varsayılan, pencere 500 mum.
+  - Açılış komutu (worktree'den):
+    `node scripts/paper_portfolio.cjs --action=create --name=EXP023_Turtle_4h --state=D:/nexustrade-pro-v2/data/experiments/EXP-023_paper/exp023_turtle_4h_paper_state.json
+    --strategy=donchian_turtle_ls.py --intervals=4h --list=<28 sembol> --positions=30 --capital=1000
+    --leverage=1 --fee-bps=10 --slippage-bps=2 --funding=historical --days=182`
+- **Kontrol komutları:** önce paper'ı ilerlet, sonra K1 / K2 kurallarını uygula. Komutlar PR'lar
+  birleşene kadar worktree'den, sonra ana klasörden çalışır.
+  - `node scripts/paper_portfolio.cjs --action=once --state=D:/nexustrade-pro-v2/data/experiments/EXP-023_paper/exp023_turtle_4h_paper_state.json`
+  - `python -I D:/nexustrade-pro-v2/data/experiments/EXP-023_paper/kontrol.py D:/nexustrade-pro-v2/data/experiments/EXP-023_paper/exp023_turtle_4h_paper_state.json .`
+    (son argüman repo klasörü; strateji dosyasının sha256'sını da kontrol eder)
+- **Teknik kontrol (açılışta, kayıttan önceki veriyle):** durum dosyasının bir kopyası 2026-10-01'e geri
+  tarihlenip 2026-12-02 00:00 mumuna kadar çalıştırıldı. Gerçek paper'a dokunulmadı.
+  - 28 sembolün hepsinde kapanan 18 işlem ve açık 22 pozisyon bağımsız modelle birebir aynı (yön, giriş
+    ve çıkış zamanı, sebep).
+  - Boş başlangıçtan 62 günde 18 işlem kapandı, çünkü trendde pozisyonlar uzun açık kalıyor. Backtest'in
+    ayda ~28'i sürekli çalışmadan; K1 (30 kapanan işlem) 6 haftadan geç gelebilir. Backtest'in 182 günlük
+    pencerelerinde kapanan işlem en az 142.
+  - Bu kopya ve karşılaştırma script'i EXP-023 sonucuna girmez.
+- **Sonuç:** (K1 ve K2'de doldurulacak)
+
+### EXP-024 · Sert hareketten sonra geri dönüş, iki yönlü, 4h, 58 likit vadeli
+
+- **Durum:** Kaldı. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-02 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Binance'in likit USDT vadeli kontratlarında 24 saatte %20'den fazla yükselen coinde short, %20'den
+  fazla düşen coinde long açıp en fazla 3 gün tutmak, maliyet ve fonlama sonrası pozitif beklenti veriyor; bu
+  getiri piyasanın (BTC'nin) aynı süredeki hareketinden gelmiyor.
+  - Mekanizma: kaldıraçlı alımlar / satışlar ve likidasyon zincirleri fiyatı makul seviyenin ötesine itiyor;
+    zincir bitince fiyat bir kısmını geri veriyor.
+  - Bu aile bu projede hiç çalıştırılmadı (2026-12-02 önerisinde H6; sadece short olan H5'in yerine).
+    Uzak akraba: EXP-011/014 "Orphan" (formasyon tabanlı dönüş, kaldı).
+- **Neden iki yönlü ve BTC'ye göre kriter:** ayarı yazan (Claude) holdout döneminin piyasa yönünü önceki
+  deneylerden biliyor: EXP-021'de büyük coinler 2025-04 → 2026-11'de yatay; EXP-022'de Ekim-Kasım 2026'da genel
+  düşüş ve short'lar kazandı (EXP-023'ün teknik kontrolü de Ekim-Kasım işlemlerini gösterdi). Sadece short bir
+  kural bu holdout'ta temiz test edilemez. Bu kural iki yönlü ama holdout öncesi sayımda girişlerin ~2/3'ü
+  short; bu yüzden her işlemin getirisi BTC'nin aynı süredeki hareketine göre de ölçülür ve bu bir kriterdir.
+- **Strateji dosyası ve commit:** `python/strategies/spike_reversal.py` (yeni; sha256 a24d9b6288c9).
+  Çalıştırmalar HEAD'i kayda yazar.
+  - Değişim: son kapanış / 24 saat (4h'de 6 mum) önceki kapanış − 1.
+  - Giriş: değişim bu mumda +%20'yi yukarı geçerse (önceki mumda altındaydı) sonraki açılışta short; −%20'yi
+    aşağı geçerse long. Eşiğin ötesinde kalınan mumlarda tekrar giriş yok; yeni giriş yeni bir geçiş ister.
+  - İlk stop: sinyal kapanışından hareketin yarısı kadar ters yönde (short: kapanış × (1 + 0,5 × |değişim|);
+    +%20'de %10 yukarıda). Sonradan taşınmaz. Kâr hedefi yok.
+  - Çıkış: pozisyon yönündeki son geçişten 72 saat (18 mum) sonra kapanışta karar, sonraki açılışta çıkış.
+    Pozisyondayken aynı yönde yeni bir geçiş olursa süre ondan sayılır. Pozisyondayken yeni giriş yok, aynı
+    mumda ters yöne geçiş yok.
+  - Strateji durum tutmaz; tutma süresi mumlardan hesaplanır. Paper her çalışmada stratejiyi yeniden
+    yüklediği için bu şart; kural paper'a aynı kodla geçebilir.
+  - Testler: `tests/spikeReversal.test.ts` (3 test: 4h'de long ve short giriş, 18 mumda çıkış, süre
+    yenilenmesi ve stop seviyesi; long ve short stop; açılış boşluklu ve sert sıçramalı tohumlu rastgele
+    yürüyüşte 4h ve 1h'de her işlemin testin kendi modeliyle aynı olması, 120 mumluk pencereyle de) ve 500
+    mumluk pencere ile tüm geçmişin aynı işlemleri vermesi (`tests/executionParity.test.ts`). Kod 15 yerden
+    bilerek bozuldu, hepsi yakalandı.
+- **Parametrelerin kaynağı:** hiçbir getiri hesaplanmadan seçildi. 24 saat ve 3 gün yuvarlak değerler; stop
+  "hareketin yarısı" yuvarlak değer. Eşik %20, holdout öncesi olay sayısına göre seçildi (2024-06-20 →
+  2026-06-19, sadece sayı): ≥ %20'de 551, ≥ %25'te 289, ≥ %30'da 180 olay (24 saatlik kapanış değişimi, 3 gün
+  arayla). Daha yüksek eşik holdout'ta 30 işlem şartını riske atıyordu.
+- **Semboller / periyot:** 4h, vadeli (USDT perpetual). EXP-022'nin 2026-06-19 sıralamasında (2026-05-20 →
+  06-19 vadeli USDT hacmi; stabil, TradFi ve endeks kontratları hariç; sonradan kapananlar dahil) ilk 80
+  kontrattan, o pencerede Binance spot'ta aynı adla en az 25 gün işlem görmüş 58'i:
+  BTC, ETH, SOL, ZEC, XRP, WLD, BNB, NEAR, DOGE, XLM, SUI, ALLO, ADA, TAO, ENA, ONDO, TON, FIL, AVAX, LINK,
+  BCH, ASTER, TRUMP, EDEN, INJ, HOME, UNI, STG, OPN, FIDA, DOT, FET, LTC, XPL, PORTAL, JTO, AAVE, PUMP, TRX,
+  HEI, 币安人生, GENIUS, PENGU, RENDER, ICP, OPG, DASH, HBAR, VIRTUAL, CHZ, SAHARA, ARB, NIL, WLFI, APT, PROVE,
+  ID, OP.
+  - 22'si spot şartından dışarıda (HYPE, LIT, XMR ve RE o pencerede spot'ta işlem görmemiş ya da çok az; 18'inin
+    spot paritesi yok: 1000PEPE, LAB, BEAT, H, BSB, VELVET, ESPORTS, PLAY, SKYAI, SIREN, VVV, BTW, BILL, GUA,
+    UB, EVAA, FARTCOIN, GRASS). Sert hareketlerin bir kısmı tam bu spot'u olmayan coinlerde olur; sonuç
+    onları kapsamaz.
+  - Liste 2026-06-19'a göre: geliştirme ve doğrulama için hayatta kalan yanlılığı var (o gün likit olan,
+    çoğu önceden yükselmiş coinler), holdout için yok.
+  - Holdout öncesi giriş sayımı (kuralın girişleri, stopsuz, sadece sayı): 24 ayda 515 (ayda ~21,5); short 340,
+    long 175. Yarıyıllara göre 142, 100, 124, 148. 2026'nın ilk yarısında short 124, long 24. BTC'de hiç olay
+    yok; olayların ~%30'u 8 sembolde (ZEC, WLD, ENA, FIDA, PORTAL, DASH, SUI, JTO).
+  - Portföy: en fazla 58 pozisyon (her sembol kendi yerinde, sinyal atlanmaz), pozisyon başına sermaye / 58,
+    1x, başlangıç 1000 USDT. Getiri yüzdesi bu yüzden küçük çıkar; karar R, PF ve BTC'ye göre getiriyle.
+  - Seçim, sayım ve BTC script'leri: ana klasörde `data/experiments/EXP-024_hazirlik/`.
+- **Veri bölümü:** 2024-06-20 → 2026-11-30, `--holdout-from=2026-06-20` (holdout 164 gün; EXP-022 ile aynı).
+  - Öncesi aracın varsayılanıyla 60:20 bölünür (geliştirme ~2024-06 → 2025-12, doğrulama ~2025-12 → 2026-06).
+    İkisi de ayarı yazanın genel bilgisinin içinde; tek görülmemiş parça holdout (yönü yukarıdaki kadar
+    biliniyor).
+  - Pencereler 45 gün, örtüşmeyen (varsayılan). `--history-bars=60` (strateji en az 25, komşulukta 29 mum
+    ister).
+- **Parametreler:** `threshold_pct` 20, `move_hours` 24, `hold_hours` 72, `stop_frac` 0,5. Komşuluk:
+  `threshold_pct`, `hold_hours` ve `stop_frac` ±%20 (geliştirme + doğrulama).
+- **Denenen varyant sayısı:** 1. Normal eşikler.
+- **Maliyet varsayımı:** komisyon 10 bps, kayma 2 bps, fonlama geçmiş (Binance vadeli), kaldıraç 1x. Sert
+  hareket anında gerçek kayma daha büyük olabilir; maliyet ×1,5 ve ×2 senaryoları raporda.
+- **Komut:** `node scripts/experiment_report.cjs --name="EXP-024 Sert hareket geri donus 4h 58 vadeli"
+  --strategy=spike_reversal.py --symbols=<58 sembol> --intervals=4h --positions=58 --start=2024-06-20
+  --end=2026-11-30 --holdout-from=2026-06-20 --variants=1 --funding=historical --leverage=1 --capital=1000
+  --fee-bps=10 --slippage-bps=2 --history-bars=60 --neighbors=threshold_pct,hold_hours,stop_frac`
+- **Geçti/kaldı kriteri:** protokol 4. bölüm, normal eşikler: geliştirme + doğrulama ≥ 100 işlem, holdout ≥ 30
+  işlem, holdout ve maliyet ×1,5'te ortalama R > 0, holdout PF ≥ 1,2, pozitif pencere ≥ %60, holdout düşüşü ≤
+  geliştirmenin 1,5 katı, komşulukta PF > 1.
+  - **Ek kriter (bu deney için):** holdout'ta ortalama BTC'ye göre fazla getiri > 0. Tanım
+    `btc_goreli.py`'de: işlem başına yön × coin getirisi − yön × BTC getirisi (aynı giriş ve çıkış anları;
+    komisyon ve fonlama hariç; beta 1 kabul). Alt coinlerin betası 1'den büyük olduğu için düşen piyasada
+    short'lara yine de bir miktar pay kalır; bu sınır kabul edildi.
+  - **Önceden bilinen:** EXP-019 ve EXP-022 (trend takibi holdout'ta artı), EXP-021 (büyük coinler yatay),
+    holdout'un Ekim-Kasım düşüşü (yukarıda). Holdout'taki olay sayısına bakılmadı.
+  - **Karar kuralı:**
+    - Kriterlerin hepsi geçerse "İleriye dönük teste hazır" (Faz 3, paper).
+    - Holdout'ta ortalama R ≤ 0 ya da BTC'ye göre fazla getiri ≤ 0 ise kapatılır.
+    - Holdout pozitif ama 30 işlemden az ise "Kaldı (yetersiz örnek)".
+    - Diğer durumlarda "Kaldı".
+    - Geliştirme + doğrulamada ortalama R ≤ 0 çıkarsa holdout gösterilmez ve kapatılır.
+- **Yürütme sırası:**
+  1. Holdout gizli çalıştırma (komşulukla birlikte). İşlemler elle kontrol edilir: ZEC'in (en çok olay) ve
+     2025'te listelenip geliştirme + doğrulamada en çok işlemi olan coinin işlemleri Binance spot 4h
+     mumlarından bağımsız bir modelle yeniden hesaplanır (yön, giriş, çıkış, sebep, stop). Amaç hata aramak,
+     ayar değil. Hata bulunursa düzeltilip kayda yazılır; parametre değişmez.
+  2. BTC'ye göre kontrol geliştirme + doğrulamada çalıştırılır (bilgi; kriter holdout'ta).
+  3. Geliştirme + doğrulamada ortalama R > 0 ise holdout bir kez gösterilir ve BTC'ye göre kontrol holdout'ta
+     çalıştırılır.
+- **Sonuç:** maliyet ×1. Geliştirme 2024-06-20 → 2025-12-19, doğrulama 2025-12-20 → 2026-06-19, holdout
+  2026-06-20 → 2026-11-30 (164 gün). 58 sembolün hiçbiri atlanmadı.
+
+  | Dönem | İşlem (long/short) | Ort. R | PF | Pozitif pencere (45 gün) | En büyük düşüş | Getiri | BTC'ye göre fazla getiri |
+  |---|---|---|---|---|---|---|---|
+  | Geliştirme | 414 (153/261) | +0.256R | 1.60 | 6/12 | %7.2 | +%22,0 | +%2,21 |
+  | Doğrulama | 192 (36/156) | −0.005R | 0.94 | 3/4 | %8.5 | −%0,3 | −%0,93 |
+  | Holdout | 125 (23/102) | +0.053R | 1.01 | 1/4 | %3.8 | −%0,9 | +%0,91 |
+  | Maliyet ×1,5 (holdout) | 125 | +0.043R | 0.99 | – | %3.9 | – | – |
+
+  - Kalan kriterler: holdout PF 1,01 (≥ 1,2) ve pozitif pencere %50 (20 pencerenin 10'u; ≥ %60). Pencere
+    kriteri holdout'tan önce de kalmıştı (16'nın 9'u).
+  - Geçenler: işlem sayıları (606 / 125), holdout ort. R > 0 ve maliyet ×1,5'te > 0, holdout düşüşü (%3,8;
+    eşik %10,8), komşuluk 6/6 (PF 1,04-1,34), BTC'ye göre fazla getiri > 0.
+  - Getiri yüzdeleri küçük, çünkü pozisyon başına sermaye / 58.
+- **Gözlemler:**
+  - **İki yön çok farklı.** Short (yükselişten sonra): geliştirmede 261 işlem, ort. R −0,10, PF 0,76;
+    doğrulamada 156, −0,03, PF 0,90; holdout'ta 102, +0,01, PF 0,97. Hipotezin yükseliş tarafı üç dönemde de
+    çalışmadı. Long (düşüşten sonra): geliştirmede 153 işlem, +0,87R, PF 6,8; doğrulamada 36, +0,12R, PF
+    1,14; holdout'ta 23, +0,24R, PF 1,22.
+  - **Long kârı birkaç çöküş gününden.** Geliştirmedeki 153 long 29 farklı günde açıldı. Piyasa çapındaki 4
+    çöküş günü (2024-08-05, 2024-12-20, 2025-02-03, 2025-10-11) 110 işlem ve +295 USDT'nin +268'i. Long
+    tarafının kanıtı fiilen 4 olay. Doğrulama ve holdout'ta böyle bir gün yok; long'lar orada küçük artı.
+  - **Holdout tek sembole bağlı:** HOME +41,8 USDT (holdout'un en iyi üç işlemi HOME'da: +8,2R, +3,4R,
+    +2,5R). Çıkarılınca holdout işlemlerinin toplamı eksi (~−40 USDT). En kötü HEI (−11,5), TRUMP (−9,0),
+    PORTAL (−8,7).
+  - Holdout çıkış ayına göre: Haziran sonu +1,9, Temmuz +20,6, Ağustos −11,0, Eylül −12,4, Ekim +12,3, Kasım
+    −9,7 USDT.
+  - BTC'ye göre: holdout'ta işlemlerin tutulduğu sürelerde BTC, işlem yönünün tersine gitti (aynı yönde ort.
+    −%0,58; işlemlerin %82'si short). Fazla getirinin (+%0,91) çoğu bundan; coinin kendi hareketi (+%0,32,
+    maliyet öncesi) maliyeti ancak karşılıyor. Holdout'un Ekim-Kasım düşüşü bu kurala belirgin avantaj
+    sağlamadı (Kasım −9,7 USDT).
+  - Dönemden döneme zayıflama: ort. R +0,26 → −0,005 → +0,05. Maliyet belirleyici değil (holdout'ta ×2'de
+    bile +0,03R); sorun kenarın kendisi.
+  - Holdout'ta 125 işlemin 56'sı stopla kapandı, 1'i veri sonunda açıktı. Fonlama küçük (net 0,5 USDT ödendi).
+- **Elle kontrol (gizli çalıştırmadan sonra, holdout'tan önce):** ZEC (en çok işlem, 33), NIL (2025'te
+  listelenip en çok işlemi olan, 19) ve 币安人生 (2025-10'da listelendi, 14) geliştirme + doğrulama işlemleri
+  Binance spot 4h mumlarından bağımsız bir modelle yeniden hesaplandı; model sadece doğrulama sonuna kadarki
+  veriyi çekti.
+  - İlk karşılaştırmada NIL ve 币安人生'nin ilk işlemleri farklıydı. Sebep aracın kuralı: araç (paper ile
+    aynı) sembolün ilk 60 mumunda, pencere dolana kadar stratejiyi çalıştırmıyor. Model buna uyarlanınca 66
+    işlemin hepsi (yön, giriş, çıkış, sebep) birebir aynı. Strateji ve ayar değişmedi.
+  - Bu kural yüzünden yeni listelenen coinlerin ilk 10 günü teste girmiyor.
+- **Tuzak kontrol listesi:**
+  - Otomatik doğrulandı: geleceği görme, repaint (strateji son 60 mumu görüyor; pencereden bağımsızlık
+    testle doğrulandı), kaldıraç (yok), az işlem, maliyet.
+  - Hayatta kalan yanlılığı: liste 2026-06-19 hacmine göre; geliştirme ve doğrulama için yanlı, holdout
+    için değil. Sonradan kapanan TON ve STG dahil.
+  - Holdout'a bakış: 1. bakış; önce gizli çalıştırma (kayıtta 2 satır, aynı ayar izi).
+  - Holdout yönünün bilinmesi: yukarıda. BTC'ye göre kriter geçti; karar başka kriterlerden.
+- **Karar ve gerekçe:** **Kaldı** (önceden yazılan kural: kriterlerin hepsi geçmedi; holdout ort. R > 0, BTC'ye
+  göre fazla getiri > 0 ve ≥ 30 işlem olduğu için "kapatılır" ve "yetersiz örnek" kuralları işlemedi).
+  - Holdout'ta para olarak başabaş (PF 1,01, getiri −%0,9); ort. R'nin artı olması tek sembolden.
+  - Yükselişten sonra short üç dönemde de eksi ya da başabaş: hipotezin bu yarısı reddedildi.
+  - Düşüşten sonra long üç dönemde artı, ama kanıtı birkaç piyasa çapında çöküş günü. Bu ancak ayrı bir
+    hipotez olarak ileriye dönük veriyle test edilebilir; olay yılda birkaç kez olduğu için karar uzun sürer.
+- **Rapor dosyaları:** `data/experiments/EXP_024_Sert_hareket_geri_donus_4h_58_vadeli_20261202-1654.md`
+  (gizli) ve `..._20261202-1657.md` (holdout gösterildi), `.json` ile. Çalıştırma kaydında 2 satır
+  ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
+  - Kayıt satırları `@ b277f69 (commit edilmemiş değişiklik)` diyor: strateji dosyası çalıştırmadan sonra
+    commit edildi (`ed52804`). Rapordaki kod özeti (`sha256 a24d9b6288c9`) commit edilen dosyayla aynı.
+  - Sembol seçimi, sayım, elle kontrol ve BTC'ye göre kontrol script'leri ana klasörde
+    `data/experiments/EXP-024_hazirlik/`.
+- **Sonraki adım:** kural ileriye taşınmıyor. Bu strateji dosyası için 2026-06-20 sonrası veri artık görüldü.
+
+### EXP-025 · Çöküşten sonra alış (EXP-024'ün long tarafı), 4h, 2020-07 → 2024-06, o günün likit vadelileri
+
+- **Durum:** Kaldı, kapatıldı. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Binance'in likit USDT vadeli kontratlarında 24 saatte %20'den fazla düşen coinde long açıp en fazla
+  3 gün (son düşüş geçişinden) tutmak, maliyet ve fonlama sonrası pozitif beklenti veriyor; bu getiri BTC'nin aynı
+  süredeki hareketinden gelmiyor.
+  - Mekanizma: zincirleme likidasyonlar fiyatı makul seviyenin altına itiyor; zincir bitince fiyat bir kısmını
+    geri alıyor. Düşüşte alan, o anda likidite sağladığı için ödül alıyor.
+  - Kaynak (2026-12-02 önerisinde H7): EXP-024'ün long tarafı üç dönemde de artıydı (PF 6,8 / 1,14 / 1,22), ama
+    geliştirmedeki kârın çoğu 4 piyasa çapında çöküş gününden. Bu kural EXP-024'ün sonuçları bölünerek bulundu
+    (seçilmiş alt küme); ön kanıtı zayıf.
+- **Neden bu dönem ve sızıntı:** 2024-06-20 → 2026-11-30 bu kuralla görüldü; 2026-06-20 → 11-30 holdout'u üç
+  deneyde kullanıldı. 2020-07-01 → 2024-06-19 bu projede bu kuralla (ve bu ailedeki hiçbir kuralla) hiç
+  çalıştırılmadı.
+  - Ayarı yazan (Claude) bu dönemin genel seyrini biliyor: 2020 sonu-2021 yükseliş, Mayıs 2021 çöküşü, 2022 düşüşü
+    (LUNA Mayıs, FTX Kasım), 2023 toparlanma, 2024 başı yükseliş. Ayar EXP-024'ten aynen alındı; bu dönemde hiçbir
+    getiri hesaplanmadı ve ayar seçilmedi.
+  - Sızıntı kontrolü: BTC'ye göre fazla getiri bir kriter (piyasanın genel toparlanmasını bilmek işe yaramasın
+    diye); sonuç tek bloğa ve birkaç güne bağlı olmamalı (kriter 4-6).
+  - 2020'nin ilk yarısı dışarıda: 2020-01-01'de Binance'te sadece 3 USDT vadeli kontrat vardı (Aralık 2019 vadeli
+    API'si; BTC, ETH, BCH), 8'i Ocak 2020'de eklendi. Mart 2020 çöküşü bu yüzden teste girmiyor; sonucu (hızlı
+    toparlanma) bilindiği için bu, hipotezin aleyhine bir eksik.
+- **Strateji dosyası ve commit:** `python/strategies/spike_reversal.py` sürüm 1.1 (sha256 826029607e90),
+  `sides: "long"`. Çalıştırmalar HEAD'i kayda yazar.
+  - Kural EXP-024 ile aynı: değişim son kapanış / 24 saat (6 mum) önceki kapanış − 1; −%20'yi aşağı geçince
+    (önceki mumda üstündeydi) sonraki açılışta long; ilk stop sinyal kapanışı × (1 − 0,5 × |değişim|), taşınmaz;
+    son düşüş geçişinden 72 saat (18 mum) sonra kapanışta karar, sonraki açılışta çıkış; pozisyondayken yeni
+    düşüş geçişi süreyi yeniler.
+  - Yeni `sides` ayarı: "both" (varsayılan, EXP-024 değişmedi), "long", "short"; açılmayan yöndeki geçiş yok
+    sayılır, bilinmeyen değer hata verir. EXP-024'ün long'larından tek fark: açık bir short artık long'u
+    engellemiyor.
+  - Testler: `tests/spikeReversal.test.ts`'e 1 test (sadece long / sadece short testin kendi modeliyle aynı,
+    120 mumluk pencereyle de; ters pozisyon kilidi olan özel bir seride iki yönde short, sadece long'da long;
+    varsayılan "both" ile aynı; bilinmeyen değer hata).
+- **Araç değişikliği: `--max-gap-hours`** (deney raporu, `scripts/lib/experiment_report.cjs`). Bir sembolün
+  mumlarında bu kadar saatten uzun boşluk varsa sembol o anda listeden çıkmış sayılır (delist, yeniden
+  adlandırma ya da aynı sembolün başka bir coine verilmesi). Teste uzanan ilk parça tutulur, öncesi ve ilk
+  boşluktan sonrası atılır; açık pozisyon çekirdeğin veri sonu kuralıyla boşluktan önceki son mumun kapanışından
+  kapanır. Boşluklar raporda (`dataGaps`) ve tuzak listesinde. Varsayılan kapalı; verilmedikçe ayar izine girmez
+  (eski kayıtların izi aynı, testle sabit).
+  - Testler: `tests/experimentReport.test.ts`'e 3 test (ayar doğrulaması ve iz; kesme kuralı; boşluklu
+    sembolle uçtan uca rapor doğrudan `portfolio_backtest` ile aynı), `tests/experimentLog.test.ts`'e 1 test
+    (eski iz sabit). Strateji ve araçta 16 yer bilerek bozuldu, hepsi yakalandı. Testler 162/162, tsc temiz.
+- **Neden gerekti (veri kontrolü, işlem sonucuna bakılmadan):** blokların sembollerinde 4h kapanışın bir mumda
+  2,5 kattan fazla değiştiği yerler ve 24 saatten uzun boşluklar tarandı (`data_check.py`).
+  - LUNA: eski LUNA 2022-05-13 00:00'da 0,00005'te bitiyor; aynı sembol 2022-05-31'de yeni LUNA olarak 8,6'dan
+    devam ediyor. Kesilmezse eski LUNA'da açık bir long yeni LUNA'nın fiyatıyla kapanırdı.
+  - BNX: 2023-02-16 → 02-22 boşluk ve 1:100 bölünme (175,5 → 1,68). Kesilmezse −%99'luk sahte bir düşüş long
+    açtırırdı.
+  - Diğer büyük mum değişimleri LUNA'nın Mayıs 2022 çöküşünün kendisi (gerçek). Boşluk sonrası atılan veri: LUNA
+    2022-05-31 → 12-31, BNX 2023-02-22 → 12-31.
+- **Semboller / periyot:** 4h, vadeli (USDT perpetual), fiyat Binance spot (araç, EXP-022/024 ile aynı). Beş blok;
+  her bloğun listesi bloğun başında o gün bilinen bilgiyle seçildi, sonradan kapanan kontratlar dahil
+  (`universe.py`):
+  - Seçim: bloktan önceki takvim ayının vadeli USDT hacmine (data.binance.vision aylık arşivi; sonradan kapanan
+    kontratlar da orada) göre ilk 80 kontrat; stabil/fiat/emtia tabanlılar hariç; Binance spot'ta aynı adla USDT
+    paritesi olan ve o ay spot'ta en az 25 gün işlem görmüşler. Fiyat hareketine bakılmadı.
+  - **2020-07-01 → 2020-12-31** (hacim 2020-06; o ay verisi olan 30 vadeli; 28 sembol): BTC, ETH, ADA, BCH, LINK, VET, EOS, XRP, XTZ, LTC, ETC, IOST, TRX, XLM, BNB, ONT, BAT, ZEC, NEO, THETA, ALGO, ATOM, ZIL, XMR, DASH, QTUM, IOTA, ZRX. Spot şartından dışarıda: KNC (19 gün), COMP (6 gün).
+  - **2021-01-01 → 2021-12-31** (hacim 2020-12; o ay verisi olan 80 vadeli; 77 sembol): BTC, ETH, XRP, LTC, LINK, BCH, YFI, SUSHI, XLM, ADA, EOS, BNB, DOT, UNI, ZIL, AAVE, EGLD, THETA, TRX, ETC, COMP, WAVES, FIL, CRV, VET, YFII, XMR, SNX, SXP, MKR, BAND, XTZ, ZEC, ALGO, OMG, AVAX, DASH, KSM, ATOM, CVC, AXS, SOL, NEO, DOGE, RSR, BZRX, TRB, RUNE, BEL, NEAR, CTK, KAVA, REN, SRM, BAL, SKL, ALPHA, ZEN, ONT, IOTA, BAT, OCEAN, FLM, QTUM, RLC, KNC, IOST, ICX, ZRX, TOMO, LRC, FTM, STORJ, HNT, BLZ, MATIC, ENJ. Spot şartından dışarıda: GRT (15 gün), 1INCH (7 gün), DEFI (0 gün).
+  - **2022-01-01 → 2022-12-31** (hacim 2021-12; o ay verisi olan 138 vadeli; 78 sembol): BTC, ETH, LUNA, SAND, MATIC, SOL, GALA, AVAX, MANA, NEAR, XRP, BNB, ADA, DOGE, DOT, FTM, SUSHI, ATOM, LINK, EOS, LTC, CRV, LRC, ALICE, XTZ, DYDX, FIL, AXS, EGLD, YFI, ALGO, BTT, AAVE, GTC, ICP, ONE, SFP, ENJ, TLM, CHR, UNI, BCH, ETC, VET, 1INCH, CELR, XLM, ZEC, THETA, BAT, TRX, CTK, IOTX, SXP, CHZ, RUNE, LINA, IOTA, DENT, REN, BLZ, ICX, STORJ, OMG, HOT, RSR, WAVES, AR, GRT, COTI, OCEAN, MASK, HBAR, HNT, C98, RLC, QTUM, BEL. Spot şartından dışarıda: 1000SHIB (0 gün), BZRX (20 gün).
+  - **2023-01-01 → 2023-12-31** (hacim 2022-12; o ay verisi olan 154 vadeli; 75 sembol): BTC, ETH, DOGE, BNB, XRP, LTC, SOL, AXS, MASK, MATIC, APE, LINK, CHZ, BNX, FTM, DYDX, ETC, ADA, WAVES, OCEAN, APT, EOS, DOT, OP, FIL, REN, BAND, NEAR, AVAX, RLC, GMT, CRV, MTL, LIT, SAND, CELO, BCH, ATOM, TRX, SUSHI, MANA, PEOPLE, DASH, GRT, XMR, GALA, ALGO, UNI, TRB, ANT, SFP, RUNE, ZEC, YFI, UNFI, SNX, AAVE, CTSI, KAVA, JASMY, ICP, EGLD, THETA, 1INCH, DENT, KNC, DGB, AR, FLOW, NEO, XLM, NKN, COMP, ENS, LDO. Spot şartından dışarıda: 1000LUNC (0 gün), 1000SHIB (0 gün), HNT (0 gün), FOOTBALL (0 gün), LUNA2 (0 gün).
+  - **2024-01-01 → 2024-06-19** (hacim 2023-12; o ay verisi olan 251 vadeli; 69 sembol): BTC, ETH, SOL, ORDI, AVAX, TRB, DOGE, XRP, ADA, OP, TIA, MATIC, BNB, LINK, INJ, ARB, BAKE, DOT, SEI, FIL, NEAR, JTO, WLD, MEME, ICP, ATOM, STX, DYDX, LTC, BCH, ETC, FTM, APT, SUI, BLUR, GALA, STORJ, MINA, GMT, APE, SAND, IMX, FET, UNI, IOTA, RUNE, AXS, EOS, RNDR, AAVE, CFX, EGLD, ALGO, AUCTION, LDO, BEAMX, SNX, CRV, ALPHA, MASK, SUPER, NTRN, WOO, SUSHI, KSM, ASTR, IOTX, MANA, CAKE. Spot şartından dışarıda: 1000BONK (0 gün), BIGTIME (0 gün), 1000LUNC (0 gün), 1000SATS (20 gün), 1000PEPE (0 gün), 1000SHIB (0 gün), ACE (14 gün), BSV (0 gün), PYTH (0 gün), 1000RATS (0 gün), LUNA2 (0 gün).
+  - Bloklar içinde biten seriler (sonradan delist): BZRX 2021-12-20, BTT (eski) 2022-01-17, HNT 2022-10-14,
+    LUNA (eski) 2022-05-13. Fonlama geçmişi 327 sembol-bloğun hepsinde var; atlanacak sembol beklenmiyor.
+  - Giriş sayımı (kuralın girişleri, stopsuz, sadece sayı; `count_events.py`): ~918 giriş, 117 farklı gün.
+    Bloklara göre ~40 (7 gün), ~581 (53 gün), ~212 (29 gün), ~46 (18 gün), ~39 (10 gün). 2021 girişlerin ~%63'ü;
+    5'ten fazla sembolün aynı gün girdiği günler 2021'de 15, 2022'de 9.
+- **Portföy:** her blok ayrı çalıştırma, başlangıç 1000 USDT, `--positions=80` (her blokta pozisyon başına
+  sermaye / 80, bloklar arasında aynı büyüklük), 1x, sinyal atlanmaz (sembol sayısı ≤ 80). Getiri yüzdesi küçük
+  çıkar; karar R, PF ve BTC'ye göre getiriyle.
+- **Veri bölümü:** bloğun tamamı test verisi. Araç her bloğu kendi varsayılanıyla 60:20:20 böler; bu parçalar
+  kararda kullanılmaz (sadece komşuluk aracın kuralıyla geliştirme + doğrulama parçasında, ~%80). Her blok bir kez,
+  `--show-holdout` ile çalıştırılır. Pencereler 45 gün, örtüşmeyen. `--history-bars=60` (EXP-024 ile aynı; yeni
+  listelenen coinin ilk 60 mumu teste girmez).
+- **Parametreler:** `threshold_pct` 20, `move_hours` 24, `hold_hours` 72, `stop_frac` 0,5, `sides` "long".
+  Komşuluk: `threshold_pct`, `hold_hours`, `stop_frac` ±%20.
+- **Denenen varyant sayısı:** 1.
+- **Maliyet varsayımı:** komisyon 10 bps, kayma 2 bps, fonlama geçmiş (Binance vadeli), kaldıraç 1x. Stop mum
+  içinde stop fiyatından, açılış stopun altındaysa açılıştan dolar. Çöküş anında gerçek kayma daha büyük olabilir;
+  maliyet ×1,5 ve ×2 raporda.
+- **Komut (her blok):** `node scripts/experiment_report.cjs --name="EXP-025 Cokus sonrasi alis 4h <blok>"
+  --exp=EXP-025 --strategy=spike_reversal.py --params={"sides":"long"} --symbols=<blok listesi> --intervals=4h
+  --positions=80 --start=<blok başı> --end=<blok sonu> --variants=1 --funding=historical --leverage=1
+  --capital=1000 --fee-bps=10 --slippage-bps=2 --history-bars=60 --max-gap-hours=24
+  --neighbors=threshold_pct,hold_hours,stop_frac --show-holdout --timeout-min=120`
+- **Geçti/kaldı kriteri** (beş blok birlikte, maliyet ×1 aksi yazılmadıkça; `kriterler.py`, çalıştırmalardan
+  önce yazıldı, sha256 3178efdcdb6b):
+  1. Toplam ≥ 100 işlem ve ≥ 30 farklı giriş günü.
+  2. Ortalama R > 0 (maliyet ×1 ve ×1,5).
+  3. PF ≥ 1,2 (toplam brüt kâr / toplam brüt zarar).
+  4. Blokların en az 3'ünde ortalama R > 0.
+  5. En iyi blok (toplam R) çıkarılınca ortalama R > 0 ve PF ≥ 1,0.
+  6. En iyi 3 giriş günü (o gün açılan işlemlerin net kârı) çıkarılınca ortalama R > 0.
+  7. İşlem olan 45 günlük pencerelerin en az %60'ı pozitif (işlemsiz pencereler sayılmaz: kural seyrek işlem
+     açar).
+  8. Komşuluk: altı komşunun hepsinde (blokların geliştirme + doğrulama parçaları toplamında) PF > 1.
+  9. BTC'ye göre ortalama fazla getiri > 0: işlem başına coin getirisi − BTC getirisi (aynı giriş ve çıkış
+     anları; BTC girişi giriş mumunun açılışı, çıkışı "signal" çıkışta çıkış mumunun açılışı, diğerlerinde
+     kapanışı; komisyon ve fonlama hariç; beta 1 kabul).
+  10. Her blokta en büyük düşüş ≤ %25.
+  - **Karar kuralı:**
+    - Hepsi geçerse "İleriye dönük teste hazır": bugünün likit vadelilerinde ayrı kayıtlı bir paper testi
+      önerilir (EXP-023 gibi; karar en az 6 ay sonra).
+    - Ortalama R ≤ 0 ya da BTC'ye göre fazla getiri ≤ 0 ise "Kaldı, kapatılır": çöküşte alış bu kuralla
+      sürdürülmez.
+    - Diğer durumlarda "Kaldı".
+- **Yürütme sırası:**
+  1. Beş blok sırayla, her biri bir kez (komşulukla).
+  2. Elle kontrol: eski LUNA (2022, boşluk kesmesi), BNX (2023, bölünme) ve 2021'de en çok işlemi olan sembolün
+     işlemleri Binance spot 4h mumlarından bağımsız bir modelle yeniden hesaplanır (yön, giriş, çıkış, sebep).
+     Amaç hata aramak. Hata bulunursa düzeltilip kayda yazılır ve beş blok yeniden çalıştırılır; ayar değişmez.
+  3. `kriterler.py` beş raporla çalıştırılır; karar yukarıdaki kurala göre.
+- **Sonuç:** maliyet ×1, beş blok, 327 sembol-blok; hiçbir sembol atlanmadı. İki boşluk kesmesi (LUNA, BNX)
+  beklendiği gibi uygulandı.
+
+  | Blok | Sembol | İşlem | Ort. R | PF | En büyük düşüş | Getiri | BTC'ye göre fazla getiri |
+  |---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 28 | 44 | +0.320R | 2.10 | %2.5 | +%1,9 | +%0,10 |
+  | 2021 | 77 | 766 | +0.012R | 1.00 | %26.5 | −%0,05 | −%0,90 |
+  | 2022 | 78 | 272 | −0.461R | 0.35 | %20.5 | −%16,8 | −%3,46 |
+  | 2023 | 75 | 41 | +0.146R | 1.65 | %1.1 | +%0,9 | +%0,83 |
+  | 2024-01 → 06-19 | 69 | 42 | −0.452R | 0.40 | %4.4 | −%2,5 | −%3,62 |
+  | **Toplam** | | **1165** | **−0.099R** | **0.84** | | net −165,8 USDT | **−%1,50** |
+
+  - Maliyet: maliyetsiz −0.078R (PF 0,87), ×1,5 −0.109R, ×2 −0.119R. Maliyetsiz de eksi.
+  - Kriterler: geçen 2 (işlem/gün sayısı: 1165 işlem, 117 gün; blokların 3/5'inde ort. R > 0, 2021 +0.012R
+    ile sınırda). Kalan 9: ort. R (×1 ve ×1,5), PF 0,84, en iyi blok (2020 sonu) çıkınca −0.115R / PF 0,81,
+    en iyi 3 gün (2021-04-23, 05-23, 01-11) çıkınca −0.273R, işlemli pencerelerin 14/28'i pozitif (%50),
+    komşuluk (6'nın 5'inde PF < 1: `hold_hours` 58 / 86 → 0,79 / 0,91; `stop_frac` 0,4 / 0,6 → 0,70 / 0,84;
+    `threshold_pct` 16 / 24 → 0,88 / 1,32), BTC'ye göre fazla getiri −%1,50, 2021'de düşüş %26,5 (sınır %25).
+  - Çıkışlar: 662 stop, 502 süre dolumu, 1 veri sonu (CFX, 2024-06-19'da açık). Eski LUNA'nın iki işlemi boşluktan önce kapanmıştı (biri süre dolumu, biri 2022-05-09'da giriş mumunda stop).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Hipotezin özü kaybetti: aynı gün 10'dan fazla girişin olduğu 27 piyasa çapında çöküş günü 1002 işlem,
+    ort. R −0.127, −178 USDT. Diğer günlerin 163 işlemi +0.075R, +12,5 USDT (küçük örnek).
+  - Çöküş günleri iki uçlu: düşüşün ilk ayağında alınırsa düşüş sürüp stop gelir (2021-05-19: 79 işlem, ort.
+    R −1,01, −145 USDT; 2022-05-11 LUNA günü 55 işlem, −71 USDT), dipte alınırsa toparlanma kazanır
+    (2021-05-23: +83 USDT; 2021-04-23: +97 USDT). Kural ilk −%20 geçişinde aldığı için hangisine denk
+    geleceğini seçemiyor.
+  - 2022 düşüş yılında kural ağır kaybetti (−%16,8; LUNA ve FTX dahil); 2021 yükseliş yılında başabaş. BTC'ye
+    göre de dört bloğun ikisinde eksi: kâr, bilinen piyasa yönünden bile gelmiyor.
+  - EXP-024'te long tarafının artısı (2024-06 → 2026-11) bu dönemde tekrarlanmadı: o dönemin 4 çöküş günü
+    dipte alınan günlerdi.
+- **Elle kontrol:** eski LUNA (2022; 2 işlem, boşluk kesmesiyle), BNX (2023; 0 işlem: bölünme sahte sinyal
+  üretmedi) ve 2021'in en çok işlemli üç sembolü BLZ (17), FTM (16), AXS (15) Binance spot 4h mumlarından
+  bağımsız bir modelle yeniden hesaplandı (`elle_kontrol.py`): 50 işlemin hepsi (yön, giriş, çıkış, sebep)
+  birebir aynı. Hata bulunmadı; yeniden çalıştırma yok.
+- **Tuzak kontrol listesi:**
+  - Otomatik doğrulandı: geleceği görme, repaint (strateji son 60 mumu görüyor), kaldıraç (yok), maliyet.
+  - Hayatta kalan yanlılığı: yok sayılabilir; her blok kendi başında o gün bilinen hacimle seçildi, sonradan
+    kapananlar dahil (eski LUNA, BTT, BZRX, HNT bloklarda).
+  - Veri boşluğu: LUNA 2022-05-13 → 05-31 ve BNX 2023-02-16 → 02-22, sonrası atıldı (raporda ve tuzak
+    listesinde).
+  - Çalıştırma kaydı: 5 satır, her blok bir kez ve holdout'u gösterilerek. Kayıt "5 farklı ayar" diyor: her
+    bloğun sembol listesi farklı olduğu için ayar izi farklı (varyant "kayıtta 5"); parametreler aynı.
+  - Dönemin yönünün bilinmesi: yukarıda. BTC'ye göre kriter de kaldı.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı** (önceden yazılan kural: toplam ort. R ≤ 0 ve BTC'ye göre fazla
+  getiri ≤ 0). Çöküşten sonra alış bu kuralla sürdürülmüyor; ileriye dönük paper testi önerilmiyor.
+- **Rapor dosyaları:** `data/experiments/EXP_025_Cokus_sonrasi_alis_4h_2020H2_20261202-2105.md`,
+  `..._2021_20261202-2106.md`, `..._2022_20261202-2107.md`, `..._2023_20261202-2108.md`,
+  `..._2024H1_20261202-2108.md` (`.json` ile; zaman damgası UTC). Çalıştırma kaydında 5 satır
+  ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
+  - Kayıt satırları `@ a24e093 (commit edilmemiş değişiklik)` diyor: strateji ve araç değişikliği
+    çalıştırmadan sonra commit edildi (`71399f2`, `23d6d26`). Rapordaki kod özeti (`sha256 826029607e90`)
+    commit edilen dosyayla aynı.
+  - Sembol seçimi, veri kontrolü, sayım, kriter (`kriter_sonucu.json`) ve elle kontrol script'leri ana
+    klasörde `data/experiments/EXP-025_hazirlik/`.
+- **Sonraki adım:** bu aile (sert hareketten sonra geri dönüş) iki yönde de kapandı. Yöntem olarak kazanç:
+  2024-06 öncesi veri, o günün listesiyle (sonradan kapananlar dahil, data.binance.vision) ve `--max-gap-hours`
+  ile, sonradan bulunan bir kuralı hızlıca sınamak için kullanılabilir; dönemin yönü bilindiği için BTC'ye göre
+  kriter gerekir.
+
+### EXP-026 · Listeleme sonrası düşüş (short), yeni USDT vadeliler, 1d, 2020-07 → 2023-05 listelemeleri
+
+- **Durum:** Kaldı. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Binance'te yeni listelenen bir USDT vadeli kontratı listelemenin ertesi günü açılışta short edip 30 gün
+  tutmak (stop sinyal kapanışının %40 üstü) maliyet ve fonlama sonrası pozitif beklenti veriyor; bu getiri piyasanın
+  genel yönünden gelmiyor (aynı anlarda eski coin sepetini short etmekten daha iyi).
+  - Mekanizma: yeni coinde dolaşımdaki arz zamanla artıyor (kilit açılımları, airdrop ve erken yatırımcı satışı),
+    listeleme anındaki ilgi sönüyor.
+  - Kaynak: EXP-013 e) (19 Haziran yavaş trend): artı sonuç, yeni listelenen coinler listeden çıkınca eksiye döndü.
+    2026-12-01'de "listeleme sonrası düşüş" olarak önerildi, 2026-12-02'de temiz holdout'ta sadece 13 listeleme
+    olduğu için ertelendi (H2); 2026-12-03'te H9 olarak yeniden önerildi ve seçildi.
+- **Neden bu dönem ve sızıntı:**
+  - İpucu Haziran çalışmasının 1080 günlük verisinden (yaklaşık 2023-06 → 2026-06) çıktı. Karar penceresi bu yüzden
+    2020-07-01 → 2023-05-31 listelemeleri: bu projede listeleme olaylarıyla ve bu kuralla hiç çalışılmadı.
+    2023-06-01 → 2024-05-31 listelemeleri ayrı bir çalıştırmada, sadece bilgi için (kararda yok).
+  - Ayarı yazan (Claude) dönemin genel seyrini biliyor (2020 sonu-2021 yükseliş, 2022 düşüşü, 2023 başı toparlanma)
+    ve genel bilgide "yeni coinler zayıf" görüşü var (özellikle 2024'teki düşük dolaşım / yüksek değerleme
+    tartışması). Bu dönemde hiçbir getiri hesaplanmadı; ayar önceden ve tek seçildi (ertesi gün giriş, 30 gün, stop
+    %40). Olay listesi sadece listeleme tarihlerine ve adlara bakılarak çıkarıldı.
+  - Sızıntı kontrolü: kontrol sepetine göre fazla getiri bir kriter (2022 düşüşünü bilmek işe yaramasın diye) ve
+    parçaların çoğunda tutmalı (kriter 5, 11); sonuç birkaç işleme bağlı olmamalı (kriter 7).
+- **Strateji dosyası ve commit:** `python/strategies/listing_short.py` sürüm 1.0 (sha256 84facb8edec8). Çalıştırmalar
+  HEAD'i kayda yazar.
+  - Sembolün ilk mumu listeleme sayılır; yaş = son mumun listeleme mumundan sonraki sırası. `entry_bar - 1`. mumun
+    kapanışında karar, `entry_bar`. mumun açılışında short (1: listeleme gününden sonraki ilk tam günün açılışı).
+    İlk stop sinyal kapanışı × (1 + `stop_pct` / 100), taşınmaz. Stop olmazsa `entry_bar + hold_bars - 1`. mumun
+    kapanışında karar, sonraki açılışta çıkış. Sembol başına tek giriş; kâr hedefi ve trend filtresi yok.
+  - Testler: `tests/listingShort.test.ts`, 4 test (giriş, çıkış, stop fiyatı ve dolumlar; stopta çıkış ve tekrar
+    giriş olmaması; ayarlar ve alt sınırlar; portföyde kısa pencereyle yeni sembolün ilk mumdan işlem görmesi, eski
+    sembolün hiç görmemesi, pencere kuralı açıkken yeni sembolün de beklemesi).
+- **Araç değişikliği** (deney raporu, `scripts/lib/experiment_report.cjs`, `paper_portfolio.cjs`, `experiment_log.cjs`):
+  - `--price-source=futures`: mumlar Binance USD-M vadeliden (fapi; delist olmuş kontratlar dahil). Varsayılan
+    spot (eski davranış). Spot piyasayla birlikte verilemez. Gerekçe: yeni vadelilerin bir kısmının spot paritesi
+    yok ya da spot'ta çok daha eski.
+  - `--allow-short-window`: çok sembolde strateji sembolün ilk `--history-bars` mumunda da çalışır, elindeki kadarını
+    görür (normalde bu mumlar beklenir; paper hâlâ bekler). Tek sembolde hata verir. Tuzak listesindeki "repaint"
+    satırı bunu yazar.
+  - İkisi de varsayılanda kapalı ve sadece verildiğinde ayar izine girer (eski kayıtların izi aynı, testle sabit).
+  - Testler: `tests/experimentReport.test.ts`'e 3 test (ayar doğrulaması ve iz; spot / fapi adresi; yeni sembolle
+    uçtan uca: vadeli mum istenir, kısa pencereyle sadece yeni sembolde ve listeleme mumundan sonraki açılışta
+    giriş, pencere kuralı açıkken giriş yok), `tests/experimentLog.test.ts`'e 3 satır. Strateji ve araçta 16 yer
+    bilerek bozuldu, hepsi yakalandı. Testler 169/169, tsc temiz.
+- **Olaylar / periyot:** 1d, vadeli (USDT perpetual), fiyat Binance vadeli günlük mumları. Olay listesi ana klasörde
+  `data/experiments/EXP-026_hazirlik/` (`listings.py`, `events.py`), fiyat getirisine bakılmadan:
+  - Kaynak: data.binance.vision'daki bütün USDT vadeli kontratlar (935, sonradan kapananlar dahil); her birinin
+    vadeli günlük mumlarının 2019-09 → 2024-07 arasındaki zaman damgaları. 3 günden uzun boşluk yeni parça; olay =
+    parçanın ilk günü.
+  - Dışarıda: endeks / sepet ve stabil kontratlar (7: DEFI, DOTECO, BTCDOM, FOOTBALL, BLUEBIRD, USDC, USTC); aynı coinin daha önce USDT
+    vadelisi olanlar (4: AAVE, 1000BTTC, 1000LUNC, DODOX; LEND → AAVE göçü, BTT → 1000BTTC bölünmesi, LUNA → 1000LUNC
+    yeniden adlandırma, DODO → DODOX kontrat yenilemesi; T, KEEP ve NU birleşmesi, yeni coin sayıldı); vadeli API'de
+    geçmişi eksik olanlar (3: ICP, BNX, TLM): data.binance.vision aylık arşivinde vadeli API'nin
+    ilk gününden aylar önce var (kontrat yeniden kurulunca API eski geçmişi vermiyor; BNX 2023-02 bölünmesi gibi),
+    yani yeni listeleme değil (`archive_check.py`; olayların hepsi arşivle karşılaştırıldı).
+  - **Temiz pencere (karar): 155 olay** (2020: 46, 2021: 51, 2022: 20, 2023: 38). En yoğun günde 20 açık
+    olay. Spot'ta aynı coinin USDT paritesi 90 günden eski olan 79, spot paritesi olmayan 1. Listeleme
+    sonrası 31 günden kısa yaşayan (delist) 0: yok.
+    OMG, DOGE, LEND, KAVA, BAND, RLC, WAVES, MKR, SNX, DOT, YFI, BAL, CRV, TRB, YFII, RUNE, SUSHI, BZRX, SRM, EGLD, SOL, ICX, STORJ, BLZ, UNI, AVAX, FTM, HNT, ENJ, FLM, TOMO, REN, KSM, NEAR, FIL, LRC, RSR, MATIC, OCEAN, BEL, AXS, ALPHA, ZEN, SKL, GRT, 1INCH, AKRO, CHZ, SAND, ANKR, LUNA, BTS, DODO, UNFI, REEF, RVN, SFP, XEM, COTI, CHR, MANA, ALICE, HBAR, ONE, LINA, STMX, DENT, CELR, HOT, MTL, OGN, BTT, NKN, SC, DGB, 1000SHIB, BAKE, GTC, KEEP, IOTX, AUDIO, RAY, C98, MASK, ATA, DYDX, 1000XEC, GALA, CELO, AR, KLAY, ARPA, CTSI, LPT, ENS, PEOPLE, ROSE, DUSK, FLOW, IMX, API3, ANC, GMT, APE, WOO, FTT, JASMY, DAR, GAL, OP, INJ, STG, SPELL, LUNA2, LDO, APT, QNT, FET, FXS, HOOK, MAGIC, T, RNDR, HIGH, MINA, ASTR, AGIX, PHB, GMX, CFX, COCOS, STX, ACH, SSV, CKB, PERP, TRU, LQTY, ARB, ID, JOE, AMB, LEVER, RDNT, HFT, XVS, BLUR, EDU, IDEX, SUI, 1000PEPE, 1000FLOKI, RAD, UMA, KEY.
+  - **Bilgi penceresi: 90 olay** (2023: 56, 2024: 34), en yoğun günde 22 açık.
+  - Yeniden listelenen (ikinci parça) olay: yok.
+  - Gözlem (kriter değil): sonuç spot yaşına göre ayrı yazılır (spot paritesi listelemeden 90 günden eski "eski
+    coin", diğerleri "yeni coin").
+- **Portföy:** başlangıç 1000 USDT, `--positions=25` (en yoğun gündeki açık olaydan fazla: hiçbir sinyal
+  atlanmasın), pozisyon başına sermaye / 25, 1x. Getiri yüzdesi küçük çıkar; karar R, PF ve kontrol sepetiyle.
+- **Veri bölümü:** aralığın tamamı test verisi. Araç kendi varsayılanıyla 60:20:20 böler; bu parçalar kararda
+  kullanılmaz (sadece komşuluk aracın kuralıyla geliştirme + doğrulama parçasında). Bir kez, `--show-holdout` ile
+  çalıştırılır. Pencereler 45 gün, örtüşmeyen. `--history-bars=400` (yaş penceresi; 31 mumdan uzun olmalı) ve
+  `--allow-short-window`. `--max-gap-hours=72` (3 günden uzun boşlukta sembol listeden çıkmış sayılır).
+- **Parametreler:** `entry_bar` 1, `hold_bars` 30, `stop_pct` 40. Komşuluk: `hold_bars` (24 / 36), `stop_pct`
+  (32 / 48). `entry_bar` komşuluğa girmez (0 geçersiz).
+- **Denenen varyant sayısı:** 1.
+- **Maliyet varsayımı:** komisyon 10 bps, kayma 2 bps, fonlama geçmiş (Binance vadeli; yeni kontratlarda short'lar
+  fonlama ödeyebilir), kaldıraç 1x. Stop gün içinde stop fiyatından, açılış stopun üstündeyse açılıştan dolar. Yeni
+  listelemede gerçek kayma daha büyük olabilir; maliyet ×1,5 ve ×2 raporda.
+- **Komut:** `node scripts/experiment_report.cjs --name="EXP-026 Listeleme sonrasi short 1d 2020-07 2023-05"
+  --exp=EXP-026 --strategy=listing_short.py --symbols=<temiz pencere listesi> --intervals=1d --positions=25
+  --start=2020-07-01 --end=2023-07-05 --variants=1 --funding=historical --leverage=1 --capital=1000 --fee-bps=10
+  --slippage-bps=2 --price-source=futures --history-bars=400 --allow-short-window --max-gap-hours=72
+  --neighbors=hold_bars,stop_pct --show-holdout --timeout-min=120`. Bilgi penceresi aynı komutla
+  (`--start=2023-06-01 --end=2024-07-05`, kendi listesi ve adıyla).
+- **Geçti/kaldı kriteri** (temiz pencere, maliyet ×1 aksi yazılmadıkça; `kriterler.py`, çalıştırmadan önce yazıldı,
+  sha256 6937d015726b). Parçalar giriş tarihine göre: 2020-07 → 12, 2021, 2022, 2023-01 → 06-01.
+  1. Toplam ≥ 100 işlem ve ≥ 30 farklı giriş günü.
+  2. Ortalama R > 0 (maliyet ×1; fonlama dahil).
+  3. Ortalama R > 0 (maliyet ×1,5).
+  4. PF ≥ 1,2.
+  5. Dört parçanın en az 3'ünde ortalama R > 0.
+  6. En iyi parça (toplam R) çıkarılınca ortalama R > 0 ve PF ≥ 1,0.
+  7. En iyi 5 işlem (net kâr) çıkarılınca ortalama R > 0.
+  8. İşlem olan 45 günlük pencerelerin en az %60'ı pozitif.
+  9. Komşuluk: dört komşunun hepsinde (geliştirme + doğrulama) PF > 1.
+  10. Kontrol sepetine göre ortalama fazla getiri > 0: işlem başına short getirisi (1 − çıkış / giriş) − kontrol
+      sepetinin aynı anlardaki short getirisi. Sepet: giriş günü, listelemesi en az 180 gün önce olan ve o gün işlem
+      gören vadelilerden önceki 30 günün USDT hacmine göre ilk 10'u (endeks / stabil hariç), eşit ağırlık. Sepet
+      girişi giriş mumunun açılışı; çıkışı "signal" çıkışta çıkış mumunun açılışı, diğerlerinde kapanışı. Komisyon ve
+      fonlama hariç; beta 1 kabul (yeni coinlerin betası daha yüksek olabilir: düşüş yılında bu kriter kurala
+      yarar, yükseliş yılında zarar; bu yüzden kriter 11).
+  11. Kontrol sepetine göre fazla getiri dört parçanın en az 3'ünde > 0.
+  12. En büyük düşüş ≤ %25.
+  - **Karar kuralı:**
+    - Hepsi geçerse "İleriye dönük teste hazır": bugünün yeni listelemelerinde ayrı kayıtlı bir paper testi önerilir
+      (2026'da ayda 2-8 listeleme var; 30 işlem için aylar gerekir).
+    - Ortalama R ≤ 0 ya da kontrol sepetine göre fazla getiri ≤ 0 ise "Kaldı, kapatılır": listeleme sonrası short bu
+      kuralla sürdürülmez.
+    - Diğer durumlarda "Kaldı".
+- **Yürütme sırası:**
+  1. Temiz pencere bir kez (komşulukla).
+  2. Elle kontrol (`elle_kontrol.py`): her olayın bir işlemi var mı (atlanan sinyal olmamalı); ilk 3 ve son 3 olayın,
+     stopla çıkan ilk 2 işlemin ve veri sonuyla kapanan işlemlerin sembolleri Binance vadeli günlük mumlarından
+     bağımsız bir modelle yeniden hesaplanır (yön, giriş, çıkış, sebep). Hata bulunursa düzeltilip kayda yazılır ve
+     yeniden çalıştırılır; ayar değişmez.
+  3. `kriterler.py`; karar yukarıdaki kurala göre.
+  4. Bilgi penceresi bir kez (karardan sonra; kararı değiştirmez).
+- **Sonuç:** maliyet ×1, temiz pencere: 155 olay, 155 işlem (atlanan sinyal, atlanan sembol ve veri boşluğu yok).
+  Çıkışlar: 99 süre dolumu, 56 stop (%36).
+
+  | Parça (giriş) | İşlem | Ort. R | PF | Toplam R | Kontrol sepetine göre fazla getiri |
+  |---|---|---|---|---|---|
+  | 2020-07 → 12 | 46 | +0.083R | 1.13 | +3,8 | +%12,2 |
+  | 2021 | 50 | +0.008R | 0.98 | +0,4 | +%12,3 |
+  | 2022 | 21 | +0.533R | 3.87 | +11,2 | +%5,7 |
+  | 2023-01 → 06-01 | 38 | +0.037R | 1.09 | +1,4 | −%0,8 |
+  | **Toplam** | **155** | **+0.109R** | **1.26** | **+16,8** | **+%8,15** (medyan +%15,6) |
+
+  - Getiri +%24,3 (1000 → 1243 USDT, 3 yıl, 1x, pozisyon başına sermaye / 25), en büyük düşüş %25,5. Fonlama
+    −19,3 USDT (short'lar net ödedi). Medyan R +0,31.
+  - Maliyet: maliyetsiz +0.115R (PF 1,28), ×1,5 +0.106R (PF 1,25), ×2 +0.103R (PF 1,24). Maliyete az duyarlı
+    (günlük periyot, sembol başına tek işlem).
+  - Aracın parçaları (kararda yok): geliştirme 104 işlem +0.023R, PF 1,00; doğrulama 13 işlem +1.006R; holdout 38
+    işlem +0.037R, PF 1,09.
+  - Kriterler: 12'den 10'u geçti. Kalan 2: işlemli 45 günlük pencerelerin 12/23'ü pozitif (%52, eşik %60); en
+    büyük düşüş %25,5 (sınır %25). Geçenler: 155 işlem / 140 giriş günü; ort. R ×1 +0.109, ×1,5 +0.106; PF 1,26;
+    4/4 parçada ort. R > 0 (2021 +0.008 ile sınırda, PF 0,98); en iyi parça (2022) çıkınca +0.042R, PF 1,06; en iyi
+    5 işlem (CRV, PEOPLE, 1000PEPE, GAL, SUSHI) çıkınca +0.049R; komşuluk 4/4 (`hold_bars` 24 / 36 → PF 1,31 /
+    1,45; `stop_pct` 32 / 48 → 1,26 / 1,31); sepete göre fazla getiri +%8,15 ve 3/4 parçada artı.
+- **Gözlemler (karardan sonra, bilgi; `gozlem.py`):**
+  - Kural mutlak olarak zayıf, göreli olarak güçlü: yeni listelemenin short'u ortalama +%4,2 kazandı, aynı anlarda
+    eski coin sepetinin short'u −%4,0 kaybetti. Kayıplar güçlü altcoin yükselişlerinde toplandı: 2021 Ocak-Şubat
+    (en kötü iki giriş ayı, −165 USDT), 2020 Temmuz, 2023 Ocak. Düşüş ve kötü pencereler bu aylardan.
+  - Yeni coinler (spot paritesi listelemeden 90 günden yeni ya da yok; 76 işlem) +0.171R, PF 1,37; spot'ta eski
+    coinler (79 işlem) +0.049R, PF 1,14. İkisinde de sepete göre fazla getiri artı (+%8,9 / +%7,4).
+  - Bilgi penceresi (2023-06 → 2024-05 listelemeleri, 90 işlem; Haziran çalışmasının verisinde, kararda yok):
+    −0.057R, PF 0,84, −93 USDT (2024: −0.114R, PF 0,71). Dönem güçlü bir yükseliş; sepete göre fazla getiri yine
+    artı (+%7,1, medyan +%14,3): yeni listelemeler eski coinlerden kötü gitti, ama short'ları yine de zarar etti.
+  - Kontrol sepetinin betası 1 kabul edildi: 2022'deki fazla getirinin bir kısmı yeni coinlerin yüksek betasından
+    olabilir; 2020 ve 2021 yükselişlerinde ise beta kurala karşı çalışır ve fazla getiri orada +%12.
+- **Elle kontrol:** 155 olayın hepsinde işlem var (pozisyon sınırı yüzünden atlanan yok). İlk 3 olay (OMG, DOGE,
+  LEND), son 3 olay (RAD, UMA, KEY) ve stopla çıkan ilk 2 işlemin sembolü (LEND, KAVA; veri sonuyla kapanan işlem
+  yok) Binance vadeli günlük mumlarından bağımsız bir modelle yeniden hesaplandı (`elle_kontrol.py`): 7 sembolün
+  hepsi (yön, giriş, çıkış, sebep) birebir aynı. Hata bulunmadı; yeniden çalıştırma yok.
+- **Tuzak kontrol listesi:**
+  - Otomatik doğrulandı: geleceği görme, repaint (strateji listelemeden bu yana elindeki mumları görüyor;
+    `--allow-short-window`), kaldıraç (yok), maliyet.
+  - Hayatta kalan yanlılığı: yok sayılabilir; olaylar o gün bilinen listelemeler, sonradan kapananlar dahil (BZRX,
+    eski LUNA, BTT, ANC, KEEP gibi); fiyat vadeli API'den, delist olanlar dahil.
+  - Vadeli API'nin eksik geçmişi: ICP, BNX, TLM arşivle yakalandı, çalıştırmadan önce çıkarıldı.
+  - Çalıştırma kaydı: 2 satır (temiz pencere ve bilgi penceresi, her biri bir kez, holdout gösterilerek). Bilgi
+    penceresinin satırı "kayıtta 2" diyor: sembol listesi farklı olduğu için ayar izi farklı; parametreler aynı.
+  - Dönemin yönünün bilinmesi: sepete göre kriterler geçti; 2023 parçasında fazla getiri eksi.
+- **Karar ve gerekçe:** **Kaldı** (önceden yazılan kural: "ileriye dönük teste hazır" için 12 kriterin hepsi
+  gerekir; ortalama R ve sepete göre fazla getiri artı olduğu için "kapatılır" değil). Kalan iki kriter kuralın
+  yapısından: kural piyasa yükselirken de short'ta kalıyor ve güçlü altcoin yükselişlerinde toplu stop yiyor. Bu
+  kuralla ileriye dönük paper testi önerilmiyor; ayar bu veride değiştirilmeyecek.
+- **Rapor dosyaları:** `data/experiments/EXP_026_Listeleme_sonrasi_short_1d_2020_07_2023_05_20261202-2237.md`
+  (temiz pencere) ve `EXP_026_Listeleme_sonrasi_short_1d_2023_06_2024_05_bilgi_20261202-2241.md` (`.json` ile;
+  zaman damgası UTC). Çalıştırma kaydında 2 satır ([CALISTIRMALAR.md](CALISTIRMALAR.md)).
+  - Kayıt satırları `@ 10b176e (commit edilmemiş değişiklik)` diyor: strateji ve araç değişikliği
+    çalıştırmadan sonra commit edildi (`71dce99`, `2ba1a4c`). Rapordaki kod özeti (`sha256 84facb8edec8`)
+    commit edilen dosyayla aynı.
+  - Listeleme tarihleri, olay listesi, arşiv kontrolü, kriter (`kriter_sonucu.json`), elle kontrol ve gözlem
+    script'leri ana klasörde `data/experiments/EXP-026_hazirlik/`.
+- **Sonraki adım:** göreli etki (yeni listeleme eski coinlerden kötü gidiyor) iki pencerede de görüldü, mutlak short
+  getirisi görülmedi. Buradan çıkan yeni hipotez, piyasa yönünden arındırılmış hali (yeni listelemeyi short + aynı
+  tutarda eski coin sepetini long), bu verilerle sınanamaz (ikisi de artık görüldü): ancak ayrı kayıtlı bir ileriye
+  dönük paper testiyle. 2026'da ayda 2-8 listeleme olduğu için 30 işlem 4-15 ay sürer; paper portföyün sepet
+  bacağını taşıması için araç işi gerekir.
