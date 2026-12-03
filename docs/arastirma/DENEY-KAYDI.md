@@ -62,6 +62,7 @@ olduğundan iyi görünür.
 | EXP-028 | Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 3242 işlem, ort. R +0,41, PF 1,23; bileşik +%2258 (günde %0,22), ama bloklarda düşüş %40-79; 497 likidasyon | Kaldı |
 | EXP-029 | Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 326 işlem, ort. R +0,60, PF 2,36; beş bloğun hepsi artı, bileşik +%346 (günde %0,16), düşüş ≤ %30,6 | Sağlam ama hedefin altında |
 | EXP-030 | Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1656 işlem, ort. R +0,07, PF 1,08; sadece 2021 artı (+%109), BTC'ye göre −335 puan, düşüş %59 | Kaldı (ileri götürülmedi) |
+| EXP-031 | Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -1781,7 +1782,10 @@ ettikleri için rakamlar değişebilir.
   fiyatı stoptan yakınsa önce likidasyon olur; kaybı marjin kadardır.
 - **Çalıştırma:** her blok bir kez, holdout gösterilerek (blok içinde aracın 60:20:20 bölümü; kriterler bloğun
   tamamıyla), komşulukla (`_seri/run_blocks.py`, ana klasörde `data/experiments/_seri/`).
-- **Kriterler** (`_seri/kriterler.py`, sha256 16c5c9e3db1b; beş blok birlikte, maliyet ×1, aksi yazılmadıkça):
+- **Kriterler** (`_seri/kriterler.py`, sha256 f5a571f0462d; beş blok birlikte, maliyet ×1, aksi yazılmadıkça):
+  - Düzeltme (2026-12-03, EXP-031 kaydında): burada önce sha256 16c5c9e3db1b yazılmıştı. O, aynı komutta hesaplanan
+    `run_blocks.py`'nin ilk sürümünün hash'iydi; iki satır karıştı. `kriterler.py` yazıldığından beri değişmedi:
+    dosyanın zamanı yazıldığı an, hash'i de o komutun çıktısındaki ilk satırla aynı.
   1. Toplam ortalama R > 0 ve maliyet ×1,5'te > 0.
   2. Toplam PF (para) ≥ 1,2.
   3. Bileşik getiri > 0 ve en iyi blok çıkınca kalanların bileşik getirisi > 0.
@@ -2062,3 +2066,81 @@ ettikleri için rakamlar değişebilir.
   Çalıştırma kaydında 5 satır.
   - `mode: momentum` (`spike_reversal.py` 1.2 ve testi, commit `9e1fda2`) ileri götürülmediği için doküman
     commit'inde geri alındı (dosya 1.1'e döndü; 1.2 commit'ten geri alınabilir). Elle kontrol script'i silindi.
+
+### EXP-031 · Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-029'daki turtle kenarı, kârdaki pozisyona klasik turtle kuralıyla ekleme yapılınca, aynı toplam
+  risk tavanında (aynı anda en fazla 10 birim, birim başına %1 risk) düşüşü büyütmeden sermaye başına getiriyi
+  artırıyor. Ayrıca: bu haliyle günde %0,5'e ne kadar yaklaşıyor.
+  - Ekleme kuralı: fiyat son birimin girişinden 0,5N lehte gidince bir birim daha, en fazla 4 birim; bütün
+    birimlerin stopu son eklemenin 2N gerisi.
+  - Kaynak: EXP-029'da kenar sağlamdı ama günde %0,16'da kaldı; tavan, sonradan gelen artı beklentili sinyalleri
+    dışarıda bırakıyordu. Trend takipte kârın çoğu birkaç büyük trendden gelir; ekleme, riski kazanan trendlere
+    kaydırır.
+  - Kural, orijinal Turtle kuralının ekleme bölümü (Curtis Faith, *Way of the Turtle*): 0,5N aralık, 4 birim, 2N
+    stop. Parametreler oradan; bu verilerde ayarlanmadı.
+- **Neden bu dönemler ve sızıntı:** iki veri setinin ikisi de bu seride kullanıldı. Ekleme kuralı ikisinde de hiç
+  çalıştırılmadı. Karar iki veri setinde ayrı ayrı kriterle.
+  - **A: 2018-01 → 2020-06, spot.** Listeler ve ayarlar EXP-029'un aynısı (`_seri/universe_2018_2020.json`, sha256
+    c37d67b82ee1). Turtle'ın burada eklemesiz sonucunu biliyorum: beş blok artı, en güçlüsü 2020 ilk yarısı.
+  - **B: 2020-07 → 2024-06, vadeli.** Serinin verisi (EXP-025'in listeleri, sha256 e93c64316fba). Turtle'ın burada
+    tavansız sonucunu biliyorum (EXP-028). Tavan ve kaldıraç burada ilk kez A'daki gibi: 10 birim, 2x.
+  - Bu yüzden eklemenin katkısı bilgi olarak, aynı veride eklemesiz kuralla karşılaştırılıyor: A'da EXP-029, B'de
+    kontrol C.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_pyramid.py` sürüm 1.0 (sha256 c184cabac15a).
+  - Giriş, çıkış ve ilk stop `donchian_turtle_ls.py` 1.0 ile aynı. O dosya EXP-023 paper'ında çalıştığı için
+    değiştirilmedi; bu kopya ona ekleme kuralını ekler.
+  - Parametreler varsayılan: `entry_days` 20, `exit_days` 10, `atr_days` 20, `stop_n` 2, `add_n` 0,5,
+    `max_units` 4. Komşuluk: `add_n`, `max_units`, `stop_n` ±%20 (6 komşu; `max_units` 3 ve 5).
+  - N girişin sinyal mumunda hesaplanır ve girişin meta'sına yazılır; eklemeler aynı N'yi kullanır.
+  - Ekleme: pozisyondayken çıkış yoksa ve birim sayısı 4'ten azsa, long'da kapanış ≥ son birimin dolum fiyatı
+    (kayma dahil) + 0,5N ise sonraki açılışta bir birim (short'ta aynası). Eklemenin stopu sinyal kapanışı ∓ 2N;
+    ekleme olunca bütün birimlerin stopu bu olur.
+  - Çıkış (ters kanal ya da stop) bütün birimleri birlikte kapatır.
+- **Araç değişikliği** (portföy çekirdeği, `portfolio_core._add_unit`):
+  - Açık pozisyonla aynı yönde, meta'sında `pyramid: true` olan sinyal bir birim ekler. Eski stratejilerin hiçbiri
+    bu işareti vermiyor; davranışları değişmedi.
+  - Birim yeni giriş gibi büyüklenir: açılış fiyatından (kayma dahil) sinyalin stopuna kadar o anki sermayenin
+    %1'i. Tavan yine sermaye / 10 × kaldıraç; izole marjinde boş sermaye de sınır.
+  - Pozisyonla birleşir (borsadaki gibi tek pozisyon): adet toplanır, giriş fiyatı adet ağırlıklı ortalama, marjin
+    ve komisyon toplanır, likidasyon fiyatı yeniden hesaplanır.
+  - Stop bu açılışın ters tarafında kaldıysa (boşluk) ya da birim kurulamazsa ekleme olmaz ve stop taşınmaz.
+  - Her birim bir yer: `--positions=10` aynı anda en fazla 10 birim demek. Eklemeler ve yeni girişler aynı
+    kuyrukta yer bekler; turtle'da puan yok, sıra aracın sırası (sembol adı).
+  - İşlemin R'i = net kâr / birimlerin kendi girişlerindeki risklerinin toplamı. İşlem kaydında `units` alanı.
+  - Sadece portföy çekirdeğinde; tek sembollü `backtest` eklemeyi bilmez.
+  - Testler: `tests/turtlePyramid.test.ts`, 4 test.
+    - Rastgele yürüyüşte her işlem, testin kendi modeliyle aynı: yön, zamanlar, sebep, birim sayısı, ortalama
+      giriş, adet, son stop, risk, net.
+    - `max_units` 1 ile `donchian_turtle_ls.py`'nin işlemleri aynen çıkıyor.
+    - Tek yerde ekleme yok, iki yerde en fazla iki birim.
+    - İzole marjinde birleşen pozisyonun likidasyon fiyatı ortalama girişe göre.
+  - 4 bilerek bozma yakalandı: stop taşınmıyor, birimler yer saymıyor, giriş ortalanmıyor, likidasyon yeniden
+    hesaplanmıyor. Bütün testler 186/186, tip kontrolü temiz.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 e80318129f90; EXP-029 için 2018-2020 blok adları eklenmişti),
+  her blok bir kez, `--show-holdout`, komşulukla.
+  - **A:** ayar `{"strategy":"donchian_turtle_pyramid.py","params":{},"interval":"4h","historyBars":150,
+    "neighbors":"add_n,max_units,stop_n","positions":10}` + `--sizing=risk --risk-pct=1 --margin=isolated
+    --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=48 --variants=1 --timeout-min=180` (fiyat spot). EXP-029 ile tek fark strateji dosyası.
+  - **B:** aynı strateji ve ayar, `--price-source=futures --funding=historical --max-gap-hours=24` (serinin
+    vadeli ayarları), `--leverage=2`, `--positions=10`.
+  - **C (kontrol, bilgi):** B'nin ayarlarıyla `donchian_turtle_ls.py` (eklemesiz), komşuluk `entry_days`,
+    `exit_days`, `stop_n`.
+- **Kriterler ve karar:** serinin ortak kuralları (yukarıda), iki yönlü (K6: long ve short ayrı ayrı), A ve B'de
+  ayrı ayrı `kriterler.py` (sha256 f5a571f0462d).
+  - İki veri setinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+  - İkisinde de K1-K9 → "Sağlam ama hedefin altında".
+  - Birinde toplam ortalama R ≤ 0 ya da bileşik getiri ≤ 0 → "Kaldı, kapatılır".
+  - Diğerleri "Kaldı".
+- **Bilgi olarak (karar değil, önceden yazıldı):**
+  - Eklemenin katkısı: A'da EXP-029'a, B'de C'ye göre bileşik günlük getiri, en büyük blok düşüşü ve oranları.
+  - Birim dağılımı: 1, 2, 3, 4 birimli işlemlerin sayısı ve ortalama R'leri.
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, sonra B'nin beş bloğu, sonra C'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol (`elle_kontrol.py`, çalıştırmadan sonra yazılır), Binance mumlarından bağımsız modelle: A'da ve
+     B'de en az iki birimli ilk işlem (B'de fonlama dahil). Giriş ve ekleme zamanları, ortalama giriş, son stop,
+     çıkış ve net.
+  3. Kriterler, karar, gözlemler.
