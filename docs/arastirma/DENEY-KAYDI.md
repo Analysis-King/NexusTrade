@@ -61,7 +61,7 @@ olduğundan iyi görünür.
 | EXP-027 | Delta-nötr fonlama (vadeli short + aynı adette spot long), 1d, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok, iki bacak) | 2026-12-03 | 265 çift; fonlama +415, komisyon 58, fiyat bacakları −6 USDT; bileşik +%38,8 (yıllık +%8,6, 1x), düşüş ≤ %0,24; 2022'de 4 çift, −%0,04 | Kaldı |
 | EXP-028 | Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 3242 işlem, ort. R +0,41, PF 1,23; bileşik +%2258 (günde %0,22), ama bloklarda düşüş %40-79; 497 likidasyon | Kaldı |
 | EXP-029 | Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 326 işlem, ort. R +0,60, PF 2,36; beş bloğun hepsi artı, bileşik +%346 (günde %0,16), düşüş ≤ %30,6 | Sağlam ama hedefin altında |
-| EXP-030 | Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
+| EXP-030 | Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1656 işlem, ort. R +0,07, PF 1,08; sadece 2021 artı (+%109), BTC'ye göre −335 puan, düşüş %59 | Kaldı (ileri götürülmedi) |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -1996,8 +1996,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-030 · Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri
 
-- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı; ileri götürülmedi. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** 24 saatte %20'den fazla yükselen likit vadelide aynı yönde (long) girip son yükseliş geçişinden 72
   saat tutmak, maliyet ve fonlama sonrası pozitif beklenti veriyor ve bu getiri BTC'nin aynı dönemdeki
   yükselişinden gelmiyor.
@@ -2028,3 +2028,37 @@ ettikleri için rakamlar değişebilir.
 - **Kriterler ve karar:** serinin ortak kuralları, tek yönlü (K6: BTC'ye göre, yukarıda).
 - **Yürütme sırası:** beş blok sırayla, her biri bir kez; elle kontrol (2021 bloğunun ilk iki işlemi ve stopla
   kapanan ilk işlem, Binance vadeli 4h mumlarından bağımsız modelle); kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1, beş blok, 1656 işlem; atlananlar serinin diğer deneyleriyle aynı 8 sembol-blok.
+
+  | Blok | İşlem | Ort. R | PF | Getiri | BTC al-tut | Düşüş | Likidasyon |
+  |---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 58 | +0,03 | 1,05 | +%1,6 | +%216,8 | %17,8 | 0 |
+  | 2021 | 1025 | +0,13 | 1,14 | +%108,7 | +%59,6 | %59,4 | 15 |
+  | 2022 | 264 | −0,06 | 0,84 | −%15,0 | −%64,2 | %39,0 | 2 |
+  | 2023 | 187 | −0,01 | 0,93 | +%2,2 | +%155,9 | %22,8 | 4 |
+  | 2024-01 → 06-19 | 122 | −0,10 | 0,79 | −%11,2 | +%53,5 | %15,1 | 3 |
+  | **Toplam** | **1656** | **+0,07** | **1,08** | **bileşik +%63,4** | | | **24** |
+
+  - Kriterler: 10'dan 1'i geçti (K1: +0,065R, maliyet ×1,5 ile +0,055R).
+  - Kalanlar:
+    - K2: PF 1,08.
+    - K3: 2021 çıkınca kalan bileşik −%21,7.
+    - K4: 5 bloğun 3'ü artı.
+    - K5: pozitif pencere %48,6.
+    - K6: BTC'ye göre toplam −335 puan.
+    - K7: AXS, FTM, DOGE çıkınca net −385 USDT.
+    - K8: `threshold_pct` 16'da PF 0,98.
+    - K9: 2021'de düşüş %59,4, 2022'de %39,0.
+    - K10: günde %0,034.
+- **Elle kontrol** (`elle_kontrol.py`, Binance vadeli 4h mumları ve fonlama geçmişinden bağımsız model): 2021
+  bloğunun ilk iki işlemi (CRV ve NEAR, ikisi de stop) ve sinyalle kapanan ilk işlem (AVAX). 3/3 birebir: çıkış
+  zamanı, sebep, fiyatlar ve fonlama dahil net. Üç sembolün bloktaki bütün işlemleri de modelle aynı (16, 17, 18).
+- **Gözlemler:** getiri neredeyse tamamen 2021'in genel yükselişinden: 1025 işlemin çoğu orada ve 2021 çıkınca
+  bileşik eksi. Diğer bloklarda yükselişten sonra fiyat devam etmedi. Yükselişi short'lamanın zarar etmesi
+  (EXP-024), aynı yönde girmenin kazandıracağı anlamına gelmiyor: iki yön de maliyet sonrası başabaş civarında.
+- **Karar ve gerekçe:** **Kaldı** (önceden yazılan kural: ortalama R ve bileşik getiri artı olduğu için "kapatılır"
+  değil). Kriterlerin dokuzu kaldı; ileri götürülmüyor.
+- **Rapor dosyaları:** `data/experiments/EXP_030_Sert_yukselis_sonrasi_long_4h_<blok>_<zaman>.md` (`.json` ile).
+  Çalıştırma kaydında 5 satır.
+  - `mode: momentum` (`spike_reversal.py` 1.2 ve testi, commit `9e1fda2`) ileri götürülmediği için doküman
+    commit'inde geri alındı (dosya 1.1'e döndü; 1.2 commit'ten geri alınabilir). Elle kontrol script'i silindi.

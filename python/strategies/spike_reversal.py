@@ -1,7 +1,7 @@
 # name: Spike Reversal (two-sided)
-# desc: Son 24 saatteki degisim +%20'yi yukari gecince short, -%20'yi asagi gecince long; son kesisimden 3 gun sonra cikis; stop hareketin yarisi (EXP-024; sadece long EXP-025; mode momentum ile ayni yonde EXP-030)
+# desc: Son 24 saatteki degisim +%20'yi yukari gecince short, -%20'yi asagi gecince long; son kesisimden 3 gun sonra cikis; stop hareketin yarisi (EXP-024; sadece long EXP-025)
 # author: NexusTrade
-# version: 1.2
+# version: 1.1
 #
 # Sert hareketten sonra geri donus, iki yonlu. Kar hedefi yok.
 # - Degisim: son mumun kapanisi / `move_hours` once kapanan mumun kapanisi - 1 (4h'de 24 saat = 6 mum).
@@ -15,9 +15,6 @@
 # - Pozisyondayken yeni giris yok; ayni mumda ters yone gecis yok.
 # - `sides`: "both" (varsayilan, EXP-024), "long" (sadece dususten sonra long, EXP-025) ya da "short".
 #   Acilmayan yondeki kesisim yok sayilir. Bilinmeyen deger hata verir (yanlis yazim sessizce iki yon olmasin).
-# - `mode`: "reversal" (varsayilan, geri donus: yukari kesisimde short) ya da "momentum" (devam: yukari
-#   kesisimde long, asagi kesisimde short; EXP-030). Stop ve sure ayni: stop islem yonunun tersinde hareketin
-#   `stop_frac` kati, sure islemi acan yondeki son kesisimden. `sides` islemin yonune bakar.
 # - Strateji durum tutmaz: tutma suresi mumlardan hesaplanir (paper her calismada stratejiyi yeniden
 #   yukler). Sonuc pencerenin uzunluguna bagli degil (en az hold + move + 1 mum yeter).
 
@@ -33,12 +30,10 @@ def initialize():
         "hold_hours": 72,
         "stop_frac": 0.5,
         "sides": "both",
-        "mode": "reversal",
     }
 
 
 SIDES = ("both", "long", "short")
-MODES = ("reversal", "momentum")
 
 
 def _to_float(value, fallback):
@@ -59,9 +54,6 @@ def _config(config):
     cfg["sides"] = str(cfg.get("sides") or "both").strip().lower()
     if cfg["sides"] not in SIDES:
         raise ValueError(f"sides {SIDES} icinden biri olmali: {cfg['sides']}")
-    cfg["mode"] = str(cfg.get("mode") or "reversal").strip().lower()
-    if cfg["mode"] not in MODES:
-        raise ValueError(f"mode {MODES} icinden biri olmali: {cfg['mode']}")
     return cfg
 
 
@@ -111,9 +103,7 @@ def on_candle(candle, portfolio, config):
         return
 
     if getattr(portfolio, "has_position", False):
-        is_short = getattr(portfolio, "side", None) == "SELL"
-        # Islemi acan kesisim: geri donuste short yukari, long asagi; devamda tersi.
-        want = "up" if is_short == (cfg["mode"] == "reversal") else "down"
+        want = "up" if getattr(portfolio, "side", None) == "SELL" else "down"
         # Son ayni yonlu kesisim son `hold_bars` mumun icindeyse tut; degilse cik.
         for back in range(hold_bars):
             i = last - back
@@ -126,16 +116,12 @@ def on_candle(candle, portfolio, config):
         return
 
     signal = _crossing(candles, last, move_bars, threshold)
-    if signal is None:
-        hold()
-        return
-    go_short = (signal == "up") == (cfg["mode"] == "reversal")
-    if (go_short and cfg["sides"] == "long") or (not go_short and cfg["sides"] == "short"):
+    if signal is None or (signal == "up" and cfg["sides"] == "long") or (signal == "down" and cfg["sides"] == "short"):
         hold()
         return
     close_price = float(candles[last]["c"])
     move = abs(_change(candles, last, move_bars))
-    if go_short:
+    if signal == "up":
         set_sl(price=close_price * (1.0 + cfg["stop_frac"] * move))
         sell()
         return
