@@ -220,6 +220,22 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    2026-12-03). 265 çift, alınan fonlama 415, komisyon 58, fiyat bacakları −6 USDT; yıllık +%8,6 (1x), düşüş
    ≤ %0,24. 2022'de fonlama düşük, kural neredeyse hiç girmedi (−%0,04): 10 kriterden 9'u. Hedefe ana yol
    olamaz. Ayrıntı: [DENEY-KAYDI EXP-027](arastirma/DENEY-KAYDI.md).
+14. **Faz 2 hedef serisi (EXP-028 ve sonrası, 2026-12-03):** kullanıcının isteğiyle hipotezler, günde %0,5'i
+   geçen bir sistem bulunana kadar onay beklemeden arka arkaya deneniyor. Ortak kurallar ve 10 kriter
+   (K10 = günde %0,5) [DENEY-KAYDI "Faz 2 hedef serisi"](arastirma/DENEY-KAYDI.md) bölümünde, çalıştırmalardan
+   önce yazıldı. Her hipotezin dosyaları iş bitince siliniyor (git'ten geri alınabilir).
+15. **Turtle sağlam ama günde %0,13-0,19'da kalıyor** (EXP-028, 029, 031). Kural hiç ayarlanmadan iki
+   dönemde de artı: 2018-01 → 2020-06 spot, aynı anda en fazla 10 pozisyon, %1 risk: beş blok artı, günde %0,16,
+   düşüş ≤ %30,6 (10 kriterden 9'u, "sağlam ama hedefin altında"). 2020-07 → 2024-06 vadelide aynı ayarla günde
+   %0,13, düşüş %26-41. Tavansız (her sinyal, 5x) günde %0,22 ama düşüş %40-79. Klasik ekleme (pyramiding)
+   getiri / düşüş oranını iyileştirmedi (EXP-031, kapatıldı); Clenow'un trend filtresi (EMA 50 / 100 gün) de
+   (EXP-032, kaldı). ALT/BTC paritelerinde (piyasa yönünden arınmış) oran yarıya iniyor (EXP-033, kaldı):
+   turtle'ın kenarının çoğu piyasanın kendi trendi. Yer azken en güçlü kırılımı seçmek de oranı düşürdü (EXP-034,
+   kaldı). Günde %0,5 için bu oranın ~2,7 kat iyileşmesi gerekiyor.
+16. **Trend içinde kısa geri çekilmede giriş (Connors RSI(2), günlük): kaldı, kapatıldı** (EXP-035). İki dönemde de
+   eksi (−%33 ve −%21); kriptoda 2 günlük aşırı hareket trend içinde de geri dönmüyor.
+17. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+   −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
 yüzden aynı anda en fazla 3 adayın test edilmesini ve testlerin önceden belirlenen süre
@@ -233,10 +249,44 @@ dolmadan bırakılmamasını şart koşuyor.
 
 ### 2026-12-03
 
-- **Faz:** Faz 2'nin 4. maddesi: dördüncü yeni hipotez (EXP-025, çöküşten sonra alış) kaldı ve kapatıldı;
-  beşinci (EXP-026, listeleme sonrası short) kaldı ama kapatılmadı (12 kriterden 10'u); altıncı (EXP-027,
-  delta-nötr fonlama) kaldı (10 kriterden 9'u). EXP-022 kuralı ileriye dönük paper testte (EXP-023)
+- **Faz:** Faz 2'nin 4. maddesi, hedef serisi: kullanıcının isteğiyle hipotezler günde %0,5'i geçen bir sistem
+  bulunana kadar onay beklemeden deneniyor (EXP-028 → 031 bitti, hiçbiri hedefe ulaşmadı). Önceki yeni
+  hipotezler: EXP-025 kaldı ve kapatıldı; EXP-026 kaldı (12 kriterden 10'u); EXP-027 kaldı (10 kriterden 9'u).
+  EXP-022 kuralı ileriye dönük paper testte (EXP-023).
 - **Bu oturumda yapılanlar:**
+  - Hedef serisi kuruldu: ortak kurallar, `_seri/run_blocks.py` ve `_seri/kriterler.py` (ana klasörde
+    `data/experiments/_seri/`), 10 kriter, karar kuralı; çalıştırmalardan önce DENEY-KAYDI'na yazıldı.
+  - EXP-028: turtle (EXP-022 kuralı aynen), 2020-07 → 2024-06 vadeli, her sinyal, %1 risk, 5x. **Kaldı** (7/10):
+    3242 işlem, ort. R +0,41, bileşik +%2258 (günde %0,22) ama bloklarda düşüş %40-79, 497 likidasyon.
+  - EXP-029: turtle + aynı anda en fazla 10 pozisyon, 2x, 2018-01 → 2020-06 spot (projede hiç kullanılmamış
+    dönem). **Sağlam ama hedefin altında** (9/10): beş blok artı, ort. R +0,60, PF 2,36, günde %0,16, düşüş
+    ≤ %30,6. Elle kontrolde tavan dahil birebir.
+  - EXP-030: 24 saatte +%20 yükselen vadeliyi aynı yönde long. **Kaldı** (1/10): sadece 2021 artı.
+  - EXP-031: turtle + klasik ekleme (0,5N'de bir birim, en fazla 4, stop son eklemenin 2N gerisi), 10 birim
+    tavanı, iki dönem. **Kaldı, kapatıldı:** A (2018-2020) günde %0,19, düşüş %35,5 (8/10); B (2020-2024) ort. R
+    −0,18, günde %0,08; aynı B verisinde eklemesiz kontrol günde %0,13. Ekleme oranı iyileştirmedi. Portföy
+    çekirdeğine eklenen pozisyona ekleme özelliği bütün portföyün bağımsız modeliyle iki blokta 108/108 işlem
+    birebir doğrulandı, sonra kural gereği geri alındı (commit `203971c`).
+  - EXP-032: turtle + trend filtresi (50 günlük EMA 100 günlüğün üstündeyse sadece long, altındaysa sadece
+    short), iki dönem. **Kaldı:** A günde %0,10, düşüş ≤ %19,8 (8/10, komşuların 4'ü PF < 1); B günde %0,11,
+    düşüş %36,6 (8/10). Aynı 1200 mumluk pencereyle filtresiz kontrol (D, sonradan eklendi): oran A'da filtreyle
+    kötüleşti (0,0074 → 0,0052), B'de iyileşti (0,0025 → 0,0031). Filtre trend dönüşlerinin ilk kırılımlarını da
+    eliyor. Strateji ve testi kural gereği silindi (commit `8c3158d`).
+  - EXP-033: turtle (aynen) ALT/BTC paritelerinde (altcoin vadeli long + BTC vadeli short yaklaşımı, iki bacak
+    maliyeti), her bloğun başında BTC hacmine göre ilk 30 parite, iki dönem. **Kaldı:** A günde %0,07, düşüş
+    ≤ %25,2 (8/10); B günde %0,065, düşüş %37 (7/10). Ort. R +0,16 / +0,18 (USDT'de +0,60 / +0,33); oran USDT
+    turtle'ının yarısı. Elle kontrol iki blokta 284/284 birebir.
+  - EXP-034: turtle + aday puanı (aynı mumda yer yetmeyince son 20 günde N cinsinden en çok gideni seç), EXP-029 ve
+    C ile aynı veri ve ayar. **Kaldı:** A günde %0,138, düşüş %30,4 (9/10; kontrol %0,164 / %30,6); B günde %0,104,
+    düşüş %52,5 (7/10; kontrol %0,126 / %41,1). Puan işlemlerin %27-40'ını değiştirdi, oran iki dönemde de düştü.
+    Elle kontrol 76/76 ve 199/199. Strateji ve testi silindi (commit `a80e077`).
+  - EXP-035: Connors RSI(2) (200 günlük ortalamanın üstünde RSI(2) < 10 long, altında > 90 short; 5 günlük
+    ortalamada çıkış), günlük, 10 pozisyon, iki dönem. **Kaldı, kapatıldı:** A ort. R −0,06, bileşik −%32,9 (1/10);
+    B −0,01R, −%20,5 (2/10). Turtle'la 45 günlük korelasyon A'da −0,70 ama kendisi eksi. Elle kontrol 173/173 ve
+    512/512. Bağımsız modele piyasa değerli sermaye eğrisi çıktısı eklendi (raporun düşüşüyle aynı).
+  - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
+    `chore/merge-stack-to-main` (PR #21 oraya birleşti).
+  - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
   - EXP-024 PR #17 olarak açıldı (https://github.com/Analysis-King/NexusTrade/pull/17), PR #16'nın üstüne.
   - Yeni hipotez önerildi: H7 (çöküşten sonra alış, EXP-024'ün long tarafı) ve H8 (delta-nötr fonlama: spot
     long + vadeli short). H7 seçildi.
@@ -294,11 +344,15 @@ dolmadan bırakılmamasını şart koşuyor.
     #20 önce birleştirilirse #10 kapatılabilir.
   - EXP-027 kaydı, `funding_carry.py`, spot bacak (`--hedge=spot`) ve mumlara fonlama PR #21'de
     (https://github.com/Analysis-King/NexusTrade/pull/21), taban `chore/merge-stack-to-main` (PR #20'nin
-    branch'i). #20 önce `main`'e birleştirilirse #21'in hedefi `main` yapılmalı; #21 önce birleştirilirse
-    #20 onu da `main`'e taşır.
+    branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-- **Sıradaki adım:** EXP-023'ün ilk kontrolü. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
+  - Hedef serisi (EXP-028 → 035) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+    #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
+- **Sıradaki adım:** hedef serisi sürüyor (bir sonraki EXP-036: turtle'ı üç hızda ayrı alt portföyler olarak birleştirmek). Turtle'ın getiri / düşüş oranını ~2,7 kat
+  iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
+  (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
+  ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
   coin sepetini long (piyasa yönünden arındırılmış); bu veriyle sınanamaz, sadece ileriye dönük paper testiyle
   (ayda 2-8 listeleme; araç işi gerekiyor). Araştırmada sert hareketten sonra geri dönüş ailesi iki yönde de
   kapandı. EXP-027'nin fonlama taşıması çalışıyor ama küçük; ileriye dönük paper testi kurala göre önerilmiyor

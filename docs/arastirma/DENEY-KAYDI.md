@@ -59,6 +59,15 @@ olduğundan iyi görünür.
 | EXP-025 | Çöküşten sonra alış (EXP-024'ün long tarafı), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1165 işlem, ort. R −0,10, PF 0,84, BTC'ye göre −%1,5; piyasa çapında çöküş günlerinde −0,13R; 2022'de −%16,8 | Kaldı, kapatıldı |
 | EXP-026 | Listeleme sonrası düşüş (short), yeni USDT vadeliler, 1d, 2020-07 → 2023-05 listelemeleri | Backtest (deney raporu, portföy) | 2026-12-03 | 155 işlem, ort. R +0,11, PF 1,26; eski coin sepetine göre +%8,2; düşüş %25,5, pozitif pencere %52; 2023-06 → 2024-05 listelemelerinde (bilgi) −0,06R | Kaldı |
 | EXP-027 | Delta-nötr fonlama (vadeli short + aynı adette spot long), 1d, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok, iki bacak) | 2026-12-03 | 265 çift; fonlama +415, komisyon 58, fiyat bacakları −6 USDT; bileşik +%38,8 (yıllık +%8,6, 1x), düşüş ≤ %0,24; 2022'de 4 çift, −%0,04 | Kaldı |
+| EXP-028 | Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 3242 işlem, ort. R +0,41, PF 1,23; bileşik +%2258 (günde %0,22), ama bloklarda düşüş %40-79; 497 likidasyon | Kaldı |
+| EXP-029 | Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 326 işlem, ort. R +0,60, PF 2,36; beş bloğun hepsi artı, bileşik +%346 (günde %0,16), düşüş ≤ %30,6 | Sağlam ama hedefin altında |
+| EXP-030 | Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1656 işlem, ort. R +0,07, PF 1,08; sadece 2021 artı (+%109), BTC'ye göre −335 puan, düşüş %59 | Kaldı (ileri götürülmedi) |
+| EXP-031 | Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 227 işlem, bileşik +%449 (günde %0,19), düşüş %35,5; B (2020-2024): ort. R −0,18, günde %0,08; aynı veride eklemesiz kontrol günde %0,13. Ekleme getiri / düşüş oranını iyileştirmedi | Kaldı, kapatıldı |
+| EXP-032 | Turtle + trend filtresi (50 günlük EMA 100 günlüğün üstündeyse sadece long, altındaysa sadece short), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 203 işlem, günde %0,10, düşüş ≤ %19,8; B (2020-2024): 580 işlem, günde %0,11, düşüş %36,6. Aynı pencereyle filtresiz kontrole göre oran bir dönemde iyileşti, ötekinde kötüleşti | Kaldı |
+| EXP-033 | Turtle ALT/BTC paritelerinde (göreli trend: altcoin long + BTC short ya da tersi), 10 pozisyon, 4h, iki dönem, iki bacak maliyeti | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 456 işlem, ort. R +0,16, günde %0,07, düşüş ≤ %25,2; B (2020-2024): 740 işlem, ort. R +0,18, günde %0,06, düşüş %37,0. Getiri / düşüş oranı USDT turtle'ının yarısı | Kaldı |
+| EXP-034 | Turtle + aday puanı (yer azken aynı mumdaki kırılımlardan son 20 günde N cinsinden en çok gideni seç), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 328 işlem, günde %0,14, düşüş ≤ %30,4 (EXP-029: %0,16 / %30,6); B (2020-2024): 764 işlem, günde %0,10, düşüş %52,5 (C: %0,13 / %41,1). Puanla seçim oranı iki dönemde de düşürdü | Kaldı |
+| EXP-035 | Trend yönünde kısa geri çekilme (Connors RSI(2): 200 günlük ortalamanın üstünde RSI(2) < 10 long, altında > 90 short; 5 günlük ortalamada çıkış), 1d, 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 643 işlem, ort. R −0,06, bileşik −%32,9; B (2020-2024): 1922 işlem, ort. R −0,01, bileşik −%20,5. İki yönde de kenar yok | Kaldı, kapatıldı |
+| EXP-036 | Turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, her biri 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok × 2 yeni hız + kontroller) | 2026-12-03 | | Kayıtlı, çalışmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -1748,9 +1757,1036 @@ ettikleri için rakamlar değişebilir.
     sonra commit edildi (`97837fa`, `646270e`). Rapordaki kod özeti (`sha256 08a03d7492dd`) commit edilen
     dosyayla aynı.
   - Veri kontrolü, çalıştırma, kriter (`kriter_sonucu.json`), elle kontrol ve gözlem script'leri ana klasörde
-    `data/experiments/EXP-027_hazirlik/`.
+    `data/experiments/EXP-027_hazirlik/` idi; deney bitince silindi (kullanıcı talimatı, 2026-12-03: her
+    hipotezden sonra gerekmeyen dosyalar silinir). Kriterler, kural ve sonuçlar bu kayıtta.
 - **Sonraki adım:** fonlama taşıması bu veride çalışıyor: düşük düşüşlü, fiyat yönünden bağımsız bir getiri
   kaynağı. Ama küçük (1x'te yılda ~%8,6) ve fonlama düzeyine bağlı; günlük %0,8 hedefine ana yol olamaz. Boşta
   duran sermayeye getiri olarak düşünülebilir.
   - Kurala göre ileriye dönük paper testi önerilmiyor.
   - Yapılacaksa (kullanıcı kararıyla, EXP-023 gibi istisna) önce paper aracına spot bacak eklenmeli.
+
+### Faz 2 hedef serisi (EXP-028 ve sonrası): ortak kurallar
+
+- **Neden:** kullanıcı 2026-12-03'te hipotezlerin, günde %0,5'in üstüne çıkabilen bir sistem bulunana kadar,
+  onay beklemeden arka arkaya denenmesini istedi. Bu bölüm serinin her deneyinde aynen geçerli; çalıştırmalardan
+  önce yazıldı. Bir deney bunlardan farklı bir şey kullanırsa kendi kaydında, çalıştırmadan önce yazılır.
+- **Veri:** EXP-025'in beş bloğu ve listeleri (`universe.json`; bloğun başında, önceki ayın vadeli hacmine göre ilk
+  80, spot paritesi olanlar, sonradan kapananlar dahil): 2020-07-01 → 12-31, 2021, 2022, 2023, 2024-01-01 →
+  06-19 (1450 gün). Fiyat Binance vadeli mumlarından (`--price-source=futures`), fonlama geçmiş,
+  `--max-gap-hours=24`. Borsada olmayan ya da mumu olmayan sembol atlanır ve rapora yazılır.
+  - Sızıntı: ayarı yazan (Claude) bu dönemin genel seyrini biliyor (2020 sonu-2021 yükseliş, 2022 düşüşü, 2023
+    toparlanma, 2024 başı yükseliş) ve EXP-025/027'de bu blokların bazı sonuçlarını gördü (çöküşten sonra alış,
+    fonlama düzeyleri). Bu yüzden kriterlerde en iyi blok, tek yön ve en iyi semboller ayrıca çıkarılıyor
+    (K3, K4, K6, K7).
+  - Aynı beş blokta her yeni deney, şans eseri geçen bir kuralın çıkma olasılığını artırır. Seriden "hedefe
+    ulaştı" çıkan bir kural canlıya değil, önce ileriye dönük paper teste gider.
+- **Maliyet:** komisyon 10 bps, kayma 2 bps (her dolum), fonlama geçmiş; senaryolar ×0, ×1, ×1,5, ×2.
+- **Büyüklük (yönlü kurallar):** risk bazlı, işlem başına sermayenin %1'i (`--sizing=risk --risk-pct=1`), izole
+  marjin, kaldıraç 5x, başlangıç 1000 USDT. Pozisyon sayısı bloğun sembol sayısı (her sinyal alınır; aracın
+  pozisyon tavanı sermaye / pozisyon × kaldıraç, stopu çok dar işlemde risk %1'in altında kalır). Likidasyon
+  fiyatı stoptan yakınsa önce likidasyon olur; kaybı marjin kadardır.
+- **Çalıştırma:** her blok bir kez, holdout gösterilerek (blok içinde aracın 60:20:20 bölümü; kriterler bloğun
+  tamamıyla), komşulukla (`_seri/run_blocks.py`, ana klasörde `data/experiments/_seri/`).
+- **Kriterler** (`_seri/kriterler.py`, sha256 f5a571f0462d; beş blok birlikte, maliyet ×1, aksi yazılmadıkça):
+  - Düzeltme (2026-12-03, EXP-031 kaydında): burada önce sha256 16c5c9e3db1b yazılmıştı. O, aynı komutta hesaplanan
+    `run_blocks.py`'nin ilk sürümünün hash'iydi; iki satır karıştı. `kriterler.py` yazıldığından beri değişmedi:
+    dosyanın zamanı yazıldığı an, hash'i de o komutun çıktısındaki ilk satırla aynı.
+  1. Toplam ortalama R > 0 ve maliyet ×1,5'te > 0.
+  2. Toplam PF (para) ≥ 1,2.
+  3. Bileşik getiri > 0 ve en iyi blok çıkınca kalanların bileşik getirisi > 0.
+  4. En az 4 blokta getiri > 0.
+  5. 45 günlük pencerelerin en az %60'ı pozitif.
+  6. Yön sızıntısına karşı: iki yönlü kuralda long ve short ayrı ayrı ortalama R > 0; tek yönlü kuralda bloklarda
+     (strateji getirisi − aynı yönde BTC al-tut getirisi) toplamı > 0.
+  7. Toplam net kârı en yüksek 3 sembol çıkınca net > 0.
+  8. Komşuluk (parametreler ±%20): her komşuda beş bloğun geliştirme + doğrulama net kârı > 0 ve PF > 1.
+  9. Her blokta en büyük düşüş ≤ %35.
+  10. **Hedef:** beş bloğun bileşik getirisi güne çevrilince ≥ %0,5.
+- **Karar kuralı:**
+  - Hepsi geçerse "Hedefe ulaştı": ileriye dönük paper teste hazır (canlı değil).
+  - 1-9 geçer, 10 kalırsa "Sağlam ama hedefin altında": yapı taşı olarak not edilir.
+  - Toplam ortalama R ≤ 0 ya da bileşik getiri ≤ 0 ise "Kaldı, kapatılır".
+  - Diğerleri "Kaldı".
+  - Bilgi (karar değil): R/gün = toplam R / gün; günde %0,5 için gereken işlem başı risk ≈ 0,5 / (R/gün) %.
+- **Elle kontrol:** her deneyde en az iki işlem Binance mumlarından bağımsız bir modelle yeniden hesaplanır
+  (çalıştırmadan sonra, karardan önce; amaç hata aramak).
+- **Dosyalar:** kullanıcı talimatıyla (2026-12-03), kapatılan ya da ileri götürülmeyen deneyin strateji dosyası ve
+  testi doküman commit'inde silinir (kayıttaki commit'ten geri alınabilir); deneye özel script'ler ve önbellekler
+  deney bitince silinir. Rapor dosyaları kalır.
+
+### EXP-028 · Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri
+
+- **Durum:** Kaldı. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-022'nin turtle kuralı (4h, 20 günlük kanal kırılımında long ya da short, 10 günlük ters kanalda
+  çıkış, ilk stop 2N), hiç görmediği 2020-07 → 2024-06 döneminde, o günün likit vadelilerinde maliyet ve fonlama
+  sonrası pozitif beklenti veriyor; ve %1 riskle hedefin (günde %0,5) ne kadar yakınına geldiği.
+  - Neden bu: kayıtta görülmemiş veride yönünü artıda tutan tek aile trend takibi (EXP-019, EXP-022 holdout'u
+    kapanan işlemlerde +0,37R). EXP-022 kuralı ileriye dönük paper testte (EXP-023); bu deney aynı kuralı dört yıllık
+    başka bir dönemde sınıyor. Ayrıca R/gün, hedefe hangi riskle varılacağını gösteriyor.
+  - Sızıntı: trend takibinin 2020 sonu-2022'deki güçlü trendlerde iyi gittiği genel bilgiyle tahmin edilebilir.
+    Bu yüzden en iyi blok çıkınca (K3), 5 bloğun 4'ü (K4) ve long ile short ayrı ayrı (K6) aranıyor.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_ls.py` sürüm 1.0 (sha256 92ce583abfc7, EXP-022 ile
+  aynı; testleri `tests/donchianTurtle.test.ts`). Değişiklik yok. Parametreler varsayılan: `entry_days` 20,
+  `exit_days` 10, `atr_days` 20, `stop_n` 2. Komşuluk: `entry_days`, `exit_days`, `stop_n` ±%20 (6 komşu).
+- **EXP-022'den farklar** (çalıştırmadan önce seçildi): fiyat vadeli mumlarından (EXP-022'de spot; araç o zaman
+  vadeli fiyatı desteklemiyordu), büyüklük sermaye / 30 yerine risk %1 ve 5x izole, semboller bloğun listesi
+  (28-78), `--history-bars=150`.
+- **Semboller / periyot:** 4h; seri verisi (yukarıda). Komut: `run_blocks.py`, ayar
+  `{"strategy":"donchian_turtle_ls.py","params":{},"interval":"4h","historyBars":150,
+  "neighbors":"entry_days,exit_days,stop_n","positions":"all"}` + seri ayarları (`--price-source=futures
+  --sizing=risk --risk-pct=1 --margin=isolated --leverage=5 --funding=historical --fee-bps=10 --slippage-bps=2
+  --capital=1000 --max-gap-hours=24 --variants=1 --timeout-min=180`).
+- **Kriterler ve karar:** serinin ortak kuralları (yukarıda), iki yönlü (K6: long ve short ayrı ayrı).
+- **Bilgi olarak (karar değil, önceden yazıldı):** her bloğun hacimce ilk 30 sembolündeki işlemlerin ortalama R'si
+  (EXP-022/023'ün 30 sembollük kurulumuna yakın).
+- **Yürütme sırası:**
+  1. Beş blok sırayla, her biri bir kez.
+  2. Elle kontrol: 2021 bloğunda BTC'nin ve bir altcoinin ilk işlemleri Binance vadeli 4h mumlarından bağımsız
+     bir modelle (yön, giriş, çıkış, sebep, stop, adet).
+  3. Kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1, beş blok, 3242 işlem. Atlanan 8 sembol-blok, hepsi vadeli API'de yok (2021 SXP, CVC,
+  CTK; 2022 TLM, CTK, SXP; 2023 LIT, ANT). Veri boşluğu yok.
+
+  | Blok | Sembol | İşlem (long/short) | Ort. R | PF | Getiri | Düşüş | R/gün | Likidasyon |
+  |---|---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 28 | 184 (106/78) | +0,33 | 1,55 | +%58,0 | %40,5 | 0,33 | 17 |
+  | 2021 | 74 | 866 (516/350) | +0,70 | 1,24 | +%472,7 | %69,9 | 1,65 | 291 |
+  | 2022 | 75 | 946 (368/578) | +0,03 | 0,94 | −%20,3 | %74,7 | 0,08 | 110 |
+  | 2023 | 73 | 846 (477/369) | +0,65 | 1,42 | +%193,4 | %79,0 | 1,52 | 24 |
+  | 2024-01 → 06-19 | 69 | 400 (199/201) | +0,23 | 1,08 | +%11,5 | %57,6 | 0,54 | 55 |
+  | **Toplam** | | **3242 (1666/1576)** | **+0,41** | **1,23** | **bileşik +%2258** | | **0,92** | **497** |
+
+  - Kriterler: 10'dan 7'si geçti. Kalanlar:
+    - K5: pozitif pencere 18/35 (%51,4).
+    - K9: her blokta düşüş %40'ın üstünde (%40,5 - %79,0).
+    - K10: bileşik getiri günde %0,218.
+  - Geçenler:
+    - K1: +0,413R (maliyet ×1,5 ile +0,400R).
+    - K2: PF 1,231.
+    - K3: 2021 çıkınca kalan bileşik +%311,8.
+    - K4: 5 bloğun 4'ü artı.
+    - K6: long +0,71R, short +0,10R.
+    - K7: en iyi üç sembol (FTM, LRC, AXS) çıkınca net +2776 USDT.
+    - K8: 6/6 komşu artı (PF 1,24-1,45).
+  - Bilgi (önceden yazılan): bloğun hacimce ilk 30 sembolünde ortalama R 2020H2 +0,33, 2021 +0,43, 2022 +0,07,
+    2023 +0,73, 2024H1 +0,19.
+- **Elle kontrol** (`elle_kontrol.py`, Binance vadeli 4h mumları ve fonlama geçmişinden bağımsız model): 2021
+  bloğunda BTC'nin ve ADA'nın ilk üçer işlemi (long, short, sinyal ve stop çıkışları). 6/6 birebir aynı: yön,
+  giriş ve çıkış zamanı, fiyatlar, sebep ve fonlama dahil net kâr (adet rapordaki R'den; en büyük fark 0,001 USDT).
+  - İlk denemede modelin fonlaması eksik çıktı: Binance'in eski fonlama zamanları milisaniye kaymalı ve model
+    anları tam saatle eşliyordu. Model düzeltildi; araçta hata yok.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Kenar var ve dört yılda tutarlı görünüyor. Ortalama R +0,41, komşuların hepsi artı, 2022 hariç her blokta
+    R/gün 0,3-1,7. Kural EXP-022'nin aynısı ve bu veride hiç ayarlanmadı.
+  - Ama düşüş kabul edilemez. %1 riskle bloğun hemen bütün sembolleri aynı anda açık kalıyor (eşzamanlı en fazla
+    27-74 pozisyon). Altcoinler birlikte hareket ettiği için bu, tek bir büyük pozisyon gibi davranıyor.
+    Aritmetik R/gün 0,92 (%1 riskle günde ~%0,9), ama bileşik günlük getiri %0,22: oynaklık getirinin çoğunu yiyor.
+  - 497 likidasyon (2021'de 291). 5x izolede likidasyon fiyatı ~%19 uzakta; 2021 altcoinlerinde 2N stop daha
+    uzaktaydı. Likidasyonun kaybı marjin kadar (1R'den az), yani stopu daraltmış gibi davrandı.
+  - Fonlama: 4101 USDT ödendi, çoğu 2021'de long'larda. Komisyon 1137 USDT.
+  - Yön dönemle değişiyor: long'lar 2020H2, 2021 ve 2023'te güçlü (+0,87 / +1,28 / +1,12R), short'lar 2022'de
+    (+0,35R). Bu, trend takibinin bilinen profili ve genel bilgiyle tahmin edilebilirdi; K3 ve K6 bu yüzden vardı,
+    ikisi de geçti.
+  - Para ile R ayrışıyor: short'lar ortalama +0,10R ama net −3779 USDT. Büyüklük sermayeyle büyüdüğü için büyük
+    kayıplar sermaye büyükken (2021 sonu, 2022) geldi.
+- **Karar ve gerekçe:** **Kaldı** (7/10). Toplam ortalama R ve bileşik getiri artı olduğu için "kapatılır" değil.
+  Hedefe giden en güçlü iz bu. Sorun kenar değil, aynı anda açık toplam risk.
+- **Rapor dosyaları:** `data/experiments/EXP_028_Turtle_4h_<blok>_<zaman>.md` (`.json` ile; zaman damgası UTC):
+  `2020H2_20261203-1504`, `2021_20261203-1505`, `2022_20261203-1507`, `2023_20261203-1508`,
+  `2024H1_20261203-1509`. Çalıştırma kaydında 5 satır (`@ 70fa11e`, temiz ağaç).
+  - `donchian_turtle_ls.py` silinmedi: EXP-023 paper testi onu kullanıyor. Deneye özel script'ler (`_seri/EXP-028/`)
+    sonuç yazıldıktan sonra silindi.
+- **Sonraki adım:** aynı kural, aynı anda açık pozisyon sayısına tavanla (portföy riskini sınırlamak). Bu tavan
+  EXP-028'in sonucunu gördükten sonra düşünüldüğü için bu beş blokta sınanamaz. Bu deneyde hiç kullanılmamış
+  dönemde sınanır: 2018-01 → 2020-06, Binance spot fiyatları, o günün spot listesi (EXP-029).
+
+### EXP-029 · Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi
+
+- **Durum:** Sağlam ama hedefin altında (10 kriterden 9'u). Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-028'deki turtle kenarı, aynı anda açık pozisyon sayısı 10 ile sınırlanınca (toplam açık risk en
+  fazla ~%10) düşüşü %35'in altına indirirken artı kalıyor; ve bu haliyle günde %0,5'e ne kadar yaklaşıyor.
+  - Kaynak: EXP-028'de kenar vardı (ort. R +0,41), ama 70'e yakın sembol aynı anda açık kaldığı için bloklarda
+    düşüş %40-79 oldu. Tavan EXP-028'in sonucunu gördükten sonra düşünüldü; bu yüzden o beş blokta sınanamaz.
+- **Neden bu dönem ve sızıntı:** 2018-01-01 → 2020-06-30 bu projede hiçbir kuralla çalıştırılmadı (Binance'in o
+  dönem vadeli kontratı çok az: 2020-01-01'de 3 USDT vadeli). Fiyat Binance spot 4h mumlarından; short da spot
+  fiyatıyla, sanki vadeli varmış gibi hesaplanır.
+  - Ayarı yazan (Claude) dönemin genel seyrini biliyor: 2018 düşüşü (~%80), 2019 ilk yarısı yükseliş, 2019 ikinci
+    yarısı düşüş, Mart 2020 çöküşü ve toparlanma. Kriterlerdeki en iyi blok, 4/5 blok ve iki yön ayrı ayrı (K3,
+    K4, K6) bu yüzden.
+  - 2018'in başında Binance'te USDT paritesi azdı (2017-12'de 6 parite); ilk blokların listeleri küçük.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_ls.py` sürüm 1.0 (sha256 92ce583abfc7), değişiklik yok;
+  parametreler varsayılan. Komşuluk `entry_days`, `exit_days`, `stop_n` ±%20 (6 komşu).
+- **EXP-028'den farklar** (çalıştırmadan önce seçildi):
+  - Aynı anda en fazla 10 pozisyon (`--positions=10`). Bir mumda yer olandan çok sinyal gelirse aracın sırası:
+    puan yok, sembol adına göre. Bu keyfi ama geleceğe bakmıyor; önceki mumlarda gelen sinyal yerini korur.
+  - Kaldıraç 2x izole: pozisyon tavanı sermaye / 10 × 2 = %20, likidasyon fiyatı ~%49 uzakta (EXP-028'deki 5x'in
+    stoptan önce likidasyonları olmasın diye). Risk yine işlem başına %1.
+  - Fiyat spot, fonlama sabit 8 saatte 1 bps (Binance'in taban oranı; o dönemin altcoin vadeli fonlaması yok).
+  - `--max-gap-hours=48`: veri kontrolünde 2018-02-08'de Binance'in 32 saatlik kesintisi bütün sembollerde var;
+    24 saatte bütün 2018 başı listesi kesilirdi. 48 saat BCC'nin 2018-11-15'teki 104 saatlik boşluğunu (çatallanma)
+    yine keser.
+- **Semboller / periyot:** 4h, beş altı aylık blok. Her bloğun listesi bloğun başında o gün bilinen bilgiyle
+  (`universe.py`): bloktan önceki takvim ayının Binance spot USDT hacmine (1d mumlar) göre ilk 50 parite, o ay en
+  az 25 gün işlem görmüş; stabil/fiat/emtia tabanlılar ve kaldıraçlı tokenlar hariç; sembol evreni
+  data.binance.vision spot arşivinin listesi (sonradan kapananlar dahil). Fiyat hareketine bakılmadı. Eski USDS
+  stabil coini (`USDSOLD`) kuraldan kaçtığı için elle çıkarıldı.
+  - **2018-01 → 06** (hacim 2017-12; o ay verisi olan 6 USDT paritesi; 5 sembol): BTC, ETH, BCC, NEO, BNB. 25 gün şartından dışarıda: LTC (19 gün).
+  - **2018-07 → 12** (hacim 2018-06; o ay verisi olan 17 USDT paritesi; 12 sembol): BTC, EOS, ETH, BNB, BCC, XRP, ADA, LTC, IOTA, NEO, XLM, QTUM. 25 gün şartından dışarıda: ONT (23 gün), TRX (20 gün), ETC (19 gün), ICX (18 gün), VEN (9 gün).
+  - **2019-01 → 06** (hacim 2018-12; o ay verisi olan 19 USDT paritesi; 19 sembol): BTC, ETH, XRP, BCHABC, EOS, BCHSV, TRX, BNB, ADA, XLM, LTC, NEO, ETC, ONT, VET, ICX, IOTA, QTUM, NULS.
+  - **2019-07 → 12** (hacim 2019-06; o ay verisi olan 44 USDT paritesi; 41 sembol): BTC, ETH, BNB, XRP, LTC, EOS, BCHABC, TRX, LINK, ONE, MATIC, ADA, FET, BTT, NEO, ETC, ATOM, VET, ONT, CELR, XLM, ZIL, QTUM, IOTA, ICX, ZEC, HOT, TFUEL, MITH, BAT, XMR, IOST, WAVES, NULS, OMG, NANO, DASH, ENJ, THETA, ZRX, ONG. 25 gün şartından dışarıda: ALGO (9 gün), FTM (20 gün).
+  - **2020-01 → 06** (hacim 2019-12; o ay verisi olan 83 USDT paritesi; 50 sembol): BTC, ETH, MATIC, BNB, TRX, XRP, EOS, LTC, BCH, VET, LINK, ATOM, BTT, TROY, XTZ, ETC, FET, WIN, ADA, TOMO, IOST, ZEC, XMR, WAVES, ONT, XLM, NEO, ALGO, RVN, DASH, BAT, ENJ, QTUM, ONE, KAVA, IOTA, ERD, ZIL, THETA, ARPA, STX, BEAM, CELR, HBAR, HOT, DUSK, COCOS, FTM, DOGE, BAND. 25 gün şartından dışarıda: FTT (12 gün).
+  - Veri kontrolü (`data_check.py`, strateji çalıştırılmadan): tek mumda 2,5 kattan büyük değişim yok. Blok bitmeden
+    verisi biten: BCC (2018-11-20, BCH çatallanması), BCHSV (2019-04-22, Binance'ten kaldırıldı), BCHABC
+    (2019-11-28, BCH adına geçti); açık pozisyon son kapanışından kapanır.
+- **Komut:** `run_blocks.py`, ayar `{"strategy":"donchian_turtle_ls.py","params":{},"interval":"4h","historyBars":150,
+  "neighbors":"entry_days,exit_days,stop_n","positions":10}` + `--sizing=risk --risk-pct=1 --margin=isolated
+  --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=48
+  --variants=1 --timeout-min=180` (fiyat spot, aracın varsayılanı).
+- **Kriterler ve karar:** serinin ortak kuralları (EXP-028'in üstündeki bölüm), iki yönlü.
+- **Yürütme sırası:** beş blok sırayla, her biri bir kez; elle kontrol (2019-07 → 12 bloğunda BTC'nin ve ETH'nin
+  ilk işlemleri, Binance spot 4h mumlarından bağımsız modelle; ayrıca tavanın uygulandığı, yani 10 pozisyon
+  doluyken gelen bir sinyalin alınmadığı bir an); kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1, beş blok, 326 işlem. Atlanan sembol yok; BCC'nin 2018-11-15 boşluğundan sonrası atıldı.
+  Likidasyon yok.
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | R/gün |
+  |---|---|---|---|---|---|---|---|
+  | 2018-01 → 06 | 5 | 28 (11 +0,13 / 17 +0,55) | +0,38 | 2,29 | +%11,1 | %10,7 | 0,06 |
+  | 2018-07 → 12 | 12 | 78 (35 −0,74 / 43 +1,20) | +0,33 | 1,29 | +%13,4 | %30,6 | 0,14 |
+  | 2019-01 → 06 | 19 | 73 (43 +0,96 / 30 −0,46) | +0,38 | 1,70 | +%24,9 | %22,7 | 0,15 |
+  | 2019-07 → 12 | 41 | 83 (34 −0,56 / 49 +0,65) | +0,15 | 1,28 | +%11,5 | %17,4 | 0,07 |
+  | 2020-01 → 06 | 50 | 64 (39 +2,86 / 25 +0,32) | +1,87 | 6,25 | +%154,5 | %22,7 | 0,66 |
+  | **Toplam** | | **326 (162 +0,67 / 164 +0,53)** | **+0,60** | **2,36** | **bileşik +%346** | | **0,22** |
+
+  - Kriterler: 10'dan 9'u geçti. Kalan: K10, bileşik getiri günde %0,164 (912 gün; hedef %0,5).
+  - Geçenler:
+    - K1: +0,602R (maliyet ×1,5 ile +0,593R).
+    - K2: PF 2,363.
+    - K3: 2020H1 çıkınca kalan bileşik +%75,4.
+    - K4: beş bloğun hepsi artı.
+    - K5: pozitif pencere 13/20 (%65).
+    - K6: long +0,67R, short +0,53R.
+    - K7: en iyi üç sembol (ERD, ADA, DASH) çıkınca net +1288 USDT.
+    - K8: 6/6 komşu artı (PF 1,33-1,91).
+    - K9: düşüş en fazla %30,6.
+  - Bilgi: R/gün 0,22; günde %0,5 için gereken işlem başı risk ≈ %2,3 (doğrusal varsayımla; düşüş de aşağı yukarı
+    aynı oranda büyür).
+- **Elle kontrol** (`elle_kontrol.py`, Binance spot 4h mumlarından bağımsız model, tavan dahil): 2019-07 → 12
+  bloğunda BTC'nin bütün 5 işlemi ve ETH'nin 1 işlemi modelle aynı. İlk 4 işlemde yön, zaman, fiyatlar, sebep ve
+  fonlama dahil net kâr birebir (en büyük fark 0,0005 USDT).
+  - Tavan: model, diğer sembollerde 10 pozisyon doluyken gelen 21 BTC ve ETH sinyalini almadı. Rapor da almamış.
+    Raporda aynı anda en fazla 10 pozisyon açık.
+  - Hata bulunmadı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Kenar dokunulmamış veride de var: dört yıllık 2020-2024'ten (EXP-028) sonra iki buçuk yıllık 2018-2020'de de
+    ortalama R +0,6, her blok artı. Kural iki dönemde de hiç ayarlanmadı.
+  - Tavan düşüşü yarıya indirdi (EXP-028'de %40-79, burada %11-31). Ama sermaye başına getiri de düştü: R/gün
+    0,92'den 0,22'ye. Tavan, sonradan gelen artı beklentili sinyalleri de dışarıda bırakıyor.
+  - Getirinin büyük kısmı 2020 ilk yarısından: Mart çöküşünden sonraki toparlanmada long'lar +2,86R. Bu blok
+    çıkınca kalan +%75 (dört blokta iki yıl).
+  - Yön dönemle değişiyor: 2018 ikinci yarısı ve 2019 ikinci yarısı short'larla, 2019 ilk yarısı ve 2020 ilk yarısı
+    long'larla kazanıldı. İki yönlü olmak kuralı her rejimde artıda tuttu.
+  - Fonlama ve komisyon küçük: sabit fonlamada 50 USDT ödendi, komisyon 51 USDT.
+  - Hedefe göre: %1 riskle günde ~%0,16, yılda kabaca +%80. Günde %0,5 için riski ~2,3 katına çıkarmak gerekir;
+    düşüş de %30'lardan %60-70'lere çıkar. Bu yüzden tek başına hedefe yetmiyor.
+- **Karar ve gerekçe:** **Sağlam ama hedefin altında** (önceden yazılan kural: K1-K9 geçti, K10 kaldı). Serideki
+  ilk sağlam yapı taşı: turtle + 10 pozisyon tavanı + %1 risk.
+- **Rapor dosyaları:** `data/experiments/EXP_029_Turtle_10_pozisyon_spot_<blok>_<zaman>.md` (`.json` ile; zaman
+  damgası UTC): `2018H1_20261203-1518`, `2018H2_20261203-1519`, `2019H1_20261203-1519`, `2019H2_20261203-1519`,
+  `2020H1_20261203-1519`. Çalıştırma kaydında 5 satır.
+  - Listeler sonraki deneyler için `_seri/universe_2018_2020.json`'da tutuldu (seçim kuralı yukarıda). Liste,
+    veri kontrolü ve elle kontrol script'leri (`_seri/EXP-029/`) sonuç yazıldıktan sonra silindi.
+- **Sonraki adım:** sermaye başına getiriyi artırmak, düşüşü büyütmeden. Seçenekler: klasik turtle'ın kârdaki
+  pozisyona ekleme kuralı (pyramiding; araç işi gerekiyor), ilişkisi düşük ikinci bir kural (EXP-030: sert
+  yükselişten sonra aynı yönde işlem), daha kısa periyot. İleriye dönük paper için aday: bu kurulum (EXP-023'ün
+  sermaye / 30 büyüklüğü yerine).
+
+### EXP-030 · Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri
+
+- **Durum:** Kaldı; ileri götürülmedi. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** 24 saatte %20'den fazla yükselen likit vadelide aynı yönde (long) girip son yükseliş geçişinden 72
+  saat tutmak, maliyet ve fonlama sonrası pozitif beklenti veriyor ve bu getiri BTC'nin aynı dönemdeki
+  yükselişinden gelmiyor.
+  - Kaynak: EXP-024'te (2024-06 → 2026-11) yükselişi short'layan taraf üç dönemde de zarar ya da başabaş oldu, yani
+    yükselişler geri dönmedi. Bu kural onun aynası. Kanıtı zayıf: başabaş short'un aynası maliyetten sonra eksi de
+    olabilir.
+  - Mekanizma: dikkat ve momentum; sert yükselen altcoine yeni alıcı gelir, açık short'lar kapanır.
+  - Sadece long: aynı kuralın short tarafı (sert düşüşten sonra short), EXP-025'te bu bloklarda sınanan çöküşten
+    sonra alışın aynası; sonucu bilindiği için dışarıda.
+- **Neden bu dönem ve sızıntı:** seri verisi (EXP-025'in beş bloğu ve listeleri). Bu kural ve bu yön bu bloklarda
+  hiç çalıştırılmadı. Ama bu bloklarda turtle long'larının 2020 sonu, 2021 ve 2023'te güçlü olduğunu (EXP-028) ve
+  genel yükselişi biliyorum. Bu yüzden K6 tek yönlü haliyle: blok getirisi − BTC al-tut getirisi toplamı > 0. BTC
+  al-tut (vadeli günlük mumlar, bloğun ilk açılışından son kapanışına): 2020H2 +%216,8, 2021 +%59,6, 2022
+  −%64,2, 2023 +%155,9, 2024H1 +%53,5 (toplam +%421,6). Yani kuralın blok getirilerinin toplamı %421,6'yı
+  geçmeli.
+- **Strateji dosyası:** `python/strategies/spike_reversal.py` sürüm 1.2 (sha256 b4e8577bc58a, commit `9e1fda2`),
+  `{"mode":"momentum","sides":"long"}`; diğer parametreler EXP-024'ün değerleri: `threshold_pct` 20,
+  `move_hours` 24, `hold_hours` 72, `stop_frac` 0,5. Komşuluk: `threshold_pct`, `hold_hours`, `stop_frac` ±%20
+  (6 komşu).
+  - Kural: değişim = son kapanış / 24 saat (6 mum) önceki kapanış − 1; +%20'yi yukarı geçince (önceki mumda
+    altındaydı) sonraki açılışta long. İlk stop sinyal kapanışı × (1 − 0,5 × değişim), taşınmaz. Son yükseliş
+    geçişinden 72 saat (18 mum) sonra kapanışta karar, sonraki açılışta çıkış; pozisyondayken yeni bir yükseliş
+    geçişi süreyi yeniler.
+  - Testler: `tests/spikeReversal.test.ts`'e 1 test (momentum, iki yön ve tek yön, testin kendi modeliyle; 120
+    mumluk pencere; "reversal" varsayılanla aynı; bilinmeyen mod hata). 3 bilerek bozma yakalandı.
+- **Semboller, büyüklük, maliyet, çalıştırma:** serinin ortak kuralları (vadeli fiyat, %1 risk, 5x izole, bloğun
+  bütün sembolleri, `--max-gap-hours=24`). `--history-bars=60`.
+- **Kriterler ve karar:** serinin ortak kuralları, tek yönlü (K6: BTC'ye göre, yukarıda).
+- **Yürütme sırası:** beş blok sırayla, her biri bir kez; elle kontrol (2021 bloğunun ilk iki işlemi ve stopla
+  kapanan ilk işlem, Binance vadeli 4h mumlarından bağımsız modelle); kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1, beş blok, 1656 işlem; atlananlar serinin diğer deneyleriyle aynı 8 sembol-blok.
+
+  | Blok | İşlem | Ort. R | PF | Getiri | BTC al-tut | Düşüş | Likidasyon |
+  |---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 58 | +0,03 | 1,05 | +%1,6 | +%216,8 | %17,8 | 0 |
+  | 2021 | 1025 | +0,13 | 1,14 | +%108,7 | +%59,6 | %59,4 | 15 |
+  | 2022 | 264 | −0,06 | 0,84 | −%15,0 | −%64,2 | %39,0 | 2 |
+  | 2023 | 187 | −0,01 | 0,93 | +%2,2 | +%155,9 | %22,8 | 4 |
+  | 2024-01 → 06-19 | 122 | −0,10 | 0,79 | −%11,2 | +%53,5 | %15,1 | 3 |
+  | **Toplam** | **1656** | **+0,07** | **1,08** | **bileşik +%63,4** | | | **24** |
+
+  - Kriterler: 10'dan 1'i geçti (K1: +0,065R, maliyet ×1,5 ile +0,055R).
+  - Kalanlar:
+    - K2: PF 1,08.
+    - K3: 2021 çıkınca kalan bileşik −%21,7.
+    - K4: 5 bloğun 3'ü artı.
+    - K5: pozitif pencere %48,6.
+    - K6: BTC'ye göre toplam −335 puan.
+    - K7: AXS, FTM, DOGE çıkınca net −385 USDT.
+    - K8: `threshold_pct` 16'da PF 0,98.
+    - K9: 2021'de düşüş %59,4, 2022'de %39,0.
+    - K10: günde %0,034.
+- **Elle kontrol** (`elle_kontrol.py`, Binance vadeli 4h mumları ve fonlama geçmişinden bağımsız model): 2021
+  bloğunun ilk iki işlemi (CRV ve NEAR, ikisi de stop) ve sinyalle kapanan ilk işlem (AVAX). 3/3 birebir: çıkış
+  zamanı, sebep, fiyatlar ve fonlama dahil net. Üç sembolün bloktaki bütün işlemleri de modelle aynı (16, 17, 18).
+- **Gözlemler:** getiri neredeyse tamamen 2021'in genel yükselişinden: 1025 işlemin çoğu orada ve 2021 çıkınca
+  bileşik eksi. Diğer bloklarda yükselişten sonra fiyat devam etmedi. Yükselişi short'lamanın zarar etmesi
+  (EXP-024), aynı yönde girmenin kazandıracağı anlamına gelmiyor: iki yön de maliyet sonrası başabaş civarında.
+- **Karar ve gerekçe:** **Kaldı** (önceden yazılan kural: ortalama R ve bileşik getiri artı olduğu için "kapatılır"
+  değil). Kriterlerin dokuzu kaldı; ileri götürülmüyor.
+- **Rapor dosyaları:** `data/experiments/EXP_030_Sert_yukselis_sonrasi_long_4h_<blok>_<zaman>.md` (`.json` ile).
+  Çalıştırma kaydında 5 satır.
+  - `mode: momentum` (`spike_reversal.py` 1.2 ve testi, commit `9e1fda2`) ileri götürülmediği için doküman
+    commit'inde geri alındı (dosya 1.1'e döndü; 1.2 commit'ten geri alınabilir). Elle kontrol script'i silindi.
+
+### EXP-031 · Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kaldı, kapatıldı. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-029'daki turtle kenarı, kârdaki pozisyona klasik turtle kuralıyla ekleme yapılınca, aynı toplam
+  risk tavanında (aynı anda en fazla 10 birim, birim başına %1 risk) düşüşü büyütmeden sermaye başına getiriyi
+  artırıyor. Ayrıca: bu haliyle günde %0,5'e ne kadar yaklaşıyor.
+  - Ekleme kuralı: fiyat son birimin girişinden 0,5N lehte gidince bir birim daha, en fazla 4 birim; bütün
+    birimlerin stopu son eklemenin 2N gerisi.
+  - Kaynak: EXP-029'da kenar sağlamdı ama günde %0,16'da kaldı; tavan, sonradan gelen artı beklentili sinyalleri
+    dışarıda bırakıyordu. Trend takipte kârın çoğu birkaç büyük trendden gelir; ekleme, riski kazanan trendlere
+    kaydırır.
+  - Kural, orijinal Turtle kuralının ekleme bölümü (Curtis Faith, *Way of the Turtle*): 0,5N aralık, 4 birim, 2N
+    stop. Parametreler oradan; bu verilerde ayarlanmadı.
+- **Neden bu dönemler ve sızıntı:** iki veri setinin ikisi de bu seride kullanıldı. Ekleme kuralı ikisinde de hiç
+  çalıştırılmadı. Karar iki veri setinde ayrı ayrı kriterle.
+  - **A: 2018-01 → 2020-06, spot.** Listeler ve ayarlar EXP-029'un aynısı (`_seri/universe_2018_2020.json`, sha256
+    c37d67b82ee1). Turtle'ın burada eklemesiz sonucunu biliyorum: beş blok artı, en güçlüsü 2020 ilk yarısı.
+  - **B: 2020-07 → 2024-06, vadeli.** Serinin verisi (EXP-025'in listeleri, sha256 e93c64316fba). Turtle'ın burada
+    tavansız sonucunu biliyorum (EXP-028). Tavan ve kaldıraç burada ilk kez A'daki gibi: 10 birim, 2x.
+  - Bu yüzden eklemenin katkısı bilgi olarak, aynı veride eklemesiz kuralla karşılaştırılıyor: A'da EXP-029, B'de
+    kontrol C.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_pyramid.py` sürüm 1.0 (sha256 c184cabac15a).
+  - Giriş, çıkış ve ilk stop `donchian_turtle_ls.py` 1.0 ile aynı. O dosya EXP-023 paper'ında çalıştığı için
+    değiştirilmedi; bu kopya ona ekleme kuralını ekler.
+  - Parametreler varsayılan: `entry_days` 20, `exit_days` 10, `atr_days` 20, `stop_n` 2, `add_n` 0,5,
+    `max_units` 4. Komşuluk: `add_n`, `max_units`, `stop_n` ±%20 (6 komşu; `max_units` 3 ve 5).
+  - N girişin sinyal mumunda hesaplanır ve girişin meta'sına yazılır; eklemeler aynı N'yi kullanır.
+  - Ekleme: pozisyondayken çıkış yoksa ve birim sayısı 4'ten azsa, long'da kapanış ≥ son birimin dolum fiyatı
+    (kayma dahil) + 0,5N ise sonraki açılışta bir birim (short'ta aynası). Eklemenin stopu sinyal kapanışı ∓ 2N;
+    ekleme olunca bütün birimlerin stopu bu olur.
+  - Çıkış (ters kanal ya da stop) bütün birimleri birlikte kapatır.
+- **Araç değişikliği** (portföy çekirdeği, `portfolio_core._add_unit`):
+  - Açık pozisyonla aynı yönde, meta'sında `pyramid: true` olan sinyal bir birim ekler. Eski stratejilerin hiçbiri
+    bu işareti vermiyor; davranışları değişmedi.
+  - Birim yeni giriş gibi büyüklenir: açılış fiyatından (kayma dahil) sinyalin stopuna kadar o anki sermayenin
+    %1'i. Tavan yine sermaye / 10 × kaldıraç; izole marjinde boş sermaye de sınır.
+  - Pozisyonla birleşir (borsadaki gibi tek pozisyon): adet toplanır, giriş fiyatı adet ağırlıklı ortalama, marjin
+    ve komisyon toplanır, likidasyon fiyatı yeniden hesaplanır.
+  - Stop bu açılışın ters tarafında kaldıysa (boşluk) ya da birim kurulamazsa ekleme olmaz ve stop taşınmaz.
+  - Her birim bir yer: `--positions=10` aynı anda en fazla 10 birim demek. Eklemeler ve yeni girişler aynı
+    kuyrukta yer bekler; turtle'da puan yok, sıra aracın sırası (sembol adı).
+  - İşlemin R'i = net kâr / birimlerin kendi girişlerindeki risklerinin toplamı. İşlem kaydında `units` alanı.
+  - Sadece portföy çekirdeğinde; tek sembollü `backtest` eklemeyi bilmez.
+  - Testler: `tests/turtlePyramid.test.ts`, 4 test.
+    - Rastgele yürüyüşte her işlem, testin kendi modeliyle aynı: yön, zamanlar, sebep, birim sayısı, ortalama
+      giriş, adet, son stop, risk, net.
+    - `max_units` 1 ile `donchian_turtle_ls.py`'nin işlemleri aynen çıkıyor.
+    - Tek yerde ekleme yok, iki yerde en fazla iki birim.
+    - İzole marjinde birleşen pozisyonun likidasyon fiyatı ortalama girişe göre.
+  - 4 bilerek bozma yakalandı: stop taşınmıyor, birimler yer saymıyor, giriş ortalanmıyor, likidasyon yeniden
+    hesaplanmıyor. Bütün testler 186/186, tip kontrolü temiz.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 e80318129f90; EXP-029 için 2018-2020 blok adları eklenmişti),
+  her blok bir kez, `--show-holdout`, komşulukla.
+  - **A:** ayar `{"strategy":"donchian_turtle_pyramid.py","params":{},"interval":"4h","historyBars":150,
+    "neighbors":"add_n,max_units,stop_n","positions":10}` + `--sizing=risk --risk-pct=1 --margin=isolated
+    --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=48 --variants=1 --timeout-min=180` (fiyat spot). EXP-029 ile tek fark strateji dosyası.
+  - **B:** aynı strateji ve ayar, `--price-source=futures --funding=historical --max-gap-hours=24` (serinin
+    vadeli ayarları), `--leverage=2`, `--positions=10`.
+  - **C (kontrol, bilgi):** B'nin ayarlarıyla `donchian_turtle_ls.py` (eklemesiz), komşuluk `entry_days`,
+    `exit_days`, `stop_n`.
+- **Kriterler ve karar:** serinin ortak kuralları (yukarıda), iki yönlü (K6: long ve short ayrı ayrı), A ve B'de
+  ayrı ayrı `kriterler.py` (sha256 f5a571f0462d).
+  - İki veri setinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+  - İkisinde de K1-K9 → "Sağlam ama hedefin altında".
+  - Birinde toplam ortalama R ≤ 0 ya da bileşik getiri ≤ 0 → "Kaldı, kapatılır".
+  - Diğerleri "Kaldı".
+- **Bilgi olarak (karar değil, önceden yazıldı):**
+  - Eklemenin katkısı: A'da EXP-029'a, B'de C'ye göre bileşik günlük getiri, en büyük blok düşüşü ve oranları.
+  - Birim dağılımı: 1, 2, 3, 4 birimli işlemlerin sayısı ve ortalama R'leri.
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, sonra B'nin beş bloğu, sonra C'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol (`elle_kontrol.py`, çalıştırmadan sonra yazılır), Binance mumlarından bağımsız modelle: A'da ve
+     B'de en az iki birimli ilk işlem (B'de fonlama dahil). Giriş ve ekleme zamanları, ortalama giriş, son stop,
+     çıkış ve net.
+  3. Kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1. Likidasyon yok (A ve B).
+
+  **A: 2018-01 → 2020-06, spot** (EXP-029 ile tek fark ekleme). 10 kriterden 8'i geçti.
+
+  | Blok | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | 1 / 2 / 3 / 4 birim |
+  |---|---|---|---|---|---|---|
+  | 2018-01 → 06 | 26 (10 −0,15 / 16 +0,30) | +0,13 | 3,02 | +%29,6 | %24,4 | 7 / 6 / 3 / 10 |
+  | 2018-07 → 12 | 58 (28 −0,78 / 30 +0,87) | +0,07 | 1,05 | +%2,4 | %35,5 | 25 / 21 / 6 / 6 |
+  | 2019-01 → 06 | 44 (23 −0,01 / 21 −0,30) | −0,15 | 1,36 | +%10,1 | %24,5 | 18 / 12 / 8 / 6 |
+  | 2019-07 → 12 | 54 (22 −0,68 / 32 +0,51) | +0,02 | 1,31 | +%10,2 | %25,2 | 25 / 16 / 11 / 2 |
+  | 2020-01 → 06 | 45 (22 +1,87 / 23 −0,09) | +0,86 | 10,27 | +%240,9 | %20,9 | 21 / 15 / 3 / 6 |
+  | **Toplam** | **227** | **+0,18** | **2,98** | **bileşik +%449 (günde %0,187)** | | **96 / 70 / 31 / 30** |
+
+  - Geçenler: K1 (+0,181R, ×1,5 ile +0,173R), K2 (PF 2,98), K3 (2020H1 çıkınca +%61), K4 (beşi de artı), K5
+    (13/20), K6 (long +0,02R, short +0,32R), K7 (ERD, NEO, BTC çıkınca +761 USDT), K8 (6/6 komşu artı; en zayıfı
+    `stop_n` 2,4: PF 1,03).
+  - Kalanlar: K9 (2018 ikinci yarısında düşüş %35,5), K10 (günde %0,187).
+  - EXP-029'a göre (eklemesiz, aynı veri ve ayar): günde %0,164 → %0,187, en büyük blok düşüşü %30,6 → %35,5.
+    Getiri / düşüş oranı aynı kaldı (0,0054 → 0,0053).
+
+  **B: 2020-07 → 2024-06, vadeli.** 10 kriterden 3'ü geçti.
+
+  | Blok | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | 1 / 2 / 3 / 4 birim |
+  |---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 54 (33 +0,64 / 21 −0,47) | +0,21 | 1,86 | +%36,6 | %44,2 | 22 / 20 / 7 / 5 |
+  | 2021 | 147 (96 −0,11 / 51 −0,41) | −0,21 | 1,35 | +%57,5 | %39,2 | 72 / 40 / 24 / 11 |
+  | 2022 | 121 (63 −0,60 / 58 +0,23) | −0,20 | 0,89 | −%8,4 | %31,0 | 59 / 35 / 17 / 10 |
+  | 2023 | 128 (80 −0,12 / 48 −0,19) | −0,15 | 1,65 | +%158,2 | %32,4 | 74 / 33 / 10 / 11 |
+  | 2024-01 → 06-19 | 90 (49 −0,77 / 41 +0,07) | −0,39 | 0,34 | −%36,4 | %44,6 | 63 / 18 / 8 / 1 |
+  | **Toplam** | **540** | **−0,18** | **1,28** | **bileşik +%223 (günde %0,081)** | | **290 / 146 / 66 / 38** |
+
+  - Geçenler: K2 (PF 1,28), K3 (2023 çıkınca +%25), K7 (AXS, TRB, ETH çıkınca +67 USDT).
+  - Kalanlar: K1 (−0,182R), K4 (3 blok artı), K5 (%54,3), K6 (long −0,23R, short −0,11R), K8 (`add_n` 0,4'te PF
+    0,92), K9 (2020H2 %44,2, 2021 %39,2, 2024H1 %44,6), K10 (günde %0,081).
+  - Ortalama R eksi ama para artı: R işlem başına (birimlerin risk toplamına bölünmüş), para ise birim sayısıyla
+    büyüyor. Çok birimli az sayıdaki kazanç, tek birimli çok sayıdaki kaybı parada karşılıyor, R ortalamasında
+    karşılamıyor.
+
+  **C: kontrol, B'nin ayarlarıyla eklemesiz turtle** (bilgi, karar değil). 10 kriterden 7'si.
+  - 752 işlem, ort. R +0,33, PF 1,49, bileşik +%516 (günde %0,126). Bloklar +%41,2 / +%109,1 / +%4,1 / +%118,3 /
+    −%8,2; düşüş %29,0 / %41,1 / %31,7 / %37,1 / %26,2; 1 likidasyon.
+  - Kalanlar: K5 (pozitif pencere %40), K9 (2021 ve 2023), K10. Long +0,52R; short +0,06R, net −11 USDT.
+  - C'nin 2023 bloğu ilk denemede Node süreci çöktüğü için (çıkış kodu 0xC0000409, rapor ve çalıştırma kaydı
+    satırı yok) aynı komutla yeniden çalıştırıldı; 2024H1 de ardından. Çökme sonuca bakmadan oldu.
+- **Eklemenin katkısı (önceden yazılan bilgi):**
+
+  | Veri | Eklemesiz: günde / en büyük düşüş | Eklemeli: günde / en büyük düşüş |
+  |---|---|---|
+  | A (2018-2020 spot) | %0,164 / %30,6 (EXP-029) | %0,187 / %35,5 |
+  | B (2020-2024 vadeli) | %0,126 / %41,1 (C) | %0,081 / %44,6 |
+
+  - Birim dağılımı (A + B): 4 birimli işlemler ort. +2,0R ve +1,9R, kazanma %70-74; 3 birimli +0,2R ve +0,3R;
+    2 birimli +0,07R ve −0,17R; tek birimde kalanlar −0,32R ve −0,58R (çoğu ilk stopta).
+- **Elle kontrol** (`elle_kontrol_portfoy.py`, bütün portföyün Binance mumlarından bağımsız modeli: turtle girişi,
+  ekleme, 10 birim tavanı, sembol adına göre sıra, risk bütçesi ve tavan o anki sermayeyle, izole 2x marjin,
+  fonlama, blok sonunda kapanış):
+  - A 2019-07 → 12 (41 sembol, sabit fonlama): 54/54 işlem birebir (yön, zamanlar, sebep, birim sayısı, ortalama
+    giriş, net; en büyük net farkı 0,0000 USDT). Rapordaki tek "fark" BTT'nin 8 haneye yuvarlanmış fiyatı. Bitiş
+    sermayesi iki tarafta da 1104,93.
+  - B 2020-07 → 12 (28 sembol, geçmiş fonlama): 54/54 birebir; bitiş sermayesi 1361,00.
+  - Önce tek sembollü bir modelle bakıldı (`elle_kontrol.py`): üç işlemin üçü de farklı çıktı. Sebep tavan:
+    model eklemelerin hep yer bulduğunu varsayıyordu; raporda 10 birim doluyken ekleme reddedilip sonraki mumlarda
+    daha yüksek fiyattan yapılıyor. Bütün portföy modeli bunu birebir veriyor. Hata bulunmadı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Ekleme, getiri / düşüş oranını iyileştirmedi: A'da getiri ve düşüş birlikte arttı, B'de getiri düştü, düşüş
+    arttı.
+  - Sebep 1, yer: eklemeler 10 birimlik tavanı dolduruyor, yeni girişler azalıyor (A 227 işlem, EXP-029 326; B 540,
+    C 752). Turtle'ın kenarı çok sayıda girişten geliyor.
+  - Sebep 2, stop: her eklemeyle bütün birimlerin stopu son eklemenin 2N gerisine çekiliyor, ortalama girişe
+    yaklaşıyor. Geri çekilmede 2-3 birimli pozisyonlar başabaş civarında ya da zararla kapanıyor; 4 birime ulaşan az
+    sayıdaki trend büyük kazanıyor.
+  - Eklemesiz turtle iki veride de günde %0,13-0,16 civarında, düşüş %30-41 (C ve EXP-029). Günde %0,5 için
+    getiri / düşüş oranının ~2,7 kat iyileşmesi gerekiyor. Bu deneydeki hiçbir varyant oranı değiştirmedi.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** Önceden yazılan kural: B'de toplam ortalama R ≤ 0 (−0,18). A tek
+  başına 10 kriterden 8'ini geçti ama eklemesiz haline göre bir şey kazandırmadı.
+- **Rapor dosyaları:** `data/experiments/EXP_031_Turtle_ekleme_spot_<blok>_20261203-1543/1544`,
+  `EXP_031_Turtle_ekleme_vadeli_<blok>_20261203-1544…1549`, `EXP_031_Kontrol_eklemesiz_vadeli_<blok>_20261203-1549…1555`
+  (`.md` ve `.json`). Çalıştırma kaydında 15 satır.
+  - Ekleme özelliği (`portfolio_core._add_unit`, `donchian_turtle_pyramid.py`, `tests/turtlePyramid.test.ts`,
+    commit `203971c`) ileri götürülmediği için bu sonuç commit'inde geri alındı; gerekirse o commit'ten geri
+    getirilir. Ayar, kriter çıktıları ve elle kontrol script'leri (`_seri/EXP-031/`) sonuç yazıldıktan sonra
+    silindi.
+
+### EXP-032 · Turtle + trend filtresi (EMA 50 / 100 gün), aynı anda en fazla 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kaldı (A ve B'de 10 kriterden 8). Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** turtle girişleri uzun vadeli trend yönüne sınırlanınca (50 günlük EMA 100 günlüğün üstündeyse sadece
+  long, altındaysa sadece short) ters trend kırılımları elenir; getiri / düşüş oranı eklemesiz turtle'a göre
+  iyileşir. Ayrıca: bu haliyle günde %0,5'e ne kadar yaklaşıyor.
+  - Filtre Andreas Clenow'un trend takip sisteminin filtresi (*Following the Trend*, 2013): 50 ve 100 günlük
+    üstel ortalama. Parametreler oradan; bu verilerde ayarlanmadı.
+- **Neden bu dönemler ve sızıntı:** EXP-031'in iki veri seti, aynı listeler ve ayarlar. Filtre ikisinde de hiç
+  çalıştırılmadı. Ama bu filtreyi, eklemesiz turtle'ın bu bloklardaki long / short sonuçlarını gördükten sonra
+  seçtim: kayıpların büyük kısmı ters trend girişlerinden (ayı dönemlerinde long kırılımlar: 2018H2 −0,78R,
+  2019H2 −0,56R, 2024H1 −0,77R; boğada short'lar: 2020H2 −0,43R, 2021 −0,29R). Yani filtrenin bu verilerde işe
+  yarayacağını kısmen biliyorum; sonuç iyimser okunmalı. Karşılaştırma aynı veride filtresiz kuralla: A'da
+  EXP-029, B'de EXP-031'in kontrolü C.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_trend.py` sürüm 1.0 (sha256 ccd75241e968).
+  - Giriş, çıkış ve ilk stop `donchian_turtle_ls.py` 1.0 ile aynı. O dosya EXP-023 paper'ında çalıştığı için
+    değiştirilmedi.
+  - Filtre: günlük kapanışlar son mumdan geriye her 6 mumda bir (4h). EMA'lar bu kapanışlarla eskiden yeniye:
+    ilk değer ilk kapanış, sonra ema += 2 / (gün + 1) × (kapanış − ema). Pencerede olan bütün günler kullanılır.
+  - Pencerede en az 100 gün (601 mum) yoksa giriş yok. Çıkış ve stop filtreden bağımsız.
+  - Parametreler: `entry_days` 20, `exit_days` 10, `atr_days` 20, `stop_n` 2, `fast_days` 50, `slow_days` 100.
+    Komşuluk: `fast_days`, `slow_days`, `stop_n` ±%20 (6 komşu: 40 / 60, 80 / 120, 1,6 / 2,4).
+  - EMA pencerenin uzunluğuna bağlı; pencere `--history-bars=1200` (200 gün).
+  - Testler: `tests/turtleTrend.test.ts`, 2 test.
+    - Rastgele yürüyüşte her işlem testin kendi modeliyle aynı: 4h ve 1d, bütün geçmiş ve sınırlı pencere. Filtre
+      her senaryoda filtresiz kuralın en az 4 girişini eliyor.
+    - 100 günden kısa veride giriş yok.
+  - 4 bilerek bozma yakalandı: filtre yönü ters, EMA katsayısı 1 / gün, günlük kapanışlar baştan hizalı, yetersiz
+    veri sınırı hızlı EMA'ya göre.
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla. Ayar
+  `{"strategy":"donchian_turtle_trend.py","params":{},"interval":"4h","historyBars":1200,
+  "neighbors":"fast_days,slow_days,stop_n","positions":10}`.
+  - **A:** + `--sizing=risk --risk-pct=1 --margin=isolated --leverage=2 --funding=fixed --funding-bps=1
+    --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=48 --variants=1 --timeout-min=180` (fiyat spot;
+    EXP-029'un ayarı).
+  - **B:** + `--price-source=futures --sizing=risk --risk-pct=1 --margin=isolated --leverage=2
+    --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=24 --variants=1
+    --timeout-min=180` (EXP-031 C'nin ayarı).
+  - Pencere 1200 mum olduğu için yeni listelenen sembol ancak 100 gün sonra girebilir (filtresizde 20 gün).
+    **Düzeltme (sonuçtan sonra):** yanlış; 200 gün. Araç çok sembolde stratejiyi pencere dolana kadar
+    çalıştırmıyor (`requireFullWindow`, varsayılan): yeni sembol 1200 mum (200 gün) bekliyor. Filtresiz EXP-029 ve
+    C'de pencere 150 mum, bekleme 25 gün. Bkz. "Sonuç"taki kontrol D.
+- **Kriterler ve karar:** serinin ortak kuralları, iki yönlü, A ve B'de ayrı ayrı `kriterler.py` (sha256
+  f5a571f0462d).
+  - İki veri setinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+  - İkisinde de K1-K9 → "Sağlam ama hedefin altında".
+  - Birinde toplam ortalama R ≤ 0 ya da bileşik getiri ≤ 0 → "Kaldı, kapatılır".
+  - Diğerleri "Kaldı".
+- **Bilgi olarak (karar değil, önceden yazıldı):** filtresiz kurala göre (A: EXP-029, B: C) bileşik günlük
+  getiri, en büyük blok düşüşü ve oranları; işlem sayısı; %0,5 için gereken risk.
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, sonra B'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol: bütün portföyün Binance mumlarından bağımsız modeli (EXP-031'deki modelin filtreli hali),
+     A'da 2019-07 → 12 ve B'de 2020-07 → 12 blokları; bütün işlemler.
+  3. Kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1, her blok bir kez. A'da atlanan sembol yok, BCC'nin 2018-11-15 boşluğundan sonrası atıldı.
+  B'de EXP-031 C ile aynı semboller atlandı (2021 ve 2022'de SXP borsada yok, CVC / CTK / TLM mum yok; 2023'te LIT ve
+  ANT mum yok). Likidasyon B'de 2: REN short (2021), WAVES short (2022).
+
+  **A: 2018-01 → 2020-06, spot.** 10 kriterden 8'i geçti.
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | R/gün |
+  |---|---|---|---|---|---|---|---|
+  | 2018-01 → 06 | 5 | 8 (1 −1,02 / 7 +0,80) | +0,57 | 4,75 | +%4,9 | %1,9 | 0,03 |
+  | 2018-07 → 12 | 12 | 27 (0 / 27 +1,42) | +1,42 | 4,19 | +%34,2 | %13,9 | 0,21 |
+  | 2019-01 → 06 | 19 | 44 (30 +0,83 / 14 −0,34) | +0,46 | 2,22 | +%22,9 | %17,3 | 0,11 |
+  | 2019-07 → 12 | 41 | 61 (8 −0,99 / 53 +0,28) | +0,11 | 1,18 | +%4,7 | %18,7 | 0,04 |
+  | 2020-01 → 06 | 50 | 63 (37 +0,84 / 26 +0,35) | +0,64 | 2,61 | +%42,2 | %19,8 | 0,22 |
+  | **Toplam** | | **203 (76 +0,62 / 127 +0,50)** | **+0,54** | **2,29** | **bileşik +%158 (günde %0,104)** | | **0,12** |
+
+  - Geçenler: K1 (+0,542R, ×1,5 ile +0,533R), K2, K3 (2020H1 çıkınca +%81), K4 (beşi de artı), K5 (15/20), K6, K7
+    (ERD, BTC, BNB çıkınca +607 USDT), K9 (en büyük düşüş %19,8).
+  - Kalanlar: K8 (6 komşudan 4'ü PF < 1: `fast_days` 60 PF 0,88, `slow_days` 120 PF 0,83, `stop_n` 1,6 PF 0,92,
+    `stop_n` 2,4 PF 0,94), K10 (günde %0,104).
+
+  **B: 2020-07 → 2024-06, vadeli.** 10 kriterden 8'i geçti.
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | R/gün |
+  |---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 28 | 59 (47 +0,65 / 12 −0,54) | +0,41 | 1,68 | +%23,8 | %23,2 | 0,13 |
+  | 2021 | 74 | 159 (109 +0,64 / 50 −0,28) | +0,35 | 1,51 | +%59,2 | %28,3 | 0,15 |
+  | 2022 | 75 | 127 (28 −0,78 / 99 +0,50) | +0,22 | 1,47 | +%25,4 | %19,0 | 0,08 |
+  | 2023 | 73 | 144 (82 +1,02 / 62 +0,17) | +0,66 | 2,41 | +%131,8 | %36,6 | 0,26 |
+  | 2024-01 → 06-19 | 69 | 91 (69 −0,16 / 22 +0,33) | −0,04 | 0,83 | −%8,7 | %36,2 | −0,02 |
+  | **Toplam** | | **580 (335 +0,45 / 245 +0,19)** | **+0,34** | **1,62** | **bileşik +%423 (günde %0,114)** | | **0,14** |
+
+  - Geçenler: K1 (+0,343R, ×1,5 ile +0,334R), K2, K3 (2023 çıkınca +%126), K4 (4 blok artı), K5 (21/35, tam %60),
+    K6, K7 (SOL, ADA, BTC çıkınca +1011 USDT), K8 (6/6 komşu artı, PF 1,23-1,37).
+  - Kalanlar: K9 (2023 %36,6, 2024H1 %36,2), K10 (günde %0,114). %0,5 için gereken risk ~%3,6.
+
+  **D: kontrol, filtresiz turtle aynı 1200 mumluk pencereyle** (çalıştırmadan önce kayıtta yoktu; A ve B'nin
+  sonuçlarını gördükten sonra, 100 / 200 gün hatası fark edilince eklendi; bilgi, karar değil). Ayar A ve B ile aynı,
+  strateji `donchian_turtle_ls.py`, komşuluk `entry_days`, `exit_days`, `stop_n`.
+  - D-A: 279 işlem, +0,748R, PF 2,82, bileşik +%373 (günde %0,171); bloklar +%10,2 / +%7,7 / +%44,2 / +%1,0 /
+    +%174,0; düşüş %3,6 / %23,2 / %18,2 / %22,6 / %17,4. 10 kriterden 9'u (K10 kaldı).
+  - D-B: 720 işlem, +0,227R, PF 1,41, bileşik +%264 (günde %0,089); bloklar +%17,2 / +%71,1 / +%3,3 / +%117,7 /
+    −%19,2; düşüş %28,5 / %24,1 / %31,7 / %36,4 / %26,7. 10 kriterden 7'si (K5, K9, K10 kaldı).
+- **Filtrenin katkısı (önceden yazılan bilgi + D):**
+
+  | Veri | Filtresiz, pencere 150 | Filtresiz, pencere 1200 (D) | Filtreli, pencere 1200 |
+  |---|---|---|---|
+  | A: günde / en büyük düşüş / oran | %0,164 / %30,6 / 0,0054 (EXP-029) | %0,171 / %23,2 / 0,0074 | %0,104 / %19,8 / 0,0052 |
+  | B: günde / en büyük düşüş / oran | %0,126 / %41,1 / 0,0031 (C) | %0,089 / %36,4 / 0,0025 | %0,114 / %36,6 / 0,0031 |
+  | İşlem (A / B) | 326 / 752 | 279 / 720 | 203 / 580 |
+
+  - Aynı pencerede (D'ye göre) filtre oranı A'da kötüleştirdi (0,0074 → 0,0052), B'de iyileştirdi (0,0025 → 0,0031).
+    Tutarlı bir iyileşme yok.
+  - Pencerenin kendi etkisi (150 → 1200, yani yeni listelenen sembolün 25 yerine 200 gün beklemesi) de iki veride
+    ters yönde: A'da oran 0,0054 → 0,0074, B'de 0,0031 → 0,0025. Gürültü sayıyorum; hipotez değil.
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, bütün portföyün Binance mumlarından bağımsız modeli, kural `trend`,
+  pencere 1200):
+  - İlk denemede eşleşmedi (A 2019H2 ve B 2020H2'de işlemlerin hiçbiri). Sebep modeldeydi: araç çok sembolde
+    stratejiyi pencere dolana kadar çalıştırmıyor (yukarıdaki düzeltme); model pencere dolmadan da çalıştırıyordu.
+    Bu kural modele eklenince:
+  - A 2019-07 → 12 (41 sembol, sabit fonlama): 61/61 işlem birebir (yön, zamanlar, sebep, giriş / çıkış, net).
+  - B 2020-07 → 12 (28 sembol, geçmiş fonlama): 59/59 birebir.
+  - Aynı model EXP-029'un 2019-07 → 12 bloğunda (`turtle`, pencere 150) 83/83. Araçta hata bulunmadı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Filtre ters trend girişlerini eliyor (A'da 2018H2'de long hiç yok, 2019H2'de 8), ama trend dönüşlerinin ilk
+    kırılımlarını da eliyor: EMA 50 / 100 dönüşü haftalar sonra onaylıyor. A'daki en büyük kayıp 2020H1'in
+    long'ları (D +%174, filtreli +%42; long R toplamı 115 → 31): D'nin 2020-01-05/06 kırılımları (ZEC, DASH, ETC,
+    ETH, IOTA, EOS, LTC, ADA, XMR) ve Nisan başı (ERD +29,8R, ADA +7,6R) filtrede yok.
+  - A'da komşuların 4'ü PF < 1: sonuç EMA uzunluklarına duyarlı.
+  - Turtle ailesinde getiri / düşüş oranı A'da ~0,005-0,007, B'de ~0,0025-0,0031 bandından çıkmadı. Günde %0,5 ve
+    düşüş ≤ %35 için ~0,014 gerekiyor.
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: ikisinde de toplam ortalama R > 0 ve bileşik > 0 (kapatma
+  şartı yok), ama K1-K9'u ikisi birden geçmedi (A'da K8, B'de K9 kaldı). Filtre aynı pencereyle karşılaştırınca
+  oranı tutarlı iyileştirmedi; ileri götürülmüyor.
+- **Rapor dosyaları:** `data/experiments/EXP_032_Turtle_trend_filtresi_spot_<blok>_20261203-1606/1607`,
+  `EXP_032_Turtle_trend_filtresi_vadeli_<blok>_20261203-1608…1616`,
+  `EXP_032_Bilgi_filtresiz_pencere1200_spot_<blok>_20261203-1624/1625`,
+  `EXP_032_Bilgi_filtresiz_pencere1200_vadeli_<blok>_20261203-1626…1635` (`.md` ve `.json`). Çalıştırma kaydında 20
+  satır.
+  - `donchian_turtle_trend.py` ve `tests/turtleTrend.test.ts` (commit `8c3158d`) ileri götürülmediği için bu sonuç
+    commit'inde silindi; gerekirse o commit'ten geri getirilir. Ayar ve kriter çıktıları (`_seri/EXP-032/`) silindi.
+
+### EXP-033 · Turtle ALT/BTC paritelerinde (göreli trend), aynı anda en fazla 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 ve 2020-07 → 2024-06, o günün BTC paritesi listesi
+
+- **Durum:** Kaldı (A'da 10 kriterden 8, B'de 7). Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** turtle kuralı (EXP-022, aynen) altcoinin BTC cinsinden fiyatında (ALT/BTC) çalışınca piyasanın genel
+  yönünden büyük ölçüde arınmış bir göreli trend kenarı yakalar. USDT paritelerinde 10 pozisyon aynı ortak harekete
+  bağlı (hepsi BTC'yle birlikte iniyor ya da çıkıyor); ALT/BTC'de bu ortak hareketin büyük kısmı çıkıyor. Beklenti:
+  getiri / düşüş oranı USDT turtle'ına göre iyileşir. Ayrıca: bu haliyle günde %0,5'e ne kadar yaklaşıyor.
+  - Kaynak: EXP-029, 031, 032'de oran ~0,003-0,007'de kaldı; blok düşüşleri çoğu pozisyonun aynı anda ters
+    gitmesinden. ALT/BTC'deki uzun eğilimler (BTC hakimiyetinin arttığı yıllar, altcoin sezonları) piyasada genel
+    bilgi; bu projede sınanmadı.
+- **Gerçek uygulama ve yaklaşım:** ALT/BTC long = ALT vadeli long + aynı USDT tutarında BTC vadeli short; short
+  tersi. Backtest Binance spot ALT/BTC 4h mumlarıyla; kâr / zarar ve sermaye BTC cinsinden. İki bacaklı pozisyonun
+  USDT getirisi buna birinci dereceden eşit (çapraz terim, yani ALT/BTC değişimi × BTC değişimi × tutar, ve
+  bacaklar arası tutar kayması yok sayılıyor).
+  - 2018-2019'da altcoinlerin çoğunun vadelisi yoktu; o yıllar için bu bir araştırma yaklaşımı (spot BTC
+    paritesinde marjinle de kurulabilirdi).
+  - **Maliyet:** iki bacak için işlem başına komisyon 20 bps, kayma 4 bps (serinin tek bacak ayarının iki katı).
+    Fonlama sabit 8 saatte 1 bps (EXP-029 ile aynı; long öder, short alır). Gerçekte iki bacağın fonlama farkı;
+    işareti dönemden döneme değişir, işlem başına etkisi ~0,05R'nin altında.
+  - Kaldıraç 2x izole (EXP-029): tavan sermaye / 10 × 2 = %20. Gerçekte iki bacak, her biri 4x ile aynı marjin.
+    Modeldeki likidasyon ALT/BTC'nin ~%49 ters gitmesi; gerçekte bacaklar ayrı ayrı likide olabilir. Stoplar çok
+    daha yakın olduğu için önemli sayılmadı.
+- **Neden bu dönemler ve sızıntı:** serinin bütün verisi; USDT paritelerinde A'yı EXP-029, 031, 032, B'yi EXP-028,
+  030, 031, 032 kullandı. ALT/BTC paritelerinde bu projede hiçbir kural çalıştırılmadı. Ama ayarı yazan (Claude)
+  dönemlerin genel ALT/BTC seyrini biliyor: 2018 ve 2019'da altcoinlerin çoğu BTC'ye göre çok düştü, 2021'in ilk
+  yarısında altcoin sezonu, 2022-2023'te yine BTC'ye göre düşüş. Short tarafının artı çıkacağını kısmen biliyorum;
+  K6 (long ve short ayrı ayrı artı) bu yüzden önemli.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_ls.py` sürüm 1.0 (sha256 92ce583abfc7), değişiklik yok;
+  parametreler varsayılan (`entry_days` 20, `exit_days` 10, `atr_days` 20, `stop_n` 2). Komşuluk `entry_days`,
+  `exit_days`, `stop_n` ±%20 (6 komşu).
+- **Semboller / periyot:** 4h. A = 2018-01 → 2020-06 (beş altı aylık blok), B = 2020-07 → 2024-06-19 (EXP-025'in
+  blokları: 2020H2, 2021, 2022, 2023, 2024H1). Her bloğun listesi bloğun başında o gün bilinen bilgiyle
+  (`_seri/EXP-033/universe.py`; çıktı `universe_btc.json`, sha256 65e8aad9aec0):
+  - Evren data.binance.vision spot arşivindeki BTC pariteleri (489 parite, sonradan kapananlar dahil).
+  - Bloktan önceki takvim ayında en az 25 gün işlem görmüş; taban stabil / fiat / emtia / sarılı BTC değil (WBTC,
+    PAXG, USDS, USDC, TUSD, PAX, BUSD, USDT, EUR, GBP, AUD, TRY, BRL, RUB, DAI, FDUSD, BTCB, BKRW, IDRT, BIDR, UST,
+    USDP, XAUT, SUSD, USDSB) ve kaldıraçlı token değil (UP, DOWN, BULL, BEAR ile biten).
+  - O ayın son günlük kapanışı ≥ 1000 satoşi: fiyat adımı (1 satoşi) ≤ %0,1. Daha ucuz paritelerde adım kırılımları
+    ve stopları bozar; gerçek uygulamada (USDT vadelileri) bu sorun yok, yani bu şart sadece verinin kalitesi için.
+  - Bunlar arasında o ayın BTC hacmine (1d mumların quote hacmi) göre ilk 30. Fiyat hareketine bakılmadı.
+  - **2018-01 → 06** (hacim 2017-12; kurala uyan 78 BTC paritesi): ETH, XRP, XVG, IOTA, BCC, LTC, ADA, NEO, EOS, QTUM, ETC, HSR, DASH, VEN, BNB, POWR, MCO, OMG, QSP, STRAT, WTC, SNT, BTS, XMR, LSK, REQ, SALT, ZEC, STORJ, YOYO. 1000 satoşi altı diye atlanan: TRX, POE, MANA.
+  - **2018-07 → 12** (hacim 2018-06; kurala uyan 133 BTC paritesi): EOS, ETH, BNB, ONT, ICX, XLM, BCC, XRP, ADA, LTC, ETC, ARN, IOTA, THETA, SKYCOIN, VEN, QKC, NEO, NANO, CMT, ZIL, ZRX, WAVES, GVT, XMR, WAN, LUN, INS, NAV, DASH. 1000 satoşi altı diye atlanan: TRX, IOTX, BCN.
+  - **2019-01 → 06** (hacim 2018-12; kurala uyan 146 BTC paritesi): ETH, XRP, BCHABC, WAVES, BCHSV, EOS, BNB, XLM, ADA, LTC, MITH, MDA, STRAT, NEO, QKC, ONT, ETC, XMR, DASH, ZEC, MANA, ICX, ZRX, LINK, IOTA, ARN, NANO, GVT, BAT, THETA. 1000 satoşi altı diye atlanan: TRX, ZIL, VET, REN, RVN, IOST.
+  - **2019-07 → 12** (hacim 2019-06; kurala uyan 148 BTC paritesi): BNB, ETH, XRP, LINK, LTC, BCHABC, EOS, FET, NEO, ATOM, XMR, ZEC, WAVES, GXS, BAT, ICX, ONT, NULS, IOTA, HC, ETC, QTUM, NANO, MTL, NAS, THETA, DASH, WTC, ENJ, EVX. 1000 satoşi altı diye atlanan: ONE, MATIC, ADA, TRX, CELR, ZIL, RVN, VET, XLM, BTT, QKC, MITH, TFUEL, PHB, TNT, MTH, FUEL, MFT, HOT, IOST, AST, POE, DENT.
+  - **2020-01 → 06** (hacim 2019-12; kurala uyan 166 BTC paritesi): ETH, BNB, XRP, TOMO, LINK, XTZ, WAVES, XMR, LTC, ENJ, ATOM, EOS, BCH, BAT, ZEC, NEO, ALGO, THETA, ETC, DASH, KAVA, IOTA, MTL, ONT, STRAT, INS, QTUM, ENG, STX, KNC. 1000 satoşi altı diye atlanan: MATIC, VET, FET, TROY, RVN, TRX, ONE, ADA, IOST, ERD, DATA, AION, DOCK, ARPA, XVG, ZIL, XLM, CHZ, FTM, CELR, DUSK, GO, VIB.
+  - **2020-07 → 12** (hacim 2020-06; kurala uyan 174 BTC paritesi): ETH, BNB, LINK, KNC, XRP, BCH, XTZ, LTC, EOS, XMR, BAT, THETA, ZEC, ENJ, ONT, ZRX, NEO, OGN, LEND, ATOM, REN, KAVA, ONG, BNT, REP, ETC, ALGO, NANO, WRX, OMG. 1000 satoşi altı diye atlanan: ADA, ZIL, VET, MATIC, TFUEL, XVG, ERD, XLM, IOST, RVN, TRX, SC, CHR, DREP, CHZ, LTO, LRC, CTSI.
+  - **2021** (hacim 2020-12; kurala uyan 227 BTC paritesi): ETH, LTC, BCH, LINK, BNB, YFI, XMR, DOT, SUSHI, EOS, EGLD, THETA, AAVE, UNFI, WAVES, SNX, UNI, INJ, FIL, ATOM, XTZ, NEO, DASH, ALGO, BNT, CRV, HARD, OMG, SXP, ZEC. 1000 satoşi altı diye atlanan: XRP, ADA, XEM, ZIL, XLM, VET, TFUEL, TRX, SKL, ROSE, CHZ, IOST, ANKR, NBS, CVC, COTI.
+  - **2022** (hacim 2021-12; kurala uyan 302 BTC paritesi): ETH, LUNA, MATIC, BNB, SOL, ADA, DOT, SAND, XRP, AVAX, LINK, MANA, LTC, GXS, FTM, NEAR, ATOM, SUSHI, XMR, LRC, ENJ, AAVE, CRV, CTXC, UNI, BRD, XTZ, NULS, EGLD, AXS. 1000 satoşi altı diye atlanan: DOGE, GALA, XLM, COS, VET, ROSE, REQ.
+  - **2023** (hacim 2022-12; kurala uyan 283 BTC paritesi): ETH, BNB, XRP, LTC, XMR, SOL, MATIC, HOOK, ADA, DOT, LINK, FTM, TWT, APE, WAVES, FIL, AVAX, APT, AXS, PYR, NEAR, SAND, YFII, QNT, ATOM, SNM, UNI, RUNE, TKO, RLC. 1000 satoşi altı diye atlanan: DOGE, QLC, CHZ, OAX, WABI, TRX, FET, CTXC, AGIX.
+  - **2024-01 → 06-19** (hacim 2023-12; kurala uyan 280 BTC paritesi): ETH, SOL, BNB, AVAX, XRP, ADA, MATIC, LINK, XMR, ORDI, DOT, LTC, FTM, SEI, INJ, ARB, TIA, NEAR, OP, RNDR, ATOM, WLD, STX, FET, FIL, ICP, BAKE, RUNE, SUI, QNT. 1000 satoşi altı diye atlanan: DOGE.
+  - Bloğun başında zaten kapanmış: YFII (2023 listesi; verisi 2022-12-27'de bitiyor). Araç "mum yok" diye atlar,
+    yerine sembol eklenmez.
+  - 2022'den sonra BTC paritelerinin hacmi düşük (30. sırada ayda ~1100-1500 BTC); mumlar USDT paritelerinden daha
+    gürültülü olabilir. Gerçek uygulamanın likiditesi vadeli bacaklarda.
+- **Veri kontrolü** (`_seri/EXP-033/data_check.py`, strateji çalıştırılmadan; her blok + 150 mum öncesi):
+  - Blok bitmeden verisi biten: BCC (2018-11-15'te 104 saatlik boşluk, sonrası atılır), VEN (2018-07-23'te 88
+    günlük boşluk, VET'e geçiş; sonrası atılır), BCHSV (2019-04-22), BCHABC (2019-11-28), LEND (2020-10-12), LUNA
+    (2022-05-13, çöküş), GXS (2022-04-25), BRD (2022-08-11), SNM (2023-08-22), XMR (2024-02-20). Açık pozisyon
+    sembolün son kapanışından kapanır.
+  - Tek mumda en yüksek / en düşük > 2 (hatalı fitil olabilir): WAVES 2019-04-17 (5163 kat, düşük fiyat ~0), CMT
+    2018-11-30 (58 kat), THETA 2018-11-30, NAV, REP, SUSHI, ALGO, NEAR, AXS (2-2,6 kat); blok öncesinde ZEC
+    2017-12-11 (101 kat), QTUM, HSR (8,5 kat); LUNA 2022-05 (gerçek çöküş). Hiçbiri çıkarılmıyor: araç mum içi
+    stopu stop fiyatından kapatıyor (fitil stopu tetikleyebilir, kayıp ~1R); fitil kanalı ve N'yi 20 gün bozar.
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla. Ayar
+  `{"strategy":"donchian_turtle_ls.py","params":{},"interval":"4h","historyBars":150,
+  "neighbors":"entry_days,exit_days,stop_n","positions":10}` + `--sizing=risk --risk-pct=1 --margin=isolated
+  --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=20 --slippage-bps=4 --capital=1000 --max-gap-hours=48
+  --variants=1 --timeout-min=180` (fiyat spot; EXP-029'un ayarı, maliyet iki katı). Yeni listelenen parite 150 mum
+  (25 gün) bekler.
+- **Kriterler ve karar:** serinin ortak kuralları, iki yönlü, A ve B'de ayrı ayrı `kriterler.py` (sha256
+  f5a571f0462d). K1'deki ×1,5 maliyet bu deneyde tek bacak ayarının 3 katı.
+  - İki veri setinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+  - İkisinde de K1-K9 → "Sağlam ama hedefin altında".
+  - Birinde toplam ortalama R ≤ 0 ya da bileşik getiri ≤ 0 → "Kaldı, kapatılır".
+  - Diğerleri "Kaldı".
+- **Bilgi olarak (karar değil, önceden yazıldı):**
+  - Getiri / düşüş oranı USDT turtle'ına göre: A'da EXP-029 (0,0054), B'de EXP-031 C (0,0031).
+  - 45 günlük pencere getirilerinin USDT turtle'ıyla korelasyonu (A: EXP-029, B: C; pencereler aynı): düşükse iki
+    kenar birlikte kullanılabilir.
+  - Long / short ayrı; %0,5 için gereken risk.
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, sonra B'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 c387a998da4a; komisyon ve kayma artık raporun ayarından),
+     kural `turtle`, pencere 150. A'da 2019-07 → 12, B'de 2022 (LUNA, GXS, BRD kapanışları); bütün işlemler.
+  3. Kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1 (iki bacak), her blok bir kez. Atlanan tek sembol YFII (2023, bloktan önce kapanmış). Veri
+  boşluğu kesilen: BCC ve VEN (2018H2). Likidasyon 1: BTS short (2018-01-17 → 01-25, ALT/BTC %49 yükseldi; stop
+  2N daha uzaktaydı, −0,65R).
+  - 2020H2 bloğu ilk denemede Node süreci çöktüğü için (çıkış kodu 0xC0000409; veri yüklenirken, rapor ve çalıştırma
+    kaydı satırı yok) aynı komutla yeniden çalıştırıldı, ardından kalan dört blok. Çökme sonuca bakmadan oldu.
+
+  **A: 2018-01 → 2020-06.** 10 kriterden 8'i geçti.
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | R/gün |
+  |---|---|---|---|---|---|---|---|
+  | 2018-01 → 06 | 30 | 87 (45 +0,29 / 42 +0,22) | +0,26 | 1,61 | +%23,8 | %16,0 | 0,12 |
+  | 2018-07 → 12 | 30 | 90 (44 −0,03 / 46 +0,39) | +0,18 | 1,33 | +%15,6 | %17,2 | 0,09 |
+  | 2019-01 → 06 | 30 | 85 (45 −0,11 / 40 +0,75) | +0,30 | 1,56 | +%25,4 | %13,9 | 0,14 |
+  | 2019-07 → 12 | 30 | 98 (46 −0,52 / 52 +0,28) | −0,10 | 0,81 | −%9,5 | %25,2 | −0,05 |
+  | 2020-01 → 06 | 30 | 96 (50 +0,38 / 46 −0,01) | +0,19 | 1,34 | +%16,1 | %19,0 | 0,10 |
+  | **Toplam** | | **456 (230 +0,01 / 226 +0,32)** | **+0,16** | **1,31** | **bileşik +%89 (günde %0,070)** | | **0,08** |
+
+  - Geçenler: K1 (+0,160R, ×1,5 ile +0,139R), K2 (PF 1,31), K3 (2019H1 çıkınca +%50), K4 (4 blok artı), K5
+    (13/20), K6 (long +0,006R, net +8; short +0,32R), K7 (ETH, WAVES, EOS çıkınca +194), K9 (en büyük
+    düşüş %25,2).
+  - Kalanlar: K8 (`exit_days` 8 PF 0,94, `exit_days` 12 PF 0,84, `stop_n` 1,6 PF 0,84), K10 (günde %0,070).
+
+  **B: 2020-07 → 2024-06.** 10 kriterden 7'si geçti.
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | R/gün |
+  |---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 30 | 86 (46 −0,03 / 40 +0,85) | +0,38 | 1,86 | +%33,5 | %17,7 | 0,18 |
+  | 2021 | 30 | 195 (100 +0,84 / 95 −0,30) | +0,28 | 1,31 | +%40,4 | %35,6 | 0,15 |
+  | 2022 | 30 | 186 (91 −0,33 / 95 +0,15) | −0,08 | 0,83 | −%15,4 | %37,0 | −0,04 |
+  | 2023 | 29 | 191 (89 +0,22 / 102 +0,27) | +0,25 | 1,39 | +%42,4 | %20,2 | 0,13 |
+  | 2024-01 → 06-19 | 30 | 82 (38 −0,17 / 44 +0,50) | +0,19 | 1,33 | +%13,0 | %13,4 | 0,09 |
+  | **Toplam** | | **740 (364 +0,18 / 376 +0,19)** | **+0,18** | **1,28** | **bileşik +%155 (günde %0,065)** | | **0,09** |
+
+  - Geçenler: K1 (+0,184R, ×1,5 ile +0,160R), K2 (PF 1,28), K3 (2023 çıkınca +%79), K4 (4 blok artı), K6 (long
+    +0,18R, short +0,19R), K7 (BNB, RUNE, FTM çıkınca +320), K8 (6/6 komşu artı, PF 1,05-1,29).
+  - Kalanlar: K5 (20/35, %57,1), K9 (2021 %35,6, 2022 %37,0), K10 (günde %0,065).
+- **Önceden yazılan bilgi:**
+
+  | Veri | USDT turtle: günde / en büyük düşüş / oran | ALT/BTC turtle: günde / en büyük düşüş / oran | 45 günlük pencere korelasyonu |
+  |---|---|---|---|
+  | A (2018-2020) | %0,164 / %30,6 / 0,0054 (EXP-029) | %0,070 / %25,2 / 0,0028 | 0,43 (20 pencere) |
+  | B (2020-2024) | %0,126 / %41,1 / 0,0031 (C) | %0,065 / %37,0 / 0,0017 | 0,10 (35 pencere) |
+
+  - %0,5 için gereken işlem başı risk: A ~%6,3, B ~%5,3.
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, sha256 c387a998da4a, kural `turtle`, pencere 150, sabit fonlama,
+  komisyon 20 / kayma 4 bps raporun ayarından):
+  - A 2019-07 → 12 (30 sembol): 98/98 işlem birebir (yön, zamanlar, sebep, giriş / çıkış, net; en büyük net farkı
+    0,0000); bitiş sermayesi iki tarafta da 908,03.
+  - B 2022 (30 sembol; LUNA 2022-05-13'te, GXS 04-25'te, BRD 08-11'de bitiyor): 186/186 işlem birebir; bitiş sermayesi iki tarafta da 846,91. Araçta hata bulunmadı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - ALT/BTC'de trend kenarı USDT paritelerine göre çok küçük: ort. R A'da +0,60 → +0,16, B'de +0,33 → +0,18;
+    long tarafı A'da sıfır (+0,006R). Düşüş ise orantılı küçülmedi (%25-37). Yani USDT turtle'ının kenarının büyük
+    kısmı piyasanın (BTC'nin) kendi trendi; BTC'yi çıkarınca kenar da gidiyor.
+  - Short tarafı A'da artı (+0,32R): 2018-2019'da altcoinlerin BTC'ye göre düşüşü. Bu, kayıtta bildiğimi yazdığım
+    dönem bilgisiyle uyumlu; B'de long ve short eşit.
+  - B'de USDT turtle'ıyla korelasyon düşük (0,10), ama ALT/BTC'nin oranı yarı olduğu için eşit riskle birleşim
+    USDT turtle'ının tek başına oranı düzeyinde kalır (kaba hesap: (1 + 0,5) / √(2 + 2 × 0,1) ≈ 1,0; sınanmadı).
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: ikisinde de toplam ortalama R > 0 ve bileşik > 0 (kapatma
+  şartı yok), ama K1-K9'u ikisi birden geçmedi (A'da K8, B'de K5 ve K9 kaldı). Hipotezin beklentisi (oranın
+  iyileşmesi) iki dönemde de tutmadı: oran yarıya indi. İleri götürülmüyor.
+- **Rapor dosyaları:** `data/experiments/EXP_033_Turtle_ALTBTC_<blok>_20261203-1645…` (`.md` ve `.json`; 2020H2 ve
+  sonrası yeniden çalıştırmadan). Çalıştırma kaydında 10 satır.
+  - Strateji dosyası değişmediği için silinecek kod yok. Listeler, veri kontrolü, ayar ve kriter çıktıları
+    (`_seri/EXP-033/`) sonuç yazıldıktan sonra silindi.
+
+### EXP-034 · Turtle + aday puanı (en güçlü kırılımı seç), aynı anda en fazla 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kaldı (A'da 10 kriterden 9, B'de 7). Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** 10 pozisyonluk turtle'da aynı mumda boş yerden çok kırılım gelince araç adayları sembol adına göre
+  seçiyor (EXP-029'da yazıldığı gibi keyfi). Bunun yerine son 20 günde N cinsinden en çok gideni seçmek ("en güçlü
+  trendi al") ortalama R'yi ve getiri / düşüş oranını artırır. Ayrıca: bu haliyle günde %0,5'e ne kadar yaklaşıyor.
+  - Kaynak: trend takipte yaygın uygulama (göreli güçle seçim). Bu projede sınanmadı; kaç sinyalin yer bulamadığını
+    bilmiyorum (araç rapora yazmıyor).
+- **Neden bu dönemler ve sızıntı:** EXP-029 (A) ve EXP-031 C (B) ile aynı veri, liste ve ayar; tek fark puan. Bu
+  iki koşunun hangi işlemlerinin kazandığını gördüm, ama hangi mumda hangi adayların yer bulamadığını görmedim.
+  Karşılaştırma tam kontrollü: A'da EXP-029, B'de C.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_ranked.py` sürüm 1.0 (sha256 c9bd9571a3fb).
+  - Giriş, çıkış ve ilk stop `donchian_turtle_ls.py` 1.0 ile aynı (o dosya EXP-023 paper'ında çalıştığı için
+    değiştirilmedi).
+  - Giriş sinyaline puan: quality = yön × (son kapanış − `entry_days` gün önceki kapanış) / N; yön long +1, short
+    −1. O kapanış kanalın ilk mumunun kapanışı, yani kırılımda puan hep artı. `set_meta(quality=...)` ile verilir.
+  - Portföy `--score=quality`: aynı mumdaki adaylar puana göre sıralanır, eşitlikte sembol adı. Yer bol iken ve
+    tek sembolde işlemler turtle ile aynı. Pencere ihtiyacı değişmedi (121 mum; `--history-bars=150`).
+  - Parametreler varsayılan (20 / 10 / 20 / 2). Komşuluk `entry_days`, `exit_days`, `stop_n` ±%20 (6 komşu;
+    `entry_days` puanın bakış süresini de değiştirir).
+  - Testler: `tests/turtleRanked.test.ts`, 2 test.
+    - Rastgele yürüyüşte (4h ve 1d) işlemler `donchian_turtle_ls.py` ile birebir aynı; her girişin puanı testin
+      kendi tanımıyla aynı ve artı.
+    - Portföy, tek yer: aynı mumda kıran iki sembolden puanı yüksek olan alınıyor; puansız seçimde (aracın
+      varsayılanı) adı önce gelen.
+  - 4 bilerek bozma yakalandı: short puanının işareti ters, 20 gün önceki mum bir kayık, puan verilmiyor, puan
+    N² ile bölünüyor.
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla. Ayar
+  `{"strategy":"donchian_turtle_ranked.py","params":{},"interval":"4h","historyBars":150,
+  "neighbors":"entry_days,exit_days,stop_n","positions":10}`.
+  - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1) + `--sizing=risk --risk-pct=1 --margin=isolated
+    --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=48
+    --variants=1 --timeout-min=180 --score=quality` (fiyat spot; EXP-029'un ayarı + puan).
+  - **B:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) + `--price-source=futures --sizing=risk
+    --risk-pct=1 --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=24 --variants=1 --timeout-min=180 --score=quality` (EXP-031 C'nin ayarı + puan).
+- **Kriterler ve karar:** serinin ortak kuralları, iki yönlü, A ve B'de ayrı ayrı `kriterler.py` (sha256
+  f5a571f0462d).
+  - İki veri setinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+  - İkisinde de K1-K9 → "Sağlam ama hedefin altında".
+  - Birinde toplam ortalama R ≤ 0 ya da bileşik getiri ≤ 0 → "Kaldı, kapatılır".
+  - Diğerleri "Kaldı".
+- **Bilgi olarak (karar değil, önceden yazıldı):** kontrole göre (A: EXP-029, B: C) bileşik günlük getiri, en büyük
+  blok düşüşü, oran, ortalama R; kontrolde olmayan işlem sayısı (puanın değiştirdiği girişler).
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, sonra B'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 7ab72eb616b7; `ranked` kuralı eklendi: adaylar puana göre,
+     eşitlikte ada göre), A'da 2019-07 → 12 ve B'de 2021; bütün işlemler.
+  3. Kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1, her blok bir kez. Atlanan semboller kontrollerle aynı (A'da yok; B'de 2021 ve 2022'de 3,
+  2023'te 2). Likidasyon B'de 1 (2022).
+
+  **A: 2018-01 → 2020-06, spot.** 10 kriterden 9'u geçti (K10 kaldı).
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | Kontrolde olmayan işlem |
+  |---|---|---|---|---|---|---|---|
+  | 2018-01 → 06 | 5 | 28 (11 +0,13 / 17 +0,55) | +0,38 | 2,29 | +%11,1 | %10,7 | 0 / 28 |
+  | 2018-07 → 12 | 12 | 78 (35 −0,74 / 43 +1,21) | +0,33 | 1,29 | +%13,5 | %30,4 | 3 / 78 |
+  | 2019-01 → 06 | 19 | 73 (43 +1,05 / 30 −0,45) | +0,44 | 1,65 | +%23,6 | %17,4 | 16 / 73 |
+  | 2019-07 → 12 | 41 | 76 (31 −0,53 / 45 +0,85) | +0,28 | 1,63 | +%20,7 | %14,4 | 30 / 76 |
+  | 2020-01 → 06 | 50 | 73 (45 +1,50 / 28 +0,27) | +1,03 | 3,09 | +%86,9 | %18,7 | 40 / 73 |
+  | **Toplam** | | **328 (165 +0,43 / 163 +0,57)** | **+0,50** | **1,94** | **bileşik +%252 (günde %0,138)** | | **89 / 328** |
+
+  - Kriterler: K1 (+0,503R, ×1,5 ile +0,494R), K2-K9 geçti (K8: 6/6 komşu artı, PF 1,31-1,82); K10 günde %0,138.
+
+  **B: 2020-07 → 2024-06, vadeli.** 10 kriterden 7'si geçti.
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | Kontrolde olmayan işlem |
+  |---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 28 | 90 (55 +1,11 / 35 −0,39) | +0,53 | 2,01 | +%49,2 | %28,7 | 28 / 90 |
+  | 2021 | 74 | 199 (131 +0,70 / 68 −0,28) | +0,36 | 1,27 | +%48,9 | %52,5 | 94 / 199 |
+  | 2022 | 75 | 186 (94 −0,29 / 92 +0,39) | +0,05 | 1,06 | +%4,9 | %28,8 | 67 / 186 |
+  | 2023 | 73 | 181 (112 +0,71 / 69 +0,06) | +0,46 | 1,74 | +%106,3 | %38,3 | 78 / 181 |
+  | 2024-01 → 06-19 | 69 | 108 (65 −0,09 / 43 +0,10) | −0,02 | 0,88 | −%6,7 | %31,9 | 41 / 108 |
+  | **Toplam** | | **764 (457 +0,43 / 307 +0,04)** | **+0,28** | **1,37** | **bileşik +%349 (günde %0,104)** | | **308 / 764** |
+
+  - Geçenler: K1 (+0,275R, ×1,5 ile +0,266R), K2, K3 (2023 çıkınca +%118), K4, K6 (short +0,04R, net −39 USDT ama
+    ort. R artı), K7, K8 (6/6 komşu artı, PF 1,21-1,56).
+  - Kalanlar: K5 (17/35, %48,6), K9 (2021 %52,5, 2023 %38,3), K10 (günde %0,104).
+- **Kontrole göre (önceden yazılan bilgi):**
+
+  | Veri | Kontrol (puansız): işlem / ort. R / günde / en büyük düşüş / oran | Puanlı: işlem / ort. R / günde / en büyük düşüş / oran |
+  |---|---|---|
+  | A | 326 / +0,60 / %0,164 / %30,6 / 0,0054 (EXP-029) | 328 / +0,50 / %0,138 / %30,4 / 0,0045 |
+  | B | 752 / +0,33 / %0,126 / %41,1 / 0,0031 (C) | 764 / +0,28 / %0,104 / %52,5 / 0,0020 |
+
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, sha256 7ab72eb616b7, kural `ranked`): A 2019-07 → 12 (41 sembol, sabit fonlama): 76/76 işlem birebir (yön, zamanlar, sebep, giriş / çıkış, net); bitiş sermayesi iki tarafta da 1207,63. B 2021 (74 sembol, geçmiş fonlama): 199/199 birebir; bitiş sermayesi 1494,44. B kontrolü, modele 1d desteği ve `rsi2` kuralı eklendikten sonra başlamış olabilir (sha256 8f593c0a4c7f); 4h ve `ranked` için iki sürüm aynı hesaplıyor. Araçta hata bulunmadı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Puan işlemlerin %27'sini (A) ve %40'ını (B) değiştirdi; ortalama R ikisinde de düştü.
+  - Sonuç tek tük büyük işlemlere bağlı: A'nın 2020H1'inde kontrolün en büyük işlemi ERD long (+29,8R) puanlıda
+    yok (o mumda yer başka adaylara gitti); 2019H2'de ise puanlı +%20,7, kontrol +%11,5. Bu yüzden seçimin kenarı
+    olduğuna dair bir işaret yok; iki dönemde de oran düştü.
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: ikisinde de toplam ortalama R > 0 ve bileşik > 0, ama
+  K1-K9'u ikisi birden geçmedi (B'de K5, K9). Puanla seçim hipotezin beklediğinin tersine oranı iki dönemde de
+  düşürdü; ileri götürülmüyor.
+- **Rapor dosyaları:** `data/experiments/EXP_034_Turtle_puanli_spot_<blok>_20261203-1655/1656` ve
+  `EXP_034_Turtle_puanli_vadeli_<blok>_20261203-1656…1701` (`.md` ve `.json`). Çalıştırma kaydında 10 satır.
+  - `donchian_turtle_ranked.py` ve `tests/turtleRanked.test.ts` (commit `a80e077`) bu sonuç commit'inde silindi;
+    gerekirse o commit'ten geri getirilir. Ayar ve kriter çıktıları (`_seri/EXP-034/`) silindi.
+
+### EXP-035 · Trend yönünde kısa geri çekilme (Connors RSI(2)), günlük mum, aynı anda en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kaldı, kapatıldı (A'da 10 kriterden 1, B'de 2). Ayar çalıştırmadan önce sabitlendi; tek değişiklik B'nin
+  boşluk sınırı (aşağıda, B çalışmadan önce).
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** uzun vadeli trend yönünde (200 günlük ortalamanın üstünde long, altında short) 2 günlük RSI uca
+  gidince (< 10 ya da > 90) girip 5 günlük ortalamaya dönüşte çıkmak, kısa süreli aşırı hareketlerin geri
+  dönüşünü yakalar. Kırılım turtle'ından farklı bir kenar: işlemler kısa (birkaç gün), girişler trendin içindeki
+  düşüşlerde. Beklenti: turtle'la ilişkisi düşük (45 günlük pencerelerde), kendi başına artı. Ayrıca: günde
+  %0,5'e ne kadar yaklaşıyor.
+  - Kaynak: Larry Connors ve Cesar Alvarez, *Short Term Trading Strategies That Work* (2008); hisse endeksleri
+    için yazıldı. Parametreler oradan; bu verilerde ayarlanmadı. Kitapta stop yok; risk bazlı büyüklük için 3N
+    stop eklendi (seçim benim; uzak tutuldu ki kuralı az değiştirsin).
+  - Haziran'daki taramalarda (DENEY-KAYDI "Denenen aileler") RSI ve EMA pullback aileleri 1h'de birkaç sembolde,
+    kayıtsız denendi ve dağıldı. Bu kural orada yoktu (günlük mum, 200 günlük trend, portföy).
+- **Neden bu dönemler ve sızıntı:** serinin iki veri seti, aynı listeler. Bu kural bu verilerde hiç çalışmadı.
+  Dönemlerin genel yönünü biliyorum (A: 2018 düşüş, 2019 ilk yarı yükseliş, Mart 2020; B: 2021 yükseliş, 2022
+  düşüş, 2023 toparlanma); kural her iki yönde işlem açtığı için K6 (long ve short ayrı ayrı artı) önemli.
+- **Strateji dosyası:** `python/strategies/rsi2_trend_pullback.py` sürüm 1.0 (sha256 8e9a7a4a8982).
+  - Günlük mum. Trend: kapanış > 200 günlük basit ortalama ise sadece long, < ise sadece short.
+  - Giriş: RSI(2) < 10 long, > 90 short; sinyal kapanışta, işlem sonraki açılışta.
+  - Çıkış: long'da kapanış > 5 günlük basit ortalama, short'ta < (kapanışta; sonraki açılışta kapanır).
+  - Stop: giriş sinyalinin kapanışından 3N (N: 20 günlük ortalama gerçek aralık), bir kez konur, taşınmaz.
+  - RSI Wilder'in yöntemiyle, penceredeki bütün kapanışlarla (ilk ortalama ilk 2 değişimden; 2 günlükte
+    başlangıcın etkisi her mumda yarıya iniyor, 200 mumda yok).
+  - Parametreler: `trend_days` 200, `exit_days` 5, `rsi_days` 2, `rsi_low` 10, `rsi_high` 90, `atr_days` 20,
+    `stop_n` 3. Komşuluk: `trend_days`, `exit_days`, `stop_n` ±%20 (6 komşu: 160 / 240, 4 / 6, 2,4 / 3,6). RSI
+    eşikleri komşulukta yok (90'ın %20 üstü anlamsız).
+  - Testler: `tests/rsi2TrendPullback.test.ts`, 2 test.
+    - Rejimli rastgele yürüyüşte her işlem testin kendi modeliyle aynı (yön, giriş / çıkış zamanı, sebep, stop):
+      bütün geçmiş, 260 mumluk pencere ve farklı ayar; her senaryoda long, short, stop ve sinyal çıkışı var.
+    - 200 günden kısa veride giriş yok.
+  - 5 bilerek bozma yakalandı: RSI yumuşatması farklı, trend ortalaması bir gün kayık, çıkış ortalaması 6 gün, ATR
+    bir gün kayık, short eşiği yanlış.
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla. Ayar
+  `{"strategy":"rsi2_trend_pullback.py","params":{},"interval":"1d","historyBars":210,
+  "neighbors":"trend_days,exit_days,stop_n","positions":10}`.
+  - **A:** `universe_2018_2020.json` + `--sizing=risk --risk-pct=1 --margin=isolated --leverage=2 --funding=fixed
+    --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=48 --variants=1 --timeout-min=180`
+    (EXP-029'un ayarı).
+  - **B:** `EXP-025_hazirlik/universe.json` + `--price-source=futures --sizing=risk --risk-pct=1 --margin=isolated
+    --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=24 --variants=1
+    --timeout-min=180` (C'nin ayarı).
+    **Düzeltme (B'nin hiçbir bloğu çalışmadan önce):** araç günlük mumda `--max-gap-hours=24`'ü reddetti (sınır en
+    uzun periyottan uzun olmalı); B `--max-gap-hours=48` ile çalıştırıldı (bir günlük mum eksikse sembol kesilir).
+    A'nın beş bloğu bu sırada bitmişti; B'nin sonucu görülmeden değişti.
+  - Pencere 210 gün: araç çok sembolde stratejiyi pencere dolmadan çalıştırmıyor, yeni listelenen sembol 210 gün
+    bekler. 2018'in ilk bloğu için gereken veri 2017-06'dan başlıyor; o tarihte verisi olmayan semboller (Binance
+    2017-07'de açıldı) ancak 210 gün dolunca girer.
+- **Kriterler ve karar:** serinin ortak kuralları, iki yönlü, A ve B'de ayrı ayrı `kriterler.py` (sha256
+  f5a571f0462d).
+  - İki veri setinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+  - İkisinde de K1-K9 → "Sağlam ama hedefin altında".
+  - Birinde toplam ortalama R ≤ 0 ya da bileşik getiri ≤ 0 → "Kaldı, kapatılır".
+  - Diğerleri "Kaldı".
+- **Bilgi olarak (karar değil, önceden yazıldı):** turtle'a göre (A: EXP-029, B: C) günlük getiri, en büyük blok
+  düşüşü, oran; 45 günlük pencere getirilerinin turtle'la korelasyonu; ortalama işlem süresi.
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, sonra B'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 8f593c0a4c7f; `rsi2` kuralı ve 1d desteği eklendi), A'da 2019-07
+     → 12 ve B'de 2022; bütün işlemler.
+  3. Kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1, her blok bir kez. Atlanan semboller kontrollerle aynı (B'de 2021 ve 2022'de 3, 2023'te 2).
+  Likidasyon A'da 1 (2020H1), B'de 3 (2021). Ortalama işlem süresi 3,1-3,8 gün.
+
+  **A: 2018-01 → 2020-06, spot.** 10 kriterden 1'i geçti (K9).
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş |
+  |---|---|---|---|---|---|---|
+  | 2018-01 → 06 | 5 | 12 (4 −0,03 / 8 −0,14) | −0,10 | 0,49 | −%1,2 | %2,9 |
+  | 2018-07 → 12 | 12 | 61 (3 −0,36 / 58 +0,02) | +0,00 | 0,97 | −%0,3 | %10,2 |
+  | 2019-01 → 06 | 19 | 140 (58 +0,07 / 82 −0,15) | −0,06 | 0,73 | −%5,8 | %14,0 |
+  | 2019-07 → 12 | 41 | 173 (41 −0,27 / 132 +0,01) | −0,05 | 0,72 | −%10,7 | %15,5 |
+  | 2020-01 → 06 | 50 | 257 (83 −0,01 / 174 −0,11) | −0,08 | 0,59 | −%18,9 | %27,4 |
+  | **Toplam** | | **643 (189 −0,05 / 454 −0,06)** | **−0,06** | **0,70** | **bileşik −%32,9** | |
+
+  **B: 2020-07 → 2024-06, vadeli.** 10 kriterden 2'si geçti (K5, K9).
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş |
+  |---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 28 | 124 (96 +0,02 / 28 −0,18) | −0,02 | 0,82 | −%3,3 | %9,7 |
+  | 2021 | 74 | 480 (286 −0,00 / 194 −0,06) | −0,02 | 0,82 | −%12,5 | %26,4 |
+  | 2022 | 75 | 512 (77 −0,19 / 435 +0,06) | +0,02 | 1,14 | +%11,3 | %15,1 |
+  | 2023 | 73 | 588 (246 +0,04 / 342 −0,05) | −0,01 | 0,88 | −%10,9 | %21,7 |
+  | 2024-01 → 06-19 | 69 | 218 (157 −0,09 / 61 +0,16) | −0,02 | 0,82 | −%5,2 | %17,3 |
+  | **Toplam** | | **1922 (862 −0,02 / 1060 +0,00)** | **−0,01** | **0,93** | **bileşik −%20,5** | |
+
+  - Maliyetsiz de kenar küçük: ×1,5 maliyetle ort. R A'da −0,065, B'de −0,013; maliyet ×1 ile farkı ~0,005R.
+  - Komşulardan `trend_days` 240 hiç işlem açmadı: pencere 210 gün, 240 günlük ortalama için yetmiyor. Kayıt hatası
+    (pencere en büyük komşuya göre seçilmeliydi); karar değişmiyor, kalan beş komşunun hepsi PF < 1.
+- **Önceden yazılan bilgi:** 45 günlük pencere getirilerinin turtle'la korelasyonu A'da −0,70 (20 pencere, EXP-029),
+  B'de −0,01 (35 pencere, C). A'da turtle'ın kazandığı pencerelerde bu kural kaybediyor; ama kendisi eksi olduğu
+  için birleşim turtle'ı iyileştirmez.
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, kural `rsi2`, pencere 210): A 2019-07 → 12 (41 sembol, sabit fonlama): 173/173 işlem birebir (yön, zamanlar, sebep, giriş / çıkış, net); bitiş sermayesi iki tarafta da 902,41. B 2022 (75 sembol, geçmiş fonlama): 512/512 birebir; bitiş 1111,89. Model sürümü kayıttakinin (8f593c0a4c7f) devamı: aynı koşuda piyasa değerli sermaye eğrisi çıktısı ve turtle kanal günleri için ayar eklendi (sha256 18d6517dc019; `rsi2` kuralı değişmedi). Eğrinin en büyük düşüşü raporla aynı: A %15,52 / rapor %15,5, B %15,09 / %15,1. Araçta hata bulunmadı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Kriptoda günlük mumda 2 günlük aşırı düşüş / yükseliş trend içinde de geri dönmüyor: girişlerin ortalaması sıfır
+    civarı, maliyetle eksi. Hisse endeksleri için yazılan kural burada çalışmıyor.
+  - Haziran'daki kayıtsız RSI / pullback taramalarının sonucu ile uyumlu (aile kapalı sayılabilir).
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** Önceden yazılan kural: A'da toplam ortalama R ≤ 0 ve bileşik ≤ 0 (B'de
+  de).
+- **Rapor dosyaları:** `data/experiments/EXP_035_RSI2_geri_cekilme_spot_<blok>_20261203-1709` ve
+  `EXP_035_RSI2_geri_cekilme_vadeli_<blok>_20261203-1710…1712` (`.md` ve `.json`). Çalıştırma kaydında 10 satır (B'nin
+  reddedilen ilk denemesi rapor ve kayıt satırı yazmadı).
+  - `rsi2_trend_pullback.py` ve `tests/rsi2TrendPullback.test.ts` (commit `c28e670`) bu sonuç commit'inde silindi;
+    gerekirse o commit'ten geri getirilir. Ayar ve kriter çıktıları (`_seri/EXP-035/`) silindi.
+
+### EXP-036 · Turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-03 (bu bölüm çalıştırmadan önce yazıldı)
+- **Hipotez:** farklı kanal uzunlukları farklı trendleri yakalar: 10 günlük kanal kısa salınımları, 55 günlük kanal
+  uzun trendleri. Üç hızın 45 günlük pencere getirileri tam ilişkili değilse, eşit sermayeli birleşimin getiri /
+  düşüş oranı tek başına 20/10'unkinden yüksek olur. Kaldıraç ve risk ayarı bu oranı değiştirmediği için serideki
+  ölçü bu: hedef (günde %0,5, düşüş ≤ %35) için ~0,014 gerekiyor; turtle 20/10 A'da ~0,0052, B'de ~0,0031.
+  - **Beklenti (önceden yazıldı):** hızlar arası pencere korelasyonu 0,5-0,8; oran 1,1-1,3 kat. Hedefe yetmez
+    (A'da ~2,7, B'de ~4,5 kat gerekiyor); amaç sonraki denemeler için daha iyi bir taban bulmak.
+  - Kaynak: Richard Dennis / William Eckhardt turtle kuralları (System 1: 20/10, System 2: 55/20; Curtis Faith,
+    *Way of the Turtle*, 2007). 10/5 benim seçimim (20/10'un yarısı, simetrik). Bu verilerde ayarlanmadı.
+- **Neden bu dönemler ve sızıntı:** serinin iki veri seti, aynı listeler. 20/10 bu verilerde çalıştı (EXP-029, C);
+  sonuçlarını biliyorum. 10/5 ve 55/20 bu verilerde çalışmadı. Dönemlerin genel yönünü biliyorum; turtle iki yönlü
+  olduğu için K6 önemli.
+- **Strateji:** `python/strategies/donchian_turtle_ls.py` (sha256 92ce583abfc7, EXP-023 paper testinin dosyası;
+  değişmiyor), parametrelerle:
+  - Hızlı: `entry_days` 10, `exit_days` 5, `atr_days` 20, `stop_n` 2. Pencere 150 mum (20/10 ile aynı).
+  - Orta: 20/10, 20, 2. Yeni çalışmıyor: A'da EXP-029'un, B'de EXP-031 kontrolünün (C) raporları.
+  - Yavaş: `entry_days` 55, `exit_days` 20, `atr_days` 20, `stop_n` 2. Pencere 400 mum: en büyük komşu (66 gün =
+    396 mum + 1) sığsın diye (EXP-035'teki pencere hatası tekrar etmesin). Yeni listelenen sembol 400 mum (~67 gün)
+    bekler; bu yavaş hızın kuralının parçası sayılır.
+  - Komşuluk: `entry_days`, `exit_days`, `stop_n` ±%20 (hızlı: 8 / 12, 4 / 6, 1,6 / 2,4; yavaş: 44 / 66, 16 / 24,
+    1,6 / 2,4).
+  - **Düzeltme (B'nin hiçbir bloğu çalışmadan önce):** ilk ayarda parametreleri `{"entry_days", "exit_days",
+    "atr_days": 20, "stop_n": 2}` olarak verdim. Araç komşu değerini parametrenin Python tipine göre üretiyor; `2`
+    tam sayı sayıldı ve `stop_n` komşuları 1,6 / 2,4 yerine 1 / 3 oldu (EXP-029'da varsayılan 2.0 ondalıktı). Hızlı
+    A'nın beş bloğu ve yavaş A'nın ilk üç bloğu bu ayarla çalıştı; hızlı A'nın kriter sonucunu gördüm (K8 kaldı,
+    `exit_days` 6 komşusu yüzünden; `stop_n` komşuları geçti). Düzeltme: `atr_days` ve `stop_n` ayardan çıkarıldı
+    (varsayılanları 20 ve 2.0, aynı değer). B bu ayarla çalışır; hızlı A ve yavaş A aynı ayarla bir kez daha
+    çalıştırılır. Ana senaryo deterministik, değişen yalnızca `stop_n` komşuları; ilk koşuların raporları karar için
+    kullanılmaz (çalıştırma kaydında satırları kalır).
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 e80318129f90), her blok bir kez, `--show-holdout`, komşulukla.
+  Alt portföy başına 10 pozisyon, işlem başına alt sermayenin %1'i risk.
+  - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1) + EXP-029'un ayarı (`--sizing=risk --risk-pct=1
+    --margin=isolated --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=48 --variants=1 --timeout-min=180`).
+  - **B:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) + C'nin ayarı (`--price-source=futures
+    --sizing=risk --risk-pct=1 --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2
+    --capital=1000 --max-gap-hours=24 --variants=1 --timeout-min=180`).
+- **Birleşim:** `_seri/kombine.py` (sha256 11cce2c840de).
+  - Her bloğun başında sermaye üçe bölünür, blok sonunda yeniden eşitlenir. Birleşik blok getirisi = üç alt
+    getirinin ortalaması.
+  - Birleşik sermaye eğrisi = üç alt portföyün piyasa değerli eğrilerinin ortalaması. Eğriler bağımsız modelden
+    (`_seri/portfoy_modeli.py`, sha256 18d6517dc019, kural `turtle`, `EGRI` ve `ENTRY_DAYS` / `EXIT_DAYS` ile; A
+    `spot 48`, B `futures 24`; pencere 150 ya da 400). Model aynı koşuda bütün işlemleri raporla karşılaştırır:
+    30 alt bloğun hepsinde elle kontrol.
+  - Bir bloğun eğrisi modelde raporla birebir değilse (işlem ya da bitiş sermayesi farklı) o blok için birleşim
+    yapılmaz; önce fark açıklanır.
+- **Kriterler ve karar:** serinin kuralları, birleşime uyarlanmış hâliyle (`kombine.py`), A ve B'de ayrı ayrı.
+  - K1 bütün alt portföylerin işlemleri birlikte; K2 para toplamları birlikte; K3 / K4 / K10 birleşik blok
+    getirileri; K5 birleşik eğride 45 günlük pencereler (üç altta da uygun olanlar); K6 / K7 işlemler birlikte;
+    K8 her alt portföyün kendi komşuluğu (`kriterler.py`, sha256 f5a571f0462d); K9 birleşik eğrinin blok düşüşü.
+  - Serinin karar kuralı: ikisinde de 10/10 → "Hedefe ulaştı"; ikisinde de K1-K9 → "Sağlam ama hedefin altında";
+    birinde toplam ortalama R ≤ 0 ya da bileşik ≤ 0 → "Kaldı, kapatılır"; diğerleri "Kaldı".
+  - **Taban kuralı (önceden yazıldı):** birleşik oran iki dönemde de orta hızın (20/10) oranının en az 1,2 katıysa
+    sonraki deneylerde taban üç hızlı birleşim olur; değilse turtle 20/10 taban kalır.
+- **Bilgi olarak (karar değil, önceden yazıldı):** her hızın kendi günlük getirisi, en büyük blok düşüşü ve oranı;
+  hızlar arası 45 günlük pencere korelasyonu; eğri getirisi ile ortalama getiri farkı (≈ 0 olmalı).
+- **Yürütme sırası:**
+  1. Hızlı A, yavaş A, hızlı B, yavaş B; her blok bir kez.
+  2. Model eğrileri ve elle kontrol: 30 alt blok (orta hızın 10 bloğu dahil).
+  3. `kriterler.py` her alt portföy ve dönem için (K8); `kombine.py` A ve B; karar.
