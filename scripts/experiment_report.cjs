@@ -44,6 +44,8 @@
 //                        --price-source=futures ile). --funding=historical'da mumların `fr` alanı fonlama
 //   --dd-step-pct --dd-cut-pct  düşüş ölçeği (EXP-040; çok sembol, --sizing=risk): portföyün mark zirvesinden
 //                        her --dd-step-pct puan düşüşte işlem riski --dd-cut-pct puan azalır (varsayılan kapalı)
+//   --max-side-positions aynı yönde (long ya da short) en fazla bu kadar pozisyon (EXP-041; çok sembol,
+//                        --positions'tan küçük; varsayılan sınır yok)
 //   --window-days        örtüşmeyen pencere uzunluğu (varsayılan 45)
 //   --neighbors=a,b      parametre komşuluğu: her biri ±%20 (geliştirme + doğrulama)
 //   --show-holdout       holdout sonuçlarını göster (protokol: bir kez bak; bakış kayda yazılır)
@@ -173,6 +175,7 @@ function inputFromArgs(args) {
     hedge: args.hedge,
     drawdownStepPct: number(args['dd-step-pct']),
     drawdownCutPct: number(args['dd-cut-pct']),
+    maxSidePositions: number(args['max-side-positions']),
     windowDays: number(args['window-days']),
     neighbors: list(args.neighbors),
     showHoldout: args['show-holdout'] === 'true',

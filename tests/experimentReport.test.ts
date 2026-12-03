@@ -253,6 +253,18 @@ describe('ayarlar ve protokol kuralları', () => {
     expect(print({ drawdownStepPct: 10, drawdownCutPct: 30 })).not.toBe(print({ drawdownStepPct: 10, drawdownCutPct: 20 }));
   });
 
+  test('yön sınırı (EXP-041): varsayılan yok; çok sembol, 1 ile pozisyon sayısı arası; verilince parmak izine girer', () => {
+    const multi = { ...base, symbol: undefined, symbols: ['BTCUSDT', 'ETHUSDT'], maxPositions: 10 };
+    expect(lib.buildExperimentConfig(multi, NOW).maxSidePositions).toBeNull();
+    expect(lib.buildExperimentConfig({ ...multi, maxSidePositions: 6 }, NOW).maxSidePositions).toBe(6);
+    for (const bad of [0, 10, 2.5, -1]) {
+      expect(() => lib.buildExperimentConfig({ ...multi, maxSidePositions: bad }, NOW)).toThrow(/--max-side-positions/);
+    }
+    expect(() => lib.buildExperimentConfig({ ...base, maxSidePositions: 1 }, NOW)).toThrow(/--max-side-positions/);
+    const print = (extra: Row) => logLib.runDescriptor({ config: lib.buildExperimentConfig({ ...multi, ...extra }, NOW), resolvedParams: {}, leverage: 1, symbols: ['BTCUSDT', 'ETHUSDT'] }).fingerprint;
+    expect(print({ maxSidePositions: 6 })).not.toBe(print({}));
+  });
+
   test('fonlama mumlara (EXP-027): `fr` = (açılış, kapanış] aralığındaki oranların toplamı; kapsam dışında null', () => {
     const t0 = Date.UTC(2021, 0, 1);
     const candles = (n: number, step: number) => Array.from({ length: n }, (_, i) => ({ t: t0 + i * step, o: 1, h: 1, l: 1, c: 1, v: 1 } as Row));
@@ -795,6 +807,24 @@ describe('uçtan uca (gerçek worker)', () => {
     expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
     expect(direct.closed.map((trade) => trade.netPnl)).not.toEqual(plain.closed.map((trade) => trade.netPnl));
     expect(lib.renderMarkdown(report)).toContain('zirveden her %1 düşüşte risk 30 puan azalır');
+  }, 180_000);
+
+  test('yön sınırı (EXP-041): ayar çekirdeğe gider; rapor doğrudan portfolio_backtest ile aynı', async () => {
+    const input = { ...INPUT, symbol: undefined, symbols: ['ZECUSDT', 'TRXUSDT'], maxPositions: 2, showHoldout: true, maxSidePositions: 1 };
+    const config = lib.buildExperimentConfig(input, NOW);
+    const report = await lib.runExperiment(config, deps());
+    const warmup = config.startTime - 100 * H;
+    const slice = (candles: Candle[]) => candles.filter((candle) => candle.t >= warmup && candle.t <= config.endTime);
+    const direct = await worker.request<{ closed: Trade[]; counters: Record<string, number> }>('portfolio_backtest', {
+      strategy_code: ROTATE, params: config.params,
+      datasets: { 'ZECUSDT|1h': slice(ZEC), 'TRXUSDT|1h': slice(TRX) },
+      initial_capital: 1000, fee_bps: 10, slippage_bps: 2, max_positions: 2, leverage: 1,
+      score_mode: 'target_distance', entry_intervals: ['1h'], confirm_intervals: [], confirm_bars: 3,
+      max_history_bars: 100, start_time: config.startTime, require_full_window: true, max_side_positions: 1,
+    });
+    expect(direct.counters.side_capped).toBeGreaterThan(0);
+    expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
+    expect(lib.renderMarkdown(report)).toContain('en fazla 2 pozisyon (aynı yönde en fazla 1)');
   }, 180_000);
 
   test('veri boşluğu: sembol boşlukta listeden çıkar, açık pozisyon boşluktan önce kapanır; rapor doğrudan portfolio_backtest ile aynı', async () => {

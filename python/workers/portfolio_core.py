@@ -23,6 +23,9 @@ ExecutionCore ile ayni sekilde okunur. Burada sadece portfoy katmani var:
     buyuklukte): portfoyun mark zirvesinden her `drawdown_step_pct` puanlik dususte islem riski
     `drawdown_cut_pct` puan azalir (turtle'in para yonetimi kurali; %10 / %20 ile %15 dususte risk
     x0,8, %25'te x0,6). Dusus giris kararinin verildigi mumun kapanisindaki mark ile; 0 = kapali.
+  - istege bagli yon siniri (`max_side_positions`, EXP-041): ayni yonde (long ya da short) acik + kabul edilmis
+    giris en fazla bu kadar; adaylar puan sirasiyla, siniri dolu yondeki aday atlanir ve siradaki denenir
+    (turtle'in yakin iliskili piyasalarda birim siniri). 0 = sinir yok.
 
 Backtest (pool_worker `portfolio_backtest`) ve paper (`portfolio_run`) ayni `run` metodunu
 kullanir. Paper her calismada durumu geri yukler ve kaldigi mumdan devam eder; kapali kalinan
@@ -66,6 +69,7 @@ _COUNTERS = (
     'rejected_at_entry',
     'duplicate_signals',
     'short_window_bars',
+    'side_capped',
     'late_bars',
     'margin_capped',
     'hedge_missing',
@@ -124,6 +128,9 @@ class PortfolioCore:
             raise ValueError('drawdown_step_pct ve drawdown_cut_pct ikisi birden 0dan buyuk ya da ikisi birden 0 olmali')
         if self.drawdown_step_pct > 0 and self.rules.position_sizing != 'risk':
             raise ValueError('drawdown_step_pct sadece position_sizing: risk ile')
+        self.max_side_positions = int(options.get('max_side_positions') or 0)
+        if self.max_side_positions < 0:
+            raise ValueError('max_side_positions 0 ya da pozitif olmali')
         funding_rates = options.get('funding_rates')
         if self.rules.funding_mode == 'historical' and not isinstance(funding_rates, dict):
             raise ValueError("Portfoyde funding_rates {sembol: [[zaman, oran], ...]} olmali")
@@ -671,13 +678,34 @@ class PortfolioCore:
             slots = 0
         # Python siralamasi kararli: esit puanda once ust periyot, sonra anahtar adi.
         candidates.sort(key=lambda item: item[1]['score'], reverse=True)
-        for key, entry in candidates[:slots]:
+        sides = self._side_counts() if self.max_side_positions > 0 else None
+        accepted = 0
+        for key, entry in candidates:
+            if accepted >= slots:
+                break
+            if sides is not None:
+                side = 'long' if entry.get('signal') == 'buy' else 'short'
+                if sides[side] >= self.max_side_positions:
+                    self.counters['side_capped'] += 1
+                    continue
+                sides[side] += 1
             entry['notional'] = notional
             if risk_budget is not None:
                 entry['risk_budget'] = risk_budget
             entry.update(scale)
             self.pending[key] = entry
-        self.counters['rejected_signals'] += max(0, len(candidates) - slots)
+            accepted += 1
+        self.counters['rejected_signals'] += len(candidates) - accepted
+
+    def _side_counts(self):
+        """Yon basina acik pozisyon + kabul edilmis (bekleyen) giris sayisi."""
+        sides = {'long': 0, 'short': 0}
+        for position in self.positions.values():
+            sides[position['side']] += 1
+        for item in self.pending.values():
+            if item.get('entry'):
+                sides['long' if item.get('signal') == 'buy' else 'short'] += 1
+        return sides
 
     def _remember_htf(self, key, step, signal_data, candle):
         signal = signal_data.get('signal')

@@ -291,6 +291,119 @@ describe('drawdown scale (EXP-040)', () => {
   });
 });
 
+describe('side cap (EXP-041)', () => {
+  // Her 10 mumda bir sinyal: yukselen mumda long, dusen mumda short; 5 mum sonra kapanis. SL uzakta.
+  const SIDES = `
+def initialize():
+    return {}
+
+
+def on_candle(candle, portfolio, config):
+    bar = int(candle.time // 3600000)
+    if portfolio.has_position:
+        if bar % 10 == 5:
+            close()
+        else:
+            hold()
+        return
+    if bar % 10 != 0:
+        hold()
+        return
+    if float(candle.close) > float(candle.open):
+        set_sl(pct=50)
+        buy()
+    else:
+        set_sl(pct=50)
+        sell()
+`;
+  const T0 = Date.UTC(2024, 0, 1);
+  const walk = (up: boolean): Candle[] => Array.from({ length: 200 }, (_, i) => {
+    const o = 100 + (up ? i : -i) * 0.1;
+    const c = o + (up ? 0.05 : -0.05);
+    return { t: T0 + i * 3_600_000, o, h: Math.max(o, c) + 0.01, l: Math.min(o, c) - 0.01, c, v: 1 };
+  });
+  async function run(extra: Record<string, unknown>) {
+    return worker.request<{ closed: Trade[]; counters: Record<string, number> }>('portfolio_backtest', {
+      strategy_code: SIDES,
+      params: { position_sizing: 'risk', risk_per_trade_pct: 1 },
+      datasets: { 'AAAUSDT|1h': walk(true), 'BBBUSDT|1h': walk(true), 'CCCUSDT|1h': walk(false) },
+      max_positions: 2,
+      leverage: 2,
+      initial_capital: INITIAL,
+      fee_bps: 10,
+      slippage_bps: 2,
+      ...extra,
+    });
+  }
+  const symbols = (trades: Trade[]) => [...new Set(trades.map((trade) => trade.symbol))].sort();
+
+  test('off by default; a cap at the slot count changes nothing', { timeout: 60_000 }, async () => {
+    const plain = await run({});
+    // Ayni mumda uc aday, iki yer: puan esit, anahtar sirasiyla ilk ikisi (iki long).
+    expect(symbols(plain.closed)).toEqual(['AAAUSDT', 'BBBUSDT']);
+    expect(plain.counters.side_capped).toBe(0);
+    expect((await run({ max_side_positions: 0 })).closed).toEqual(plain.closed);
+    expect((await run({ max_side_positions: 2 })).closed).toEqual(plain.closed);
+  });
+
+  test('a capped side is skipped and the next candidate takes the slot', { timeout: 60_000 }, async () => {
+    const capped = await run({ max_side_positions: 1 });
+    expect(symbols(capped.closed)).toEqual(['AAAUSDT', 'CCCUSDT']);
+    expect(capped.closed.filter((trade) => trade.symbol === 'CCCUSDT').every((trade) => trade.side === 'short')).toBe(true);
+    expect(capped.counters.side_capped).toBeGreaterThan(5);
+    // Ayni yonde iki pozisyon hic ust uste binmez (cikis mumunun acilisinda giren de sayilir).
+    for (const side of ['long', 'short'] as const) {
+      const trades = capped.closed.filter((trade) => trade.side === side).sort((a, b) => a.entryTime - b.entryTime);
+      trades.slice(1).forEach((trade, i) => expect(trades[i]!.exitTime).toBeLessThan(trade.entryTime));
+    }
+  });
+
+  test('an accepted entry still waiting for its candle counts toward the cap', { timeout: 60_000 }, async () => {
+    // Hacim 7 olan mumda long, 3 olanda kapanis. AAA'nin mumlari iki saatte bir: saat 10'da kabul edilen giris
+    // saat 12'deki mumunu bekler. BBB saat 11'deki mumunda long ister: o an AAA bekleyen long sayilir.
+    const MARKED = `
+def initialize():
+    return {}
+
+
+def on_candle(candle, portfolio, config):
+    volume = float(candle.volume)
+    if portfolio.has_position:
+        if volume == 3:
+            close()
+        else:
+            hold()
+        return
+    if volume == 7:
+        set_sl(pct=50)
+        buy()
+    else:
+        hold()
+`;
+    const bars = (hours: number[], entry: number, exit: number): Candle[] => hours.map((h) => {
+      const o = 100 + h * 0.01;
+      return { t: T0 + h * 3_600_000, o, h: o + 0.1, l: o - 0.1, c: o + 0.05, v: h === entry ? 7 : h === exit ? 3 : 1 };
+    });
+    const even = Array.from({ length: 30 }, (_, i) => i * 2);
+    const hourly = Array.from({ length: 60 }, (_, i) => i);
+    const request = (cap: number) => worker.request<{ closed: Trade[]; counters: Record<string, number> }>('portfolio_backtest', {
+      strategy_code: MARKED,
+      params: { position_sizing: 'risk', risk_per_trade_pct: 1 },
+      datasets: { 'AAAUSDT|1h': bars(even, 10, 30), 'BBBUSDT|1h': bars(hourly, 11, 40) },
+      max_positions: 2, leverage: 2, initial_capital: INITIAL, fee_bps: 10, slippage_bps: 2, max_side_positions: cap,
+    });
+    const free = await request(0);
+    expect(symbols(free.closed)).toEqual(['AAAUSDT', 'BBBUSDT']);
+    const capped = await request(1);
+    expect(symbols(capped.closed)).toEqual(['AAAUSDT']);
+    expect(capped.counters.side_capped).toBe(1);
+  });
+
+  test('a negative cap is rejected', { timeout: 60_000 }, async () => {
+    await expect(run({ max_side_positions: -1 })).rejects.toThrow(/max_side_positions/);
+  });
+});
+
 describe('backend result shape', () => {
   test('R fields reach the UI; older results without them read as empty', async () => {
     const { normalizeBacktestResult } = await import('../src/services/backtest.js');

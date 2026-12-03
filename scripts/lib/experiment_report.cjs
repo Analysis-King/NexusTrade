@@ -177,6 +177,14 @@ function buildExperimentConfig(input, now = Date.now()) {
     if (mode === 'single' || base.params.position_sizing !== 'risk') throw new Error('Düşüş ölçeği (--dd-step-pct) sadece çok sembolde ve --sizing=risk ile.');
   }
 
+  // Yön sınırı (EXP-041): aynı yönde en fazla bu kadar açık + bekleyen giriş. Sadece çok sembolde.
+  const maxSidePositions = given(input.maxSidePositions) ? Number(input.maxSidePositions) : null;
+  if (maxSidePositions !== null) {
+    if (mode === 'single' || !Number.isInteger(maxSidePositions) || maxSidePositions < 1 || maxSidePositions >= base.maxPositions) {
+      throw new Error('Yön sınırı (--max-side-positions) sadece çok sembolde; 1 ile pozisyon sayısı arasında (hariç) tam sayı olmalı.');
+    }
+  }
+
   const name = String(input.name || '').trim() || defaultName(strategyFile, mode, input.symbol, listed, symbolCount);
   return {
     name,
@@ -208,6 +216,7 @@ function buildExperimentConfig(input, now = Date.now()) {
     maxGapHours,
     drawdownStepPct,
     drawdownCutPct,
+    maxSidePositions,
     params,
     startTime: range.startTime,
     endTime: range.endTime,
@@ -947,7 +956,8 @@ function symbolsLine(report) {
   const market = s.market === 'spot' ? 'spot'
     : s.hedge === 'spot' ? 'vadeli short + aynı adette spot long, fiyat vadeli ve spot mumlarından'
       : s.priceSource === 'futures' ? 'vadeli, fiyat vadeli mumlarından' : 'vadeli';
-  return `${list} (${source}) / ${intervals}; en fazla ${s.maxPositions} pozisyon, puan ${s.scoreMode} (${market})`;
+  const side = s.maxSidePositions ? ` (aynı yönde en fazla ${s.maxSidePositions})` : '';
+  return `${list} (${source}) / ${intervals}; en fazla ${s.maxPositions} pozisyon${side}, puan ${s.scoreMode} (${market})`;
 }
 
 function costLine(s, params, leverage) {
@@ -1135,6 +1145,7 @@ async function executeRun(worker, config, run, context) {
     ...(context.funding ? { funding_rates: Object.fromEntries(context.symbols.map((symbol) => [symbol, context.funding[symbol]])) } : {}),
     ...(config.hedge === 'spot' ? { hedge: 'spot', hedge_datasets: Object.fromEntries(Object.keys(datasets).map((key) => [key, context.hedgeDatasets[key]])) } : {}),
     ...(config.drawdownStepPct ? { drawdown_step_pct: config.drawdownStepPct, drawdown_cut_pct: config.drawdownCutPct } : {}),
+    ...(config.maxSidePositions ? { max_side_positions: config.maxSidePositions } : {}),
   }, context.timeoutMs);
   return { trades: result.closed || [], equity: portfolioEquity(result.equity_curve, result.equity), execution: result.execution || null, counters: result.counters || null };
 }
