@@ -212,6 +212,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        ve 0,96 kat).
      - EXP-042, turtle aynı toplam riskle 20 pozisyon × %0,5 risk, iki dönem: **kaldı** (8/10 ve 7/10; oran 1,36 ve
        1,06 kat; A'daki fark açık riskin ilk bloklarda düşük kalmasından).
+     - EXP-043, turtle soup (başarısız kırılımı ters yönde almak), iki dönem ve turtle ile birleşim: **kapandı**
+       (0/10 ve 0/10; ortalama R −0,33 ve −0,18; birleşim 0,29 ve 0,03 kat).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

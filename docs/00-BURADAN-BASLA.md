@@ -253,7 +253,10 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 23. **Turtle aynı toplam riskle 20 pozisyon × %0,5: kaldı** (EXP-042). Açık riskin kontrolle eşit olduğu B'de oran
    1,06 kat; A'daki 1,36 katın çoğu ilk bloklarda sembol az olduğu için açık riskin düşük kalmasından. Kriptoda
    semboller birlikte hareket ettiği için çeşitlendirme kazancı küçük; taban 10 × %1 kalıyor.
-24. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+24. **Turtle soup (başarısız kırılımı ters yönde almak): kapandı** (EXP-043). İki dönemde de ağır zarar (ortalama R
+   −0,33 ve −0,18, 0/10); işlemlerin üçte ikisinde fiyat 3 gün içinde ucu yeniden kırıyor. Turtle ile korelasyonu
+   negatif ama kendini ödemediği için birleşim oranı düşürüyor (0,29 ve 0,03 kat).
+25. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -332,8 +335,9 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-042: turtle 20 pozisyon × %0,5 risk (`--positions=20 --risk-pct=0.5`), iki dönem. **Kaldı:** A günde %0,143,
     düşüş %19,7, oran 0,0073 (1,36 kat, açık risk ilk bloklarda düşük; 8/10); B %0,112, %36,7, 0,0031 (1,06 kat;
     7/10). Elle kontrol 500/500 ve 1401/1401.
-  - Motor: stratejinin gördüğü portföy bilgisine açık pozisyonun giriş zamanı (`entry_time`, `9781c40`; zaman
-    çıkışı için). Yeni strateji `turtle_soup.py` (EXP-043 için).
+  - EXP-043: turtle soup (yeni `turtle_soup.py`; zaman çıkışı için motorda `entry_time`, `9781c40`), iki dönem ve
+    turtle ile birleşim. **Kaldı, kapatıldı:** ortalama R −0,33 ve −0,18 (0/10); birleşim 0,29 ve 0,03 kat. Elle
+    kontrol 645/645 ve 2719/2719. Strateji, testi ve `entry_time` geri alındı.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
@@ -399,7 +403,7 @@ dolmadan bırakılmamasını şart koşuyor.
     2027-06-02).
   - Hedef serisi (EXP-028 → 043) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (EXP-043 çalışıyor: turtle soup, yani başarısız kırılımı ters yönde almak, tek başına ve turtle ile eşit sermayeli birleşim; iki dönem). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (EXP-044: turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar; EXP-043 karşı stratejinin kendini ödemesi gerektiğini gösterdi). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
