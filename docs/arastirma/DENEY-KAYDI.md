@@ -2751,6 +2751,14 @@ ettikleri için rakamlar değişebilir.
     bekler; bu yavaş hızın kuralının parçası sayılır.
   - Komşuluk: `entry_days`, `exit_days`, `stop_n` ±%20 (hızlı: 8 / 12, 4 / 6, 1,6 / 2,4; yavaş: 44 / 66, 16 / 24,
     1,6 / 2,4).
+  - **Düzeltme (B'nin hiçbir bloğu çalışmadan önce):** ilk ayarda parametreleri `{"entry_days", "exit_days",
+    "atr_days": 20, "stop_n": 2}` olarak verdim. Araç komşu değerini parametrenin Python tipine göre üretiyor; `2`
+    tam sayı sayıldı ve `stop_n` komşuları 1,6 / 2,4 yerine 1 / 3 oldu (EXP-029'da varsayılan 2.0 ondalıktı). Hızlı
+    A'nın beş bloğu ve yavaş A'nın ilk üç bloğu bu ayarla çalıştı; hızlı A'nın kriter sonucunu gördüm (K8 kaldı,
+    `exit_days` 6 komşusu yüzünden; `stop_n` komşuları geçti). Düzeltme: `atr_days` ve `stop_n` ayardan çıkarıldı
+    (varsayılanları 20 ve 2.0, aynı değer). B bu ayarla çalışır; hızlı A ve yavaş A aynı ayarla bir kez daha
+    çalıştırılır. Ana senaryo deterministik, değişen yalnızca `stop_n` komşuları; ilk koşuların raporları karar için
+    kullanılmaz (çalıştırma kaydında satırları kalır).
 - **Çalıştırma:** `_seri/run_blocks.py` (sha256 e80318129f90), her blok bir kez, `--show-holdout`, komşulukla.
   Alt portföy başına 10 pozisyon, işlem başına alt sermayenin %1'i risk.
   - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1) + EXP-029'un ayarı (`--sizing=risk --risk-pct=1
