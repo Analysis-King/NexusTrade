@@ -67,6 +67,7 @@ olduğundan iyi görünür.
 | EXP-033 | Turtle ALT/BTC paritelerinde (göreli trend: altcoin long + BTC short ya da tersi), 10 pozisyon, 4h, iki dönem, iki bacak maliyeti | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 456 işlem, ort. R +0,16, günde %0,07, düşüş ≤ %25,2; B (2020-2024): 740 işlem, ort. R +0,18, günde %0,06, düşüş %37,0. Getiri / düşüş oranı USDT turtle'ının yarısı | Kaldı |
 | EXP-034 | Turtle + aday puanı (yer azken aynı mumdaki kırılımlardan son 20 günde N cinsinden en çok gideni seç), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 328 işlem, günde %0,14, düşüş ≤ %30,4 (EXP-029: %0,16 / %30,6); B (2020-2024): 764 işlem, günde %0,10, düşüş %52,5 (C: %0,13 / %41,1). Puanla seçim oranı iki dönemde de düşürdü | Kaldı |
 | EXP-035 | Trend yönünde kısa geri çekilme (Connors RSI(2): 200 günlük ortalamanın üstünde RSI(2) < 10 long, altında > 90 short; 5 günlük ortalamada çıkış), 1d, 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 643 işlem, ort. R −0,06, bileşik −%32,9; B (2020-2024): 1922 işlem, ort. R −0,01, bileşik −%20,5. İki yönde de kenar yok | Kaldı, kapatıldı |
+| EXP-036 | Turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, her biri 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok × 2 yeni hız + kontroller) | 2026-12-03 | | Kayıtlı, çalışmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2725,3 +2726,59 @@ ettikleri için rakamlar değişebilir.
   reddedilen ilk denemesi rapor ve kayıt satırı yazmadı).
   - `rsi2_trend_pullback.py` ve `tests/rsi2TrendPullback.test.ts` (commit `c28e670`) bu sonuç commit'inde silindi;
     gerekirse o commit'ten geri getirilir. Ayar ve kriter çıktıları (`_seri/EXP-035/`) silindi.
+
+### EXP-036 · Turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-03 (bu bölüm çalıştırmadan önce yazıldı)
+- **Hipotez:** farklı kanal uzunlukları farklı trendleri yakalar: 10 günlük kanal kısa salınımları, 55 günlük kanal
+  uzun trendleri. Üç hızın 45 günlük pencere getirileri tam ilişkili değilse, eşit sermayeli birleşimin getiri /
+  düşüş oranı tek başına 20/10'unkinden yüksek olur. Kaldıraç ve risk ayarı bu oranı değiştirmediği için serideki
+  ölçü bu: hedef (günde %0,5, düşüş ≤ %35) için ~0,014 gerekiyor; turtle 20/10 A'da ~0,0052, B'de ~0,0031.
+  - **Beklenti (önceden yazıldı):** hızlar arası pencere korelasyonu 0,5-0,8; oran 1,1-1,3 kat. Hedefe yetmez
+    (A'da ~2,7, B'de ~4,5 kat gerekiyor); amaç sonraki denemeler için daha iyi bir taban bulmak.
+  - Kaynak: Richard Dennis / William Eckhardt turtle kuralları (System 1: 20/10, System 2: 55/20; Curtis Faith,
+    *Way of the Turtle*, 2007). 10/5 benim seçimim (20/10'un yarısı, simetrik). Bu verilerde ayarlanmadı.
+- **Neden bu dönemler ve sızıntı:** serinin iki veri seti, aynı listeler. 20/10 bu verilerde çalıştı (EXP-029, C);
+  sonuçlarını biliyorum. 10/5 ve 55/20 bu verilerde çalışmadı. Dönemlerin genel yönünü biliyorum; turtle iki yönlü
+  olduğu için K6 önemli.
+- **Strateji:** `python/strategies/donchian_turtle_ls.py` (sha256 92ce583abfc7, EXP-023 paper testinin dosyası;
+  değişmiyor), parametrelerle:
+  - Hızlı: `entry_days` 10, `exit_days` 5, `atr_days` 20, `stop_n` 2. Pencere 150 mum (20/10 ile aynı).
+  - Orta: 20/10, 20, 2. Yeni çalışmıyor: A'da EXP-029'un, B'de EXP-031 kontrolünün (C) raporları.
+  - Yavaş: `entry_days` 55, `exit_days` 20, `atr_days` 20, `stop_n` 2. Pencere 400 mum: en büyük komşu (66 gün =
+    396 mum + 1) sığsın diye (EXP-035'teki pencere hatası tekrar etmesin). Yeni listelenen sembol 400 mum (~67 gün)
+    bekler; bu yavaş hızın kuralının parçası sayılır.
+  - Komşuluk: `entry_days`, `exit_days`, `stop_n` ±%20 (hızlı: 8 / 12, 4 / 6, 1,6 / 2,4; yavaş: 44 / 66, 16 / 24,
+    1,6 / 2,4).
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 e80318129f90), her blok bir kez, `--show-holdout`, komşulukla.
+  Alt portföy başına 10 pozisyon, işlem başına alt sermayenin %1'i risk.
+  - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1) + EXP-029'un ayarı (`--sizing=risk --risk-pct=1
+    --margin=isolated --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=48 --variants=1 --timeout-min=180`).
+  - **B:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) + C'nin ayarı (`--price-source=futures
+    --sizing=risk --risk-pct=1 --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2
+    --capital=1000 --max-gap-hours=24 --variants=1 --timeout-min=180`).
+- **Birleşim:** `_seri/kombine.py` (sha256 11cce2c840de).
+  - Her bloğun başında sermaye üçe bölünür, blok sonunda yeniden eşitlenir. Birleşik blok getirisi = üç alt
+    getirinin ortalaması.
+  - Birleşik sermaye eğrisi = üç alt portföyün piyasa değerli eğrilerinin ortalaması. Eğriler bağımsız modelden
+    (`_seri/portfoy_modeli.py`, sha256 18d6517dc019, kural `turtle`, `EGRI` ve `ENTRY_DAYS` / `EXIT_DAYS` ile; A
+    `spot 48`, B `futures 24`; pencere 150 ya da 400). Model aynı koşuda bütün işlemleri raporla karşılaştırır:
+    30 alt bloğun hepsinde elle kontrol.
+  - Bir bloğun eğrisi modelde raporla birebir değilse (işlem ya da bitiş sermayesi farklı) o blok için birleşim
+    yapılmaz; önce fark açıklanır.
+- **Kriterler ve karar:** serinin kuralları, birleşime uyarlanmış hâliyle (`kombine.py`), A ve B'de ayrı ayrı.
+  - K1 bütün alt portföylerin işlemleri birlikte; K2 para toplamları birlikte; K3 / K4 / K10 birleşik blok
+    getirileri; K5 birleşik eğride 45 günlük pencereler (üç altta da uygun olanlar); K6 / K7 işlemler birlikte;
+    K8 her alt portföyün kendi komşuluğu (`kriterler.py`, sha256 f5a571f0462d); K9 birleşik eğrinin blok düşüşü.
+  - Serinin karar kuralı: ikisinde de 10/10 → "Hedefe ulaştı"; ikisinde de K1-K9 → "Sağlam ama hedefin altında";
+    birinde toplam ortalama R ≤ 0 ya da bileşik ≤ 0 → "Kaldı, kapatılır"; diğerleri "Kaldı".
+  - **Taban kuralı (önceden yazıldı):** birleşik oran iki dönemde de orta hızın (20/10) oranının en az 1,2 katıysa
+    sonraki deneylerde taban üç hızlı birleşim olur; değilse turtle 20/10 taban kalır.
+- **Bilgi olarak (karar değil, önceden yazıldı):** her hızın kendi günlük getirisi, en büyük blok düşüşü ve oranı;
+  hızlar arası 45 günlük pencere korelasyonu; eğri getirisi ile ortalama getiri farkı (≈ 0 olmalı).
+- **Yürütme sırası:**
+  1. Hızlı A, yavaş A, hızlı B, yavaş B; her blok bir kez.
+  2. Model eğrileri ve elle kontrol: 30 alt blok (orta hızın 10 bloğu dahil).
+  3. `kriterler.py` her alt portföy ve dönem için (K8); `kombine.py` A ve B; karar.
