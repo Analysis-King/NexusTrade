@@ -59,7 +59,7 @@ olduğundan iyi görünür.
 | EXP-025 | Çöküşten sonra alış (EXP-024'ün long tarafı), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1165 işlem, ort. R −0,10, PF 0,84, BTC'ye göre −%1,5; piyasa çapında çöküş günlerinde −0,13R; 2022'de −%16,8 | Kaldı, kapatıldı |
 | EXP-026 | Listeleme sonrası düşüş (short), yeni USDT vadeliler, 1d, 2020-07 → 2023-05 listelemeleri | Backtest (deney raporu, portföy) | 2026-12-03 | 155 işlem, ort. R +0,11, PF 1,26; eski coin sepetine göre +%8,2; düşüş %25,5, pozitif pencere %52; 2023-06 → 2024-05 listelemelerinde (bilgi) −0,06R | Kaldı |
 | EXP-027 | Delta-nötr fonlama (vadeli short + aynı adette spot long), 1d, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok, iki bacak) | 2026-12-03 | 265 çift; fonlama +415, komisyon 58, fiyat bacakları −6 USDT; bileşik +%38,8 (yıllık +%8,6, 1x), düşüş ≤ %0,24; 2022'de 4 çift, −%0,04 | Kaldı |
-| EXP-028 | Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
+| EXP-028 | Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 3242 işlem, ort. R +0,41, PF 1,23; bileşik +%2258 (günde %0,22), ama bloklarda düşüş %40-79; 497 likidasyon | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -1805,8 +1805,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-028 · Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri
 
-- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** EXP-022'nin turtle kuralı (4h, 20 günlük kanal kırılımında long ya da short, 10 günlük ters kanalda
   çıkış, ilk stop 2N), hiç görmediği 2020-07 → 2024-06 döneminde, o günün likit vadelilerinde maliyet ve fonlama
   sonrası pozitif beklenti veriyor; ve %1 riskle hedefin (günde %0,5) ne kadar yakınına geldiği.
@@ -1834,3 +1834,58 @@ ettikleri için rakamlar değişebilir.
   2. Elle kontrol: 2021 bloğunda BTC'nin ve bir altcoinin ilk işlemleri Binance vadeli 4h mumlarından bağımsız
      bir modelle (yön, giriş, çıkış, sebep, stop, adet).
   3. Kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1, beş blok, 3242 işlem. Atlanan 8 sembol-blok, hepsi vadeli API'de yok (2021 SXP, CVC,
+  CTK; 2022 TLM, CTK, SXP; 2023 LIT, ANT). Veri boşluğu yok.
+
+  | Blok | Sembol | İşlem (long/short) | Ort. R | PF | Getiri | Düşüş | R/gün | Likidasyon |
+  |---|---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 28 | 184 (106/78) | +0,33 | 1,55 | +%58,0 | %40,5 | 0,33 | 17 |
+  | 2021 | 74 | 866 (516/350) | +0,70 | 1,24 | +%472,7 | %69,9 | 1,65 | 291 |
+  | 2022 | 75 | 946 (368/578) | +0,03 | 0,94 | −%20,3 | %74,7 | 0,08 | 110 |
+  | 2023 | 73 | 846 (477/369) | +0,65 | 1,42 | +%193,4 | %79,0 | 1,52 | 24 |
+  | 2024-01 → 06-19 | 69 | 400 (199/201) | +0,23 | 1,08 | +%11,5 | %57,6 | 0,54 | 55 |
+  | **Toplam** | | **3242 (1666/1576)** | **+0,41** | **1,23** | **bileşik +%2258** | | **0,92** | **497** |
+
+  - Kriterler: 10'dan 7'si geçti. Kalanlar:
+    - K5: pozitif pencere 18/35 (%51,4).
+    - K9: her blokta düşüş %40'ın üstünde (%40,5 - %79,0).
+    - K10: bileşik getiri günde %0,218.
+  - Geçenler:
+    - K1: +0,413R (maliyet ×1,5 ile +0,400R).
+    - K2: PF 1,231.
+    - K3: 2021 çıkınca kalan bileşik +%311,8.
+    - K4: 5 bloğun 4'ü artı.
+    - K6: long +0,71R, short +0,10R.
+    - K7: en iyi üç sembol (FTM, LRC, AXS) çıkınca net +2776 USDT.
+    - K8: 6/6 komşu artı (PF 1,24-1,45).
+  - Bilgi (önceden yazılan): bloğun hacimce ilk 30 sembolünde ortalama R 2020H2 +0,33, 2021 +0,43, 2022 +0,07,
+    2023 +0,73, 2024H1 +0,19.
+- **Elle kontrol** (`elle_kontrol.py`, Binance vadeli 4h mumları ve fonlama geçmişinden bağımsız model): 2021
+  bloğunda BTC'nin ve ADA'nın ilk üçer işlemi (long, short, sinyal ve stop çıkışları). 6/6 birebir aynı: yön,
+  giriş ve çıkış zamanı, fiyatlar, sebep ve fonlama dahil net kâr (adet rapordaki R'den; en büyük fark 0,001 USDT).
+  - İlk denemede modelin fonlaması eksik çıktı: Binance'in eski fonlama zamanları milisaniye kaymalı ve model
+    anları tam saatle eşliyordu. Model düzeltildi; araçta hata yok.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Kenar var ve dört yılda tutarlı görünüyor. Ortalama R +0,41, komşuların hepsi artı, 2022 hariç her blokta
+    R/gün 0,3-1,7. Kural EXP-022'nin aynısı ve bu veride hiç ayarlanmadı.
+  - Ama düşüş kabul edilemez. %1 riskle bloğun hemen bütün sembolleri aynı anda açık kalıyor (eşzamanlı en fazla
+    27-74 pozisyon). Altcoinler birlikte hareket ettiği için bu, tek bir büyük pozisyon gibi davranıyor.
+    Aritmetik R/gün 0,92 (%1 riskle günde ~%0,9), ama bileşik günlük getiri %0,22: oynaklık getirinin çoğunu yiyor.
+  - 497 likidasyon (2021'de 291). 5x izolede likidasyon fiyatı ~%19 uzakta; 2021 altcoinlerinde 2N stop daha
+    uzaktaydı. Likidasyonun kaybı marjin kadar (1R'den az), yani stopu daraltmış gibi davrandı.
+  - Fonlama: 4101 USDT ödendi, çoğu 2021'de long'larda. Komisyon 1137 USDT.
+  - Yön dönemle değişiyor: long'lar 2020H2, 2021 ve 2023'te güçlü (+0,87 / +1,28 / +1,12R), short'lar 2022'de
+    (+0,35R). Bu, trend takibinin bilinen profili ve genel bilgiyle tahmin edilebilirdi; K3 ve K6 bu yüzden vardı,
+    ikisi de geçti.
+  - Para ile R ayrışıyor: short'lar ortalama +0,10R ama net −3779 USDT. Büyüklük sermayeyle büyüdüğü için büyük
+    kayıplar sermaye büyükken (2021 sonu, 2022) geldi.
+- **Karar ve gerekçe:** **Kaldı** (7/10). Toplam ortalama R ve bileşik getiri artı olduğu için "kapatılır" değil.
+  Hedefe giden en güçlü iz bu. Sorun kenar değil, aynı anda açık toplam risk.
+- **Rapor dosyaları:** `data/experiments/EXP_028_Turtle_4h_<blok>_<zaman>.md` (`.json` ile; zaman damgası UTC):
+  `2020H2_20261203-1504`, `2021_20261203-1505`, `2022_20261203-1507`, `2023_20261203-1508`,
+  `2024H1_20261203-1509`. Çalıştırma kaydında 5 satır (`@ 70fa11e`, temiz ağaç).
+  - `donchian_turtle_ls.py` silinmedi: EXP-023 paper testi onu kullanıyor. Deneye özel script'ler (`_seri/EXP-028/`)
+    sonuç yazıldıktan sonra silindi.
+- **Sonraki adım:** aynı kural, aynı anda açık pozisyon sayısına tavanla (portföy riskini sınırlamak). Bu tavan
+  EXP-028'in sonucunu gördükten sonra düşünüldüğü için bu beş blokta sınanamaz. Bu deneyde hiç kullanılmamış
+  dönemde sınanır: 2018-01 → 2020-06, Binance spot fiyatları, o günün spot listesi (EXP-029).
