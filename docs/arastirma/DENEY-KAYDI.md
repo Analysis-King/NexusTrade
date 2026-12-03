@@ -72,6 +72,7 @@ olduğundan iyi görünür.
 | EXP-038 | Turtle günlük mumda (kuralların yazıldığı hâli: 20 / 10 gün, stop 2N, sinyal günlük kapanışta), 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + düzeltilmiş araçla 4h kontrol) | 2026-12-04 | A (2018-2020): 274 işlem, günde %0,098, düşüş ≤ %29,8, oran 0,0033 (4h A′: %0,164 / %30,6 / 0,0053); B (2020-2024): 625 işlem, günde %0,121, düşüş %38,4, oran 0,0032 (C′: 0,0029). 4h ile pencere korelasyonu 0,95-0,96 | Kaldı |
 | EXP-039 | Turtle + hacim teyidi (kırılım ancak son 24 saatin hacmi önceki 20 günün ortalama günlük hacminin 1,5 katıysa alınır), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 268 işlem, ort. R +0,52, günde %0,117, düşüş ≤ %29,6, oran 0,0040 (A′: 0,0053; 0,74 kat); B (2020-2024): 699 işlem, ort. R +0,50, günde %0,149, düşüş %37,2, oran 0,0040 (C′: 0,0029; 1,38 kat, artışın hepsi 2021'den) | Kaldı |
 | EXP-040 | Turtle + turtle'ın para yönetimi kuralı (portföy zirvesinden her %10 düşüşte işlem riski %20 azalır), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | İşlemler kontrolle birebir aynı (sadece büyüklük). A (2018-2020): günde %0,145, düşüş ≤ %25,9, oran 0,0056 (A′: %0,164 / %30,6 / 0,0053; 1,04 kat); B (2020-2024): günde %0,101, düşüş %36,7, oran 0,0028 (C′: %0,119 / %41,1 / 0,0029; 0,95 kat) | Kaldı |
+| EXP-041 | Turtle + yön sınırı (aynı yönde en fazla 6 pozisyon; turtle'ın yakın ilişkili piyasalarda birim sınırı), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3228,3 +3229,45 @@ ettikleri için rakamlar değişebilir.
 - **Rapor dosyaları:** `data/experiments/EXP_040_Turtle_dusus_olcegi_spot_<blok>_20261203-2154…2155` ve
   `EXP_040_Turtle_dusus_olcegi_vadeli_<blok>_20261203-2154…2159` (`.md` ve `.json`; zaman UTC). Çalıştırma
   kaydında 10 satır. Strateji dosyası değişmedi; ayar ve kriter çıktıları (`_seri/EXP-040/`) silindi.
+
+### EXP-041 · Turtle + yön sınırı (aynı yönde en fazla 6 pozisyon), 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Hipotez:** turtle'ların ikinci para yönetimi kuralı birim sınırları: yakın ilişkili piyasalarda en fazla 6
+  birim, bir yönde en fazla 12 (Curtis Faith, *Way of the Turtle*). Kriptoda altcoinlerin hepsi BTC ile birlikte
+  hareket ediyor; aynı yönde 10 pozisyon fiilen tek büyük bahis, piyasa dönünce stoplar birlikte patlıyor (seri
+  boyunca en büyük blok düşüşleri böyle). Her sembol bir birim, hepsi yakın ilişkili sayılır: aynı yönde en fazla
+  6 pozisyon. Kalan yerler yalnız ters yöne gidebilir. Beklenti: en büyük blok düşüşü kontrolün ~%80-90'ı, günlük
+  bileşik ~%85-95'i, oran 0,95-1,15 kat. Hedefe yetmesi beklenmiyor.
+- **Neden bu dönemler ve sızıntı:** serinin iki veri seti, aynı listeler. Turtle'ın bu verilerdeki sonuçlarını
+  biliyorum; kontrolde aynı yönde 6'dan fazla pozisyonun ne sıklıkta olduğuna bakmadım. 6 kitaptan, ayar
+  aranmadı.
+- **Kural (motor seçeneği, `fbbecf1`):** `--max-side-positions=6`. Aynı yönde açık + kabul edilmiş giriş 6 ise o
+  yöndeki aday atlanır, sıradaki aday (ters yön) denenir; atlananlar `side_capped` sayılır.
+- **Strateji:** `python/strategies/donchian_turtle_ls.py` (sha256 92ce583abfc7; değişmiyor), boş `params`. Komşuluk
+  `entry_days`, `exit_days`, `stop_n` ±%20 (komşular da sınırla); 6 komşu (`neighborCount` 6).
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla, 10 pozisyon, `4h`, pencere
+  150 mum. Ayarlar A′ ve C′ ile aynı, üstüne `--max-side-positions=6` (düşüş ölçeği kapalı).
+  - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1) + `--sizing=risk --risk-pct=1 --margin=isolated
+    --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=48
+    --variants=1 --timeout-min=180`.
+  - **B:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) + `--price-source=futures --sizing=risk
+    --risk-pct=1 --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=24 --variants=1 --timeout-min=180`.
+  - **Kontroller (yeniden çalışmıyor):** A′ (EXP-038 raporları: günde %0,164, en büyük blok düşüşü %30,6, oran
+    0,0053) ve C′ (EXP-037 raporları: %0,119 / %41,1 / 0,0029).
+- **Kriterler ve karar:** serinin kuralları, iki yönlü, A ve B'de ayrı ayrı (`_seri/kriterler.py`, sha256
+  f5a571f0462d).
+  - İkisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil); ikisinde de K1-K9 → "Sağlam
+    ama hedefin altında"; birinde toplam ortalama R ≤ 0 ya da bileşik ≤ 0 → "Kaldı, kapatılır"; diğerleri "Kaldı".
+  - **Taban kuralı (önceden yazıldı):** oran iki dönemde de kontrolün (A′, C′) en az 1,2 katıysa yön sınırı
+    sonraki deneylerin varsayılanı olur; değilse kapalı kalır.
+- **Bilgi olarak (karar değil, önceden yazıldı):** kontrolde aynı yönde 6'dan fazla pozisyonun açık olduğu zaman
+  payı; sınır yüzünden atlanan aday sayısı (modelden); kontrolle aynı işlemlerin payı, atılan işlemlerin
+  (kontrolde olup sınırlıda olmayan) ve yeni girenlerin ortalama R'si; blok blok düşüş ve getiri.
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, B'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 c4186eb39794; `SIDE_CAP` eklendi, verilmezse davranış
+     aynı), blokların hepsi (`SIDE_CAP=6`, `spot 48 150 turtle`, `futures 24 150 turtle`).
+  3. Kriterler, karar, bilgi.
