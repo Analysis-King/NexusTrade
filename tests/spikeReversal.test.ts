@@ -2,6 +2,7 @@
  * EXP-024 stratejisi (python/strategies/spike_reversal.py): son 24 saatteki degisim +esigi yukari gecince
  * short, -esigi asagi gecince long; pozisyon yonundeki son kesisimden `hold_hours` sonra cikis; ilk stop
  * sinyal kapanisindan hareketin `stop_frac` kati ters yonde. `sides` ile tek yon (EXP-025: sadece long).
+ * `mode: momentum` ile ayni yonde islem: yukari kesisimde long, asagi kesisimde short (EXP-030).
  * Beklenen islemler sentetik mumlarda testin kendi modeliyle bulunur; strateji gercek worker'da
  * (`backtest`) calisir.
  */
@@ -20,7 +21,7 @@ interface Trade {
   rMultiple: number | null;
   reason: string;
 }
-interface Params { threshold_pct: number; move_hours: number; hold_hours: number; stop_frac: number; sides?: 'both' | 'long' | 'short' }
+interface Params { threshold_pct: number; move_hours: number; hold_hours: number; stop_frac: number; sides?: 'both' | 'long' | 'short'; mode?: 'reversal' | 'momentum' }
 interface Expected { side: 'long' | 'short'; entryTime: number; exitTime: number; reason: string; sl: number }
 
 const HOUR = 3_600_000;
@@ -117,14 +118,20 @@ function model(candles: Candle[], params: Params, step: number): Expected[] {
     }
     if (i === candles.length - 1 || i - 1 - move < 0) continue;
     const cross = crossing(i);
+    const momentum = params.mode === 'momentum';
+    // Islemi acan kesisim: geri donuste short <- yukari, long <- asagi; devamda long <- yukari, short <- asagi.
+    const opener = (side: 'long' | 'short') => ((side === 'short') !== momentum ? 'up' : 'down');
     if (open) {
-      if (cross === (open.side === 'short' ? 'up' : 'down')) open.lastCross = i;
+      if (cross === opener(open.side)) open.lastCross = i;
       if (i - open.lastCross >= hold) pendingExit = true;
       continue;
     }
+    if (cross === null) continue;
+    const side: 'long' | 'short' = (cross === 'up') !== momentum ? 'short' : 'long';
     const sides = params.sides ?? 'both';
-    if (cross === 'up' && sides !== 'long') pendingEntry = { side: 'short', sl: bar.c * (1 + params.stop_frac * Math.abs(change(i))), lastCross: i };
-    else if (cross === 'down' && sides !== 'short') pendingEntry = { side: 'long', sl: bar.c * (1 - params.stop_frac * Math.abs(change(i))), lastCross: i };
+    if (sides !== 'both' && sides !== side) continue;
+    const size = Math.abs(change(i));
+    pendingEntry = { side, sl: bar.c * (side === 'short' ? 1 + params.stop_frac * size : 1 - params.stop_frac * size), lastCross: i };
   }
   return trades;
 }
@@ -275,5 +282,35 @@ describe('spike_reversal.py (EXP-024)', () => {
     // Varsayilan ve "both" ayni (EXP-024 degismedi).
     expect(await backtest(candles, { ...base, sides: 'both' })).toEqual(await backtest(candles, base));
     await expect(backtest(candles, { ...base, sides: 'longs' as 'long' })).rejects.toThrow(/sides/);
+  });
+
+  test('mode momentum (EXP-030): yukari kesisimde long, asagi kesisimde short; modelle ayni; varsayilan degismedi', async () => {
+    const plain = candlesFrom(spikeCloses(), H4);
+    const want = model(plain, { ...DEFAULTS, mode: 'momentum' }, H4);
+    // Ayni seride geri donusun tersi: ilk kesisim yukari -> long.
+    expect(want.map((trade) => trade.side).slice(0, 2)).toEqual(['long', 'short']);
+    const trades = await backtest(plain, { mode: 'momentum' });
+    expectSameTrades(trades, want);
+    const first = trades[0]!;
+    const entry = plain.findIndex((candle) => candle.t === first.entryTime);
+    const signal = plain[entry - 1]!;
+    const move = Math.abs(signal.c / plain[entry - 1 - 6]!.c - 1);
+    expect(first.slPrice).toBeCloseTo(signal.c * (1 - 0.5 * move), 6);
+
+    const candles = randomWalk(6000, H4, 7);
+    const base: Params = { ...DEFAULTS, threshold_pct: 12, mode: 'momentum' };
+    for (const sides of ['both', 'long', 'short'] as const) {
+      const expected = model(candles, { ...base, sides }, H4);
+      expect(expected.length).toBeGreaterThan(20);
+      expect(expected.some((trade) => trade.reason === 'sl')).toBe(true);
+      if (sides !== 'both') expect(expected.every((trade) => trade.side === sides)).toBe(true);
+      const got = await backtest(candles, { ...base, sides });
+      expectSameTrades(got, expected);
+      expect(await backtest(candles, { ...base, sides }, 120)).toEqual(got);
+    }
+    // Varsayilan "reversal" ile ayni (EXP-024/025 degismedi); bilinmeyen mod hata.
+    const reversal = { ...DEFAULTS, threshold_pct: 12 };
+    expect(await backtest(candles, { ...reversal, mode: 'reversal' })).toEqual(await backtest(candles, reversal));
+    await expect(backtest(candles, { ...reversal, mode: 'trend' as 'momentum' })).rejects.toThrow(/mode/);
   });
 });
