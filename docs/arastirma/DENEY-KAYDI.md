@@ -64,7 +64,7 @@ olduğundan iyi görünür.
 | EXP-030 | Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1656 işlem, ort. R +0,07, PF 1,08; sadece 2021 artı (+%109), BTC'ye göre −335 puan, düşüş %59 | Kaldı (ileri götürülmedi) |
 | EXP-031 | Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 227 işlem, bileşik +%449 (günde %0,19), düşüş %35,5; B (2020-2024): ort. R −0,18, günde %0,08; aynı veride eklemesiz kontrol günde %0,13. Ekleme getiri / düşüş oranını iyileştirmedi | Kaldı, kapatıldı |
 | EXP-032 | Turtle + trend filtresi (50 günlük EMA 100 günlüğün üstündeyse sadece long, altındaysa sadece short), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 203 işlem, günde %0,10, düşüş ≤ %19,8; B (2020-2024): 580 işlem, günde %0,11, düşüş %36,6. Aynı pencereyle filtresiz kontrole göre oran bir dönemde iyileşti, ötekinde kötüleşti | Kaldı |
-| EXP-033 | Turtle ALT/BTC paritelerinde (göreli trend: altcoin long + BTC short ya da tersi), 10 pozisyon, 4h, iki dönem, iki bacak maliyeti | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
+| EXP-033 | Turtle ALT/BTC paritelerinde (göreli trend: altcoin long + BTC short ya da tersi), 10 pozisyon, 4h, iki dönem, iki bacak maliyeti | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 456 işlem, ort. R +0,16, günde %0,07, düşüş ≤ %25,2; B (2020-2024): 740 işlem, ort. R +0,18, günde %0,06, düşüş %37,0. Getiri / düşüş oranı USDT turtle'ının yarısı | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2368,8 +2368,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-033 · Turtle ALT/BTC paritelerinde (göreli trend), aynı anda en fazla 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 ve 2020-07 → 2024-06, o günün BTC paritesi listesi
 
-- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (A'da 10 kriterden 8, B'de 7). Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** turtle kuralı (EXP-022, aynen) altcoinin BTC cinsinden fiyatında (ALT/BTC) çalışınca piyasanın genel
   yönünden büyük ölçüde arınmış bir göreli trend kenarı yakalar. USDT paritelerinde 10 pozisyon aynı ortak harekete
   bağlı (hepsi BTC'yle birlikte iniyor ya da çıkıyor); ALT/BTC'de bu ortak hareketin büyük kısmı çıkıyor. Beklenti:
@@ -2452,3 +2452,67 @@ ettikleri için rakamlar değişebilir.
   2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 c387a998da4a; komisyon ve kayma artık raporun ayarından),
      kural `turtle`, pencere 150. A'da 2019-07 → 12, B'de 2022 (LUNA, GXS, BRD kapanışları); bütün işlemler.
   3. Kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1 (iki bacak), her blok bir kez. Atlanan tek sembol YFII (2023, bloktan önce kapanmış). Veri
+  boşluğu kesilen: BCC ve VEN (2018H2). Likidasyon 1: BTS short (2018-01-17 → 01-25, ALT/BTC %49 yükseldi; stop
+  2N daha uzaktaydı, −0,65R).
+  - 2020H2 bloğu ilk denemede Node süreci çöktüğü için (çıkış kodu 0xC0000409; veri yüklenirken, rapor ve çalıştırma
+    kaydı satırı yok) aynı komutla yeniden çalıştırıldı, ardından kalan dört blok. Çökme sonuca bakmadan oldu.
+
+  **A: 2018-01 → 2020-06.** 10 kriterden 8'i geçti.
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | R/gün |
+  |---|---|---|---|---|---|---|---|
+  | 2018-01 → 06 | 30 | 87 (45 +0,29 / 42 +0,22) | +0,26 | 1,61 | +%23,8 | %16,0 | 0,12 |
+  | 2018-07 → 12 | 30 | 90 (44 −0,03 / 46 +0,39) | +0,18 | 1,33 | +%15,6 | %17,2 | 0,09 |
+  | 2019-01 → 06 | 30 | 85 (45 −0,11 / 40 +0,75) | +0,30 | 1,56 | +%25,4 | %13,9 | 0,14 |
+  | 2019-07 → 12 | 30 | 98 (46 −0,52 / 52 +0,28) | −0,10 | 0,81 | −%9,5 | %25,2 | −0,05 |
+  | 2020-01 → 06 | 30 | 96 (50 +0,38 / 46 −0,01) | +0,19 | 1,34 | +%16,1 | %19,0 | 0,10 |
+  | **Toplam** | | **456 (230 +0,01 / 226 +0,32)** | **+0,16** | **1,31** | **bileşik +%89 (günde %0,070)** | | **0,08** |
+
+  - Geçenler: K1 (+0,160R, ×1,5 ile +0,139R), K2 (PF 1,31), K3 (2019H1 çıkınca +%50), K4 (4 blok artı), K5
+    (13/20), K6 (long +0,006R, net +8; short +0,32R), K7 (ETH, WAVES, EOS çıkınca +194), K9 (en büyük
+    düşüş %25,2).
+  - Kalanlar: K8 (`exit_days` 8 PF 0,94, `exit_days` 12 PF 0,84, `stop_n` 1,6 PF 0,84), K10 (günde %0,070).
+
+  **B: 2020-07 → 2024-06.** 10 kriterden 7'si geçti.
+
+  | Blok | Sembol | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | R/gün |
+  |---|---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 30 | 86 (46 −0,03 / 40 +0,85) | +0,38 | 1,86 | +%33,5 | %17,7 | 0,18 |
+  | 2021 | 30 | 195 (100 +0,84 / 95 −0,30) | +0,28 | 1,31 | +%40,4 | %35,6 | 0,15 |
+  | 2022 | 30 | 186 (91 −0,33 / 95 +0,15) | −0,08 | 0,83 | −%15,4 | %37,0 | −0,04 |
+  | 2023 | 29 | 191 (89 +0,22 / 102 +0,27) | +0,25 | 1,39 | +%42,4 | %20,2 | 0,13 |
+  | 2024-01 → 06-19 | 30 | 82 (38 −0,17 / 44 +0,50) | +0,19 | 1,33 | +%13,0 | %13,4 | 0,09 |
+  | **Toplam** | | **740 (364 +0,18 / 376 +0,19)** | **+0,18** | **1,28** | **bileşik +%155 (günde %0,065)** | | **0,09** |
+
+  - Geçenler: K1 (+0,184R, ×1,5 ile +0,160R), K2 (PF 1,28), K3 (2023 çıkınca +%79), K4 (4 blok artı), K6 (long
+    +0,18R, short +0,19R), K7 (BNB, RUNE, FTM çıkınca +320), K8 (6/6 komşu artı, PF 1,05-1,29).
+  - Kalanlar: K5 (20/35, %57,1), K9 (2021 %35,6, 2022 %37,0), K10 (günde %0,065).
+- **Önceden yazılan bilgi:**
+
+  | Veri | USDT turtle: günde / en büyük düşüş / oran | ALT/BTC turtle: günde / en büyük düşüş / oran | 45 günlük pencere korelasyonu |
+  |---|---|---|---|
+  | A (2018-2020) | %0,164 / %30,6 / 0,0054 (EXP-029) | %0,070 / %25,2 / 0,0028 | 0,43 (20 pencere) |
+  | B (2020-2024) | %0,126 / %41,1 / 0,0031 (C) | %0,065 / %37,0 / 0,0017 | 0,10 (35 pencere) |
+
+  - %0,5 için gereken işlem başı risk: A ~%6,3, B ~%5,3.
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, sha256 c387a998da4a, kural `turtle`, pencere 150, sabit fonlama,
+  komisyon 20 / kayma 4 bps raporun ayarından):
+  - A 2019-07 → 12 (30 sembol): 98/98 işlem birebir (yön, zamanlar, sebep, giriş / çıkış, net; en büyük net farkı
+    0,0000); bitiş sermayesi iki tarafta da 908,03.
+  - B 2022 (30 sembol; LUNA 2022-05-13'te, GXS 04-25'te, BRD 08-11'de bitiyor): 186/186 işlem birebir; bitiş sermayesi iki tarafta da 846,91. Araçta hata bulunmadı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - ALT/BTC'de trend kenarı USDT paritelerine göre çok küçük: ort. R A'da +0,60 → +0,16, B'de +0,33 → +0,18;
+    long tarafı A'da sıfır (+0,006R). Düşüş ise orantılı küçülmedi (%25-37). Yani USDT turtle'ının kenarının büyük
+    kısmı piyasanın (BTC'nin) kendi trendi; BTC'yi çıkarınca kenar da gidiyor.
+  - Short tarafı A'da artı (+0,32R): 2018-2019'da altcoinlerin BTC'ye göre düşüşü. Bu, kayıtta bildiğimi yazdığım
+    dönem bilgisiyle uyumlu; B'de long ve short eşit.
+  - B'de USDT turtle'ıyla korelasyon düşük (0,10), ama ALT/BTC'nin oranı yarı olduğu için eşit riskle birleşim
+    USDT turtle'ının tek başına oranı düzeyinde kalır (kaba hesap: (1 + 0,5) / √(2 + 2 × 0,1) ≈ 1,0; sınanmadı).
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: ikisinde de toplam ortalama R > 0 ve bileşik > 0 (kapatma
+  şartı yok), ama K1-K9'u ikisi birden geçmedi (A'da K8, B'de K5 ve K9 kaldı). Hipotezin beklentisi (oranın
+  iyileşmesi) iki dönemde de tutmadı: oran yarıya indi. İleri götürülmüyor.
+- **Rapor dosyaları:** `data/experiments/EXP_033_Turtle_ALTBTC_<blok>_20261203-1645…` (`.md` ve `.json`; 2020H2 ve
+  sonrası yeniden çalıştırmadan). Çalıştırma kaydında 10 satır.
+  - Strateji dosyası değişmediği için silinecek kod yok. Listeler, veri kontrolü, ayar ve kriter çıktıları
+    (`_seri/EXP-033/`) sonuç yazıldıktan sonra silindi.
