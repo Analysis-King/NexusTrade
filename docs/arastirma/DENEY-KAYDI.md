@@ -69,6 +69,7 @@ olduğundan iyi görünür.
 | EXP-035 | Trend yönünde kısa geri çekilme (Connors RSI(2): 200 günlük ortalamanın üstünde RSI(2) < 10 long, altında > 90 short; 5 günlük ortalamada çıkış), 1d, 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 643 işlem, ort. R −0,06, bileşik −%32,9; B (2020-2024): 1922 işlem, ort. R −0,01, bileşik −%20,5. İki yönde de kenar yok | Kaldı, kapatıldı |
 | EXP-036 | Turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, her biri 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok × 2 yeni hız + kontroller) | 2026-12-03 | A (2018-2020): günde %0,141, düşüş ≤ %21,7, oran 0,0065 (20/10: 0,0054); B (2020-2024): günde %0,148, düşüş %44,2, oran 0,0033 (C: 0,0031). Birleşim düşüşü azaltıyor ama oran A'da 1,21, B'de 1,09 kat; rapor aracında blok sonu hatası bulundu ve düzeltildi | Kaldı |
 | EXP-037 | Turtle + fonlama kalabalık filtresi (son 3 günün yıllık fonlaması ≥ %50 ise long kırılım, ≤ −%50 ise short kırılım alınmaz), 10 pozisyon, 4h, 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 5 blok + düzeltilmiş araçla kontrol) | 2026-12-03 | 743 işlem, günde %0,118, düşüş ≤ %37,1, oran 0,0032 (C′: %0,119 / %41,1 / 0,0029; 1,10 kat). Filtrenin attığı long'lar ort. +0,75R (kontrolün ortalamasından iyi): kalabalık long kırılımlar kötü değil | Kaldı, kapatıldı |
+| EXP-038 | Turtle günlük mumda (kuralların yazıldığı hâli: 20 / 10 gün, stop 2N, sinyal günlük kapanışta), 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + düzeltilmiş araçla 4h kontrol) | 2026-12-04 | | Kayıtlı, çalışmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2955,3 +2956,43 @@ ettikleri için rakamlar değişebilir.
   - `donchian_turtle_funding.py` ve `tests/turtleFunding.test.ts` (commit `a19eb35`) bu sonuç commit'inde silindi;
     gerekirse o commit'ten geri getirilir. Ayar ve kriter çıktıları (`_seri/EXP-037/`) silindi. Bundan sonraki
     vadeli karşılaştırmalarda kontrol C′ (düzeltilmiş ölçü): günde %0,119, oran 0,0029.
+
+### EXP-038 · Turtle günlük mumda, aynı anda en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Hipotez:** turtle kuralları günlük mum için yazıldı (Curtis Faith, *Way of the Turtle*; System 1: 20 günlük
+  kırılım, 10 günlük ters kanalda çıkış, stop 2N). Serideki turtle 4 saatlik mumda çalışıyor: kırılım ve stop gün
+  içinde, günde 6 kez bakılıyor. Gün içi fitiller sahte kırılım ve erken stop üretir; günlük kapanış bu gürültüyü
+  süzer, işlem ve maliyet azalır. Beklenti: işlem sayısı 4h'nin ~%50-70'i, ortalama R biraz yüksek, oran 0,9-1,3
+  kat. Hedefe yetmesi beklenmiyor (A'da ~2,7, B'de ~4,8 kat gerekiyor).
+- **Neden bu dönemler ve sızıntı:** serinin iki veri seti, aynı listeler. 4h turtle'ın bu verilerdeki sonuçlarını
+  biliyorum; günlük mumda turtle bu verilerde çalışmadı.
+- **Strateji:** `python/strategies/donchian_turtle_ls.py` (sha256 92ce583abfc7; değişmiyor), boş `params`
+  (20 / 10 / 20 / 2.0). Dosya günleri mum sayısına periyottan çeviriyor: 1d'de 1 mum = 1 gün, N klasik 20 günlük
+  ATR. Komşuluk `entry_days`, `exit_days`, `stop_n` ±%20 (16 / 24, 8 / 12, 1,6 / 2,4).
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla, 10 pozisyon, `1d`,
+  pencere 30 mum (en büyük komşu 24 gün + 1 mum ister; yeni listelenen sembol 30 gün bekler, 4h'de 25 gündü).
+  - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1) + EXP-029'un ayarı (`--sizing=risk --risk-pct=1
+    --margin=isolated --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=48 --variants=1 --timeout-min=180`).
+  - **B:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) + C'nin ayarı, tek fark `--max-gap-hours=48`
+    (araç günlük mumda 24'ü reddeder; EXP-035'teki gibi): `--price-source=futures --sizing=risk --risk-pct=1
+    --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000 --variants=1
+    --timeout-min=180`.
+  - **Kontroller (düzeltilmiş araçla, 4h):** A′ = EXP-029'un aynısı yeniden (`donchian_turtle_ls.py`, 4h, pencere
+    150, aynı ayar); B: C′ (EXP-037'de yeniden çalıştı; günde %0,119, en büyük blok düşüşü %41,1, oran 0,0029).
+- **Kriterler ve karar:** serinin kuralları, iki yönlü, A ve B'de ayrı ayrı (`_seri/kriterler.py`, sha256
+  f5a571f0462d).
+  - İkisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil); ikisinde de K1-K9 → "Sağlam
+    ama hedefin altında"; birinde toplam ortalama R ≤ 0 ya da bileşik ≤ 0 → "Kaldı, kapatılır"; diğerleri "Kaldı".
+  - **Taban kuralı (önceden yazıldı):** oran (günlük bileşik / en büyük blok düşüşü) iki dönemde de kontrolün
+    (A′, C′) en az 1,2 katıysa sonraki deneylerde taban günlük turtle olur; değilse 4h turtle kalır.
+- **Bilgi olarak (karar değil, önceden yazıldı):** işlem sayısı, ortalama R, ortalama işlem süresi, stop ile
+  çıkan işlemlerin payı ve maliyetin (komisyon + kayma + fonlama) net kâra oranı, 4h kontrolle yan yana; 45 günlük
+  pencere getirilerinin 4h kontrolle korelasyonu.
+- **Yürütme sırası:**
+  1. A′'nün beş bloğu, günlük A'nın beş bloğu, günlük B'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 895f8843af38; periyoda göre günde mum sayısı eklendi, 4h'de
+     davranış aynı), günlük blokların hepsi (`spot 48 30 turtle`, `futures 48 30 turtle`); A′ için 2019-07 → 12.
+  3. Kriterler, karar, bilgi.
