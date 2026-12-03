@@ -377,6 +377,8 @@ class PoolWorker:
             modules[key] = (module, config)
             if params is None:
                 params = config
+        if not backtest and str(req.get('hedge') or 'none') != 'none':
+            raise ValueError('Spot bacagi (hedge) sadece portfolio_backtest icin; paper henuz desteklemiyor')
         core = PortfolioCore(params, req)
         if not backtest:
             core.load_state(req.get('state'))
@@ -409,6 +411,7 @@ class PoolWorker:
                 'max_history_bars': core.max_history_bars,
                 'position_sizing': core.rules.position_sizing,
                 'risk_per_trade_pct': core.rules.risk_per_trade_pct,
+                'hedge': core.hedge,
                 **_cost_model_info(core.rules, core.leverage),
             },
         }
