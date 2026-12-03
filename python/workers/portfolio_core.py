@@ -19,8 +19,6 @@ ExecutionCore ile ayni sekilde okunur. Burada sadece portfoy katmani var:
   - istege bagli spot bacagi (`hedge: spot`, EXP-027, sadece backtest): her vadeli short'un yaninda
     ayni adette spot long acilir ve ayni anda kapanir (delta-notr fonlama). Ayrintilar
     `_enter_hedge` ve `_hedge_exit_price`'ta.
-  - pozisyona ekleme (pyramiding, EXP-031): acik pozisyonla ayni yonde, meta'sinda `pyramid: true`
-    olan sinyal bir birim ekler. Ayrintilar `_add_unit`'te.
 
 Backtest (pool_worker `portfolio_backtest`) ve paper (`portfolio_run`) ayni `run` metodunu
 kullanir. Paper her calismada durumu geri yukler ve kaldigi mumdan devam eder; kapali kalinan
@@ -47,7 +45,6 @@ from execution_core import (
     _close_position,
     _open_position,
     _charge_funding,
-    _isolated_liq_price,
     _stop_or_target_price,
     _unrealized_pnl,
     used_margin,
@@ -68,8 +65,6 @@ _COUNTERS = (
     'late_bars',
     'margin_capped',
     'hedge_missing',
-    'pyramid_adds',
-    'rejected_adds',
 )
 
 
@@ -306,8 +301,6 @@ class PortfolioCore:
             signal = pending.get('signal')
             if position is not None and signal == 'close':
                 self._close(key, open_price, int(candle['t']), 'signal', candle=candle)
-            elif position is not None and pending.get('add'):
-                self._add_unit(key, pending, candle)
             elif position is not None and (signal == 'buy') == (position['side'] == 'long'):
                 _apply_risk_update(
                     position,
@@ -414,61 +407,6 @@ class PortfolioCore:
                 del self.seen_signal_keys[:len(self.seen_signal_keys) - SEEN_SIGNAL_LIMIT]
                 self._seen = set(self.seen_signal_keys)
 
-    def _add_unit(self, key, pending, candle):
-        """Pozisyona bir birim ekler (pyramiding). Birim yeni giris gibi buyuklenir: bu acilis
-        fiyatindan (kayma dahil) sinyalin stopuna kadar o anki sermayenin risk%'i, tavan yine
-        sermaye / max_positions x kaldirac, izole marjinde bos sermaye. Sonra pozisyonla birlesir
-        (borsadaki gibi tek pozisyon): adet toplanir, giris fiyati adet agirlikli ortalama, marjin ve
-        komisyon toplanir, likidasyon fiyati yeniden hesaplanir; stop butun birimler icin sinyalin
-        stopu olur. Pozisyonun R'i (`risk_amount`) her birimin kendi girisindeki riskinin toplami.
-        Stop bu acilisin ters tarafinda kaldiysa (bosluk) ya da birim kurulamazsa ekleme yapilmaz ve
-        stop degismez."""
-        rules = self.rules
-        position = self.positions[key]
-        risk_budget = pending.get('risk_budget')
-        if rules.position_sizing == 'risk' and risk_budget is None:
-            risk_budget = rules.risk_budget(self.equity)
-        unit = _open_position(
-            position['side'],
-            candle,
-            self.equity,
-            float(pending.get('notional') or self._position_notional()),
-            rules.fee_rate,
-            rules.slip_rate,
-            pending.get('sl_pct'),
-            None,
-            pending.get('sl_price'),
-            None,
-            rules.stop_loss_mode,
-            rules.stop_loss_target_ratio,
-            0.0,
-            None,
-            price_key='o',
-            risk_budget=risk_budget if rules.position_sizing == 'risk' else None,
-            margin=self._margin_terms(),
-        )
-        if unit is None or unit.get('sl') is None or not unit['qty'] > 0:
-            self.counters['rejected_adds'] += 1
-            return
-        qty = float(position['qty']) + float(unit['qty'])
-        position['entry_price'] = (
-            float(position['entry_price']) * float(position['qty']) + float(unit['entry_price']) * float(unit['qty'])
-        ) / qty
-        position['qty'] = qty
-        position['notional'] = float(position['notional']) + float(unit['notional'])
-        position['entry_fee'] = float(position['entry_fee']) + float(unit['entry_fee'])
-        position['sl'] = unit['sl']
-        position['risk_amount'] = float(position.get('risk_amount') or 0.0) + float(unit.get('risk_amount') or 0.0)
-        if position.get('margin') is not None and unit.get('margin') is not None:
-            position['margin'] = float(position['margin']) + float(unit['margin'])
-            position['liq_price'] = _isolated_liq_price(position)
-            if unit.get('margin_capped'):
-                self.counters['margin_capped'] += 1
-        position['units'] = int(position.get('units') or 1) + 1
-        position['last_entry'] = unit['entry_price']
-        self.equity -= unit['entry_fee']
-        self.counters['pyramid_adds'] += 1
-
     def _close(self, key, raw_exit_price, exit_time, reason, candle=None):
         rules = self.rules
         position = self.positions.pop(key)
@@ -500,8 +438,6 @@ class PortfolioCore:
             'targetPct': position.get('target_pct'),
             'score': position.get('score'),
         })
-        if position.get('units'):
-            trade['units'] = int(position['units'])
         self.trades.append(trade)
         self.peak_equity = max(self.peak_equity, self.equity)
         if self.peak_equity > 0:
@@ -613,12 +549,6 @@ class PortfolioCore:
         view = {'usdt': self.equity, 'has_position': position is not None, 'pnl': self.realized_pnl}
         if position is not None:
             view['side'] = 'BUY' if position['side'] == 'long' else 'SELL'
-            # Ekleme (pyramiding) yapan stratejiler icin: birim sayisi, son birimin giris fiyati
-            # (kayma dahil), ilk girisin meta'si, guncel stop.
-            view['units'] = int(position.get('units') or 1)
-            view['last_entry'] = float(position.get('last_entry') or position['entry_price'])
-            view['entry_meta'] = dict(position.get('meta') or {})
-            view['sl'] = position.get('sl')
         return view
 
     def _after_strategy(self, key, key_info, candle, signal_data, candidates):
@@ -629,14 +559,6 @@ class PortfolioCore:
             self._remember_htf(key, step, signal_data, candle)
 
         position = self.positions.get(key)
-        if position is not None and signal in ('buy', 'sell') and (signal == 'buy') == (position['side'] == 'long') \
-                and (signal_data.get('meta') or {}).get('pyramid'):
-            # Ekleme adayi: yeni girislerle ayni sirada yer bekler (her birim bir yer); stop ancak
-            # ekleme olursa, sonraki acilista tasinir.
-            add = self._add_candidate(signal_data, candle)
-            if add is not None:
-                candidates.append((key, add))
-            return
         if position is not None:
             # Tek cekirdekteki close_bar ile ayni: SL/TP guncellemesi, sinyal sonraki acilisa.
             _apply_risk_update(
@@ -708,19 +630,6 @@ class PortfolioCore:
         })
         return entry
 
-    def _add_candidate(self, signal_data, candle):
-        if not self.accept_entries:
-            return None
-        meta = signal_data.get('meta') if isinstance(signal_data.get('meta'), dict) else {}
-        add = {name: signal_data.get(name) for name in _SIGNAL_KEYS}
-        target_pct = _target_pct(signal_data, float(candle['c']))
-        add.update({
-            'add': True,
-            'signal_time': int(candle['t']),
-            'score': _score(self.score_mode, meta.get('quality'), target_pct),
-        })
-        return add
-
     def _funding_schedule(self, symbol):
         rules = self.rules
         if rules.funding_mode == 'fixed':
@@ -740,9 +649,7 @@ class PortfolioCore:
     def _select(self, candidates):
         if not candidates:
             return
-        # Her birim bir yer: ekleme yapilmis pozisyon birim sayisi kadar yer tutar.
-        reserved = sum(int(position.get('units') or 1) for position in self.positions.values())
-        reserved += sum(1 for item in self.pending.values() if item.get('entry') or item.get('add'))
+        reserved = len(self.positions) + sum(1 for item in self.pending.values() if item.get('entry'))
         slots = max(0, self.max_positions - reserved)
         notional = self._position_notional()
         risk_budget = self.rules.risk_budget(self.equity)
@@ -755,8 +662,7 @@ class PortfolioCore:
             if risk_budget is not None:
                 entry['risk_budget'] = risk_budget
             self.pending[key] = entry
-        for _, entry in candidates[slots:]:
-            self.counters['rejected_adds' if entry.get('add') else 'rejected_signals'] += 1
+        self.counters['rejected_signals'] += max(0, len(candidates) - slots)
 
     def _remember_htf(self, key, step, signal_data, candle):
         signal = signal_data.get('signal')

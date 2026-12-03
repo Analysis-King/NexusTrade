@@ -62,7 +62,7 @@ olduğundan iyi görünür.
 | EXP-028 | Turtle (EXP-022 kuralı aynen), 4h, risk bazlı büyüklük, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 3242 işlem, ort. R +0,41, PF 1,23; bileşik +%2258 (günde %0,22), ama bloklarda düşüş %40-79; 497 likidasyon | Kaldı |
 | EXP-029 | Turtle + aynı anda en fazla 10 pozisyon, 4h, 2018-01 → 2020-06, spot fiyatları, o günün spot listesi | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 326 işlem, ort. R +0,60, PF 2,36; beş bloğun hepsi artı, bileşik +%346 (günde %0,16), düşüş ≤ %30,6 | Sağlam ama hedefin altında |
 | EXP-030 | Sert yükselişten sonra aynı yönde long (24 saatte +%20), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1656 işlem, ort. R +0,07, PF 1,08; sadece 2021 artı (+%109), BTC'ye göre −335 puan, düşüş %59 | Kaldı (ileri götürülmedi) |
-| EXP-031 | Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
+| EXP-031 | Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 227 işlem, bileşik +%449 (günde %0,19), düşüş %35,5; B (2020-2024): ort. R −0,18, günde %0,08; aynı veride eklemesiz kontrol günde %0,13. Ekleme getiri / düşüş oranını iyileştirmedi | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2069,8 +2069,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-031 · Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı, kapatıldı. Ayar çalıştırmadan önce sabitlendi; değiştirilmedi.
+- **Tarih:** başlangıç ve bitiş 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** EXP-029'daki turtle kenarı, kârdaki pozisyona klasik turtle kuralıyla ekleme yapılınca, aynı toplam
   risk tavanında (aynı anda en fazla 10 birim, birim başına %1 risk) düşüşü büyütmeden sermaye başına getiriyi
   artırıyor. Ayrıca: bu haliyle günde %0,5'e ne kadar yaklaşıyor.
@@ -2144,3 +2144,85 @@ ettikleri için rakamlar değişebilir.
      B'de en az iki birimli ilk işlem (B'de fonlama dahil). Giriş ve ekleme zamanları, ortalama giriş, son stop,
      çıkış ve net.
   3. Kriterler, karar, gözlemler.
+- **Sonuç:** maliyet ×1. Likidasyon yok (A ve B).
+
+  **A: 2018-01 → 2020-06, spot** (EXP-029 ile tek fark ekleme). 10 kriterden 8'i geçti.
+
+  | Blok | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | 1 / 2 / 3 / 4 birim |
+  |---|---|---|---|---|---|---|
+  | 2018-01 → 06 | 26 (10 −0,15 / 16 +0,30) | +0,13 | 3,02 | +%29,6 | %24,4 | 7 / 6 / 3 / 10 |
+  | 2018-07 → 12 | 58 (28 −0,78 / 30 +0,87) | +0,07 | 1,05 | +%2,4 | %35,5 | 25 / 21 / 6 / 6 |
+  | 2019-01 → 06 | 44 (23 −0,01 / 21 −0,30) | −0,15 | 1,36 | +%10,1 | %24,5 | 18 / 12 / 8 / 6 |
+  | 2019-07 → 12 | 54 (22 −0,68 / 32 +0,51) | +0,02 | 1,31 | +%10,2 | %25,2 | 25 / 16 / 11 / 2 |
+  | 2020-01 → 06 | 45 (22 +1,87 / 23 −0,09) | +0,86 | 10,27 | +%240,9 | %20,9 | 21 / 15 / 3 / 6 |
+  | **Toplam** | **227** | **+0,18** | **2,98** | **bileşik +%449 (günde %0,187)** | | **96 / 70 / 31 / 30** |
+
+  - Geçenler: K1 (+0,181R, ×1,5 ile +0,173R), K2 (PF 2,98), K3 (2020H1 çıkınca +%61), K4 (beşi de artı), K5
+    (13/20), K6 (long +0,02R, short +0,32R), K7 (ERD, NEO, BTC çıkınca +761 USDT), K8 (6/6 komşu artı; en zayıfı
+    `stop_n` 2,4: PF 1,03).
+  - Kalanlar: K9 (2018 ikinci yarısında düşüş %35,5), K10 (günde %0,187).
+  - EXP-029'a göre (eklemesiz, aynı veri ve ayar): günde %0,164 → %0,187, en büyük blok düşüşü %30,6 → %35,5.
+    Getiri / düşüş oranı aynı kaldı (0,0054 → 0,0053).
+
+  **B: 2020-07 → 2024-06, vadeli.** 10 kriterden 3'ü geçti.
+
+  | Blok | İşlem (long / short, ort. R) | Ort. R | PF | Getiri | Düşüş | 1 / 2 / 3 / 4 birim |
+  |---|---|---|---|---|---|---|
+  | 2020-07 → 12 | 54 (33 +0,64 / 21 −0,47) | +0,21 | 1,86 | +%36,6 | %44,2 | 22 / 20 / 7 / 5 |
+  | 2021 | 147 (96 −0,11 / 51 −0,41) | −0,21 | 1,35 | +%57,5 | %39,2 | 72 / 40 / 24 / 11 |
+  | 2022 | 121 (63 −0,60 / 58 +0,23) | −0,20 | 0,89 | −%8,4 | %31,0 | 59 / 35 / 17 / 10 |
+  | 2023 | 128 (80 −0,12 / 48 −0,19) | −0,15 | 1,65 | +%158,2 | %32,4 | 74 / 33 / 10 / 11 |
+  | 2024-01 → 06-19 | 90 (49 −0,77 / 41 +0,07) | −0,39 | 0,34 | −%36,4 | %44,6 | 63 / 18 / 8 / 1 |
+  | **Toplam** | **540** | **−0,18** | **1,28** | **bileşik +%223 (günde %0,081)** | | **290 / 146 / 66 / 38** |
+
+  - Geçenler: K2 (PF 1,28), K3 (2023 çıkınca +%25), K7 (AXS, TRB, ETH çıkınca +67 USDT).
+  - Kalanlar: K1 (−0,182R), K4 (3 blok artı), K5 (%54,3), K6 (long −0,23R, short −0,11R), K8 (`add_n` 0,4'te PF
+    0,92), K9 (2020H2 %44,2, 2021 %39,2, 2024H1 %44,6), K10 (günde %0,081).
+  - Ortalama R eksi ama para artı: R işlem başına (birimlerin risk toplamına bölünmüş), para ise birim sayısıyla
+    büyüyor. Çok birimli az sayıdaki kazanç, tek birimli çok sayıdaki kaybı parada karşılıyor, R ortalamasında
+    karşılamıyor.
+
+  **C: kontrol, B'nin ayarlarıyla eklemesiz turtle** (bilgi, karar değil). 10 kriterden 7'si.
+  - 752 işlem, ort. R +0,33, PF 1,49, bileşik +%516 (günde %0,126). Bloklar +%41,2 / +%109,1 / +%4,1 / +%118,3 /
+    −%8,2; düşüş %29,0 / %41,1 / %31,7 / %37,1 / %26,2; 1 likidasyon.
+  - Kalanlar: K5 (pozitif pencere %40), K9 (2021 ve 2023), K10. Long +0,52R; short +0,06R, net −11 USDT.
+  - C'nin 2023 bloğu ilk denemede Node süreci çöktüğü için (çıkış kodu 0xC0000409, rapor ve çalıştırma kaydı
+    satırı yok) aynı komutla yeniden çalıştırıldı; 2024H1 de ardından. Çökme sonuca bakmadan oldu.
+- **Eklemenin katkısı (önceden yazılan bilgi):**
+
+  | Veri | Eklemesiz: günde / en büyük düşüş | Eklemeli: günde / en büyük düşüş |
+  |---|---|---|
+  | A (2018-2020 spot) | %0,164 / %30,6 (EXP-029) | %0,187 / %35,5 |
+  | B (2020-2024 vadeli) | %0,126 / %41,1 (C) | %0,081 / %44,6 |
+
+  - Birim dağılımı (A + B): 4 birimli işlemler ort. +2,0R ve +1,9R, kazanma %70-74; 3 birimli +0,2R ve +0,3R;
+    2 birimli +0,07R ve −0,17R; tek birimde kalanlar −0,32R ve −0,58R (çoğu ilk stopta).
+- **Elle kontrol** (`elle_kontrol_portfoy.py`, bütün portföyün Binance mumlarından bağımsız modeli: turtle girişi,
+  ekleme, 10 birim tavanı, sembol adına göre sıra, risk bütçesi ve tavan o anki sermayeyle, izole 2x marjin,
+  fonlama, blok sonunda kapanış):
+  - A 2019-07 → 12 (41 sembol, sabit fonlama): 54/54 işlem birebir (yön, zamanlar, sebep, birim sayısı, ortalama
+    giriş, net; en büyük net farkı 0,0000 USDT). Rapordaki tek "fark" BTT'nin 8 haneye yuvarlanmış fiyatı. Bitiş
+    sermayesi iki tarafta da 1104,93.
+  - B 2020-07 → 12 (28 sembol, geçmiş fonlama): 54/54 birebir; bitiş sermayesi 1361,00.
+  - Önce tek sembollü bir modelle bakıldı (`elle_kontrol.py`): üç işlemin üçü de farklı çıktı. Sebep tavan:
+    model eklemelerin hep yer bulduğunu varsayıyordu; raporda 10 birim doluyken ekleme reddedilip sonraki mumlarda
+    daha yüksek fiyattan yapılıyor. Bütün portföy modeli bunu birebir veriyor. Hata bulunmadı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Ekleme, getiri / düşüş oranını iyileştirmedi: A'da getiri ve düşüş birlikte arttı, B'de getiri düştü, düşüş
+    arttı.
+  - Sebep 1, yer: eklemeler 10 birimlik tavanı dolduruyor, yeni girişler azalıyor (A 227 işlem, EXP-029 326; B 540,
+    C 752). Turtle'ın kenarı çok sayıda girişten geliyor.
+  - Sebep 2, stop: her eklemeyle bütün birimlerin stopu son eklemenin 2N gerisine çekiliyor, ortalama girişe
+    yaklaşıyor. Geri çekilmede 2-3 birimli pozisyonlar başabaş civarında ya da zararla kapanıyor; 4 birime ulaşan az
+    sayıdaki trend büyük kazanıyor.
+  - Eklemesiz turtle iki veride de günde %0,13-0,16 civarında, düşüş %30-41 (C ve EXP-029). Günde %0,5 için
+    getiri / düşüş oranının ~2,7 kat iyileşmesi gerekiyor. Bu deneydeki hiçbir varyant oranı değiştirmedi.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** Önceden yazılan kural: B'de toplam ortalama R ≤ 0 (−0,18). A tek
+  başına 10 kriterden 8'ini geçti ama eklemesiz haline göre bir şey kazandırmadı.
+- **Rapor dosyaları:** `data/experiments/EXP_031_Turtle_ekleme_spot_<blok>_20261203-1543/1544`,
+  `EXP_031_Turtle_ekleme_vadeli_<blok>_20261203-1544…1549`, `EXP_031_Kontrol_eklemesiz_vadeli_<blok>_20261203-1549…1555`
+  (`.md` ve `.json`). Çalıştırma kaydında 15 satır.
+  - Ekleme özelliği (`portfolio_core._add_unit`, `donchian_turtle_pyramid.py`, `tests/turtlePyramid.test.ts`,
+    commit `203971c`) ileri götürülmediği için bu sonuç commit'inde geri alındı; gerekirse o commit'ten geri
+    getirilir. Ayar, kriter çıktıları ve elle kontrol script'leri (`_seri/EXP-031/`) sonuç yazıldıktan sonra
+    silindi.

@@ -86,11 +86,6 @@ class _Portfolio:
         self.has_position = data.get('has_position', False)
         self.pnl = data.get('pnl', 0)
         self.side = data.get('side')
-        # Portfoyde (pyramiding icin): birim sayisi, son birimin girisi, ilk girisin meta'si, stop.
-        self.units = data.get('units', 0)
-        self.last_entry = data.get('last_entry')
-        self.entry_meta = data.get('entry_meta') or {}
-        self.sl = data.get('sl')
 
 
 class _Candle:

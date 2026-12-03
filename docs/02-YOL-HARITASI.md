@@ -181,6 +181,16 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      USDT, fiyat bacakları −6; yıllık +%8,6 (1x), düşüş ≤ %0,24. 2022'de fonlama düşük, kural neredeyse hiç
      girmedi (−%0,04) ([EXP-027](arastirma/DENEY-KAYDI.md)). Taşıma getirisi var ama küçük; hedefe ana yol
      olamaz.
+   - **Hedef serisi (2026-12-03'ten):** kullanıcının isteğiyle hipotezler, günde %0,5'i geçen bir sistem
+     bulunana kadar onay beklemeden arka arkaya deneniyor. Ortak kurallar ve 10 kriter çalıştırmalardan önce
+     yazıldı ([Faz 2 hedef serisi](arastirma/DENEY-KAYDI.md)); "hedefe ulaştı" çıkan kural önce ileriye dönük
+     paper'a gider.
+     - EXP-028, turtle 2020-2024 vadeli, her sinyal, 5x: **kaldı** (7/10). Günde %0,22 ama düşüş %40-79.
+     - EXP-029, turtle + 10 pozisyon tavanı, 2018-2020 spot: **sağlam ama hedefin altında** (9/10). Günde %0,16,
+       düşüş ≤ %30,6, beş blok artı.
+     - EXP-030, sert yükselişten sonra long: **kaldı** (1/10).
+     - EXP-031, turtle + klasik ekleme, iki dönem: **kaldı, kapatıldı.** Ekleme getiri / düşüş oranını
+       iyileştirmedi; eklemesiz turtle 2020-2024'te de günde %0,13.
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
