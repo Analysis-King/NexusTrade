@@ -172,6 +172,10 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      Bu projede hiç kullanılmamış 2020-07 → 2024-06'da, o günün listesiyle (sonradan kapananlar dahil):
      1165 işlem, ort. R −0,10, PF 0,84, BTC'ye göre −%1,5 ([EXP-025](arastirma/DENEY-KAYDI.md)). Sert
      hareketten sonra geri dönüş ailesi iki yönde de kapandı.
+   - Listeleme sonrası short (Haziran'da ertelenen H2): **yapıldı (EXP-026, 2026-12-03), kaldı** (12 kriterden
+     10'u). 2020-07 → 2023-05'te listelenen 155 vadeli: ort. R +0,109, PF 1,26, eski coin sepetine göre +%8,2;
+     pozitif pencere %52 ve düşüş %25,5 kaldı ([EXP-026](arastirma/DENEY-KAYDI.md)). Piyasa yönünden arındırılmış
+     hali (short + eski coin sepeti long) sadece ileriye dönük paper testiyle sınanabilir.
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
