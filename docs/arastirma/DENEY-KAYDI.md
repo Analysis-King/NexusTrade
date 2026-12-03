@@ -70,7 +70,7 @@ olduğundan iyi görünür.
 | EXP-036 | Turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, her biri 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok × 2 yeni hız + kontroller) | 2026-12-03 | A (2018-2020): günde %0,141, düşüş ≤ %21,7, oran 0,0065 (20/10: 0,0054); B (2020-2024): günde %0,148, düşüş %44,2, oran 0,0033 (C: 0,0031). Birleşim düşüşü azaltıyor ama oran A'da 1,21, B'de 1,09 kat; rapor aracında blok sonu hatası bulundu ve düzeltildi | Kaldı |
 | EXP-037 | Turtle + fonlama kalabalık filtresi (son 3 günün yıllık fonlaması ≥ %50 ise long kırılım, ≤ −%50 ise short kırılım alınmaz), 10 pozisyon, 4h, 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 5 blok + düzeltilmiş araçla kontrol) | 2026-12-03 | 743 işlem, günde %0,118, düşüş ≤ %37,1, oran 0,0032 (C′: %0,119 / %41,1 / 0,0029; 1,10 kat). Filtrenin attığı long'lar ort. +0,75R (kontrolün ortalamasından iyi): kalabalık long kırılımlar kötü değil | Kaldı, kapatıldı |
 | EXP-038 | Turtle günlük mumda (kuralların yazıldığı hâli: 20 / 10 gün, stop 2N, sinyal günlük kapanışta), 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + düzeltilmiş araçla 4h kontrol) | 2026-12-04 | A (2018-2020): 274 işlem, günde %0,098, düşüş ≤ %29,8, oran 0,0033 (4h A′: %0,164 / %30,6 / 0,0053); B (2020-2024): 625 işlem, günde %0,121, düşüş %38,4, oran 0,0032 (C′: 0,0029). 4h ile pencere korelasyonu 0,95-0,96 | Kaldı |
-| EXP-039 | Turtle + hacim teyidi (kırılım ancak son 24 saatin hacmi önceki 20 günün ortalama günlük hacminin 1,5 katıysa alınır), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
+| EXP-039 | Turtle + hacim teyidi (kırılım ancak son 24 saatin hacmi önceki 20 günün ortalama günlük hacminin 1,5 katıysa alınır), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 268 işlem, ort. R +0,52, günde %0,117, düşüş ≤ %29,6, oran 0,0040 (A′: 0,0053; 0,74 kat); B (2020-2024): 699 işlem, ort. R +0,50, günde %0,149, düşüş %37,2, oran 0,0040 (C′: 0,0029; 1,38 kat, artışın hepsi 2021'den) | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3045,8 +3045,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-039 · Turtle + hacim teyidi, aynı anda en fazla 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (A'da da B'de de 10 kriterden 7); taban kuralı tutmadı (oran A'da 0,74, B'de 1,38 kat). Ayar
+  çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** gerçek kırılımın arkasında yeni para olur: fiyat kanalı yüksek hacimle kırarsa trend sürer, düşük
   hacimli kırılım daha çok sahte kırılım ya da stop avıdır ve geri döner. Teknik analizin eski kuralı (kırılım hacimle
   teyit edilmeli). Filtre sahte kırılımları atarsa ortalama R yükselir, işlem ve düşüş azalır. Beklenti: işlem sayısı
@@ -3058,7 +3059,7 @@ ettikleri için rakamlar değişebilir.
 - **Strateji:** `python/strategies/donchian_turtle_volume.py` (sha256 10e5639cc53f; d75d7fc), boş `params`
   (20 / 10 / 20 / 2.0, `volume_days` 20, `volume_mult` 1.5). Turtle kuralı aynen; tek fark: kırılım mumunda son
   günün hacmi (kırılım mumu dahil son 6 mum = 24 saat, `v`, baz varlık hacmi) önceki 20 günün (120 mum) ortalama
-  günlük hacminin en az 1,5 katı değilse giriş yok. Cıkış, stop, N aynı. A'da spot hacmi, B'de vadeli hacmi
+  günlük hacminin en az 1,5 katı değilse giriş yok. Çıkış, stop, N aynı. A'da spot hacmi, B'de vadeli hacmi
   (`--price-source=futures`). Komşuluk `entry_days`, `exit_days`, `stop_n`, `volume_days`, `volume_mult` ±%20
   (16 / 24, 8 / 12, 1,6 / 2,4, 16 / 24, 1,2 / 1,8): 10 komşu (`neighborCount` 10).
 - **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla, 10 pozisyon, `4h`,
@@ -3087,3 +3088,51 @@ ettikleri için rakamlar değişebilir.
   2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 7ce905ae599b; `turtle_volume` kuralı ve mum hacmi eklendi,
      diğer kurallarda davranış aynı), blokların hepsi (`spot 48 150 turtle_volume`, `futures 24 150 turtle_volume`).
   3. Kriterler, karar, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez. Semboller ve atlananlar kontrollerle aynı.
+
+  **A: 2018-01 → 2020-06, spot.** 10 kriterden 7'si (K4, K5, K10 kaldı); A′ 9/10.
+
+  | Blok | Hacim teyitli: işlem, ort. R, PF, getiri, düşüş | 4h A′: işlem, ort. R, PF, getiri, düşüş |
+  |---|---|---|
+  | 2018-01 → 06 | 21, −0,16, 0,69, −%3,3, %8,9 | 28, +0,38, 2,30, +%10,7, %10,7 |
+  | 2018-07 → 12 | 42, +0,82, 2,34, +%27,8, %12,3 | 78, +0,33, 1,29, +%13,3, %30,6 |
+  | 2019-01 → 06 | 53, +0,80, 2,85, +%42,9, %21,6 | 73, +0,38, 1,70, +%23,4, %22,7 |
+  | 2019-07 → 12 | 93, −0,27, 0,50, −%22,3, %29,6 | 83, +0,15, 1,28, +%11,5, %17,4 |
+  | 2020-01 → 06 | 59, +1,55, 4,93, +%111,9, %24,8 | 64, +1,87, 6,25, +%157,0, %22,7 |
+  | **Toplam** | **268, +0,52, 2,22, bileşik +%190,5; günde %0,117, oran 0,0040** | **326, +0,60, 2,36, +%343,5; günde %0,164, oran 0,0053** |
+
+  **B: 2020-07 → 2024-06, vadeli.** 10 kriterden 7'si (K5, K9, K10 kaldı); C′ 7/10.
+
+  | Blok | Hacim teyitli: işlem, ort. R, PF, getiri, düşüş | 4h C′: işlem, ort. R, PF, getiri, düşüş |
+  |---|---|---|
+  | 2020-07 → 12 | 82, +0,51, 1,95, +%39,7, %33,0 | 91, +0,44, 1,84, +%41,0, %29,0 |
+  | 2021 | 177, +1,26, 1,93, +%243,4, %35,0 | 197, +0,57, 1,55, +%110,5, %41,1 |
+  | 2022 | 176, +0,02, 1,00, +%0,4, %27,5 | 181, +0,05, 1,05, +%4,4, %31,7 |
+  | 2023 | 162, +0,53, 1,81, +%93,2, %37,2 | 176, +0,53, 1,82, +%96,7, %37,1 |
+  | 2024-01 → 06-19 | 102, −0,03, 0,87, −%6,7, %31,7 | 107, −0,04, 0,85, −%8,1, %26,2 |
+  | **Toplam** | **699, +0,50, 1,67, bileşik +%767,2; günde %0,149, oran 0,0040** | **752, +0,33, 1,49, +%460,1; günde %0,119, oran 0,0029** |
+
+- **Önceden yazılan bilgi** (kontrolle sembol, yön ve giriş zamanından eşleme):
+  - A: kontrolün 326 işleminden 241'i (%74) filtrede yok; atılanların ort. R'si +0,46 (kontrol +0,60; long +0,61,
+    short +0,36). Boşalan yere 183 yeni işlem girdi, ort. +0,30R; ortak 85 işlem filtrede +1,00R.
+  - B: 752 işlemden 498'i (%66) filtrede yok; atılanlar ort. +0,19R (kontrol +0,33; long +0,31, short +0,07).
+    445 yeni işlem, ort. +0,44R; ortak 254 işlem +0,61R.
+  - İki dönemde de atılanlar kontrolün ortalamasından düşük (hipotezin yönü), ama yerine girenler A'da daha kötü,
+    B'de daha iyi. Kontrolün en iyi 10 işleminden filtrede kalan: A'da 7, B'de 5.
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, sha256 7ce905ae599b, kural `turtle_volume`): blokların hepsinde
+  işlemler birebir ve bitiş sermayesi aynı (A 268/268, B 699/699; B'nin son blokları kontrol sürerken EXP-040 için genişletilen dosyayla çalıştı: sha256 dcbb7d6e00e9, `DD_STEP` verilmeyince davranış aynı, A 2018-07 → 12 bu dosyayla yeniden 42/42).
+- **Gözlemler (karardan sonra, bilgi):**
+  - "Atılan" işlemlerin bir kısmı aslında gecikmiş giriş: filtre kırılımı reddedince fiyat kanalın dışında kalırsa
+    sonraki mumlarda hacim gelince giriliyor. Yeni girenlerden 10 gün içinde aynı sembol ve yönde atılan bir
+    kırılımı izleyenler A'da 53 (+0,41R), B'de 78 (+0,30R).
+  - B'deki iyileşmenin tamamı 2021'den (+%243 / +%110); 2021 çıkınca bileşik filtrede +%153, C′'de +%166.
+    Diğer dört blok iki tarafta neredeyse aynı. A'da 2019H2 (−%22 / +%12) ve 2020H1 (+%112 / +%157) aleyhte.
+  - İki dönemde oran aynı yere geldi (0,0040): filtre dönemden döneme işaret değiştiren bir yer değişimi
+    üretiyor, sistematik kenar görünmüyor (EXP-038'deki gibi).
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: ikisinde de toplam ortalama R > 0 ve bileşik > 0, ama
+  K1-K9'u ikisi birden geçmedi (A'da K4, K5; B'de K5, K9). Taban kuralı A'da tutmadı (0,74 kat); taban düz turtle
+  kalır.
+- **Rapor dosyaları:** `data/experiments/Turtle_hacim_teyidi_spot_<blok>_20261203-2127…2129` ve
+  `Turtle_hacim_teyidi_vadeli_<blok>_20261203-2128…2134` (`.md` ve `.json`; dosya adında deney numarası yok, ad
+  ayarına yazılmamış; zaman UTC). Çalıştırma kaydında 10 satır. Strateji dosyası ve testi kaldırıldı (git
+  geçmişinde: d75d7fc); ayar ve kriter çıktıları (`_seri/EXP-039/`) silindi.
