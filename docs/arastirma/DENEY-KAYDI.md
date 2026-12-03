@@ -68,6 +68,7 @@ olduğundan iyi görünür.
 | EXP-034 | Turtle + aday puanı (yer azken aynı mumdaki kırılımlardan son 20 günde N cinsinden en çok gideni seç), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 328 işlem, günde %0,14, düşüş ≤ %30,4 (EXP-029: %0,16 / %30,6); B (2020-2024): 764 işlem, günde %0,10, düşüş %52,5 (C: %0,13 / %41,1). Puanla seçim oranı iki dönemde de düşürdü | Kaldı |
 | EXP-035 | Trend yönünde kısa geri çekilme (Connors RSI(2): 200 günlük ortalamanın üstünde RSI(2) < 10 long, altında > 90 short; 5 günlük ortalamada çıkış), 1d, 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 643 işlem, ort. R −0,06, bileşik −%32,9; B (2020-2024): 1922 işlem, ort. R −0,01, bileşik −%20,5. İki yönde de kenar yok | Kaldı, kapatıldı |
 | EXP-036 | Turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, her biri 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok × 2 yeni hız + kontroller) | 2026-12-03 | A (2018-2020): günde %0,141, düşüş ≤ %21,7, oran 0,0065 (20/10: 0,0054); B (2020-2024): günde %0,148, düşüş %44,2, oran 0,0033 (C: 0,0031). Birleşim düşüşü azaltıyor ama oran A'da 1,21, B'de 1,09 kat; rapor aracında blok sonu hatası bulundu ve düzeltildi | Kaldı |
+| EXP-037 | Turtle + fonlama kalabalık filtresi (son 3 günün yıllık fonlaması ≥ %50 ise long kırılım, ≤ −%50 ise short kırılım alınmaz), 10 pozisyon, 4h, 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 5 blok + düzeltilmiş araçla kontrol) | 2026-12-03 | | Kayıtlı, çalışmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2860,3 +2861,57 @@ ettikleri için rakamlar değişebilir.
   20'si karar için, 10'u A'nın `stop_n` düzeltmesinden önceki ilk koşusu (raporları silindi).
   - Strateji dosyası değişmedi. Ayar, eğri ve kriter çıktıları (`_seri/EXP-036/`) silindi; `kombine.py` ve
     `portfoy_modeli.py` `_seri/`'de kalıyor.
+
+### EXP-037 · Turtle + fonlama kalabalık filtresi, aynı anda en fazla 10 pozisyon, 4h, 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-03 (bu bölüm çalıştırmadan önce yazıldı)
+- **Hipotez:** vadelide fonlama oranı bir yönün kalabalığını gösterir. Fonlama yüksekken (long'lar short'lara
+  çok ödüyorken) gelen long kırılım, kaldıraçlı long'ların tasfiyesine açık; bu girişlerin ortalama R'si düşük
+  ve büyük düşüşlerin (Mayıs 2021 çöküşü, kısa sıkışmaların geri dönüşü) payı yüksek. Bu girişleri almamak getiri
+  / düşüş oranını yükseltir. Short tarafı simetrik (fonlama çok eksiyken short kırılım alınmaz).
+  - **Beklenti (önceden yazıldı):** long girişlerin %10-25'i elenir, çoğu 2021'de; oran C'ye göre 0,9-1,3 kat.
+    Yön belirsiz: güçlü trendlerde fonlama da yüksek olduğu için filtre en iyi işlemleri de atabilir.
+  - Hedefe yetmesi beklenmiyor (B'de ~4,5 kat gerekiyor); turtle'a yeni bir bilgi kaynağı (fonlama) ekliyor.
+- **Neden bu dönem ve sızıntı:** fonlama geçmişi yalnızca vadeli dönemde var (B: 2020-07 → 2024-06); A spot ve
+  sabit fonlamalı, filtre orada çalışmaz. B'yi turtle'la defalarca kullandım (C, EXP-031 → 036).
+  - **Önemli:** hipotez bu verideki gözlemlerden doğdu: EXP-036'da 2023'ün son mumunda TRB'nin sıkışma sonrası
+    geri dönüşü ve Mayıs 2021 çöküşünden önce fonlamanın yüksek olduğunu genel olarak biliyorum. B bu fikirden
+    bağımsız değil; geçse bile kanıt zayıf sayılır, ileriye dönük test gerekir.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_funding.py` sürüm 1.0 (sha256 68f9570848d7, commit
+  `a19eb35`). `donchian_turtle_ls.py`'nin (EXP-023 paper testinin dosyası; değişmedi) kopyası, tek fark giriş
+  filtresi.
+  - Mumun fonlaması `fr`: mumun (açılış, kapanış] aralığındaki fonlama oranlarının toplamı (deney raporu
+    `--funding=historical` ile ekler; `funding_carry.py` ile aynı okuma).
+  - Yıllık oran: son `funding_days` gün (18 mum) `fr` ortalaması × yıldaki mum sayısı × 100. Long kırılım oran
+    ≥ `funding_max_apr` ise alınmaz; short kırılım oran ≤ −`funding_max_apr` ise. Pencerede `fr`'si olmayan mum
+    varsa filtre yok. Alınmayan kırılımdan sonra fiyat kanalın dışında kalıp filtre açılınca giriş olur.
+  - Parametreler: turtle'ınkiler (20 / 10 / 20 / 2.0) ve `funding_days` 3, `funding_max_apr` 50 (Binance'in taban
+    fonlaması yılda ~%11; %50 ~4,6 katı, 8 saatte ~%0,046). Eşik bu veride ayarlanmadı (yuvarlak sayı).
+  - Komşuluk: `entry_days`, `exit_days`, `stop_n`, `funding_days`, `funding_max_apr` ±%20 (16 / 24, 8 / 12,
+    1,6 / 2,4, 2 / 4 (tam sayı), 40 / 60); 10 komşu. Ayarda yalnızca boş `params` (varsayılanların tipi korunur;
+    EXP-036'daki `stop_n` hatası tekrar etmesin).
+  - Testler: `tests/turtleFunding.test.ts`, 3 test: fonlama verisi yokken işlemler `donchian_turtle_ls.py` ile
+    birebir; fonlama rejimlerinde her işlem testin kendi modeliyle aynı ve filtre iki yönde ve eksik veride
+    (filtresiz) çalışıyor; eşik sınırı. 4 bilerek bozma yakalandı (pencere bir mum kayık, short işareti, eksik
+    veri 0 sayılır, yıllık çarpan günlük mumla).
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla, B'nin listeleri
+  (`EXP-025_hazirlik/universe.json`, sha256 e93c64316fba) ve C'nin ayarı (`--price-source=futures --sizing=risk
+  --risk-pct=1 --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000
+  --max-gap-hours=24 --variants=1 --timeout-min=180`), pencere 150 mum, 10 pozisyon.
+  - **Kontrol C′:** turtle (`donchian_turtle_ls.py`, boş `params`), aynı ayar, düzeltilmiş araçla (`596dc7e`)
+    yeniden. C'nin işlemleriyle birebir aynı olmalı; değişen yalnızca blok sonu ölçüsü. Karşılaştırma C′ ile.
+- **Kriterler ve karar:** serinin kuralları (`_seri/kriterler.py`, sha256 f5a571f0462d), yalnız B.
+  - K1-K9 geçerse "Sağlam ama hedefin altında (yalnız B)"; toplam ortalama R ≤ 0 ya da bileşik ≤ 0 ise "Kaldı,
+    kapatılır"; diğerleri "Kaldı". K10 geçerse bile tek dönem ve yukarıdaki sızıntı yüzünden ileriye dönük teste
+    gider, canlıya değil.
+  - **Taban kuralı (önceden yazıldı):** oran (günlük bileşik / en büyük blok düşüşü) C′'nün en az 1,2 katıysa
+    filtre vadeli tabana girer; değilse girmez.
+- **Bilgi olarak (karar değil, önceden yazıldı):** C′'de olup filtrede olmayan girişlerin sayısı, yönü, bloğu ve
+  ortalama R'si (filtrenin attığı işlemler); filtrede olup C′'de olmayan girişler (yer açılınca gelenler); blok
+  getirileri ve düşüşleri C′ ile yan yana.
+- **Yürütme sırası:**
+  1. C′'nün beş bloğu, sonra filtrenin beş bloğu; her biri bir kez.
+  2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 2d68ebb986bc; `turtle_funding` kuralı eklendi), filtrenin beş
+     bloğunun hepsi, `futures 24 150 turtle_funding`; C′ için 2023 bloğu (`turtle`).
+  3. Kriterler, karar, bilgi.
