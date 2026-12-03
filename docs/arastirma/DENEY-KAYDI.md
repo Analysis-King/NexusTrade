@@ -69,7 +69,7 @@ olduğundan iyi görünür.
 | EXP-035 | Trend yönünde kısa geri çekilme (Connors RSI(2): 200 günlük ortalamanın üstünde RSI(2) < 10 long, altında > 90 short; 5 günlük ortalamada çıkış), 1d, 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 643 işlem, ort. R −0,06, bileşik −%32,9; B (2020-2024): 1922 işlem, ort. R −0,01, bileşik −%20,5. İki yönde de kenar yok | Kaldı, kapatıldı |
 | EXP-036 | Turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, her biri 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok × 2 yeni hız + kontroller) | 2026-12-03 | A (2018-2020): günde %0,141, düşüş ≤ %21,7, oran 0,0065 (20/10: 0,0054); B (2020-2024): günde %0,148, düşüş %44,2, oran 0,0033 (C: 0,0031). Birleşim düşüşü azaltıyor ama oran A'da 1,21, B'de 1,09 kat; rapor aracında blok sonu hatası bulundu ve düzeltildi | Kaldı |
 | EXP-037 | Turtle + fonlama kalabalık filtresi (son 3 günün yıllık fonlaması ≥ %50 ise long kırılım, ≤ −%50 ise short kırılım alınmaz), 10 pozisyon, 4h, 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 5 blok + düzeltilmiş araçla kontrol) | 2026-12-03 | 743 işlem, günde %0,118, düşüş ≤ %37,1, oran 0,0032 (C′: %0,119 / %41,1 / 0,0029; 1,10 kat). Filtrenin attığı long'lar ort. +0,75R (kontrolün ortalamasından iyi): kalabalık long kırılımlar kötü değil | Kaldı, kapatıldı |
-| EXP-038 | Turtle günlük mumda (kuralların yazıldığı hâli: 20 / 10 gün, stop 2N, sinyal günlük kapanışta), 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + düzeltilmiş araçla 4h kontrol) | 2026-12-04 | | Kayıtlı, çalışmadı |
+| EXP-038 | Turtle günlük mumda (kuralların yazıldığı hâli: 20 / 10 gün, stop 2N, sinyal günlük kapanışta), 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + düzeltilmiş araçla 4h kontrol) | 2026-12-04 | A (2018-2020): 274 işlem, günde %0,098, düşüş ≤ %29,8, oran 0,0033 (4h A′: %0,164 / %30,6 / 0,0053); B (2020-2024): 625 işlem, günde %0,121, düşüş %38,4, oran 0,0032 (C′: 0,0029). 4h ile pencere korelasyonu 0,95-0,96 | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2959,8 +2959,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-038 · Turtle günlük mumda, aynı anda en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (A'da 10 kriterden 8, B'de 6); taban kuralı tutmadı (oran A'da 0,62, B'de 1,09 kat). Ayar
+  çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** turtle kuralları günlük mum için yazıldı (Curtis Faith, *Way of the Turtle*; System 1: 20 günlük
   kırılım, 10 günlük ters kanalda çıkış, stop 2N). Serideki turtle 4 saatlik mumda çalışıyor: kırılım ve stop gün
   içinde, günde 6 kez bakılıyor. Gün içi fitiller sahte kırılım ve erken stop üretir; günlük kapanış bu gürültüyü
@@ -2996,3 +2997,47 @@ ettikleri için rakamlar değişebilir.
   2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 895f8843af38; periyoda göre günde mum sayısı eklendi, 4h'de
      davranış aynı), günlük blokların hepsi (`spot 48 30 turtle`, `futures 48 30 turtle`); A′ için 2019-07 → 12.
   3. Kriterler, karar, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez. Atlanan semboller 4h ile aynı (B'de 2021 ve 2022'de 3, 2023'te 2).
+
+  **A: 2018-01 → 2020-06, spot.** Günlük 10 kriterden 8'i (K5 10/20 ve K10 kaldı); A′ (4h, düzeltilmiş araç) 9/10.
+
+  | Blok | Günlük: işlem, ort. R, PF, getiri, düşüş | 4h A′: işlem, ort. R, PF, getiri, düşüş |
+  |---|---|---|
+  | 2018-01 → 06 | 23, +0,33, 2,01, +%7,5, %11,3 | 28, +0,38, 2,30, +%10,7, %10,7 |
+  | 2018-07 → 12 | 66, +0,26, 1,25, +%9,6, %29,8 | 78, +0,33, 1,29, +%13,3, %30,6 |
+  | 2019-01 → 06 | 68, +0,12, 1,17, +%5,7, %19,9 | 73, +0,38, 1,70, +%23,4, %22,7 |
+  | 2019-07 → 12 | 65, +0,08, 1,11, +%3,7, %19,5 | 83, +0,15, 1,28, +%11,5, %17,4 |
+  | 2020-01 → 06 | 52, +1,42, 5,75, +%88,9, %23,1 | 64, +1,87, 6,25, +%157,0, %22,7 |
+  | **Toplam** | **274, +0,41, 1,87, bileşik +%144,1; günde %0,098, oran 0,0033** | **326, +0,60, 2,36, +%343,5; günde %0,164, oran 0,0053** |
+
+  **B: 2020-07 → 2024-06, vadeli.** Günlük 10 kriterden 6'sı (K4, K5, K9, K10 kaldı); C′ 7/10.
+
+  | Blok | Günlük: işlem, ort. R, PF, getiri, düşüş | 4h C′: işlem, ort. R, PF, getiri, düşüş |
+  |---|---|---|
+  | 2020-07 → 12 | 73, +0,73, 2,27, +%54,4, %29,6 | 91, +0,44, 1,84, +%41,0, %29,0 |
+  | 2021 | 152, +0,73, 1,82, +%119,4, %28,1 | 197, +0,57, 1,55, +%110,5, %41,1 |
+  | 2022 | 161, −0,05, 0,85, −%12,0, %35,0 | 181, +0,05, 1,05, +%4,4, %31,7 |
+  | 2023 | 136, +0,96, 2,73, +%163,9, %34,1 | 176, +0,53, 1,82, +%96,7, %37,1 |
+  | 2024-01 → 06-19 | 103, −0,28, 0,50, −%26,4, %38,4 | 107, −0,04, 0,85, −%8,1, %26,2 |
+  | **Toplam** | **625, +0,41, 1,72, bileşik +%479,1; günde %0,121, oran 0,0032** | **752, +0,33, 1,49, +%460,1; günde %0,119, oran 0,0029** |
+
+- **Önceden yazılan bilgi:**
+  - İşlem sayısı 4h'nin %84'ü (A) ve %83'ü (B); beklenen %50-70'ten fazla. Ortalama işlem süresi 22,9 / 21,0 gün
+    (4h: 20,4 / 18,3). Stop (ve likidasyon) ile çıkan işlem payı %41 / %43 (4h: %35 / %39): günlük mumda stop daha
+    sık, beklenenin tersi.
+  - Maliyet (komisyon + fonlama) net kârın %7'si (A) ve %24'ü (B); 4h'de %5 ve %29.
+  - 45 günlük pencere getirilerinin 4h kontrolle korelasyonu A'da 0,96, B'de 0,95: aynı strateji, farklı örnekleme.
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, sha256 895f8843af38, kural `turtle`): günlük blokların hepsinde
+  işlemler birebir (A 274/274, B 625/625) ve bitiş sermayesi aynı. A′ 2019-07 → 12 (4h) 83/83.
+- **Gözlemler (karardan sonra, bilgi):**
+  - İki dönemde ters yönde: A'da günlük mum ortalama R'yi düşürdü (+0,60 → +0,41), B'de yükseltti (+0,33 →
+    +0,41). B'de 2021'in düşüşü %41'den %28'e indi ama 2024H1 %38'e çıktı (K9 kaldı).
+  - Fark örnekleme kaynaklı ve dönemden döneme işaret değiştiriyor; sistematik bir kenar görünmüyor.
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: ikisinde de toplam ortalama R > 0 ve bileşik > 0, ama
+  K1-K9'u ikisi birden geçmedi (A'da K5; B'de K4, K5, K9). Taban kuralı iki dönemde de tutmadı (0,62 ve 1,09 kat);
+  taban 4h turtle kalır.
+- **Rapor dosyaları:** `data/experiments/EXP_038_Kontrol_turtle_4h_spot_<blok>_20261203-2108/2109`,
+  `EXP_038_Turtle_gunluk_spot_<blok>_20261203-2109`, `EXP_038_Turtle_gunluk_vadeli_<blok>_20261203-2109/2110`
+  (`.md` ve `.json`; dosya adındaki zaman UTC). Çalıştırma kaydında 15 satır. Strateji dosyası değişmedi; ayar ve
+  kriter çıktıları (`_seri/EXP-038/`) silindi. Bundan sonraki spot karşılaştırmalarında kontrol A′ (düzeltilmiş
+  ölçü): günde %0,164, oran 0,0053.
