@@ -201,6 +201,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        2/10; ikisinde de eksi).
      - EXP-036, turtle üç hızda (10/5, 20/10, 55/20) eşit sermayeli birleşim, iki dönem: **kaldı** (8/10 ve 6/10;
        oran 1,21 ve 1,09 kat). Rapor aracının portföy blok sonu hatası bulundu ve düzeltildi (`596dc7e`).
+     - EXP-037, turtle + fonlama kalabalık filtresi, yalnız 2020-2024 vadeli: **kaldı, kapatıldı** (6/10; oran
+       1,10 kat; atılan long'lar ortalamadan iyiydi).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

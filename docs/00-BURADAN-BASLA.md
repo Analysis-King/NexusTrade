@@ -238,7 +238,9 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    2018-2020'de 1,21, 2020-2024'te 1,09 kat. Bu deneyde rapor aracında bir hata bulundu ve düzeltildi: portföy
    raporlarında her bloğun son 4 saatlik mumu bloğun dışında kalıyordu (çoğu blokta < 1 puan; 2023'te TRB'nin
    son mumdaki geri dönüşü yüzünden ~20 puan).
-18. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+18. **Fonlama yüksekken long kırılım almamak: kaldı, kapatıldı** (EXP-037, yalnız 2020-2024 vadeli). Atılan long'lar
+   ortalamadan iyiydi (+0,75R); güçlü trendde fonlama da yüksek. Oran 1,10 kat, o da yer değişiminin şansı.
+19. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -294,6 +296,10 @@ dolmadan bırakılmamasını şart koşuyor.
     ayarda tam sayı verildiği için 1 / 3 çalıştı; B'den önce düzeltildi, A tekrarlandı. Birleşimin iç kontrolü
     rapor aracındaki blok sonu hatasını buldu: düzeltme `596dc7e` (portföy noktaları mumun kapanışına, test sonu
     kapanışlarından sonraki sermaye sona). Elle kontrol 30 alt blokta birebir.
+  - EXP-037: turtle + fonlama kalabalık filtresi (son 3 günün yıllık fonlaması ≥ %50 ise long, ≤ −%50 ise short
+    kırılım alınmaz), yalnız B (fonlama geçmişi orada). Kontrol C′ düzeltilmiş araçla yeniden: işlemler C ile
+    birebir, günde %0,119, oran 0,0029 (vadelide bundan sonraki kontrol bu). **Kaldı, kapatıldı:** 6/10, günde
+    %0,118, düşüş %37,1, oran 0,0032 (1,10 kat). Atılan 77 long ort. +0,75R: hipotezin tersi. Elle kontrol 743/743.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
@@ -357,9 +363,9 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 036) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 037) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (bir sonraki EXP-037: turtle + fonlama kalabalık filtresi, 2020-2024 vadeli; düzeltilmiş araçla kontrol yeniden). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (bir sonraki EXP-038: turtle günlük mumda, kuralların yazıldığı hâliyle; iki dönem). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski

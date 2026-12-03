@@ -68,7 +68,7 @@ olduğundan iyi görünür.
 | EXP-034 | Turtle + aday puanı (yer azken aynı mumdaki kırılımlardan son 20 günde N cinsinden en çok gideni seç), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 328 işlem, günde %0,14, düşüş ≤ %30,4 (EXP-029: %0,16 / %30,6); B (2020-2024): 764 işlem, günde %0,10, düşüş %52,5 (C: %0,13 / %41,1). Puanla seçim oranı iki dönemde de düşürdü | Kaldı |
 | EXP-035 | Trend yönünde kısa geri çekilme (Connors RSI(2): 200 günlük ortalamanın üstünde RSI(2) < 10 long, altında > 90 short; 5 günlük ortalamada çıkış), 1d, 10 pozisyon, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 643 işlem, ort. R −0,06, bileşik −%32,9; B (2020-2024): 1922 işlem, ort. R −0,01, bileşik −%20,5. İki yönde de kenar yok | Kaldı, kapatıldı |
 | EXP-036 | Turtle üç hızda (10/5, 20/10, 55/20 günlük kanal) ayrı alt portföyler, sermaye üçe bölünmüş, her biri 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok × 2 yeni hız + kontroller) | 2026-12-03 | A (2018-2020): günde %0,141, düşüş ≤ %21,7, oran 0,0065 (20/10: 0,0054); B (2020-2024): günde %0,148, düşüş %44,2, oran 0,0033 (C: 0,0031). Birleşim düşüşü azaltıyor ama oran A'da 1,21, B'de 1,09 kat; rapor aracında blok sonu hatası bulundu ve düzeltildi | Kaldı |
-| EXP-037 | Turtle + fonlama kalabalık filtresi (son 3 günün yıllık fonlaması ≥ %50 ise long kırılım, ≤ −%50 ise short kırılım alınmaz), 10 pozisyon, 4h, 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 5 blok + düzeltilmiş araçla kontrol) | 2026-12-03 | | Kayıtlı, çalışmadı |
+| EXP-037 | Turtle + fonlama kalabalık filtresi (son 3 günün yıllık fonlaması ≥ %50 ise long kırılım, ≤ −%50 ise short kırılım alınmaz), 10 pozisyon, 4h, 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 5 blok + düzeltilmiş araçla kontrol) | 2026-12-03 | 743 işlem, günde %0,118, düşüş ≤ %37,1, oran 0,0032 (C′: %0,119 / %41,1 / 0,0029; 1,10 kat). Filtrenin attığı long'lar ort. +0,75R (kontrolün ortalamasından iyi): kalabalık long kırılımlar kötü değil | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2864,8 +2864,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-037 · Turtle + fonlama kalabalık filtresi, aynı anda en fazla 10 pozisyon, 4h, 2020-07 → 2024-06 vadeli
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-03 (bu bölüm çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı, kapatıldı (10 kriterden 6; taban kuralı tutmadı: oran 1,10 kat). Ayar çalıştırmadan önce
+  sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç 2026-12-03, bitiş 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** vadelide fonlama oranı bir yönün kalabalığını gösterir. Fonlama yüksekken (long'lar short'lara
   çok ödüyorken) gelen long kırılım, kaldıraçlı long'ların tasfiyesine açık; bu girişlerin ortalama R'si düşük
   ve büyük düşüşlerin (Mayıs 2021 çöküşü, kısa sıkışmaların geri dönüşü) payı yüksek. Bu girişleri almamak getiri
@@ -2915,3 +2916,42 @@ ettikleri için rakamlar değişebilir.
   2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 2d68ebb986bc; `turtle_funding` kuralı eklendi), filtrenin beş
      bloğunun hepsi, `futures 24 150 turtle_funding`; C′ için 2023 bloğu (`turtle`).
   3. Kriterler, karar, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez. Atlanan semboller C ile aynı (2021 ve 2022'de 3, 2023'te 2); likidasyon
+  ikisinde de 1.
+  - **C′ (düzeltilmiş araçla turtle):** işlemler C ile birebir (2020H2'de 91/91 karşılaştırıldı, 2023'te elle
+    kontrol 176/176). 10 kriterden 7'si (K5, K9, K10 kaldı): 752 işlem, ort. R +0,33, PF 1,49, bileşik +%460,1,
+    günde %0,119, en büyük blok düşüşü %41,1, oran 0,0029. Eski ölçüyle C günde %0,125 / oran 0,0031'di; fark
+    2023'ün son mumu (+%118,3 → +%96,7) ve pencere sınırları (K5 14/35 → 16/35).
+  - **Filtre:** 10 kriterden 6'sı (K4, K5, K9, K10 kaldı): 743 işlem, ort. R +0,33, PF 1,53, bileşik +%450,8,
+    günde %0,118, en büyük blok düşüşü %37,1, oran 0,0032 (C′'nün 1,10 katı). K8'in 10 komşusu da geçti.
+
+  | Blok | C′ getiri / düşüş | Filtre getiri / düşüş | Atılan giriş (long / short, ort. R) | Yerine gelen (ort. R) |
+  |---|---|---|---|---|
+  | 2020-07 → 12 | +%41,0 / %29,0 | +%45,1 / %29,3 | 13 (10 / 3, +0,16) | 13 (+0,43) |
+  | 2021 | +%110,5 / %41,1 | +%143,1 / %33,1 | 56 (48 / 8, +0,48) | 50 (+0,80) |
+  | 2022 | +%4,4 / %31,7 | −%5,8 / %30,9 | 12 (3 / 9, +0,69) | 11 (−0,17) |
+  | 2023 | +%96,7 / %37,1 | +%102,0 / %37,1 | 3 (2 / 1, +3,25) | 3 (+4,56) |
+  | 2024-01 → 06-19 | −%8,1 / %26,2 | −%17,9 / %25,5 | 19 (14 / 5, +0,48) | 17 (−0,29) |
+
+- **Önceden yazılan bilgi:** filtre C′'nün 103 girişini attı: 77 long (C′'nün long girişlerinin %17,3'ü; beklenen
+  %10-25 aralığında), 26 short. Atılan long'ların ortalaması **+0,75R** (C′'nün long ortalaması +0,52R), atılan
+  short'ların −0,04R. Boşalan yerlere 94 başka giriş geldi (ort. +0,56R).
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, sha256 2d68ebb986bc, kural `turtle_funding`): beş bloğun hepsinde
+  işlemler birebir (91, 191, 180, 176, 105; toplam 743) ve bitiş sermayesi iki tarafta aynı. C′ 2023 (`turtle`)
+  176/176. Düzeltilmiş araçta raporun 2023 getirisi (+%101,98) modelin bitiş sermayesiyle (2019,77) aynı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Hipotezin mekanizması tutmadı: fonlama yüksekken gelen long kırılımlar ortalamadan **iyi** (+0,75R). Güçlü
+    trendlerde fonlama da yüksek; kalabalık, tasfiyeden önce uzun süre kazandırıyor.
+  - 2021'deki iyileşme (getiri +%110 → +%143, düşüş %41 → %33) atılan işlemlerin kötü olmasından değil, boşalan
+    yerlere gelen işlemlerin o yıl daha iyi çıkmasından (+0,80R); 2022 ve 2024H1'de aynı yer değişimi kaybettirdi.
+    Yani fark yer sırasının şansı, filtrenin kenarı değil.
+  - Hipotez bu verideki olaylardan doğduğu halde geçmedi; fonlama ailesi turtle'a giriş filtresi olarak kapanır.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** Önceden yazılan kural: toplam ortalama R > 0 ve bileşik > 0, ama
+  K1-K9'u geçmedi (K4, K5, K9) → "Kaldı". Taban kuralı (≥ 1,2 kat) tutmadı (1,10); mekanizma tersine çıktığı için
+  ailesiyle kapatıldı.
+- **Rapor dosyaları:** `data/experiments/EXP_037_Kontrol_turtle_vadeli_<blok>_20261203-2036…2041` ve
+  `EXP_037_Turtle_fonlama_filtresi_vadeli_<blok>_20261203-2041…2048` (`.md` ve `.json`). Çalıştırma kaydında 10
+  satır.
+  - `donchian_turtle_funding.py` ve `tests/turtleFunding.test.ts` (commit `a19eb35`) bu sonuç commit'inde silindi;
+    gerekirse o commit'ten geri getirilir. Ayar ve kriter çıktıları (`_seri/EXP-037/`) silindi. Bundan sonraki
+    vadeli karşılaştırmalarda kontrol C′ (düzeltilmiş ölçü): günde %0,119, oran 0,0029.
