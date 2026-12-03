@@ -72,6 +72,9 @@ describe('ayar parmak izi', () => {
     expect(fp({ settings: { ...base.settings, priceSource: 'futures' } })).not.toBe(fp());
     expect(fp({ settings: { ...base.settings, requireFullWindow: false } })).not.toBe(fp());
     expect(fp({ settings: { ...base.settings, maxGapHours: 24 } })).not.toBe(fp());
+    // EXP-027: spot bacağı yoksa iz aynı; verilince ayrı ayar.
+    expect(fp({ settings: { ...base.settings, hedge: 'none' } })).toBe('5dbc78e1921cc4aa');
+    expect(fp({ settings: { ...base.settings, hedge: 'spot' } })).not.toBe(fp());
   });
 
   test('strateji kodu, parametre, sembol, periyot, kaldıraç, büyüklük ve pencere izi değiştirir; sembol sırası değiştirmez', () => {

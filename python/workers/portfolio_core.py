@@ -16,6 +16,9 @@ ExecutionCore ile ayni sekilde okunur. Burada sadece portfoy katmani var:
   - ayni formasyona (ayni D noktasi) tek islem
   - istege bagli ust periyot onayi: giris sinyali, ust periyotta ayni yonde yakin zamanli bir
     sinyal varsa kabul edilir
+  - istege bagli spot bacagi (`hedge: spot`, EXP-027, sadece backtest): her vadeli short'un yaninda
+    ayni adette spot long acilir ve ayni anda kapanir (delta-notr fonlama). Ayrintilar
+    `_enter_hedge` ve `_hedge_exit_price`'ta.
 
 Backtest (pool_worker `portfolio_backtest`) ve paper (`portfolio_run`) ayni `run` metodunu
 kullanir. Paper her calismada durumu geri yukler ve kaldigi mumdan devam eder; kapali kalinan
@@ -50,6 +53,7 @@ from execution_core import (
 PORTFOLIO_STATE_VERSION = 1
 SCORE_MODES = ('target_distance', 'quality', 'quality_target')
 SEEN_SIGNAL_LIMIT = 10000
+HEDGE_MODES = ('none', 'spot')
 _INTERVAL_UNIT_MS = {'m': 60_000, 'h': 3_600_000, 'd': 86_400_000, 'w': 604_800_000}
 _COUNTERS = (
     'entries',
@@ -60,6 +64,7 @@ _COUNTERS = (
     'short_window_bars',
     'late_bars',
     'margin_capped',
+    'hedge_missing',
 )
 
 
@@ -114,6 +119,18 @@ class PortfolioCore:
             raise ValueError("Portfoyde funding_rates {sembol: [[zaman, oran], ...]} olmali")
         self._funding_rates = funding_rates if isinstance(funding_rates, dict) else {}
         self._funding = {}
+        self.hedge = str(options.get('hedge') or 'none')
+        if self.hedge not in HEDGE_MODES:
+            raise ValueError(f"Bilinmeyen hedge: {self.hedge} ({', '.join(HEDGE_MODES)})")
+        hedge_datasets = options.get('hedge_datasets')
+        if self.hedge == 'spot' and not isinstance(hedge_datasets, dict):
+            raise ValueError("hedge 'spot' icin hedge_datasets {anahtar: spot mumlari} olmali")
+        # Spot bacagi mumlari zamana gore: {anahtar: {acilis zamani: mum}}.
+        self._hedge_candles = {
+            key: {int(candle['t']): candle for candle in candles or []}
+            for key, candles in (hedge_datasets or {}).items()
+        } if self.hedge == 'spot' else {}
+        self.hedge_marks = {}
 
         self.equity = self.initial
         self.realized_pnl = 0.0
@@ -236,7 +253,7 @@ class PortfolioCore:
             if not candles:
                 continue
             last = candles[-1]
-            self._close(key, float(last['c']), int(last['t']), reason)
+            self._close(key, float(last['c']), int(last['t']), reason, candle=last)
         self.pending = {}
 
     # --- Ic adimlar ---
@@ -248,6 +265,10 @@ class PortfolioCore:
             self._open_bar(key, info[key], candle)
             self.last_t[key] = int(candle['t'])
             self.last_marks[key] = float(candle['c'])
+            if self.hedge == 'spot':
+                spot = self._hedge_candle(key, int(candle['t']))
+                if spot is not None:
+                    self.hedge_marks[key] = float(spot['c'])
         if late:
             # Bir anahtarin verisi onceki calismada alinamadiysa mumlari gecmiste kalir: SL/TP
             # islenir ama strateji calismaz (diger anahtarlar zaten ilerledi).
@@ -279,7 +300,7 @@ class PortfolioCore:
         if pending is not None:
             signal = pending.get('signal')
             if position is not None and signal == 'close':
-                self._close(key, open_price, int(candle['t']), 'signal')
+                self._close(key, open_price, int(candle['t']), 'signal', candle=candle)
             elif position is not None and (signal == 'buy') == (position['side'] == 'long'):
                 _apply_risk_update(
                     position,
@@ -294,7 +315,7 @@ class PortfolioCore:
             elif position is not None and pending.get('reverse'):
                 # Ters sinyal (exit_on_opposite_signal): acilista kapat, ayni yerde ters yone gir.
                 # Buyukluk tek cekirdekteki gibi kapanistan sonraki sermayeyle.
-                self._close(key, open_price, int(candle['t']), 'signal')
+                self._close(key, open_price, int(candle['t']), 'signal', candle=candle)
                 position = None
             entry = pending if pending.get('entry') else pending.get('entry_after')
             if self.positions.get(key) is None and entry:
@@ -316,7 +337,7 @@ class PortfolioCore:
                 rules.stop_trigger_mode,
             )
             if exit_price is not None:
-                self._close(key, exit_price, int(candle['t']), reason)
+                self._close(key, exit_price, int(candle['t']), reason, candle=candle)
 
     def _enter(self, key, key_info, pending, candle):
         rules = self.rules
@@ -325,6 +346,13 @@ class PortfolioCore:
         risk_budget = pending.get('risk_budget')
         if rules.position_sizing == 'risk' and risk_budget is None:
             risk_budget = rules.risk_budget(self.equity)
+        spot = None
+        if self.hedge == 'spot':
+            # Spot bacagi sadece vadeli short'un karsisinda (spot long); o anda spot mumu yoksa giris yok.
+            spot = self._hedge_candle(key, int(candle['t']))
+            if side != 'short' or spot is None:
+                self.counters['hedge_missing' if side == 'short' else 'rejected_at_entry'] += 1
+                return
         position = None
         if notional > 0:
             position = _open_position(
@@ -344,7 +372,7 @@ class PortfolioCore:
                 pending.get('meta'),
                 price_key='o',
                 risk_budget=risk_budget if rules.position_sizing == 'risk' else None,
-                margin=rules.margin_terms(self.leverage, self.equity - used_margin(self.positions.values())),
+                margin=self._margin_terms(),
             )
         if position is None:
             # Gerceklesen giris fiyatinda hedef gecersiz ya da maliyeti karsilamiyor; risk bazli
@@ -354,6 +382,8 @@ class PortfolioCore:
         symbol, interval, _ = key_info
         self.position_seq += 1
         self.equity -= position['entry_fee']
+        if spot is not None:
+            self._enter_hedge(position, spot)
         position.update({
             'id': f'pp_{self.position_seq}',
             'key': key,
@@ -377,9 +407,14 @@ class PortfolioCore:
                 del self.seen_signal_keys[:len(self.seen_signal_keys) - SEEN_SIGNAL_LIMIT]
                 self._seen = set(self.seen_signal_keys)
 
-    def _close(self, key, raw_exit_price, exit_time, reason):
+    def _close(self, key, raw_exit_price, exit_time, reason, candle=None):
         rules = self.rules
         position = self.positions.pop(key)
+        equity_before = self.equity
+        hedge = position.get('hedge')
+        hedge_trade = None
+        if hedge is not None:
+            hedge_trade = self._close_hedge(key, hedge, raw_exit_price, exit_time, reason, candle)
         self.equity, self.realized_pnl, trade = _close_position(
             position,
             raw_exit_price,
@@ -392,6 +427,8 @@ class PortfolioCore:
             self.trade_count + 1,
         )
         self.trade_count += 1
+        if hedge_trade is not None:
+            self._add_hedge_to_trade(trade, position, hedge_trade, equity_before)
         trade.update({
             'positionId': position.get('id'),
             'key': key,
@@ -407,6 +444,105 @@ class PortfolioCore:
             drawdown = (self.peak_equity - self.equity) / self.peak_equity * 100.0
             self.max_drawdown_pct = max(self.max_drawdown_pct, drawdown)
         return trade
+
+    # --- Spot bacagi (hedge: spot) ---
+
+    def _hedge_candle(self, key, time):
+        return self._hedge_candles.get(key, {}).get(int(time))
+
+    def _enter_hedge(self, position, spot):
+        """Vadeli short'la ayni adette spot long, ayni mumun spot acilisindan (kayma + komisyon)."""
+        rules = self.rules
+        qty = float(position['qty'])
+        entry_price = float(spot.get('o', spot['c'])) * (1 + rules.slip_rate)
+        notional = qty * entry_price
+        entry_fee = notional * rules.fee_rate
+        self.equity -= entry_fee
+        position['hedge'] = {
+            'side': 'long',
+            'entry_time': int(spot['t']),
+            'entry_price': entry_price,
+            'qty': qty,
+            'notional': notional,
+            'entry_fee': entry_fee,
+        }
+
+    def _hedge_exit_price(self, key, raw_exit_price, exit_time, reason, candle):
+        """Spot bacaginin ham cikis fiyati.
+
+        - Acilista kapanis (sinyal): ayni mumun spot acilisi.
+        - Veri sonu: ayni mumun spot kapanisi.
+        - Mum icinde (SL, TP, likidasyon): vadeli cikis fiyati x (spot acilis / vadeli acilis). Mum
+          icindeki an icin spot fiyati yok; spot ile vadeli arasindaki oranin mum boyunca acilistaki
+          gibi kaldigi varsayilir.
+        - O anda spot mumu yoksa son bilinen spot kapanisi.
+        """
+        spot = self._hedge_candle(key, exit_time)
+        if spot is None:
+            self.counters['hedge_missing'] += 1
+            return self.hedge_marks.get(key)
+        spot_open = float(spot.get('o', spot['c']))
+        if reason == 'end_of_test':
+            return float(spot['c'])
+        if reason in ('sl', 'tp', 'liquidation') and candle is not None:
+            perp_open = float(candle.get('o', candle['c']))
+            if perp_open > 0:
+                return float(raw_exit_price) * spot_open / perp_open
+        return spot_open
+
+    def _close_hedge(self, key, hedge, raw_exit_price, exit_time, reason, candle):
+        rules = self.rules
+        raw = self._hedge_exit_price(key, raw_exit_price, exit_time, reason, candle)
+        if raw is None:
+            raw = float(hedge['entry_price'])
+        exit_price = float(raw) * (1 - rules.slip_rate)
+        qty = float(hedge['qty'])
+        gross = (exit_price - float(hedge['entry_price'])) * qty
+        exit_fee = abs(exit_price * qty) * rules.fee_rate
+        self.equity += gross - exit_fee
+        self.realized_pnl += gross - exit_fee - float(hedge['entry_fee'])
+        return {
+            'entryPrice': round(float(hedge['entry_price']), 8),
+            'exitPrice': round(exit_price, 8),
+            'qty': round(qty, 8),
+            'notional': round(float(hedge['notional']), 4),
+            'grossPnl': round(gross, 4),
+            'feePaid': round(float(hedge['entry_fee']) + exit_fee, 4),
+            'exitFee': round(exit_fee, 4),
+            'netPnl': round(gross - exit_fee - float(hedge['entry_fee']), 4),
+        }
+
+    def _add_hedge_to_trade(self, trade, position, hedge_trade, equity_before):
+        """Islem satiri iki bacagin toplami; vadeli bacak `perp`, spot bacagi `hedge` altinda."""
+        trade['perp'] = {name: trade[name] for name in ('grossPnl', 'netPnl', 'feePaid', 'exitFee')}
+        trade['hedge'] = hedge_trade
+        net = trade['netPnl'] + hedge_trade['netPnl']
+        trade['grossPnl'] = round(trade['grossPnl'] + hedge_trade['grossPnl'], 4)
+        trade['netPnl'] = round(net, 4)
+        trade['feePaid'] = round(trade['feePaid'] + hedge_trade['feePaid'], 4)
+        trade['exitFee'] = round(trade['exitFee'] + hedge_trade['exitFee'], 4)
+        notional = float(position['notional'])
+        trade['pnlPct'] = round(net / notional * 100.0, 4) if notional > 0 else 0.0
+        trade['accountReturnPct'] = round(net / equity_before * 100.0, 4) if equity_before > 0 else 0.0
+        risk_amount = position.get('risk_amount')
+        if risk_amount:
+            trade['rMultiple'] = round(net / float(risk_amount), 4)
+
+    def _used_capital(self):
+        """Acik pozisyonlarin kilitledigi sermaye: izole marjin + spot bacaklarinin tutari."""
+        spot = sum(float(position['hedge']['notional']) for position in self.positions.values() if position.get('hedge'))
+        return used_margin(self.positions.values()) + spot
+
+    def _margin_terms(self):
+        terms = self.rules.margin_terms(self.leverage, self.equity - self._used_capital())
+        if terms is None or self.hedge != 'spot':
+            return terms
+        # Spot bacagi da bos sermayeden odenir: vadeli marjin + giris komisyonu + spot tutari +
+        # spot komisyonu bos sermayeyi asmasin. _open_position'daki sinir bos / (1/kaldirac + komisyon).
+        leverage, maintenance, free = terms
+        fee = self.rules.fee_rate
+        scale = (1.0 / leverage + fee) / (1.0 / leverage + fee + 1.0 + self.rules.slip_rate + fee)
+        return leverage, maintenance, free * scale
 
     def _portfolio_view(self, key):
         position = self.positions.get(key)
@@ -505,6 +641,9 @@ class PortfolioCore:
         return schedule
 
     def _position_notional(self):
+        if self.hedge == 'spot':
+            # Bir cift icin sermaye: vadeli marjin (tutar / kaldirac) + spot tutari.
+            return self.equity / self.max_positions * self.leverage / (1.0 + self.leverage)
         return self.equity / self.max_positions * self.leverage
 
     def _select(self, candidates):
@@ -559,6 +698,10 @@ class PortfolioCore:
         mark = self.equity
         for key, position in self.positions.items():
             mark += _unrealized_pnl(position, self.last_marks.get(key, position['entry_price']))
+            hedge = position.get('hedge')
+            if hedge is not None:
+                price = self.hedge_marks.get(key, hedge['entry_price'])
+                mark += (float(price) - float(hedge['entry_price'])) * float(hedge['qty'])
         self.mark_equity = mark
         self.mark_peak_equity = max(self.mark_peak_equity, mark)
         if self.mark_peak_equity > 0:

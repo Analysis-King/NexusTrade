@@ -40,6 +40,8 @@
 //                        ilk parça tutulur, ilk boşluktan sonrası atılır (varsayılan kapalı)
 //   --allow-short-window çok sembolde strateji sembolün ilk --history-bars mumunda da çalışır, elindeki
 //                        kadarını görür (yeni listelenen semboller için; varsayılan: bu mumlar beklenir)
+//   --hedge=spot         her vadeli short'un yanında aynı adette spot long (delta-nötr fonlama; çok sembol,
+//                        --price-source=futures ile). --funding=historical'da mumların `fr` alanı fonlama
 //   --window-days        örtüşmeyen pencere uzunluğu (varsayılan 45)
 //   --neighbors=a,b      parametre komşuluğu: her biri ±%20 (geliştirme + doğrulama)
 //   --show-holdout       holdout sonuçlarını göster (protokol: bir kez bak; bakış kayda yazılır)
@@ -166,6 +168,7 @@ function inputFromArgs(args) {
     historyBars: number(args['history-bars']),
     maxGapHours: number(args['max-gap-hours']),
     allowShortWindow: args['allow-short-window'] === 'true',
+    hedge: args.hedge,
     windowDays: number(args['window-days']),
     neighbors: list(args.neighbors),
     showHoldout: args['show-holdout'] === 'true',

@@ -216,6 +216,10 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    +0,109, PF 1,26, eski coin sepetine göre +%8,2; ama pozitif pencere %52, düşüş %25,5 ve 2023-06 → 2024-05
    listelemelerinde −0,06R. Göreli etki var, mutlak short yükselişte zarar ediyor. Ayrıntı:
    [DENEY-KAYDI EXP-026](arastirma/DENEY-KAYDI.md).
+13. **Delta-nötr fonlama (vadeli short + spot long), 2020-07 → 2024-06: çalışıyor ama küçük; kaldı** (EXP-027,
+   2026-12-03). 265 çift, alınan fonlama 415, komisyon 58, fiyat bacakları −6 USDT; yıllık +%8,6 (1x), düşüş
+   ≤ %0,24. 2022'de fonlama düşük, kural neredeyse hiç girmedi (−%0,04): 10 kriterden 9'u. Hedefe ana yol
+   olamaz. Ayrıntı: [DENEY-KAYDI EXP-027](arastirma/DENEY-KAYDI.md).
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
 yüzden aynı anda en fazla 3 adayın test edilmesini ve testlerin önceden belirlenen süre
@@ -230,8 +234,8 @@ dolmadan bırakılmamasını şart koşuyor.
 ### 2026-12-03
 
 - **Faz:** Faz 2'nin 4. maddesi: dördüncü yeni hipotez (EXP-025, çöküşten sonra alış) kaldı ve kapatıldı;
-  beşinci (EXP-026, listeleme sonrası short) kaldı ama kapatılmadı (12 kriterden 10'u). EXP-022 kuralı ileriye
-  dönük paper testte (EXP-023)
+  beşinci (EXP-026, listeleme sonrası short) kaldı ama kapatılmadı (12 kriterden 10'u); altıncı (EXP-027,
+  delta-nötr fonlama) kaldı (10 kriterden 9'u). EXP-022 kuralı ileriye dönük paper testte (EXP-023)
 - **Bu oturumda yapılanlar:**
   - EXP-024 PR #17 olarak açıldı (https://github.com/Analysis-King/NexusTrade/pull/17), PR #16'nın üstüne.
   - Yeni hipotez önerildi: H7 (çöküşten sonra alış, EXP-024'ün long tarafı) ve H8 (delta-nötr fonlama: spot
@@ -267,6 +271,19 @@ dolmadan bırakılmamasını şart koşuyor.
     bilerek bozmanın hepsi yakalandı. Elle kontrol: 7 sembol bağımsız modelle birebir aynı.
   - Vadeli API, kontrat yeniden kurulunca eski geçmişi vermiyor (BNX, ICP, TLM); listeleme tarihi
     data.binance.vision arşiviyle karşılaştırılmalı.
+  - Yeni hipotez önerildi: H8 (delta-nötr fonlama), H11, H10, H3. H8 seçildi.
+  - EXP-027: son 3 günün fonlaması yıllık %15'in üstündeyken vadeli short + aynı adette spot long, %5'in altında
+    çıkış, stop %40; EXP-025'in beş bloğu ve listeleri (2020-07 → 2024-06). **Kaldı** (10 kriterden 9'u):
+    - 265 çift; alınan fonlama +414,8, komisyon 58,2, iki bacağın fiyat kârı −6,3 USDT. Bileşik +%38,8, yıllık
+      +%8,6 (1x); maliyet ×2 ile +%30,4. Düşüş hiçbir blokta %0,24'ü geçmedi; komşu ayarların hepsi artı.
+    - Kalan kriter: 2022 bloğu −%0,04 (fonlama düşük, 4 çift). Getiri fonlamanın düzeyine bağlı: 2021 +%21,7,
+      2023 +%2,2.
+    - Fiyat riski gerçekten kapanıyor ama getiri küçük: günde ~%0,023, hedefin ~35'te biri. Ayrıntı
+      [DENEY-KAYDI EXP-027](arastirma/DENEY-KAYDI.md).
+  - Portföy çekirdeğine spot bacak (`hedge: spot`, deney raporunda `--hedge=spot`) ve mumlara fonlama (`fr`)
+    eklendi; yeni strateji `funding_carry.py`. Borsada olmayan sembol (`-1121 Invalid symbol`) artık çok
+    sembolde atlanıyor. 13 test (182), 27 bilerek bozmanın hepsi yakalandı. Elle kontrol: 4 çift bağımsız
+    modelle birebir aynı.
 - **Açık işler:**
   - Önceki açık işler (yedek zamanlayıcısı, `.env`, qwm botları) aynen duruyor.
   - PR #11-#19 birleştirildi, ama her biri `main`'e değil kendi taban branch'ine (#19 ve #18 →
@@ -275,14 +292,19 @@ dolmadan bırakılmamasını şart koşuyor.
   - #10-#19'u `main`'e taşıyan PR #20 (https://github.com/Analysis-King/NexusTrade/pull/20), branch
     `chore/merge-stack-to-main`. #10'un içeriği de onda: #10 önce birleştirilirse #20 yine temiz birleşir;
     #20 önce birleştirilirse #10 kapatılabilir.
+  - EXP-027 kaydı, `funding_carry.py`, spot bacak (`--hedge=spot`) ve mumlara fonlama PR #21'de
+    (https://github.com/Analysis-King/NexusTrade/pull/21), taban `chore/merge-stack-to-main` (PR #20'nin
+    branch'i). #20 önce `main`'e birleştirilirse #21'in hedefi `main` yapılmalı; #21 önce birleştirilirse
+    #20 onu da `main`'e taşır.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
 - **Sıradaki adım:** EXP-023'ün ilk kontrolü. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
   coin sepetini long (piyasa yönünden arındırılmış); bu veriyle sınanamaz, sadece ileriye dönük paper testiyle
   (ayda 2-8 listeleme; araç işi gerekiyor). Araştırmada sert hareketten sonra geri dönüş ailesi iki yönde de
-  kapandı. Kalan öneriler: H8 delta-nötr fonlama (yöne bağlı değil; araç işi gerekiyor, getirisi düşük),
-  19 Haziran yavaş trend kuralının ileriye dönük testi. 2024-06 öncesi veri, o günün listesiyle, sonradan
-  bulunan kuralları hızlı sınamak için artık kullanılabilir (yön bilindiği için BTC'ye göre kriterle).
+  kapandı. EXP-027'nin fonlama taşıması çalışıyor ama küçük; ileriye dönük paper testi kurala göre önerilmiyor
+  (istenirse önce paper aracına spot bacak). Kalan öneriler: H11, H10, H3, 19 Haziran yavaş trend kuralının
+  ileriye dönük testi. 2024-06 öncesi veri, o günün listesiyle, sonradan bulunan kuralları hızlı sınamak için
+  artık kullanılabilir (yön bilindiği için BTC'ye göre kriterle).
 
 ### 2026-12-02
 
