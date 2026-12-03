@@ -65,6 +65,7 @@ olduğundan iyi görünür.
 | EXP-031 | Turtle + klasik ekleme (pyramiding), aynı anda en fazla 10 birim, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 227 işlem, bileşik +%449 (günde %0,19), düşüş %35,5; B (2020-2024): ort. R −0,18, günde %0,08; aynı veride eklemesiz kontrol günde %0,13. Ekleme getiri / düşüş oranını iyileştirmedi | Kaldı, kapatıldı |
 | EXP-032 | Turtle + trend filtresi (50 günlük EMA 100 günlüğün üstündeyse sadece long, altındaysa sadece short), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok + kontrol) | 2026-12-03 | A (2018-2020): 203 işlem, günde %0,10, düşüş ≤ %19,8; B (2020-2024): 580 işlem, günde %0,11, düşüş %36,6. Aynı pencereyle filtresiz kontrole göre oran bir dönemde iyileşti, ötekinde kötüleşti | Kaldı |
 | EXP-033 | Turtle ALT/BTC paritelerinde (göreli trend: altcoin long + BTC short ya da tersi), 10 pozisyon, 4h, iki dönem, iki bacak maliyeti | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 | A (2018-2020): 456 işlem, ort. R +0,16, günde %0,07, düşüş ≤ %25,2; B (2020-2024): 740 işlem, ort. R +0,18, günde %0,06, düşüş %37,0. Getiri / düşüş oranı USDT turtle'ının yarısı | Kaldı |
+| EXP-034 | Turtle + aday puanı (yer azken aynı mumdaki kırılımlardan son 20 günde N cinsinden en çok gideni seç), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-03 → | Kayıtlı; çalıştırılıyor | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -2516,3 +2517,54 @@ ettikleri için rakamlar değişebilir.
   sonrası yeniden çalıştırmadan). Çalıştırma kaydında 10 satır.
   - Strateji dosyası değişmediği için silinecek kod yok. Listeler, veri kontrolü, ayar ve kriter çıktıları
     (`_seri/EXP-033/`) sonuç yazıldıktan sonra silindi.
+
+### EXP-034 · Turtle + aday puanı (en güçlü kırılımı seç), aynı anda en fazla 10 pozisyon, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı; çalıştırılıyor. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-03 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** 10 pozisyonluk turtle'da aynı mumda boş yerden çok kırılım gelince araç adayları sembol adına göre
+  seçiyor (EXP-029'da yazıldığı gibi keyfi). Bunun yerine son 20 günde N cinsinden en çok gideni seçmek ("en güçlü
+  trendi al") ortalama R'yi ve getiri / düşüş oranını artırır. Ayrıca: bu haliyle günde %0,5'e ne kadar yaklaşıyor.
+  - Kaynak: trend takipte yaygın uygulama (göreli güçle seçim). Bu projede sınanmadı; kaç sinyalin yer bulamadığını
+    bilmiyorum (araç rapora yazmıyor).
+- **Neden bu dönemler ve sızıntı:** EXP-029 (A) ve EXP-031 C (B) ile aynı veri, liste ve ayar; tek fark puan. Bu
+  iki koşunun hangi işlemlerinin kazandığını gördüm, ama hangi mumda hangi adayların yer bulamadığını görmedim.
+  Karşılaştırma tam kontrollü: A'da EXP-029, B'de C.
+- **Strateji dosyası:** `python/strategies/donchian_turtle_ranked.py` sürüm 1.0 (sha256 c9bd9571a3fb).
+  - Giriş, çıkış ve ilk stop `donchian_turtle_ls.py` 1.0 ile aynı (o dosya EXP-023 paper'ında çalıştığı için
+    değiştirilmedi).
+  - Giriş sinyaline puan: quality = yön × (son kapanış − `entry_days` gün önceki kapanış) / N; yön long +1, short
+    −1. O kapanış kanalın ilk mumunun kapanışı, yani kırılımda puan hep artı. `set_meta(quality=...)` ile verilir.
+  - Portföy `--score=quality`: aynı mumdaki adaylar puana göre sıralanır, eşitlikte sembol adı. Yer bol iken ve
+    tek sembolde işlemler turtle ile aynı. Pencere ihtiyacı değişmedi (121 mum; `--history-bars=150`).
+  - Parametreler varsayılan (20 / 10 / 20 / 2). Komşuluk `entry_days`, `exit_days`, `stop_n` ±%20 (6 komşu;
+    `entry_days` puanın bakış süresini de değiştirir).
+  - Testler: `tests/turtleRanked.test.ts`, 2 test.
+    - Rastgele yürüyüşte (4h ve 1d) işlemler `donchian_turtle_ls.py` ile birebir aynı; her girişin puanı testin
+      kendi tanımıyla aynı ve artı.
+    - Portföy, tek yer: aynı mumda kıran iki sembolden puanı yüksek olan alınıyor; puansız seçimde (aracın
+      varsayılanı) adı önce gelen.
+  - 4 bilerek bozma yakalandı: short puanının işareti ters, 20 gün önceki mum bir kayık, puan verilmiyor, puan
+    N² ile bölünüyor.
+- **Çalıştırma:** `_seri/run_blocks.py`, her blok bir kez, `--show-holdout`, komşulukla. Ayar
+  `{"strategy":"donchian_turtle_ranked.py","params":{},"interval":"4h","historyBars":150,
+  "neighbors":"entry_days,exit_days,stop_n","positions":10}`.
+  - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1) + `--sizing=risk --risk-pct=1 --margin=isolated
+    --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=48
+    --variants=1 --timeout-min=180 --score=quality` (fiyat spot; EXP-029'un ayarı + puan).
+  - **B:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) + `--price-source=futures --sizing=risk
+    --risk-pct=1 --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=24 --variants=1 --timeout-min=180 --score=quality` (EXP-031 C'nin ayarı + puan).
+- **Kriterler ve karar:** serinin ortak kuralları, iki yönlü, A ve B'de ayrı ayrı `kriterler.py` (sha256
+  f5a571f0462d).
+  - İki veri setinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+  - İkisinde de K1-K9 → "Sağlam ama hedefin altında".
+  - Birinde toplam ortalama R ≤ 0 ya da bileşik getiri ≤ 0 → "Kaldı, kapatılır".
+  - Diğerleri "Kaldı".
+- **Bilgi olarak (karar değil, önceden yazıldı):** kontrole göre (A: EXP-029, B: C) bileşik günlük getiri, en büyük
+  blok düşüşü, oran, ortalama R; kontrolde olmayan işlem sayısı (puanın değiştirdiği girişler).
+- **Yürütme sırası:**
+  1. A'nın beş bloğu, sonra B'nin beş bloğu; her biri bir kez.
+  2. Elle kontrol: `_seri/portfoy_modeli.py` (sha256 7ab72eb616b7; `ranked` kuralı eklendi: adaylar puana göre,
+     eşitlikte ada göre), A'da 2019-07 → 12 ve B'de 2021; bütün işlemler.
+  3. Kriterler, karar, gözlemler.
