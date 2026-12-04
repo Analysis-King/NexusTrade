@@ -80,6 +80,7 @@ olduğundan iyi görünür.
 | EXP-046 | Piyasa yönünden arındırılmış sembol arası momentum, haftalık (pazartesi: son 14 günde piyasaya göre en güçlü 5 sembol long, en zayıf 5 short), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | 2010 işlem, ort. R +0,032, PF 1,16; bileşik +%83,9 (günde %0,042), en büyük blok düşüşü %14,2, oran 0,0030 (C′ 0,0029); long R +0,082, short −0,015; 6/10. Birleşimin oranı 0,0028 (turtle'ın 0,96 katı; eşik 1,2), korelasyon 0,22 | Kaldı |
 | EXP-047 | Sembol arası fonlama, haftalık (pazartesi: son 7 günün fonlaması evren medyanının en çok altında olan 5 sembol long, en çok üstünde olan 5 short; taşıma + kalabalığın tersi), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | 1955 işlem, ort. R +0,023, PF 1,10; bileşik +%53,0 (günde %0,029), en büyük blok düşüşü %13,8, oran 0,0021 (C′ 0,0029); alınan fonlama +324 USDT ama short'lar fiyatta −332; 6/10. Birleşim 1,00 kat, korelasyon 0,38. Haftalık kesitsel aile (EXP-046, 047) bırakıldı | Kaldı |
 | EXP-048 | Harmonik formasyonlar (16 formasyon, 1h), 12 yeni çıkış/giriş ayarı (stop hedef mesafesinin 0,5 / 1,0'ı ya da X noktası; hedef 1 / 2; anında / teyitli giriş): 2026-08 → 2026-11 tarama, 50 vadeli; aday çıkarsa 2023 → 2024-04'te doğrulama | Backtest (deney raporu, portföy, 12 ayar) | 2026-12-04 | Hiçbir ayar aday olmadı: ortalama R −0,10 ile −0,58, PF 0,65-0,87, 4 ayda −%37 ile −%100. Maliyetsiz ortalama R −0,13 ile +0,04 (formasyonların brüt kenarı sıfıra yakın, komisyon ve kayma işlem başına 0,07-0,54R). Doğrulama çalışmadı | Kaldı, kapatıldı |
+| EXP-049 | BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması (büyük BTC saatinde aynı saatte geride kalan altcoinleri BTC yönünde 1-4 saat tutmak; doğrudan ya da BTC'ye karşı korumalı), 1h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (olay çalışması, 12 ayar) | 2026-12-04 | — | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4093,3 +4094,52 @@ ettikleri için rakamlar değişebilir.
   formasyonlar bu 12 ayarla kapandı.
 - **Dosyalar:** strateji dosyası değişmedi. `_seri/EXP-048/` (evren, çalıştırıcı, kriter ve kontrol script'leri,
   günlükler) silindi; raporlar `data/experiments/` altında (git dışı).
+
+### EXP-049 · BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da ölçümün tekrarı (1h, vadeli, o günün listeleri)
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** BTC bir saatte büyük hareket yaptığında bazı altcoinler o saatte BTC'ye olağan tepkilerinin altında kalır
+  ve sonraki saatlerde arayı kapatır. Geride kalanları BTC'nin yönünde (doğrudan ya da BTC'ye karşı korumalı) 1-4 saat
+  tutmak maliyetten sonra pozitif mi? Seri boyunca kurallar 4h/1d fiyat kalıplarıydı; saatlik, BTC'ye bağlı bir kenar
+  ölçülmedi. Pozisyonlar saatler sürdüğü için turtle'la ilişkisi düşük olur.
+  - Önceki kanıt: bu tür gecikmenin çoğu dakikalar içinde kapanır; 1h'de büyük kısmı aynı saatte biter. 1h'de yakın
+    stoplu kurallar maliyete yenildi (EXP-048: işlem başına 0,07-0,54R).
+  - Beklenti: geride kalanların sonraki 1-4 saatteki BTC yönündeki brüt hareketi 0-15 bps; maliyet ×1,5 (doğrudan 36
+    bps, korumalı ~65 bps) sonrası eksi. Seçim kuralını geçen ayar beklenmiyor.
+- **Neden bu dönem ve sızıntı:** EXP-044'ün iki aşamalı çerçevesi. 1. aşama 2022 (`EXP-025_hazirlik/universe.json`,
+  sha256 e93c64316fba, 2022 bloğu, 78 sembol); 2. aşama 2023 (75) ve 2024-01 → 06-19 (69) blokları.
+  - Bu dönemlerin genel seyrini biliyorum (2022 düşüş, 2023-2024 başı yükseliş); seri 4h/1d mumlarını çok kullandı.
+    1h mumlarında altcoinlerin BTC'ye göre gecikmesine hiç bakmadım.
+  - Yön sızıntısına karşı: işlem BTC'nin yönünde ve iki yönde simetrik; seçimde yukarı ve aşağı saatler ayrı ayrı pozitif
+    olmalı.
+- **Ölçüm:** `_seri/EXP-049/asama.py` (sha256 9cd961abdbd1), Binance vadeli 1h mumları (fapi; ilk çalıştırmada indirilip
+  `_seri/EXP-049/mum/` altına yazılır).
+  - Olay: BTC'nin saatlik log getirisi rb, son 168 saatin (o saat hariç) standart sapmasının en az Z katı; s = rb'nin
+    işareti. Bir ayarda olaylar çakışmaz: olay ancak önceki sayılan olaydan en az H saat sonraysa sayılır.
+  - Her altcoin için son 168 saatte aynı saatin betası b0 ve bir saat gecikmeli betası b1. Gecikme g = s × ((b0 + b1)
+    × rb − altcoinin o saatki getirisi). Toplam beta, çünkü sürekli bir saat geç tepki veren coin aynı saatin betasına
+    göre geride görünmez (script sahte veriyle sınanırken görüldü, ilk hâli b0'dı). Uygun altcoin: o saatten 170 önce ile
+    5 sonrası arasındaki mumların hepsi var; en az 9 uygun altcoin yoksa saat sayılmaz.
+  - Geride kalanlar: g'ye göre ilk üçte bir (eşitlikte ada göre). Giriş sonraki saatin açılışı, çıkış H saat sonraki
+    açılış. Doğrudan: s × altcoinin getirisi. Korumalı: ondan b0 × s × BTC'nin aynı aralıktaki getirisi çıkarılır.
+  - Maliyet (gidiş-dönüş): bacak başına 2 × (10 + 2) = 24 bps, serinin komisyon ve kaymasıyla aynı; korumalıda 24 ×
+    (1 + |b0|). Fonlama yok sayılır (en fazla 4 saat; 8 saatlik ödeme ortalamada ~1 bps).
+  - Saat değeri: geride kalanların ortalaması (brüt, net, net ×1,5). İstatistik saat değerleri üzerinden, çünkü aynı
+    saatteki altcoinler birbirine bağlı.
+  - 12 ayar: Z {2, 3} × H {1, 2, 4} × biçim {doğrudan, korumalı}.
+- **Seçim kuralı (1. aşama):** uygun ayar = her yarıda (sinyal kapanışı 2022-07-01'den önce / sonra) en az 50 olay
+  saati ve net ×1,5 ortalaması > 0; tüm yılda net ×1,5 > 0 ve t ≥ 3; yukarı ve aşağı saatlerde ayrı ayrı net ×1,5 > 0.
+  Uygunlardan tüm yıl net ×1,5'i en büyük olan seçilir. Uygun yoksa deney burada biter: "Kaldı, kapatıldı".
+- **2. aşama (seçilen ayar, ayar değişmeden):** 2023 ve 2024H1 bloklarında aynı ölçüm. Her blokta net ×1,5 > 0 ve
+  birleşik t ≥ 2 ise "Ölçüm tuttu": portföy testi EXP-050 olarak ayrıca kaydedilir (araçta stratejiye BTC mumlarını
+  veren ayar gerekir; kurallar o zaman yazılır). Değilse "Kaldı, kapatıldı".
+- **Kontrol:**
+  - Kesme: 2022 mumları 2022-10-01 00:00'da kesilip 1. aşama yeniden; kesimden önce biten olaylar (sinyal kapanışı + 5
+    saat ≤ kesim) her ayarda birebir aynı olmalı (saat, yön, z, geride kalanlar, brüt).
+  - Bağımsız hesap: seçilen ayardan (yoksa Z2-H1 doğrudan) rastgele 5 olay ham mumlardan ayrı yazılmış kısa bir kodla
+    yeniden; geride kalanlar ve brüt aynı olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** bütün uygun altcoinlerin ve önde gidenlerin (son üçte bir) ortalaması
+  (gecikmeye göre eğim var mı); ortalama b0 ve b1, geride kalanların b1'i; aynı saatte alınan pay (s × altcoin getirisi
+  toplamı / |(b0 + b1) × rb| toplamı); olay başına |rb| ve gecikme; ayar başına olay saati ve işlem sayısı.
+- **Yürütme sırası:** 1. aşama; kontrol; seçim; (varsa) 2. aşama; karar, bilgi.
