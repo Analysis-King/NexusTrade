@@ -230,6 +230,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        30 günlük eksi; gerçek olsa bile kaldıraçsız günde ~%0,05).
      - EXP-051, %5'ten fazla yükselen günlerin 198 göstergede ortak özellikleri (kullanıcının isteği): **kaldı**
        (ortak yön oynaklık, düşüş günlerinde de aynı; teyitte yön AUC 0,53, sepet eksi).
+     - EXP-052, günlük kesitsel kısa vadeli geri dönüş: **kapandı** (brüt fark sıfır; kazananlar geri veriyor,
+       kaybedenler düşmeye devam ediyor).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

@@ -83,7 +83,7 @@ olduğundan iyi görünür.
 | EXP-049 | BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması (büyük BTC saatinde aynı saatte geride kalan altcoinleri BTC yönünde 1-4 saat tutmak; doğrudan ya da BTC'ye karşı korumalı), 1h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (olay çalışması, 12 ayar) | 2026-12-04 | Hiçbir ayar seçim kuralını geçmedi: geride kalanların brüt hareketi 1-25 bps, maliyet doğrudan 24, korumalı ~57 bps; net ×1,5 −11 ile −86 bps. Geride kalanlar önde gidenlerden ~9-21 bps fazla gidiyor (açığın %4-18'i); altcoinler beklenen tepkinin %91-100'ünü aynı saatte veriyor, ortalama gecikmeli beta ~0. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-050 | Çift ticareti (uzaklık yöntemi): her ay son 30 / 60 günde birlikte en yakın hareket eden 20 vadeli çifti; fark 2 / 2,5 standart sapma açılınca düşüğü long, yükseği short, kesişince ya da ay sonunda çıkış; 4h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | Hiçbir ayar seçim kuralını geçmedi. 30 günlük oluşum eksi (net ×1,5 −40 / −32 bps). 60 günlük artı (+70 / +83 bps, 12 ayın 10 / 9'u artı, yılda taahhüt getirisi +%19,5 / +%18,6), ama t 1,09 / 1,13 (eşik 2,5): işlem getirileri çok dağınık (std ~1300 bps, tek işlemde −%145). Kesişmeyle kapananlar +700-990 bps, ay sonuna kalanlar −680 ile −1005. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-051 | Günde %5'ten fazla yükselen günlerin ortak özellikleri (kullanıcının isteği): 198 gösterge bir önceki kapanışta; yükseliş ve düşüş (−%5) günleriyle bütün günlerin karşılaştırması, 2020-07 → 2022 keşif, 2023 → 2024-06 teyit; birleşik skorla her gün en iyi 10 coin, açılışta al kapanışta sat | Ölçüm (gösterge taraması + lojistik model + sepet) | 2026-12-04 | Yükseliş günlerinden önce en çok farklı olan 20 göstergenin hepsi oynaklık göstergesi (ATR, önceki günün aralığı, Bollinger genişliği, yakın geçmişte %5'lik gün sayısı, genç coin) ve aynı fark düşüş günlerinden önce de var. Model büyük günü teyitte AUC 0,64-0,67 ile tanıyor ama yönünü tanıyamıyor (0,53; keşifte 0,69). En iyi 10 sepeti teyitte günde net ×1,5 −27 bps, evrene göre −5 bps; en kötü 10 ile aynı | Kaldı |
-| EXP-052 | Günlük kesitsel kısa vadeli geri dönüş, piyasa yönünden bağımsız: her gün son 1 / 3 günde en çok düşen 5 / 10 vadeli long, en çok yükselen 5 / 10 short, açılışta gir kapanışta çık; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | — | Kayıtlı |
+| EXP-052 | Günlük kesitsel kısa vadeli geri dönüş, piyasa yönünden bağımsız: her gün son 1 / 3 günde en çok düşen 5 / 10 vadeli long, en çok yükselen 5 / 10 short, açılışta gir kapanışta çık; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | Hiçbir ayar geçmedi: brüt fark günde −22 ile +7 bps (t −1,24 ile 0,61), maliyet ×1,5 sonrası −66 ile −94 bps. Dünün kazananları ertesi gün evrene göre ~15 bps geri veriyor ama kaybedenler düşmeye devam ediyor; 3 günlük bakışta işaret momentum yönünde. 2. aşama çalışmadı | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4428,8 +4428,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-052 · Günlük kesitsel kısa vadeli geri dönüş (dünün kaybedenleri long, kazananları short), iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar (günlük, vadeli, o günün listeleri)
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı, kapatıldı (1. aşamada seçim kuralını geçen ayar yok; 2. aşama çalışmadı). Ayar çalıştırmadan önce
+  sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** Bir günde piyasadan çok düşen coin ertesi gün bir kısmını geri alır, çok yükselen bir kısmını geri verir
   (likidite sağlayıcının kazancı, aşırı tepki). Kaybedenleri long, kazananları short almak piyasa yönünden bağımsız bir
   getiri verir. Seri haftalık kesitsel momentumda (EXP-046, 14 gün) güçlüleri long almakla kazandı; burada ufuk 1-3 gün
@@ -4472,3 +4473,33 @@ ettikleri için rakamlar değişebilir.
 - **Bilgi (karar değil, önceden yazıldı):** long ve short fazlası; fonlama; artı gün payı; bileşik net ve en büyük düşüş
   (her tarafa 1 birim); blok blok değerler.
 - **Yürütme sırası:** 1. aşama; kontrol; seçim; (varsa) 2. aşama; karar, bilgi.
+- **Sonuç (1. aşama, 2020-07 → 2022; `geri.py` çıktısı; 145 sembolden 140'ının mumu var, ANT, CTK, CVC, LIT ve SXP'nin
+  yok; 914 gün, atlanan gün yok):**
+
+  | Ayar | Brüt (bps, t) | Net ×1,5 (t) | Long fazlası (t) | Short fazlası (t) | 2020H2 / 2021 / 2022 net ×1,5 | Artı gün |
+  |---|---|---|---|---|---|---|
+  | L1-N5 | +2,2 (0,12) | −70,6 (−4,06) | −15,2 (−1,66) | +17,4 (1,37) | −53,7 / −81,3 / −68,5 | %47 |
+  | L1-N10 | +6,7 (0,61) | −65,6 (−5,93) | −7,8 (−1,33) | +14,5 (1,96) | −66,9 / −68,4 / −62,1 | %44 |
+  | L3-N5 | −21,9 (−1,24) | −94,2 (−5,34) | −5,6 (−0,63) | −16,3 (−1,24) | −144,2 / −111,5 / −51,7 | %45 |
+  | L3-N10 | −10,0 (−0,84) | −82,3 (−6,89) | −5,1 (−0,84) | −4,9 (−0,62) | −113,6 / −81,5 / −67,3 | %40 |
+
+  - Hiçbir ayar uygun değil: net ×1,5 her ayarda ve her blokta eksi. 2. aşama çalışmadı.
+  - **Kontrol:** bağımsız hesap (L1-N10, tohum 52) 5/5 gün aynı (long ve short listeleri, brüt, fonlama). Kesme
+    (2022-06-01): 4 ayarda o tarihten önceki 700 gün birebir aynı (fark eden ayar 0).
+- **Bilgi (önceden yazılan):**
+  - Fonlama günde −0,2 ile −0,8 bps (önemsiz). Her tarafa 1 birimle bileşik net günde −%0,47 ile −%0,85; en büyük düşüş
+    %98,7-100.
+  - Blok blok brüt / long fazlası / short fazlası (bps): L1-N5 2020H2 +19,7 / +21,6 / −1,9, 2021 −8,1 / −28,5 / +20,5,
+    2022 +3,6 / −20,5 / +24,1; L1-N10 2021 +4,1 / −16,6 / +20,7, 2022 +9,9 / −7,4 / +17,3.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Günlük ufukta geri dönüş simetrik değil. Dünün en çok yükselenleri ertesi gün evrenden ~15-17 bps geride kalıyor (2021
+    ve 2022'de tutarlı), ama en çok düşenler toparlanmıyor, evrenden 8-15 bps daha düşüyor. Uzun-kısa fark sıfır.
+  - Yalnız short bacağı (dünün kazananlarını short, evrene karşı) brüt ~15 bps; tek bacak gidiş-dönüş maliyeti 24 bps.
+    Maliyetten sonra o da eksi.
+  - 3 günlük bakışta işaret ters (momentum): EXP-046'nın 14 günlük momentumuyla uyumlu.
+  - EXP-051'deki "önceki gün düşen ertesi gün daha sık %5 yükselir" ilişkisi, düşüş günlerinin de sık olduğu oynak
+    coinlerin işareti; ortalama getiride geri dönüş yok.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** 1. aşamada seçim kuralını geçen ayar yok; brüt fark sıfır, maliyet her ayarı
+  eksiye çeviriyor.
+- **Dosyalar:** projede kod değişmedi. `_seri/EXP-052/` (`indir.py`, `geri.py`, `kontrol52.py`, günlük mum ve fonlama
+  önbelleği, çıktılar ve loglar) silindi. Deney raporu aracı kullanılmadı, `CALISTIRMALAR.md`'ye satır eklenmedi.
