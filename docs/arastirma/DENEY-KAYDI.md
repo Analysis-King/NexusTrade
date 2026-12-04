@@ -77,6 +77,7 @@ olduğundan iyi görünür.
 | EXP-043 | Turtle soup: başarısız kanal kırılımını ters yönde almak (Raschke), 10 pozisyon, 4h, iki dönem; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 645 işlem, ort. R −0,33, günde −%0,19; B (2020-2024): 2719 işlem, ort. R −0,18, günde −%0,30; ikisinde de 0/10. İşlemlerin üçte ikisi stopla kapanıyor. Turtle ile korelasyon negatif (−0,40 / −0,31) ama birleşimin oranı turtle'ın 0,29 ve 0,03 katı | Kaldı, kapatıldı |
 | EXP-044 | Pozisyonlanma aşırılıkları (açık pozisyon, long/short oranları, taker oranı; Binance arşivi): 2022'de ölçüm ve seçim, 2023 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | 1. aşamada (2022, 75 sembol) uygun özellik çıkmadı: gla ve tkr'de S'nin işareti yarılar arasında değişiyor, oi1d'de |S| 0,86 < 1 (etki yalnızca ilk yarıda), büyük hesap metrikleri (tta, ttp) arşivde 2022'nin çoğunda boş (kapsam %2). 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-045 | Büyük hesapların pozisyonlanması (büyük hesap oranları ve perakendeyle farkı; Binance arşivi): 2023-H1'de ölçüm ve seçim, 2023-07 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | 1. aşamada (2023-H1, 73 sembol) uygun özellik çıkmadı: üçünde de S'nin işareti iki çeyrekte aynı ama |S| 1 puanın altında (büyük hesapların hesap oranı 0,96, perakendeyle fark 0,56, pozisyon oranı 0,24). 2. aşama çalışmadı. Pozisyonlanma ailesi (EXP-044, 045) kapandı | Kaldı, kapatıldı |
+| EXP-046 | Piyasa yönünden arındırılmış sembol arası momentum, haftalık (pazartesi: son 14 günde piyasaya göre en güçlü 5 sembol long, en zayıf 5 short), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3756,3 +3757,69 @@ ettikleri için rakamlar değişebilir.
   commit edildi ve bu commit'te geri alındı (gerçek veride hiç çalışmadı). `_seri/EXP-045/` ve saatlik özet
   (`data/binance_metrics/`) silindi. Modelde `crowd` kuralı, `run_blocks.py`'de "2023H2" etiketi, `kriterler.py` ve
   `kombine.py`'de blok sayısı ayarı kalıyor.
+
+### EXP-046 · Piyasa yönünden arındırılmış sembol arası momentum, haftalık (pazartesi: son 14 günde piyasaya göre en güçlü 5 sembol long, en zayıf 5 short), 4h, 2020-07 → 2024-06 vadeli; turtle ile eşit sermayeli birleşim
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Hipotez:** Seri, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar arıyor (EXP-043: karşı strateji
+  kendini ödemeli). Sembol arası (kesitsel) momentum, zaman serisi trendinden (turtle) farklı bir şeye bahis: piyasanın
+  yönüne değil, sembollerin birbirine göre gidişine. Long ve short eşit sayıda olduğu için piyasa yönüne açıklık
+  küçük. Kripto literatüründe 1-4 haftalık geçmiş getirinin sonraki haftanın getirisini sembol arasında ayırdığı
+  raporlandı (Liu, Tsyvinski ve Wu, "Common Risk Factors in Cryptocurrency", Journal of Finance, 2022; çoğu küçük
+  coin, 2014-2018). Sorular: (1) o günün likit vadelilerinde, 2020-2024'te, maliyet sonrası pozitif mi; (2) turtle
+  ile eşit sermayeli birleşim orana bir şey katıyor mu.
+  - Önceki kanıt (aleyhte): EXP-013a (2026-06), 50 likit vadelide kesitsel momentum aileleri 7 pencerede günde
+    %0,67-0,72; pencere sayısı artınca %0,04-0,05, temizlenmiş evrende −%0,17 ile +%0,20. O testler başka araçla
+    (eski seçiciler, bugünün listesi) ve başka dönemde (2024-2026) yapıldı; bu deney serinin aracıyla, o günün
+    listesiyle ve serinin bloklarında.
+  - Beklenti: ortalama R 0 civarı (−0,05 ile +0,10), turtle ile 45 günlük korelasyon düşük ya da negatif, birleşimin
+    oranı turtle'ın 0,9-1,2 katı. Hedefe yetmesi beklenmiyor.
+- **Neden bu dönem ve sızıntı:** B (2020-07 → 2024-06, o günün likit vadelileri). A'nın listeleri (2018-2019'da 5-19
+  sembol) 5'e 5 seçim için küçük, A çalıştırılmıyor. Turtle'ın bu dönemdeki sonuçlarını ve dönemin genel seyrini
+  biliyorum; sembol arası momentumu bu dönemde çalıştırmadım (EXP-013 2024-2026'daydı). Ayarlar literatürden ve
+  sabit: 14 gün (1-4 haftanın ortası), haftalık tutma, stop 3N (sadece aşırı hareketlere karşı; hafta içinde nadiren
+  dolsun diye). Ayar aranmadı. Yön sızıntısına karşı K6 (long ve short ayrı ayrı ortalama R > 0).
+- **Strateji:** `python/strategies/xs_momentum.py` (sha256 8c2375d52068, yeni; commit ed62610), boş `params`
+  (varsayılanlar `lookback_days` 14, `atr_days` 20, `stop_n` 3).
+  - Piyasa endeksi: deney raporu `--market-index` ile (aynı commit) her muma `mkt` ekler: blokta testteki sembollerin
+    eşit ağırlıklı log endeksi. Her adımda, önceki mumu tam bir mum aralığı önce olan sembollerin log getirisi
+    ortalaması kadar değişir. Sadece o ana kadarki kapanışlardan; liste blok başında seçildiği için ileriye bakma yok.
+  - Pozisyon yokken, kapanışı pazartesi 00:00 UTC olan mumda (pazar 20:00 mumu): RS = ln(c / c_L) − (mkt − mkt_L),
+    L 14 gün (84 mum; o mum tam 14 gün önce olmalı). RS > 0 long, RS < 0 short, puan |RS|. Giriş sonraki açılışta
+    (pazartesi 00:00).
+  - Stop sinyal kapanışından 3N (N: turtle'daki 20 günlük gerçek aralık); taşınmaz. Kâr hedefi yok.
+  - Çıkış: kapanışı pazar 20:00 olan mumda karar, pazar 20:00 açılışında çıkış; pazartesi kapanışında bütün yerler boş.
+    Bu mum eksikse pozisyon sonraki haftanın çıkışına kadar taşınır.
+  - Seçimi motor yapar: `--score=quality` ile adaylar |RS|'ye göre sıralanır, `--max-side-positions=5` ile aynı yönde
+    en fazla 5. Yani pazartesi piyasaya göre en güçlü 5 sembol long, en zayıf 5 short.
+  - Komşuluk `lookback_days` (11 / 17 gün) ve `stop_n` (2,4 / 3,6) ±%20: 4 komşu (`neighborCount` 4).
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez, `--show-holdout`, komşulukla, 10
+  pozisyon, `4h`, pencere 150 mum. `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) + C′'nün ayarları
+  (`--price-source=futures --sizing=risk --risk-pct=1 --margin=isolated --leverage=2 --funding=historical
+  --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=24 --variants=1 --timeout-min=180`) + `--score=quality
+  --max-side-positions=5 --market-index`.
+  - `--variants=1`: bu kuralın ilk çalıştırması. EXP-013'teki momentum aileleri başka araç ve dönemdeydi; kayıtta
+    bilgi olarak duruyor.
+  - **Tavan tutar:** sermaye / 10 × 2 = sermayenin %20'si. 3N stop kabaca fiyatın %10-25'i; %1 risk için tutar
+    sermayenin %4-10'u, tavana nadiren takılır. Brüt açıklık kabaca sermayenin %50-80'i, net açıklık 0'a yakın.
+  - **Kontrol (yeniden çalışmıyor):** C′ (EXP-037 raporları: günde %0,119, en büyük blok düşüşü %41,1, oran 0,0029).
+- **Kriterler ve karar:**
+  - **Tek başına:** serinin kuralları, iki yönlü (`_seri/kriterler.py`, sha256 0247cb56a98d; `sides` both,
+    `neighborCount` 4, beş blok). 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil); K1-K9 →
+    "Sağlam ama hedefin altında"; toplam ortalama R ≤ 0 ya da bileşik ≤ 0 → "Kaldı, kapatılır"; diğerleri "Kaldı".
+  - **Birleşim (taban kuralı, önceden yazıldı):** `_seri/kombine.py` (sha256 2e6fe1f63908) ile turtle (C′) ve bu kural
+    eşit sermaye, her blok başında yeniden eşitlenir; `base` turtle. Birleşik oran turtle'ın kendi oranının en az 1,2
+    katıysa ve bu kural "Kaldı, kapatılır" değilse sonraki deneylerde taban turtle + bu kural olur; değilse turtle tek
+    başına kalır. Birleşimin kriterleri bilgi olarak yazılır.
+- **Bilgi olarak (karar değil, önceden yazıldı):** turtle ile 45 günlük pencere getirilerinin korelasyonu; çıkış
+  nedenlerinin payı (süre / stop) ve ortalama R'leri; long ve short ortalama R; blok blok getiri ve düşüş; adım başına
+  ortalama açık pozisyon; haftada açılan long ve short sayısı.
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 2d4195963d78; `xsmom` kuralı bu deney için eklendi; endeksi
+  kendisi hesaplar), beş blok `futures 24 150 xsmom` ve `SIDE_CAP=5 STOP_N=3`, `EGRI` ile eğriler. Turtle eğrileri aynı
+  modelle C′ raporlarından (`futures 24 150 turtle`, `EGRI`); bu da kontrolün yeniden elle kontrolü. Hepsi birebir
+  aynı olmalı.
+- **Yürütme sırası:**
+  1. Beş blok, her biri bir kez.
+  2. Elle kontrol ve eğriler.
+  3. Kriterler (C′ için de), birleşim, karar, bilgi.
