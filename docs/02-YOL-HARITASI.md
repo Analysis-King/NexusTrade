@@ -228,6 +228,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        geçen ayar yok; brüt 1-25 bps, maliyet 24; gecikme aynı saatte kapanıyor).
      - EXP-050, çift ticareti (uzaklık yöntemi), 2022'de ölçüm: **kapandı** (60 günlük oluşum artı ama t 1,1;
        30 günlük eksi; gerçek olsa bile kaldıraçsız günde ~%0,05).
+     - EXP-051, %5'ten fazla yükselen günlerin 198 göstergede ortak özellikleri (kullanıcının isteği): **kaldı**
+       (ortak yön oynaklık, düşüş günlerinde de aynı; teyitte yön AUC 0,53, sepet eksi).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

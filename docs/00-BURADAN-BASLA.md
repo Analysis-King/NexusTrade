@@ -279,7 +279,11 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    çifti, fark açılınca düşüğü long, yükseği short. 30 günlük oluşum eksi; 60 günlükte işlem başına +70-83 bps, 12 ayın
    9-10'u artı ama t 1,1 (eşik 2,5): kapanmayan çiftler (ör. RLC/RUNE −%145) yılın kârını silebiliyor. Gerçek olsa
    bile kaldıraçsız günde ~%0,05.
-31. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+31. **Günde %5'ten fazla yükselen günlerin ortak özellikleri (198 gösterge): oynaklık, yön değil** (EXP-051,
+   kullanıcının isteği). Yükseliş günlerinden önce en çok farklı olan 20 göstergenin hepsi oynaklık (ATR, önceki günün
+   aralığı, yakın geçmişte %5'lik gün sayısı, genç coin); aynı fark %5 düşüş günlerinden önce de var. Model büyük günü
+   tanıyor (teyitte AUC 0,64-0,67) ama yönünü tanımıyor (0,53); en iyi 10 coin sepeti teyitte eksi.
+32. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -381,6 +385,8 @@ dolmadan bırakılmamasını şart koşuyor.
     kontrolü birebir.
   - EXP-050: çift ticareti, uzaklık yöntemi (2022'de ölçüm, 4 ayar). **Kaldı, kapatıldı:** 60 günlük oluşum kâğıt
     üzerinde artı (+70-83 bps, 12 ayın 9-10'u) ama t 1,1; 30 günlük eksi. 2. aşama çalışmadı. Kontroller birebir.
+  - EXP-051 (kullanıcının isteği): %5'ten fazla yükselen günlerin 198 göstergede ortak özellikleri. **Kaldı:** ortak
+    yön oynaklık, düşüş günlerinde de aynı; model teyitte yönü ayıramıyor (AUC 0,53), sepet eksi.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
@@ -444,7 +450,7 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 050) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 051) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
 - **Sıradaki adım:** hedef serisi sürüyor (EXP-051: henüz tasarlanmadı; aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
