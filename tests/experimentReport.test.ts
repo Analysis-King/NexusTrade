@@ -96,7 +96,6 @@ const lib = require('../scripts/lib/experiment_report.cjs') as {
   runExperiment: (config: Config, deps?: Row) => Promise<Report>;
   workerTimeoutMs: (minutes: unknown) => number;
   trimAtGaps: (rows: Array<{ t: number }>, startTime: number, maxGapMs: number) => { rows: Array<{ t: number }>; gaps: Array<{ side: string; from: number; to: number; dropped: number }> };
-  attachMarketIndex: (datasets: Record<string, Row[]>, symbols: string[]) => void;
 };
 const logLib = require('../scripts/lib/experiment_log.cjs') as {
   ENTRY_KIND: string;
@@ -264,62 +263,6 @@ describe('ayarlar ve protokol kuralları', () => {
     expect(() => lib.buildExperimentConfig({ ...base, maxSidePositions: 1 }, NOW)).toThrow(/--max-side-positions/);
     const print = (extra: Row) => logLib.runDescriptor({ config: lib.buildExperimentConfig({ ...multi, ...extra }, NOW), resolvedParams: {}, leverage: 1, symbols: ['BTCUSDT', 'ETHUSDT'] }).fingerprint;
     expect(print({ maxSidePositions: 6 })).not.toBe(print({}));
-  });
-
-  test('piyasa endeksi (EXP-046): varsayılan kapalı; sadece çok sembolde; verilince parmak izine girer', () => {
-    const multi = { ...base, symbol: undefined, symbols: ['BTCUSDT', 'ETHUSDT'], maxPositions: 10 };
-    expect(lib.buildExperimentConfig(multi, NOW).marketIndex).toBe(false);
-    expect(lib.buildExperimentConfig({ ...multi, marketIndex: true }, NOW).marketIndex).toBe(true);
-    expect(() => lib.buildExperimentConfig({ ...base, marketIndex: true }, NOW)).toThrow(/--market-index/);
-    const print = (extra: Row) => logLib.runDescriptor({ config: lib.buildExperimentConfig({ ...multi, ...extra }, NOW), resolvedParams: {}, leverage: 1, symbols: ['BTCUSDT', 'ETHUSDT'] }).fingerprint;
-    expect(print({ marketIndex: true })).not.toBe(print({}));
-    expect(print({ marketIndex: false })).toBe(print({}));
-  });
-
-  test('piyasa endeksi mumlara (EXP-046): adım başına, önceki mumu tam bir aralık önce olan sembollerin log getirisi ortalaması', () => {
-    const t0 = Date.UTC(2021, 0, 1);
-    const at = (k: number) => t0 + k * 4 * H;
-    const rows = (pairs: Array<[number, number]>) => pairs.map(([k, c]) => ({ t: at(k), o: c, h: c, l: c, c, v: 1 } as Row));
-    // AAA her adımda; BBB 2. adımda başlıyor; CCC 3. mumu eksik (4. mumda önceki mum iki aralık önce); DDD listede değil.
-    const aaa = rows([[0, 100], [1, 110], [2, 99], [3, 99], [4, 120]]);
-    const bbb = rows([[2, 50], [3, 60], [4, 30]]);
-    const ccc = rows([[0, 10], [1, 20], [2, 10], [4, 40]]);
-    const ddd = rows([[0, 1], [1, 1000], [2, 1], [3, 1], [4, 1]]);
-    const daily = rows([[0, 5], [6, 10]]).map((row, i) => ({ ...row, t: t0 + i * D }));
-    const datasets = { 'AAAUSDT|4h': aaa, 'BBBUSDT|4h': bbb, 'CCCUSDT|4h': ccc, 'DDDUSDT|4h': ddd, 'AAAUSDT|1d': daily };
-    lib.attachMarketIndex(datasets, ['AAAUSDT', 'BBBUSDT', 'CCCUSDT']);
-    const ln = Math.log;
-    const step1 = (ln(110 / 100) + ln(20 / 10)) / 2;
-    const step2 = step1 + (ln(99 / 110) + ln(10 / 20)) / 2;
-    const step3 = step2 + (ln(99 / 99) + ln(60 / 50)) / 2;
-    const step4 = step3 + (ln(120 / 99) + ln(30 / 60)) / 2;
-    const expected = [0, step1, step2, step3, step4];
-    aaa.forEach((candle, k) => expect(candle.mkt).toBeCloseTo(expected[k]!, 12));
-    expect(bbb.map((candle) => candle.mkt)).toEqual([step2, step3, step4].map((value) => expect.closeTo(value, 12)));
-    expect(ccc.map((candle) => candle.mkt)).toEqual([0, step1, step2, step4].map((value) => expect.closeTo(value, 12)));
-    // Listede olmayan sembole alan eklenmez; günlük periyodun endeksi ayrı (tek sembol: kendi log getirisi).
-    expect(ddd.every((candle) => !('mkt' in candle))).toBe(true);
-    expect(daily.map((candle) => candle.mkt)).toEqual([0, expect.closeTo(ln(2), 12)]);
-  });
-
-  test('piyasa endeksi (EXP-047): `mfr` = aynı mumda `fr`si olan listedeki sembollerin medyanı; hiçbirinde yoksa null', () => {
-    const t0 = Date.UTC(2021, 0, 1);
-    const rows = (frs: Array<number | null | undefined>) => frs.map((fr, k) => {
-      const row: Row = { t: t0 + k * 4 * H, o: 1, h: 1, l: 1, c: 1, v: 1 };
-      if (fr !== undefined) row.fr = fr;
-      return row;
-    });
-    const a = rows([0.0001, 0.0001, 0.0003, null, 0.0001]);
-    const b = rows([0.0001, 0.0005, 0.0002, null, undefined]);
-    const c = rows([0.0001, -0.0002, 0.0007, null, 0.0004]);
-    const d = rows([9, 9, 9, 9, 9]);
-    lib.attachMarketIndex({ 'AAAUSDT|4h': a, 'BBBUSDT|4h': b, 'CCCUSDT|4h': c, 'DDDUSDT|4h': d }, ['AAAUSDT', 'BBBUSDT', 'CCCUSDT']);
-    // Tek sayıda: ortadaki; çift sayıda (son mum: a ve c): ortadaki ikisinin ortalaması; hiçbirinde yoksa null.
-    const want = [0.0001, 0.0001, 0.0003, null, (0.0001 + 0.0004) / 2];
-    for (const series of [a, b, c]) {
-      expect(series.map((row) => row.mfr)).toEqual(want.map((value) => (value === null ? null : expect.closeTo(value, 15))));
-    }
-    expect(d.every((row) => !('mfr' in row))).toBe(true);
   });
 
   test('fonlama mumlara (EXP-027): `fr` = (açılış, kapanış] aralığındaki oranların toplamı; kapsam dışında null', () => {
@@ -882,65 +825,6 @@ describe('uçtan uca (gerçek worker)', () => {
     expect(direct.counters.side_capped).toBeGreaterThan(0);
     expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
     expect(lib.renderMarkdown(report)).toContain('en fazla 2 pozisyon (aynı yönde en fazla 1)');
-  }, 180_000);
-
-  test('piyasa endeksi (EXP-046): mumlara `mkt` eklenir; rapor doğrudan portfolio_backtest ile aynı; endeks yoksa işlem yok', async () => {
-    const input = {
-      ...INPUT, strategyCode: undefined, strategyFile: 'xs_momentum.py', params: { lookback_days: 1, atr_days: 1 },
-      symbol: undefined, symbols: ['ZECUSDT', 'TRXUSDT'], maxPositions: 2, maxSidePositions: 1, scoreMode: 'quality', showHoldout: true,
-      marketIndex: true,
-    };
-    const config = lib.buildExperimentConfig(input, NOW);
-    const report = await lib.runExperiment(config, deps());
-    const warmup = config.startTime - 100 * H;
-    const slice = (candles: Candle[]) => candles.filter((candle) => candle.t >= warmup && candle.t <= config.endTime).map((candle) => ({ ...candle }));
-    const datasets = { 'ZECUSDT|1h': slice(ZEC), 'TRXUSDT|1h': slice(TRX) };
-    lib.attachMarketIndex(datasets as unknown as Record<string, Row[]>, ['ZECUSDT', 'TRXUSDT']);
-    const direct = await worker.request<{ closed: Trade[] }>('portfolio_backtest', {
-      strategy_file: 'xs_momentum.py', params: config.params, datasets,
-      initial_capital: 1000, fee_bps: 10, slippage_bps: 2, max_positions: 2, leverage: 1,
-      score_mode: 'quality', entry_intervals: ['1h'], confirm_intervals: [], confirm_bars: 3,
-      max_history_bars: 100, start_time: config.startTime, require_full_window: true, max_side_positions: 1,
-    });
-    expect(report.trades.length).toBeGreaterThan(5);
-    expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
-    // İki sembolde endekse göre getiriler zıt işaretli: her pazartesi biri long, biri short.
-    const byEntry = new Map<number, string[]>();
-    for (const trade of report.trades) byEntry.set(trade.entryTime, [...(byEntry.get(trade.entryTime) ?? []), trade.side].sort());
-    expect([...byEntry.values()].every((sides) => sides.join() === 'long,short')).toBe(true);
-    expect(report.settings.marketIndex).toBe(true);
-    expect(lib.renderMarkdown(report)).toContain('piyasa endeksi `mkt`');
-    const without = await lib.runExperiment(lib.buildExperimentConfig({ ...input, marketIndex: false }, NOW), deps());
-    expect(without.trades).toEqual([]);
-  }, 180_000);
-
-  test('fonlama sinyali (EXP-047): geçmiş fonlama ve `mfr` mumlara eklenir; rapor doğrudan portfolio_backtest ile aynı', async () => {
-    const input = {
-      ...INPUT, strategyCode: undefined, strategyFile: 'xs_momentum.py', params: { signal: 'funding', funding_days: 1, atr_days: 1 },
-      symbol: undefined, symbols: ['ZECUSDT', 'TRXUSDT'], maxPositions: 2, maxSidePositions: 1, scoreMode: 'quality', showHoldout: true,
-      marketIndex: true, fundingMode: 'historical',
-    };
-    // ZEC'in fonlaması günden güne değişiyor, TRX'inki sabit: haftadan haftaya yön değişir.
-    const rates = (symbol: string, start: number, end: number) => FUNDING(start, end)
-      .map(([t]) => [t, symbol === 'ZECUSDT' ? 0.0001 * Math.sin(t / (5 * 24 * H)) * 3 : 0.0001] as [number, number]);
-    const fetchFunding = async (symbol: string, start: number, end: number) => rates(symbol, start, end);
-    const config = lib.buildExperimentConfig(input, NOW);
-    const report = await lib.runExperiment(config, deps({ fetchFunding }));
-    const warmup = config.startTime - 100 * H;
-    const slice = (candles: Candle[]) => candles.filter((candle) => candle.t >= warmup && candle.t <= config.endTime).map((candle) => ({ ...candle }));
-    const datasets = { 'ZECUSDT|1h': slice(ZEC), 'TRXUSDT|1h': slice(TRX) };
-    const funding = { ZECUSDT: rates('ZECUSDT', warmup, config.endTime), TRXUSDT: rates('TRXUSDT', warmup, config.endTime) };
-    lib.attachFunding(datasets, funding);
-    lib.attachMarketIndex(datasets as unknown as Record<string, Row[]>, ['ZECUSDT', 'TRXUSDT']);
-    const direct = await worker.request<{ closed: Trade[] }>('portfolio_backtest', {
-      strategy_file: 'xs_momentum.py', params: config.params, datasets, funding_rates: funding,
-      initial_capital: 1000, fee_bps: 10, slippage_bps: 2, max_positions: 2, leverage: 1,
-      score_mode: 'quality', entry_intervals: ['1h'], confirm_intervals: [], confirm_bars: 3,
-      max_history_bars: 100, start_time: config.startTime, require_full_window: true, max_side_positions: 1,
-    });
-    expect(report.trades.length).toBeGreaterThan(3);
-    expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
-    expect(new Set(report.trades.map((trade) => `${trade.symbol} ${trade.side}`)).size).toBeGreaterThan(2);
   }, 180_000);
 
   test('veri boşluğu: sembol boşlukta listeden çıkar, açık pozisyon boşluktan önce kapanır; rapor doğrudan portfolio_backtest ile aynı', async () => {

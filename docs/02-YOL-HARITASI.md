@@ -220,6 +220,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        (işaret tutarlı ama |S| < 1; en büyüğü 0,96).
      - EXP-046, piyasa yönünden arındırılmış sembol arası momentum, haftalık: **kaldı** (6/10; oran 0,0030, turtle
        0,0029; short'lar eksi; birleşim 0,96 kat, korelasyon 0,22).
+     - EXP-047, sembol arası fonlama, haftalık: **kaldı** (6/10; oran 0,0021; fonlama alınıyor ama short'lar fiyatta
+       kaybediyor; birleşim 1,00 kat). Haftalık kesitsel aile bırakıldı, kodu silindi.
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
