@@ -81,7 +81,7 @@ olduğundan iyi görünür.
 | EXP-047 | Sembol arası fonlama, haftalık (pazartesi: son 7 günün fonlaması evren medyanının en çok altında olan 5 sembol long, en çok üstünde olan 5 short; taşıma + kalabalığın tersi), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | 1955 işlem, ort. R +0,023, PF 1,10; bileşik +%53,0 (günde %0,029), en büyük blok düşüşü %13,8, oran 0,0021 (C′ 0,0029); alınan fonlama +324 USDT ama short'lar fiyatta −332; 6/10. Birleşim 1,00 kat, korelasyon 0,38. Haftalık kesitsel aile (EXP-046, 047) bırakıldı | Kaldı |
 | EXP-048 | Harmonik formasyonlar (16 formasyon, 1h), 12 yeni çıkış/giriş ayarı (stop hedef mesafesinin 0,5 / 1,0'ı ya da X noktası; hedef 1 / 2; anında / teyitli giriş): 2026-08 → 2026-11 tarama, 50 vadeli; aday çıkarsa 2023 → 2024-04'te doğrulama | Backtest (deney raporu, portföy, 12 ayar) | 2026-12-04 | Hiçbir ayar aday olmadı: ortalama R −0,10 ile −0,58, PF 0,65-0,87, 4 ayda −%37 ile −%100. Maliyetsiz ortalama R −0,13 ile +0,04 (formasyonların brüt kenarı sıfıra yakın, komisyon ve kayma işlem başına 0,07-0,54R). Doğrulama çalışmadı | Kaldı, kapatıldı |
 | EXP-049 | BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması (büyük BTC saatinde aynı saatte geride kalan altcoinleri BTC yönünde 1-4 saat tutmak; doğrudan ya da BTC'ye karşı korumalı), 1h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (olay çalışması, 12 ayar) | 2026-12-04 | Hiçbir ayar seçim kuralını geçmedi: geride kalanların brüt hareketi 1-25 bps, maliyet doğrudan 24, korumalı ~57 bps; net ×1,5 −11 ile −86 bps. Geride kalanlar önde gidenlerden ~9-21 bps fazla gidiyor (açığın %4-18'i); altcoinler beklenen tepkinin %91-100'ünü aynı saatte veriyor, ortalama gecikmeli beta ~0. 2. aşama çalışmadı | Kaldı, kapatıldı |
-| EXP-050 | Çift ticareti (uzaklık yöntemi): her ay son 30 / 60 günde birlikte en yakın hareket eden 20 vadeli çifti; fark 2 / 2,5 standart sapma açılınca düşüğü long, yükseği short, kesişince ya da ay sonunda çıkış; 4h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | — | Kayıtlı |
+| EXP-050 | Çift ticareti (uzaklık yöntemi): her ay son 30 / 60 günde birlikte en yakın hareket eden 20 vadeli çifti; fark 2 / 2,5 standart sapma açılınca düşüğü long, yükseği short, kesişince ya da ay sonunda çıkış; 4h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | Hiçbir ayar seçim kuralını geçmedi. 30 günlük oluşum eksi (net ×1,5 −40 / −32 bps). 60 günlük artı (+70 / +83 bps, 12 ayın 10 / 9'u artı, yılda taahhüt getirisi +%19,5 / +%18,6), ama t 1,09 / 1,13 (eşik 2,5): işlem getirileri çok dağınık (std ~1300 bps, tek işlemde −%145). Kesişmeyle kapananlar +700-990 bps, ay sonuna kalanlar −680 ile −1005. 2. aşama çalışmadı | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4145,7 +4145,8 @@ ettikleri için rakamlar değişebilir.
   (gecikmeye göre eğim var mı); ortalama b0 ve b1, geride kalanların b1'i; aynı saatte alınan pay (s × altcoin getirisi
   toplamı / |(b0 + b1) × rb| toplamı); olay başına |rb| ve gecikme; ayar başına olay saati ve işlem sayısı.
 - **Yürütme sırası:** 1. aşama; kontrol; seçim; (varsa) 2. aşama; karar, bilgi.
-- **Sonuç (1. aşama, 2022; `asama.py` çıktısı, 78 sembolün mumları eksiksiz indi, atlanan saat yok):**
+- **Sonuç (1. aşama, 2022; `asama.py` çıktısı; 78 sembolden 75'inin mumu var, TLM, CTK ve SXP'nin vadeli API'de mumu
+  yok (EXP-044'teki gibi); atlanan saat yok):**
 
   | Ayar | Olay saati | İşlem | Brüt (bps) | Maliyet | Net ×1,5 | t | H1 / H2 net ×1,5 |
   |---|---|---|---|---|---|---|---|
@@ -4188,8 +4189,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-050 · Çift ticareti (uzaklık yöntemi), iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar (4h, vadeli, o günün listeleri)
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı, kapatıldı (1. aşamada seçim kuralını geçen ayar yok; 2. aşama çalışmadı). Ayar çalıştırmadan önce
+  sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** Geçmişte birlikte hareket eden iki vadelinin fiyatları birbirinden açıldığında, açılan fark sonraki
   günlerde kapanma eğiliminde. Düşüğü long, yükseği short almak piyasa yönünden bağımsız bir getiri verir. Seri boyunca
   kurallar tek sembollüydü ya da kesitseldi (EXP-046, 047); iki bacaklı göreli fiyat dönüşü sınanmadı. Turtle trend
@@ -4238,3 +4240,43 @@ ettikleri için rakamlar değişebilir.
 - **Bilgi (karar değil, önceden yazıldı):** çıkış nedenlerine göre işlem sayısı ve ortalama brüt; ortalama süre;
   ortalama fonlama; aylık taahhüt getirileri; en büyük 5 zarar ve çiftleri; çiftlerde en sık geçen semboller.
 - **Yürütme sırası:** 1. aşama; kontrol; seçim; (varsa) 2. aşama; karar, bilgi.
+- **Sonuç (1. aşama, 2022; `cift.py` çıktısı; 78 sembolden 75'inin mumu var, TLM, CTK ve SXP'nin vadeli API'de mumu
+  yok):**
+
+  | Ayar | İşlem | Brüt (bps) | Fonlama | Net ×1,5 | t | H1 / H2 net ×1,5 | Taahhüt getirisi (yıl) | Artı ay |
+  |---|---|---|---|---|---|---|---|---|
+  | F30-K2,0 | 527 | +28,4 | +3,9 | −39,7 | −0,69 | +17,8 / −110,5 | −%4,13 | 5/12 |
+  | F30-K2,5 | 460 | +35,7 | +4,4 | −32,0 | −0,49 | +18,7 / −93,3 | −%1,83 | 5/12 |
+  | F60-K2,0 | 417 | +141,6 | 0,0 | +69,6 | 1,09 | +101,8 / +33,6 | +%19,51 | 10/12 |
+  | F60-K2,5 | 349 | +153,9 | +0,9 | +82,8 | 1,13 | +120,7 / +40,0 | +%18,63 | 9/12 |
+
+  - Hiçbir ayar uygun değil. F30'lar net eksi ve H2'de eksi. F60'lar diğer bütün şartları geçiyor ama t ≥ 2,5'u
+    geçmiyor (1,09 / 1,13). 2. aşama çalışmadı.
+  - **Kontrol:** bağımsız hesap (F60-K2,0, tohum 50; aylar 4, 5, 6, 8) 4/4 ay aynı (24 / 35 / 44 / 26 işlem; çift seçimi,
+    yön, giriş, çıkış, neden, brüt, fonlama). Kesme (2022-10-01): 4 ayarın hepsinde çıkışı kesimden önce olan işlemler
+    birebir aynı (385 / 334 / 295 / 244; fark eden ayar 0).
+- **Bilgi (önceden yazılan):**
+  - Çıkış nedenleri (işlem, ortalama brüt bps): F30-K2,0 kesişme 318 / +707, dönem 209 / −1005; F30-K2,5 259 / +816, 201 /
+    −970; F60-K2,0 231 / +863, 186 / −754; F60-K2,5 174 / +989, 175 / −676. Veri sonu çıkışı yok (seçilen çiftlerde açık
+    pozisyon varken kotasyondan kalkan sembol olmadı).
+  - Ortalama süre 240-282 saat (10-12 gün). Ortalama fonlama işlem başına 0 ile +4,4 bps (önemsiz).
+  - İşlem getirileri çok dağınık: net ×1,5'in standart sapması 1300-1400 bps; medyan +380 ile +480 bps, ortalamayı sol
+    kuyruk aşağı çekiyor.
+  - Aylık taahhüt getirileri (%): F60-K2,0 +9,55, +0,17, +0,69, +2,13, +0,91, +0,39, +0,06, +5,96, −1,28, +0,55, +2,00,
+    −1,62; F30-K2,0 +3,42, −3,85, +6,29, −5,48, +8,46, −2,78, −5,96, +4,22, −6,27, +0,74, −1,66, −1,28.
+  - En büyük zararlar (net bps): F60'ta RLC/RUNE (03-01) −14.520; ötekiler −3300 ile −4300 (XTZ/YFI, BTC/XRP, LTC/XRP,
+    BCH/LTC, FIL/SOL). F30'da ETC/LRC (07-16) −11.281, ICX/RUNE (03-10) −10.293, CELR/MASK (10-27) −8905.
+  - Çiftlerde en sık geçen semboller: VET, QTUM, OMG, ICX, EOS, BAT (F30); VET, DOT, ICX, OMG, IOTA, QTUM (F60). Çoğu
+    düşük oynaklıklı eski coinler (normalize fiyatları birbirine yakın kalan).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Çiftlerin çoğu kapanıyor (kesişme %50-60, ortalama +700-990 bps), ama kapanmayanlar ay sonunda ortalama −680 ile −1005
+    bps kaybediyor ve tek bir çift (RLC/RUNE, ICX/RUNE: RUNE'un 2022 Mart'taki ayrışması) bütün yılın kârını silebiliyor.
+    Stopsuz uzaklık yönteminin bilinen kuyruğu.
+  - 60 günlük oluşumda kâğıt üzerinde bir kenar olabilir (12 ayın 10'u artı), ama 2022'de tek yılda ayırt edilemiyor.
+    Gerçek olsa bile büyüklüğü hedefe uzak: yılda +%19,5, çift başına 1 birim long + 1 birim short taahhütle; kaldıraçsız
+    günde ~%0,05. Günde %0,5 için iki bacakta ~10x kaldıraç gerekirdi; tek işlemde −%145'lik bir kuyrukla bu tasfiye demek.
+  - Aynı veride stop ya da başka oluşum süresi eklemek veri madenciliği olur; önceden kayıtlı olmadan denenmeyecek.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** 1. aşamada seçim kuralını geçen ayar yok (F60'lar yalnızca t ≥ 2,5'ta kaldı,
+  F30'lar eksi). 2. aşama çalışmadı.
+- **Dosyalar:** projede kod değişmedi. `_seri/EXP-050/` (`cift.py`, `kontrol50.py`, 4h mum ve fonlama önbelleği,
+  çıktılar ve loglar) silindi. Deney raporu aracı kullanılmadı, `CALISTIRMALAR.md`'ye satır eklenmedi.
