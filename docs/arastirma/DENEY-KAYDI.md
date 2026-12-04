@@ -82,6 +82,7 @@ olduğundan iyi görünür.
 | EXP-048 | Harmonik formasyonlar (16 formasyon, 1h), 12 yeni çıkış/giriş ayarı (stop hedef mesafesinin 0,5 / 1,0'ı ya da X noktası; hedef 1 / 2; anında / teyitli giriş): 2026-08 → 2026-11 tarama, 50 vadeli; aday çıkarsa 2023 → 2024-04'te doğrulama | Backtest (deney raporu, portföy, 12 ayar) | 2026-12-04 | Hiçbir ayar aday olmadı: ortalama R −0,10 ile −0,58, PF 0,65-0,87, 4 ayda −%37 ile −%100. Maliyetsiz ortalama R −0,13 ile +0,04 (formasyonların brüt kenarı sıfıra yakın, komisyon ve kayma işlem başına 0,07-0,54R). Doğrulama çalışmadı | Kaldı, kapatıldı |
 | EXP-049 | BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması (büyük BTC saatinde aynı saatte geride kalan altcoinleri BTC yönünde 1-4 saat tutmak; doğrudan ya da BTC'ye karşı korumalı), 1h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (olay çalışması, 12 ayar) | 2026-12-04 | Hiçbir ayar seçim kuralını geçmedi: geride kalanların brüt hareketi 1-25 bps, maliyet doğrudan 24, korumalı ~57 bps; net ×1,5 −11 ile −86 bps. Geride kalanlar önde gidenlerden ~9-21 bps fazla gidiyor (açığın %4-18'i); altcoinler beklenen tepkinin %91-100'ünü aynı saatte veriyor, ortalama gecikmeli beta ~0. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-050 | Çift ticareti (uzaklık yöntemi): her ay son 30 / 60 günde birlikte en yakın hareket eden 20 vadeli çifti; fark 2 / 2,5 standart sapma açılınca düşüğü long, yükseği short, kesişince ya da ay sonunda çıkış; 4h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | Hiçbir ayar seçim kuralını geçmedi. 30 günlük oluşum eksi (net ×1,5 −40 / −32 bps). 60 günlük artı (+70 / +83 bps, 12 ayın 10 / 9'u artı, yılda taahhüt getirisi +%19,5 / +%18,6), ama t 1,09 / 1,13 (eşik 2,5): işlem getirileri çok dağınık (std ~1300 bps, tek işlemde −%145). Kesişmeyle kapananlar +700-990 bps, ay sonuna kalanlar −680 ile −1005. 2. aşama çalışmadı | Kaldı, kapatıldı |
+| EXP-051 | Günde %5'ten fazla yükselen günlerin ortak özellikleri (kullanıcının isteği): 198 gösterge bir önceki kapanışta; yükseliş ve düşüş (−%5) günleriyle bütün günlerin karşılaştırması, 2020-07 → 2022 keşif, 2023 → 2024-06 teyit; birleşik skorla her gün en iyi 10 coin, açılışta al kapanışta sat | Ölçüm (gösterge taraması + lojistik model + sepet) | 2026-12-04 | — | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4280,3 +4281,88 @@ ettikleri için rakamlar değişebilir.
   F30'lar eksi). 2. aşama çalışmadı.
 - **Dosyalar:** projede kod değişmedi. `_seri/EXP-050/` (`cift.py`, `kontrol50.py`, 4h mum ve fonlama önbelleği,
   çıktılar ve loglar) silindi. Deney raporu aracı kullanılmadı, `CALISTIRMALAR.md`'ye satır eklenmedi.
+
+### EXP-051 · Günde %5'ten fazla yükselen günlerin ortak özellikleri: 198 gösterge, 2020-07 → 2022 keşif, 2023 → 2024-06 teyit (günlük, vadeli, o günün listeleri)
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez (kullanıcının isteği, 2026-12-04):** "bütün coinlerin bir günde %5 üzeri kazandırdığı günleri inceleyip ...
+  200 indikatörde ortak yönleri neler bunu tespit edebilir miyiz?" Sorular: (1) %5'ten fazla yükselen günlerden önce
+  göstergeler bütün günlerden farklı mı ve nasıl; (2) aynı fark %5'ten fazla düşen günlerden önce de var mı (o zaman
+  yönü değil oynaklığı gösterir); (3) göstergeler birleştirilince yükseliş günü düşüş gününden önceden ayırt edilebiliyor
+  mu ve bu, maliyetten sonra işlem yapılabilir bir kenar mı.
+  - Beklenti: yükseliş günlerinden önce en çok farklı olan göstergeler oynaklık göstergeleri (son günlerin oynaklığı,
+    ATR, yakın geçmişte %5'lik günlerin sayısı, küçük hacim, yeni listeleme). Aynıları düşüş günlerinden önce de aynı
+    yönde farklı olacak: %5'lik bir günü önceden bilmek kolay, yönünü bilmek zor. Model yükseliş gününü AUC ~0,70 ile
+    ayırır, ama yükselişi düşüşten ayırma AUC'si 0,50-0,55. Teyit döneminde sepetin evrene göre fazlası sıfıra yakın,
+    kriterler kalır.
+- **Veri:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) beş bloğunun 145 sembolü; Binance vadeli günlük
+  mumları (fapi 1d: açılış, yüksek, düşük, kapanış, hacim, USDT hacmi, işlem sayısı, taker alış hacmi) ve fonlama
+  geçmişi, 2019-09-01 → 2024-06-21. `_seri/EXP-051/indir.py` (sha256 d39b57b81037), `_seri/EXP-051/veri/` altına. Veri
+  bu kayıttan önce indirilmeye başlandı; içeriğine bakılmadı.
+- **Neden bu dönem ve sızıntı:** keşif 2020-07-01 → 2022-12-31 (blok 2020H2, 2021, 2022), teyit 2023-01-01 → 2024-06-19
+  (2023, 2024H1). Bir günün evreni o günün bloğunun listesi. Dönemlerin genel seyrini biliyorum (2021 yükseliş, 2022
+  düşüş, 2023-2024 başı yükseliş); bu veride günlük %5'lik günlerin öncesine hiç bakmadım. Yön sızıntısına karşı sepet
+  evrenin aynı günkü ortalamasıyla karşılaştırılıyor.
+- **Ölçüm:** `_seri/EXP-051/analiz.py` (sha256 97dfb45ff485), Python 3.13 (numpy, pandas).
+  - Olay günü d (UTC günlük mum). Göstergeler d − 1 kapanışında, o ana kadarki veriyle. Yükseliş günü C_d / C_d−1 − 1 ≥
+    %5, düşüş günü ≤ −%5. İşlem getirisi açılıştan kapanışa (C_d / O_d − 1); maliyet 2 × (10 + 2) = 24 bps; fonlama
+    o günün (açılış, kapanış] aralığındaki oranlar (long öder).
+  - Sembolün verisinde 7 günden uzun boşluk varsa seri orada bölünür (sembolün başka coine verilmesi, uzun kesinti);
+    göstergeler parçada hesaplanır.
+  - 198 gösterge:
+    - Getiri ve oynaklık: getiri 1, 2, 3, 5, 7, 10, 14, 20, 30, 60, 90, 180 gün; oynaklık 5, 10, 20, 60 ve oranları;
+      ATR 7, 14, 28; çarpıklık, basıklık 20, 60; en büyük / küçük günlük getiri 10, 20; otokorelasyon 20, 60; verimlilik
+      oranı 10, 20.
+    - Osilatörler: RSI 2, 3, 7, 14, 21, 28; stokastik 5, 14, 28; CCI 14, 20; MACD (12, 26, 9) ve (5, 35, 5) çizgi,
+      sinyal, histogram; MFI 14; CMF 20; ADX 14 ve +DI − −DI; Aroon 25 yukarı / aşağı.
+    - Trend ve konum: SMA 5, 10, 20, 50, 100, 200 ve EMA 8, 21, 55, 144'e uzaklık; SMA 20, 50, 200 eğimi; SMA 20/50,
+      50/200; Bollinger %b ve genişlik 10, 20, 50; Keltner 20; Donchian konumu 10, 20, 55, 100; 10, 20, 55, 100, 200
+      günlük tepe ve dibe uzaklık; 20 ve 55 günlük tepe / dipten beri geçen gün; 20 günlük yeni tepe / dip; Ichimoku
+      (tenkan, kijun, bulut).
+    - Mum: son iki günün gövde, üst / alt fitil, aralık, kapanış konumu; 3 günlük aralık / ATR; boşluk; ardışık
+      yükselen / düşen gün; son 10 / 20 günde yükselen gün payı.
+    - Hacim ve akış: hacim / 5, 10, 20, 50 günlük ortalama; hacim z 20; USDT hacmi (log); hacim eğilimi 5/20, 20/60;
+      OBV 10, 20; taker alış oranı (gün, 5, 20 günlük ve sapma); işlem sayısı ve ortalama işlem büyüklüğü oranı.
+    - Fonlama: son oran; 1, 3, 7, 30 günlük toplam; 7 günlüğün 60 günlük z'si; değişim.
+    - Geçmiş büyük günler: son 10, 30, 90 günde %5'lik yükseliş ve düşüş günü sayısı; listelenmeden beri gün.
+    - BTC ve göreli: BTC getirisi 1, 3, 7, 14, 30, 90 ve coinin BTC'ye göre fazlası; BTC oynaklık 20, SMA 50 ve 200'e
+      uzaklık, RSI 14, Donchian 20, fonlama 7 gün; 60 günlük beta, korelasyon, kalan oynaklık.
+    - Piyasa ve kesit (günün evreni): ortalama getiri 1, 3, 7, 30; SMA 20, 50, 200 üstündeki pay; yükselen pay; yeni
+      tepe payı; getiri dağılımı 1, 7; önceki gün %5 yükselen / düşen pay; coinin kesitteki sırası (getiri 1, 3, 7, 30,
+      90, oynaklık 20, hacim oranı 20, fonlama 7, USDT hacmi).
+    - Takvim: olay gününün haftanın günü (7 ikili).
+  - **Tek tek tarama (keşif ve teyit ayrı):** her göstergede (keşfin %1-%99 aralığına kırpılmış) yükseliş ve düşüş
+    günlerindeki ortalamanın bütün günlerden standart farkı (d_up, d_dn). Keşfin ondalık dilimlerinde (sınırlar keşiften)
+    P(yükseliş), P(düşüş), ortalama işlem getirisi; en iyi dilim = P(yükseliş) − P(düşüş) en büyük olan.
+    - Sınıflama (bilgi): d_up ile d_dn aynı işaretli ve |d_dn| ≥ |d_up| / 2 ise "oynaklık işareti", değilse "yön
+      işareti".
+    - En iyi dilimine göre ilk 10 gösterge; teyitte aynı dilimde P(yükseliş) − P(düşüş) dönemin tabanından büyük ve
+      ortalama işlem getirisi dönemin ortalamasından büyük mü (tekrar sayısı).
+  - **Birleşik model:** keşifte iki ridge cezalı lojistik regresyon (yükseliş günü, düşüş günü), göstergeler keşfin %1-%99
+    aralığına kırpılıp keşfin ortalama ve sapmasıyla ölçeklenir, eksik değer 0; ceza λ = 500 (veriye bakmadan,
+    sabit; sahte veride ilişkili göstergelerin katsayıları birbirini götürdüğü için 10'dan yükseltildi). Skor = p(yükseliş)
+    − p(düşüş).
+  - **Sepet:** her gün skoru en yüksek 10 coin (eşitlikte ada göre), açılışta al, kapanışta sat; günlük getiri onların
+    ortalaması (brüt, net, net ×1,5). Evren = o günün bütün satırlarının ortalama açılış-kapanış getirisi; fazla = sepet
+    brüt − evren.
+- **Kriterler (teyit dönemi, hepsi):**
+  - K1: sepetin günlük net ×1,5 ortalaması > 0 ve t ≥ 2.
+  - K2: evrene göre fazlanın ortalaması > 0 ve t ≥ 2.
+  - K3: 2023 ve 2024H1'de ayrı ayrı net ×1,5 > 0 ve fazla > 0.
+  - Üçü de → "Kenar var": portföy testi EXP-052 olarak ayrıca kaydedilir. Ayrıca bileşik net günde ≥ %0,5 ve en büyük
+    düşüş ≤ %35 ise "Hedef düzeyinde". Değilse "Kaldı".
+- **Kontrol:** `_seri/EXP-051/kontrol51.py` (sha256 05b4bb23adb2).
+  - Kesme: veri 2022-06-01 00:00'da kesilip panel yeniden; o tarihten önceki bütün satırlar ve 198 göstergenin hepsi
+    birebir aynı olmalı.
+  - Bağımsız hesap: tam panelden rastgele 5 satır (tohum 51) pandas'sız, ham JSON'dan: getiri 7, oynaklık 20, RSI 14, SMA
+    50'ye uzaklık, Donchian 20, hacim oranı 20, taker sapması, fonlama 7, %5 günü sayısı 30, BTC getirisi 7, BTC'ye göre
+    fazla 7, SMA 50 üstü pay, getiri 7 sırası ve etiketler (16 değer) aynı olmalı.
+  - Script'ler sahte veriyle sınandı (taker oranına konmuş bir iz tek tek taramada ve modelde bulundu; boşluk, geç
+    listeleme ve ms kaymalı fonlama zamanları var). Kontrol script'indeki iki hata (bir gösterge hesaplanamayınca
+    sembolün bütün değerlerinin atılması) düzeltildi.
+- **Bilgi (karar değil, önceden yazıldı):** yükseliş ve düşüş günü taban oranları; d_up'a göre ilk 20 gösterge ve d_dn,
+  teyitteki değerleri ve sınıfları; ilk 10 dilimin tekrarı; AUC'ler (yükseliş, düşüş, skorun yükselişi ayırması, büyük
+  günler içinde yükselişi düşüşten ayırması) keşif ve teyitte; skoru en düşük 10 coin sepeti; yalnız p(yükseliş)'e göre
+  sepet; en büyük 15 katsayı farkı.
+- **Yürütme sırası:** panel; kontrol (kesme, bağımsız hesap); analiz; karar, bilgi.
