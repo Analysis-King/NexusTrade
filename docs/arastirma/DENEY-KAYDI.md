@@ -79,7 +79,7 @@ olduğundan iyi görünür.
 | EXP-045 | Büyük hesapların pozisyonlanması (büyük hesap oranları ve perakendeyle farkı; Binance arşivi): 2023-H1'de ölçüm ve seçim, 2023-07 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | 1. aşamada (2023-H1, 73 sembol) uygun özellik çıkmadı: üçünde de S'nin işareti iki çeyrekte aynı ama |S| 1 puanın altında (büyük hesapların hesap oranı 0,96, perakendeyle fark 0,56, pozisyon oranı 0,24). 2. aşama çalışmadı. Pozisyonlanma ailesi (EXP-044, 045) kapandı | Kaldı, kapatıldı |
 | EXP-046 | Piyasa yönünden arındırılmış sembol arası momentum, haftalık (pazartesi: son 14 günde piyasaya göre en güçlü 5 sembol long, en zayıf 5 short), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | 2010 işlem, ort. R +0,032, PF 1,16; bileşik +%83,9 (günde %0,042), en büyük blok düşüşü %14,2, oran 0,0030 (C′ 0,0029); long R +0,082, short −0,015; 6/10. Birleşimin oranı 0,0028 (turtle'ın 0,96 katı; eşik 1,2), korelasyon 0,22 | Kaldı |
 | EXP-047 | Sembol arası fonlama, haftalık (pazartesi: son 7 günün fonlaması evren medyanının en çok altında olan 5 sembol long, en çok üstünde olan 5 short; taşıma + kalabalığın tersi), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | 1955 işlem, ort. R +0,023, PF 1,10; bileşik +%53,0 (günde %0,029), en büyük blok düşüşü %13,8, oran 0,0021 (C′ 0,0029); alınan fonlama +324 USDT ama short'lar fiyatta −332; 6/10. Birleşim 1,00 kat, korelasyon 0,38. Haftalık kesitsel aile (EXP-046, 047) bırakıldı | Kaldı |
-| EXP-048 | Harmonik formasyonlar (16 formasyon, 1h), 12 yeni çıkış/giriş ayarı (stop hedef mesafesinin 0,5 / 1,0'ı ya da X noktası; hedef 1 / 2; anında / teyitli giriş): 2026-08 → 2026-11 tarama, 50 vadeli; aday çıkarsa 2023 → 2024-04'te doğrulama | Backtest (deney raporu, portföy, 12 ayar) | 2026-12-04 | | Kayıtlı, çalışmadı |
+| EXP-048 | Harmonik formasyonlar (16 formasyon, 1h), 12 yeni çıkış/giriş ayarı (stop hedef mesafesinin 0,5 / 1,0'ı ya da X noktası; hedef 1 / 2; anında / teyitli giriş): 2026-08 → 2026-11 tarama, 50 vadeli; aday çıkarsa 2023 → 2024-04'te doğrulama | Backtest (deney raporu, portföy, 12 ayar) | 2026-12-04 | Hiçbir ayar aday olmadı: ortalama R −0,10 ile −0,58, PF 0,65-0,87, 4 ayda −%37 ile −%100. Maliyetsiz ortalama R −0,13 ile +0,04 (formasyonların brüt kenarı sıfıra yakın, komisyon ve kayma işlem başına 0,07-0,54R). Doğrulama çalışmadı | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3988,8 +3988,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-048 · Harmonik formasyonlarda yeni çıkış ve giriş ayarları: 4 aylık tarama (2026-08 → 2026-11, 50 vadeli, 1h), aday çıkarsa 2023 → 2024-04'te doğrulama
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-04 (bu kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı, kapatıldı. 12 ayarın hiçbiri aday olmadı (hepsi yalnızca E1'i geçti); doğrulama çalışmadı. Ayar
+  çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** Kullanıcının isteği (2026-12-04): harmonikte yeni ayarlar denensin, önce 4 aylık getiriye bakılsın; orada
   hedefi verirse uzun döneme geçilsin. Harmonik Portföy'ün güzel backtest'i replay hatasıydı (EXP-016); düzeltilince 1x'te
   bile işlem başına zarar. Sebebi büyük ölçüde stop: hedef mesafesinin %20'si kadar yakın, işlemlerin %48-51'i giriş
@@ -4048,3 +4049,47 @@ ettikleri için rakamlar değişebilir.
     aynı olmalı (giriş/çıkış zamanı, fiyat, sebep). Sonra gelen mumlar önceki kararları değiştirmemeli.
   - Hesap: her raporda işlemlerin net kârları toplamı = bitiş − başlangıç sermayesi (açık pozisyon kalmadıysa).
 - **Yürütme sırası:** 12 ayar; tarama kriterleri; kontrol; aday varsa doğrulama; karar, bilgi, temizlik.
+- **Sonuç (12 ayar, raporlar `data/experiments/EXP_048_Harmonik_tarama_<ayar>_20261204-15xx`; maliyet ×1, pencerenin
+  tamamı, 122 gün):**
+
+  | Ayar | İşlem | Kazanma | Ort. R | ×1,5'te R | PF | Getiri | Günlük | En büyük düşüş | Oran |
+  |---|---|---|---|---|---|---|---|---|---|
+  | S05-T1-A | 4699 | %28,7 | −0,547 | −0,671 | 0,67 | −%99,9 | −%5,40 | %99,9 | −0,054 |
+  | S05-T1-O | 4330 | %28,8 | −0,550 | −0,687 | 0,66 | −%99,7 | −%4,77 | %99,8 | −0,048 |
+  | S05-T2-A | 1020 | %30,1 | −0,244 | −0,290 | 0,73 | −%80,4 | −%1,33 | %84,2 | −0,016 |
+  | S05-T2-O | 1164 | %30,8 | −0,262 | −0,337 | 0,75 | −%81,3 | −%1,37 | %82,1 | −0,017 |
+  | S10-T1-A | 2483 | %45,8 | −0,283 | −0,336 | 0,65 | −%95,3 | −%2,47 | %95,7 | −0,026 |
+  | S10-T1-O | 2477 | %44,5 | −0,312 | −0,373 | 0,71 | −%97,0 | −%2,84 | %97,4 | −0,029 |
+  | S10-T2-A | 476 | %46,6 | −0,135 | −0,152 | 0,79 | −%42,4 | −%0,45 | %50,0 | −0,009 |
+  | S10-T2-O | 707 | %45,0 | −0,191 | −0,200 | 0,74 | −%63,6 | −%0,82 | %68,6 | −0,012 |
+  | SX-T1-A | 1960 | %40,9 | −0,577 | −0,716 | 0,74 | −%86,7 | −%1,64 | %87,4 | −0,019 |
+  | SX-T1-O | 1219 | %46,6 | −0,189 | −0,261 | 0,73 | −%77,5 | −%1,21 | %79,3 | −0,015 |
+  | SX-T2-A | 1024 | %35,7 | −0,386 | −0,523 | 0,77 | −%62,0 | −%0,79 | %67,9 | −0,012 |
+  | SX-T2-O | 793 | %45,3 | −0,096 | −0,157 | 0,87 | −%36,9 | −%0,38 | %46,8 | −0,008 |
+
+  - E1 (≥ 100 işlem) hepsinde geçti; E2, E3, E4 hiçbirinde. En iyisi SX-T2-O (X stopu, ikinci hedef, teyitli giriş):
+    −%36,9.
+  - Atlanan sembol yok; VANRY'nin verisi delistte bitiyor (veri sonu kuralı).
+- **Bilgi (önceden yazılan):**
+  - Maliyetsiz (komisyon ve kayma yok, fonlama var) ortalama R: S05-T1 −0,13; S05-T2 −0,08/−0,07; S10-T1 −0,09/−0,13;
+    S10-T2 −0,04/−0,12; SX-T1 −0,04/−0,01; SX-T2 −0,003 (A) ve +0,036 (O, PF 1,05, +%16,1). Formasyonların brüt kenarı
+    sıfıra yakın; komisyon ve kayma işlem başına 0,07-0,54R (stop ne kadar yakınsa R cinsinden o kadar büyük).
+  - Giriş mumunda kapanan işlem: S05-T1 %49-51 (EXP-016'daki sorunun aynısı: ilk hedefin yarısı çok yakın), S10-T1
+    %34-37, SX-T1 %16-37, T2'li ayarlar %7-22.
+  - Ortalama etki (ort. R; parantezde maliyetsiz): stop S05 −0,40 (−0,10), S10 −0,23 (−0,10), SX −0,31 (−0,00); hedef T1
+    −0,41 (−0,09), T2 −0,22 (−0,05); giriş anında −0,36 (−0,07), teyitli −0,27 (−0,07).
+  - Long ve short her ayarda ayrı ayrı eksi (long −0,09 ile −0,59, short −0,09 ile −0,56).
+  - Tasfiye: ayar başına 2-17 işlem, ortalama −0,61 ile −0,85R (5x izolede stopu ~%19'dan uzak oynak coinler).
+  - Fonlama küçük (−20 ile +5 USDT); komisyon 193-720 USDT (1000'lik sermayede).
+- **Elle kontrol:**
+  - Hesap: 12 raporun hepsinde işlemlerin net kâr toplamı = sermaye farkı (en büyük fark 0,006 USDT).
+- Geleceği görme testi: SX-T2-O `--end=2026-10-15` ile yeniden çalıştı (rapor `EXP_048_Harmonik_kesik_SX_T2_O_20261204-1551`).
+    O güne kadar kapanan 494 işlemin 494'ü tam rapordakiyle birebir aynı (sembol, yön, giriş/çıkış zamanı ve fiyatı,
+    sebep); net kâr farkı 0,0000. Sonra gelen mumlar önceki kararları değiştirmiyor.
+- **Gözlemler (karardan sonra, bilgi):** Harmonik formasyonların 1h'de, 50 likit vadelide brüt kenarı sıfır civarında.
+  Stopu genişletmek giriş mumundaki stopları azaltıyor ama kenar yaratmıyor; maliyet her ayarda farkı eksiye çeviriyor.
+  Eski 12x portföyün paper sonucu (−%46,6, EXP-005) ve düzeltilmiş backtest'i (EXP-016) ile uyumlu.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** Hiçbir ayar E2-E4'ü geçmedi; aday yok, doğrulama çalışmadı. Harmonik
+  formasyonlar bu 12 ayarla kapandı.
+- **Dosyalar:** strateji dosyası değişmedi. `_seri/EXP-048/` (evren, çalıştırıcı, kriter ve kontrol script'leri,
+  günlükler) silindi; raporlar `data/experiments/` altında (git dışı).

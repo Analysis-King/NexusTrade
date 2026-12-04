@@ -268,7 +268,10 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 27. **Sembol arası fonlama, haftalık (fonlaması medyanın altında olan long, üstünde olan short): kaldı** (EXP-047).
    İki bacak da fonlama alıyor (+324 USDT) ama short'lar fiyatta kaybediyor; günde %0,029, oran 0,0021. Birleşim 1,00
    kat. Haftalık kesitsel aile (EXP-046, 047) bırakıldı: çeşitlendirmenin üst sınırı (~1,3 kat) hedefe uzak.
-28. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+28. **Harmonik formasyonlarda 12 yeni ayar (geniş stop, ikinci hedef, teyitli giriş): kaldı** (EXP-048). Son 4 ayda
+   (2026-08 → 11, 50 vadeli, 1h) hepsi zararda: ortalama R −0,10 ile −0,58, en iyisi −%36,9. Maliyetsiz ortalama R
+   sıfıra yakın (−0,13 ile +0,04): formasyonların kendi kenarı yok, maliyet farkı eksiye çeviriyor. Harmonik kapandı.
+29. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -363,6 +366,8 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-047: sembol arası fonlama, haftalık (aynı çerçeve). **Kaldı (6/10):** günde %0,029, düşüş ≤ %13,8, oran
     0,0021; alınan fonlama +324 USDT, short'lar fiyatta −332. Birleşim 1,00 kat. Aile bırakıldı; strateji, testi ve
     `--market-index` geri alındı (ed62610, 0b09f61).
+  - EXP-048 (kullanıcının isteği): harmonik formasyonlarda 12 yeni ayar, son 4 ayda tarama. **Kaldı, kapatıldı:**
+    hiçbiri aday olmadı (ort. R −0,10 ile −0,58; maliyetsiz −0,13 ile +0,04). Doğrulama çalışmadı.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
@@ -426,9 +431,9 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 047) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 048) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** EXP-048 çalışıyor: harmonik formasyonlarda 12 yeni ayar, önce 4 aylık tarama (kullanıcının isteği, 2026-12-04). Sonra hedef serisi sürüyor (EXP-049: BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması, 1h; aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (EXP-049: BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması, 1h; aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
