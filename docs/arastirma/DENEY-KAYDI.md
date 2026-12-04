@@ -86,6 +86,7 @@ olduğundan iyi görünür.
 | EXP-052 | Günlük kesitsel kısa vadeli geri dönüş, piyasa yönünden bağımsız: her gün son 1 / 3 günde en çok düşen 5 / 10 vadeli long, en çok yükselen 5 / 10 short, açılışta gir kapanışta çık; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | Hiçbir ayar geçmedi: brüt fark günde −22 ile +7 bps (t −1,24 ile 0,61), maliyet ×1,5 sonrası −66 ile −94 bps. Dünün kazananları ertesi gün evrene göre ~15 bps geri veriyor ama kaybedenler düşmeye devam ediyor; 3 günlük bakışta işaret momentum yönünde. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-053 | Yıllık kırılım turtle'ı: günlük kapanış son 365 günün en yükseğini aşınca long, en düşüğünün altına inince short; 55 günlük ters kanalda çıkış, stop 2N; 10 pozisyon, günlük mum, iki dönem (A 2018-07 → 2020-06 spot, B 2021 → 2024-06 vadeli); sembol en az 440 günlük veriden sonra işlem açar | Backtest (deney raporu, portföy, 2 × 4 blok) | 2026-12-04 | A: 28 işlem, ort. R −0,13, bileşik −%4,4 (günde −%0,006); B: 150 işlem, ort. R −0,08, bileşik −%16,7 (günde −%0,014), 2021'de −%25 ve düşüş %46. Kırılımların %68-73'ü 2N stopla dönüyor; B'de maliyet öncesi sonuç ~0. 4h kontrolle pencere korelasyonu 0,18 / 0,08 | Kaldı, kapatıldı |
 | EXP-054 | Genç coin turtle'ı: günlük turtle (20 / 10 gün, stop 2N) yalnız coin o piyasada 365 günden gençken giriş alır, çıkış her yaşta; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli); bilgi için tamamlayıcısı (yalnız 365 gün ve üstü) | Backtest (deney raporu, portföy, 2 × 5 blok + tamamlayıcı) | 2026-12-05 | A: 258 işlem, ort. R +0,43, günde %0,095, düşüş %26,9, oran 0,0035 (A′'nün 0,66 katı; tamamlayıcı 0,0047 daha iyi); B: 347 işlem, ort. R +0,63, günde %0,108, düşüş %33,6, oran 0,0032 (C′'nün 1,10 katı, günlük turtle'la aynı; tamamlayıcı 0,0022). İkisinde de 8/10 (K5, K10 kaldı) | Kaldı |
+| EXP-055 | Turtle System 1 yazıldığı gibi: günlük turtle (20 / 10 gün, stop 2N) + son kırılım filtresi (alınsın alınmasın son kırılım kazandıysa yeni 20 günlük kırılım alınmaz) + 55 günlük kırılım her zaman alınır; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli) | Backtest (deney raporu, portföy, 2 × 5 blok + filtresiz kontrol) | 2026-12-05 | — | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4723,3 +4724,64 @@ ettikleri için rakamlar değişebilir.
   `EXP_054_Yasli_coin_turtle_<spot|vadeli>_<blok>_*` (`.md` ve `.json`; dosya adındaki zaman UTC). Çalıştırma kaydında
   20 satır. Strateji dosyası `donchian_turtle_age.py` kayıt commit'inde (31bbf8c) kaldı, sonra silindi; modelin
   `turtle_age` kuralı serinin aracında kalıyor. Ayar ve kriter çıktıları (`_seri/EXP-054/`) silindi.
+
+### EXP-055 · Turtle System 1 yazıldığı gibi (son kırılım filtresi + 55 günlük güvenlik kırılımı), günlük mum, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** turtle'ların System 1'inde 20 günlük kırılım, o piyasadaki son kırılım kazandıysa alınmaz (Curtis Faith,
+  *Way of the Turtle*). Gerekçe: kazanan bir trendin hemen ardından gelen kırılım daha çok yatay piyasada sahte kırılım
+  olur. Büyük trendi kaçırmamak için 55 günlük kırılım filtreye bakılmadan alınır. Serinin turtle'ı (EXP-038 dahil) bu
+  filtre olmadan çalıştı. Filtre sahte kırılımları atarsa ortalama R yükselir, düşüş azalır.
+  - Beklenti: işlem sayısı günlük turtle'ın %70-85'i, ortalama R biraz yüksek, oran günlük turtle'ın 0,9-1,2 katı.
+    Faith'e göre filtre bazı dönemlerde yardım eder, bazılarında zarar verir. Hedefe yetmesi beklenmiyor (A'da ~2,7,
+    B'de ~4,8 kat gerekiyor).
+- **Neden bu dönemler ve sızıntı:** serinin iki veri seti, aynı listeler. Günlük turtle'ın (EXP-038) bu verilerdeki
+  sonuçlarını biliyorum; işlemlerini önceki kırılımın sonucuna göre ayırmadım. Filtre kitaptaki gibi, ayar aranmadı.
+- **Strateji:** `python/strategies/donchian_turtle_s1.py` (sha256 de61483b2431; yeni), boş `params` (20 / 10 / 20 /
+  2.0, `failsafe_days` 55, `min_days` 30).
+  - `donchian_turtle_ls` 1.0'ın kuralları aynen; tek fark pozisyon yokken girişte.
+  - **Varsayımsal işlem:** alınsın alınmasın her kırılım bir varsayımsal işlem başlatır ve gerçek kurallarla yürür:
+    sonraki açılışta giriş, stop sinyal kapanışından 2N (giriş mumunda da mum içinde, boşlukta açılıştan), ters 10
+    günlük kanal kapanışta kırılırsa sonraki açılışta çıkış. Varsayımsal işlem açıkken aynı yöndeki yeni zirve yeni
+    kırılım değildir. Stopla kapandığı mumun kapanışında yeni kırılım olabilir. Kazanç: çıkış fiyatı girişten işlem
+    yönünde iyi (maliyetsiz).
+  - **Giriş:** kapanış 20 günlük kanalı kırarsa ve karar anında tamamlanmış son varsayımsal işlem kazanç değilse (ya
+    da hiç yoksa) giriş. Kapanış 55 günlük kanalı da kırıyorsa filtreye bakılmaz.
+  - Varsayımsal işlemler stratejiye verilen pencerenin (300 gün) ilk mumundan hesaplanır; işlem ~20 gün sürdüğü için
+    pencerenin başı sonucu pratikte etkilemez.
+  - Yeni sembol ilk 30 gün bekler (`--allow-short-window` ile; EXP-038'deki 30 mumluk pencere kuralının karşılığı).
+  - Sahte mumlarla sınandı: kazanan kırılımdan sonraki 20 günlük kırılım alınmıyor, kaybedenden sonra alınıyor, 55
+    günlük kırılım alınıyor; rastgele 40 seride 18 800 son işlem durumu ve 2 977 kırılım kararı elle kontrol modeliyle
+    birebir.
+  - Komşuluk `entry_days`, `exit_days`, `stop_n`, `failsafe_days` ±%20 (16 / 24, 8 / 12, 1,6 / 2,4, 44 / 66): 8 komşu.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez, `--show-holdout`, komşulukla, 10
+  pozisyon, `1d`, pencere 300 mum ve `--allow-short-window`. Ayar dosyaları `_seri/EXP-055/`: `ayar_A.json` (sha256
+  ac704a01ef18), `ayar_B.json` (af32acd71f0c).
+  - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1) + EXP-038'in A ayarı (`--sizing=risk --risk-pct=1
+    --margin=isolated --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=48 --variants=1 --timeout-min=180`).
+  - **B:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) + EXP-038'in B ayarı (`--price-source=futures
+    --sizing=risk --risk-pct=1 --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2
+    --capital=1000 --max-gap-hours=48 --variants=1 --timeout-min=180`).
+  - **Filtresiz kontrol (araç kontrolü):** aynı ayar, `failsafe_days` 20 (her kırılım güvenlik kırılımı sayılır, filtre
+    hiç çalışmaz), komşuluk yalnız `stop_n`; `ayar_A_filtresiz.json` (sha256 359e1722463c), `ayar_B_filtresiz.json`
+    (519242b8c174). Her blokta işlemleri ve bitiş sermayesi EXP-038'in günlük turtle'ıyla birebir olmalı; değilse
+    kurulum farkı var demektir, sonuç yorumlanmadan önce açıklanır.
+  - **Kontroller (mevcut raporlar, beş blok):** taban A′ (4h turtle, A): oran 0,0053; C′ (4h turtle, B): 0,0029.
+    Doğrudan karşılaştırma günlük turtle (EXP-038): A 0,0033, B 0,0032.
+- **Kriterler ve karar:** serinin kuralları, iki yönlü, A ve B'de ayrı ayrı (`_seri/kriterler.py`, sha256
+  0247cb56a98d; `kriter.json`, sha256 9a7a281faae6: `sides` both, `neighborCount` 8; beş blok, K4 en az dördünde).
+  - İkisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil); ikisinde de K1-K9 → "Sağlam ama
+    hedefin altında"; birinde toplam ortalama R ≤ 0 ya da bileşik ≤ 0 → "Kaldı, kapatılır"; diğerleri "Kaldı".
+  - **Taban kuralı (önceden yazıldı):** oran (günlük bileşik / en büyük blok düşüşü) iki dönemde de kontrolün (A′
+    0,0053, C′ 0,0029) en az 1,2 katıysa sonraki deneylerde taban System 1 turtle'ı olur; değilse 4h turtle kalır.
+- **Bilgi (karar değil, önceden yazıldı):** günlük turtle'la yan yana işlem sayısı, ortalama R, long / short ayrı
+  ortalama R, stop payı, ortalama işlem süresi, blok blok getiri ve düşüş; 45 günlük pencere getirilerinin günlük turtle
+  ve 4h kontrolle korelasyonu; filtrenin attığı işlemler (günlük turtle'da olup S1'de olmayan sembol + giriş zamanları)
+  ve eklediği işlemler (S1'de olup günlük turtle'da olmayanlar) ayrı ayrı sayı ve ortalama R.
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 52293b9959f5; `turtle_s1` kuralı eklendi, `FAILSAFE_DAYS`
+  varsayılan 55, ayrı kodla; diğer kurallar aynı), S1'in bütün blokları (`spot 48 300 turtle_s1`, `futures 48 300
+  turtle_s1`): işlemler ve bitiş sermayesi birebir olmalı.
+- **Yürütme sırası:** filtresiz kontrolün A ve B'deki beş bloğu, S1'in A ve B'deki beş bloğu, her biri bir kez; filtresiz
+  kontrolün EXP-038'le karşılaştırması; elle kontrol; kriterler, karar, bilgi.
