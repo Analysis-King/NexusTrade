@@ -1268,7 +1268,9 @@ function attachFunding(datasets, funding) {
 
 /**
  * Piyasa endeksi mumlara (EXP-046): her mumun `mkt` alanı, testteki sembollerin (aynı periyot) eşit ağırlıklı log
- * endeksi, mumun kapanışında. Endeks bir zaman adımında, o adımda mumu ve tam bir mum aralığı önce de mumu olan
+ * endeksi, mumun kapanışında. `mfr` (EXP-047): aynı mumda `fr`'si (fonlama, attachFunding) olan sembollerin `fr`
+ * medyanı (çift sayıda ortadaki ikisinin ortalaması); hiçbirinde yoksa null. Medyan: sakin haftalarda sembollerin
+ * çoğu taban fonlamada; ortalamaya göre hepsi eşit puan alırdı, medyana göre farkları 0. Endeks bir zaman adımında, o adımda mumu ve tam bir mum aralığı önce de mumu olan
  * sembollerin log getirilerinin (ln kapanış / önceki kapanış) ortalaması kadar değişir; böyle sembol yoksa değişmez.
  * İlk adımda 0. Sadece o ana kadarki kapanışlar kullanılır (kapanışta bilinir). Boşlukla kesilmiş mumlar
  * (trimAtGaps) endekse girmez; sembol listesi testteki semboller (atlananlar hariç). Toplama sırası sembol adına
@@ -1286,10 +1288,13 @@ function attachMarketIndex(datasets, symbols) {
   for (const [interval, series] of byInterval) {
     const step = portfolio.intervalMs(interval);
     const moves = new Map();
+    const funding = new Map();
     for (const rows of series) {
       for (let i = 0; i < rows.length; i += 1) {
         const t = Number(rows[i].t);
         if (!moves.has(t)) moves.set(t, [0, 0]);
+        if (!funding.has(t)) funding.set(t, []);
+        if (typeof rows[i].fr === 'number') funding.get(t).push(rows[i].fr);
         if (i === 0 || Number(rows[i - 1].t) !== t - step) continue;
         const now = Number(rows[i].c);
         const before = Number(rows[i - 1].c);
@@ -1307,9 +1312,20 @@ function attachMarketIndex(datasets, symbols) {
       level.set(t, value);
     }
     for (const rows of series) {
-      for (const candle of rows) candle.mkt = level.get(Number(candle.t));
+      for (const candle of rows) {
+        const t = Number(candle.t);
+        candle.mkt = level.get(t);
+        candle.mfr = median(funding.get(t));
+      }
     }
   }
+}
+
+function median(values) {
+  if (!values.length) return null;
+  const sorted = values.slice().sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
 /** Geçmiş fonlama; vadeli kontratı olmayan sembol tek sembolde hata, portföyde atlanır. */

@@ -47,7 +47,7 @@
 //   --max-side-positions aynı yönde (long ya da short) en fazla bu kadar pozisyon (EXP-041; çok sembol,
 //                        --positions'tan küçük; varsayılan sınır yok)
 //   --market-index       mumlara piyasa endeksi (EXP-046; çok sembol): `mkt`, testteki sembollerin eşit ağırlıklı
-//                        log endeksi (mumun kapanışında)
+//                        log endeksi (mumun kapanışında); `mfr`, aynı mumda sembollerin fonlama (`fr`) medyanı
 //   --window-days        örtüşmeyen pencere uzunluğu (varsayılan 45)
 //   --neighbors=a,b      parametre komşuluğu: her biri ±%20 (geliştirme + doğrulama)
 //   --show-holdout       holdout sonuçlarını göster (protokol: bir kez bak; bakış kayda yazılır)
