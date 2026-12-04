@@ -84,6 +84,7 @@ olduğundan iyi görünür.
 | EXP-050 | Çift ticareti (uzaklık yöntemi): her ay son 30 / 60 günde birlikte en yakın hareket eden 20 vadeli çifti; fark 2 / 2,5 standart sapma açılınca düşüğü long, yükseği short, kesişince ya da ay sonunda çıkış; 4h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | Hiçbir ayar seçim kuralını geçmedi. 30 günlük oluşum eksi (net ×1,5 −40 / −32 bps). 60 günlük artı (+70 / +83 bps, 12 ayın 10 / 9'u artı, yılda taahhüt getirisi +%19,5 / +%18,6), ama t 1,09 / 1,13 (eşik 2,5): işlem getirileri çok dağınık (std ~1300 bps, tek işlemde −%145). Kesişmeyle kapananlar +700-990 bps, ay sonuna kalanlar −680 ile −1005. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-051 | Günde %5'ten fazla yükselen günlerin ortak özellikleri (kullanıcının isteği): 198 gösterge bir önceki kapanışta; yükseliş ve düşüş (−%5) günleriyle bütün günlerin karşılaştırması, 2020-07 → 2022 keşif, 2023 → 2024-06 teyit; birleşik skorla her gün en iyi 10 coin, açılışta al kapanışta sat | Ölçüm (gösterge taraması + lojistik model + sepet) | 2026-12-04 | Yükseliş günlerinden önce en çok farklı olan 20 göstergenin hepsi oynaklık göstergesi (ATR, önceki günün aralığı, Bollinger genişliği, yakın geçmişte %5'lik gün sayısı, genç coin) ve aynı fark düşüş günlerinden önce de var. Model büyük günü teyitte AUC 0,64-0,67 ile tanıyor ama yönünü tanıyamıyor (0,53; keşifte 0,69). En iyi 10 sepeti teyitte günde net ×1,5 −27 bps, evrene göre −5 bps; en kötü 10 ile aynı | Kaldı |
 | EXP-052 | Günlük kesitsel kısa vadeli geri dönüş, piyasa yönünden bağımsız: her gün son 1 / 3 günde en çok düşen 5 / 10 vadeli long, en çok yükselen 5 / 10 short, açılışta gir kapanışta çık; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | Hiçbir ayar geçmedi: brüt fark günde −22 ile +7 bps (t −1,24 ile 0,61), maliyet ×1,5 sonrası −66 ile −94 bps. Dünün kazananları ertesi gün evrene göre ~15 bps geri veriyor ama kaybedenler düşmeye devam ediyor; 3 günlük bakışta işaret momentum yönünde. 2. aşama çalışmadı | Kaldı, kapatıldı |
+| EXP-053 | Yıllık kırılım turtle'ı: günlük kapanış son 365 günün en yükseğini aşınca long, en düşüğünün altına inince short; 55 günlük ters kanalda çıkış, stop 2N; 10 pozisyon, günlük mum, iki dönem (A 2018-07 → 2020-06 spot, B 2021 → 2024-06 vadeli); sembol en az 440 günlük veriden sonra işlem açar | Backtest (deney raporu, portföy, 2 × 4 blok) | 2026-12-04 | — | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4503,3 +4504,54 @@ ettikleri için rakamlar değişebilir.
   eksiye çeviriyor.
 - **Dosyalar:** projede kod değişmedi. `_seri/EXP-052/` (`indir.py`, `geri.py`, `kontrol52.py`, günlük mum ve fonlama
   önbelleği, çıktılar ve loglar) silindi. Deney raporu aracı kullanılmadı, `CALISTIRMALAR.md`'ye satır eklenmedi.
+
+### EXP-053 · Yıllık kırılım turtle'ı (365 günlük kanal, 55 günlük çıkış), günlük mum, en fazla 10 pozisyon, iki dönem: 2018-07 → 2020-06 spot ve 2021 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Fiyatın bir yılın en yükseğini (ya da en düşüğünü) kırması 20 günlük kırılımdan daha seyrek ve daha
+  anlamlı bir olaydır: hisselerde 52 haftalık zirveye yakın olanlar sonraki aylarda üstün getiri verir (George ve
+  Hwang, 2004), kriptoda da yeni zirve yapan coinlerin trendi uzun sürer. 20 günlük kırılımların çoğu yatay piyasada
+  sahte; yıllık kırılım bunları dışarıda bırakır. Çıkış 55 günlük ters kanal (turtle System 2'nin kanal uzunluğu), stop
+  2N aynı: kazanan işleme uzun yer, kaybedeni kısa stop.
+  - Beklenti: işlem sayısı günlük turtle'ın %10-25'i, ortalama R +1 ile +3, ortalama işlem süresi 2-4 ay, maliyetin
+    payı küçük. Oran kontrolün 0,8-1,5 katı. Hedefe yetmesi beklenmiyor (aynı bloklarda A'da ~2,3, B'de ~5,3 kat
+    gerekiyor).
+  - Risk: az işlem, kazancı birkaç işlem taşır; sembol en az 440 günlük veri isteyince genç coinler (çoğu büyük
+    trend) dışarıda kalır.
+- **Neden bu dönemler ve sızıntı:** serinin iki veri seti, aynı listeler. 20 / 10 turtle'ın bu verilerdeki sonuçlarını
+  biliyorum; 365 günlük kanal bu verilerde hiç çalışmadı. Dönemlerin genel seyrini (2019 ortası yükselişi, 2020 sonu →
+  2021 boğası, 2022 düşüşü) biliyorum. Ayar önceden ve tek: 365 gün (52 haftalık zirvenin tanımı), 55 gün; ayar aranmadı.
+  - **Bloklar:** pencere 440 günlük veri istiyor. A'nın 2018H1 bloğu sayılmaz: Binance spot verisi 2017-07'de başlıyor,
+    hiçbir sembol bu blokta 440 günü dolduramaz. B'nin 2020H2 bloğu sayılmaz: vadeli verisi 2019-09'da başlıyor, blokta
+    yalnız BTC (2020-11 sonundan) işlem açabilir. Değerlendirme A'da 2018H2, 2019H1, 2019H2, 2020H1; B'de 2021, 2022,
+    2023, 2024H1. 2018H2'de yalnız BTC ve ETH 2018-11'den itibaren, B'nin 2021'inde 2020-01'de listelenenler 2021-03 /
+    04'ten itibaren işlem açabilir.
+- **Strateji:** `python/strategies/donchian_turtle_ls.py` (sha256 92ce583abfc7; değişmiyor), `params`
+  `{"entry_days": 365, "exit_days": 55}` (`atr_days` 20, `stop_n` 2.0 varsayılan). 1d'de 1 mum = 1 gün. Komşuluk
+  `entry_days`, `exit_days`, `stop_n` ±%20 (292 / 438, 44 / 66, 1,6 / 2,4): 6 komşu.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez, `--show-holdout`, komşulukla, 10
+  pozisyon, `1d`, pencere 440 mum (en büyük komşu 438 + 1 mum ister; sembol 440 günlük veri birikene kadar işlem
+  açmaz). Ayar dosyaları `_seri/EXP-053/ayar_A.json` (sha256 5c0154e33137) ve `ayar_B.json` (4a6fd2b67288).
+  - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1) + EXP-038'in A ayarı (`--sizing=risk --risk-pct=1
+    --margin=isolated --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=48 --variants=1 --timeout-min=180`).
+  - **B:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) + EXP-038'in B ayarı (`--price-source=futures
+    --sizing=risk --risk-pct=1 --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2
+    --capital=1000 --max-gap-hours=48 --variants=1 --timeout-min=180`).
+  - **Kontroller (mevcut raporlar, aynı dört blok):** A′ (4h turtle, A): günde %0,190, en büyük blok düşüşü %30,6,
+    oran 0,0062. C′ (4h turtle, B): günde %0,109, %41,1, oran 0,0027. Bilgi için günlük turtle (EXP-038): A 0,0038,
+    B 0,0027.
+- **Kriterler ve karar:** serinin kuralları, iki yönlü, A ve B'de ayrı ayrı (`_seri/kriterler.py`, sha256
+  0247cb56a98d; `kriter_A.json` = `kriter_B.json`, sha256 1e8413919be4: `sides` both, `neighborCount` 6, `blocks` 4,
+  `minPositiveBlocks` 3; K4 dört bloğun en az üçünde getiri > 0).
+  - İkisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil); ikisinde de K1-K9 → "Sağlam ama
+    hedefin altında"; birinde toplam ortalama R ≤ 0 ya da bileşik ≤ 0 → "Kaldı, kapatılır"; diğerleri "Kaldı".
+  - **Taban kuralı (önceden yazıldı):** oran (günlük bileşik / en büyük blok düşüşü) iki dönemde de kontrolün (A′
+    0,0062, C′ 0,0027) en az 1,2 katıysa sonraki deneylerde taban yıllık kırılım olur; değilse 4h turtle kalır.
+- **Bilgi (karar değil, önceden yazıldı):** işlem sayısı, ortalama R, ortalama işlem süresi, stop ile çıkan
+  işlemlerin payı, long / short ayrı ortalama R, maliyetin net kâra oranı; blok başına işlem açan sembol sayısı; 45
+  günlük pencere getirilerinin 4h kontrolle korelasyonu.
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 1d0b955de68a), kural `turtle`, `ENTRY_DAYS=365 EXIT_DAYS=55`,
+  bütün bloklar (`spot 48 440 turtle`, `futures 48 440 turtle`): işlemler ve bitiş sermayesi birebir olmalı.
+- **Yürütme sırası:** A'nın dört bloğu, B'nin dört bloğu, her biri bir kez; elle kontrol; kriterler, karar, bilgi.
