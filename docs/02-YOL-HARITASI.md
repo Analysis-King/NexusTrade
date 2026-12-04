@@ -236,6 +236,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        dönüyor, yıllık zirve kriptoda çoğu zaman trendin sonu).
      - EXP-054, genç coin turtle'ı (yalnız ilk 365 günde giriş): **kaldı** (8/10; B'de işlem başına kenar büyük ama oran
        günlük turtle'la aynı, A'da yaşlı coinler daha iyi).
+     - EXP-055, turtle System 1'in son kırılım filtresi: **kaldı** (A'da 9/10 ve oran 4h turtle seviyesinde, B'de 6/10;
+       filtre dönemden döneme işaret değiştiriyor).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

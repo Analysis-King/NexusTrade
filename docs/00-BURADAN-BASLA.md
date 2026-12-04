@@ -292,7 +292,10 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 34. **Genç coin turtle'ı (yalnız ilk 365 günde giriş): kaldı** (EXP-054). B'de işlem başına kenar genç coinlerde 1,7
    kat büyük (çoğu 2021'in long'ları), ama oran günlük turtle'la aynı (0,0032): daha az işlem, daha az bileşik. A'da yaşlı
    coinler daha iyi. Genç coinin short'u (listeleme sonrası düşüş) turtle'la kazandırmıyor.
-35. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+35. **Turtle System 1'in son kırılım filtresi: kaldı** (EXP-055). Dönemden döneme işaret değiştiriyor: A'da
+   (2018-2020) günlük turtle'ın oranını 0,0033'ten 0,0052'ye çıkardı (4h turtle'ın seviyesi), B'de (2020-2024) hafif
+   düşürdü (0,0032 → 0,0028). Günlük turtle'la korelasyon 0,94-0,98: aynı kenar.
+36. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -402,6 +405,9 @@ dolmadan bırakılmamasını şart koşuyor.
     10 kriterden 1, B'de 0; ikisinde de bileşik eksi. Elle kontrol birebir (178/178).
   - EXP-054: genç coin turtle'ı (günlük turtle, yalnız ilk 365 günde giriş; bilgi için tamamlayıcısı). **Kaldı:**
     ikisinde de 8/10 (K5, K10); oran A′'nün 0,66, C′'nün 1,10 katı. Elle kontrol birebir.
+  - EXP-055: turtle System 1 yazıldığı gibi (son kırılım filtresi + 55 günlük güvenlik kırılımı, günlük). **Kaldı:**
+    A'da 9/10 (sağlam), B'de 6/10; oran A′'nün 0,98, C′'nün 0,95 katı. Filtresiz kontrol EXP-038'le birebir, elle
+    kontrol birebir.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
@@ -465,9 +471,9 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 054) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 055) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (EXP-055: henüz tasarlanmadı; aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (EXP-056: henüz tasarlanmadı; aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski

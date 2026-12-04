@@ -86,7 +86,7 @@ olduğundan iyi görünür.
 | EXP-052 | Günlük kesitsel kısa vadeli geri dönüş, piyasa yönünden bağımsız: her gün son 1 / 3 günde en çok düşen 5 / 10 vadeli long, en çok yükselen 5 / 10 short, açılışta gir kapanışta çık; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | Hiçbir ayar geçmedi: brüt fark günde −22 ile +7 bps (t −1,24 ile 0,61), maliyet ×1,5 sonrası −66 ile −94 bps. Dünün kazananları ertesi gün evrene göre ~15 bps geri veriyor ama kaybedenler düşmeye devam ediyor; 3 günlük bakışta işaret momentum yönünde. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-053 | Yıllık kırılım turtle'ı: günlük kapanış son 365 günün en yükseğini aşınca long, en düşüğünün altına inince short; 55 günlük ters kanalda çıkış, stop 2N; 10 pozisyon, günlük mum, iki dönem (A 2018-07 → 2020-06 spot, B 2021 → 2024-06 vadeli); sembol en az 440 günlük veriden sonra işlem açar | Backtest (deney raporu, portföy, 2 × 4 blok) | 2026-12-04 | A: 28 işlem, ort. R −0,13, bileşik −%4,4 (günde −%0,006); B: 150 işlem, ort. R −0,08, bileşik −%16,7 (günde −%0,014), 2021'de −%25 ve düşüş %46. Kırılımların %68-73'ü 2N stopla dönüyor; B'de maliyet öncesi sonuç ~0. 4h kontrolle pencere korelasyonu 0,18 / 0,08 | Kaldı, kapatıldı |
 | EXP-054 | Genç coin turtle'ı: günlük turtle (20 / 10 gün, stop 2N) yalnız coin o piyasada 365 günden gençken giriş alır, çıkış her yaşta; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli); bilgi için tamamlayıcısı (yalnız 365 gün ve üstü) | Backtest (deney raporu, portföy, 2 × 5 blok + tamamlayıcı) | 2026-12-05 | A: 258 işlem, ort. R +0,43, günde %0,095, düşüş %26,9, oran 0,0035 (A′'nün 0,66 katı; tamamlayıcı 0,0047 daha iyi); B: 347 işlem, ort. R +0,63, günde %0,108, düşüş %33,6, oran 0,0032 (C′'nün 1,10 katı, günlük turtle'la aynı; tamamlayıcı 0,0022). İkisinde de 8/10 (K5, K10 kaldı) | Kaldı |
-| EXP-055 | Turtle System 1 yazıldığı gibi: günlük turtle (20 / 10 gün, stop 2N) + son kırılım filtresi (alınsın alınmasın son kırılım kazandıysa yeni 20 günlük kırılım alınmaz) + 55 günlük kırılım her zaman alınır; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli) | Backtest (deney raporu, portföy, 2 × 5 blok + filtresiz kontrol) | 2026-12-05 | — | Kayıtlı |
+| EXP-055 | Turtle System 1 yazıldığı gibi: günlük turtle (20 / 10 gün, stop 2N) + son kırılım filtresi (alınsın alınmasın son kırılım kazandıysa yeni 20 günlük kırılım alınmaz) + 55 günlük kırılım her zaman alınır; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli) | Backtest (deney raporu, portföy, 2 × 5 blok + filtresiz kontrol) | 2026-12-05 | A: 240 işlem, ort. R +0,62, günde %0,130, düşüş %25,0, oran 0,0052 (günlük turtle 0,0033; A′ 0,0053), 9/10 sağlam; B: 604 işlem, ort. R +0,38, günde %0,107, düşüş %38,7, oran 0,0028 (günlük 0,0032; C′ 0,0029), 6/10. Filtre A'da yardım etti, B'de zarar verdi. Filtresiz kontrol EXP-038'le 10 blokta birebir | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4727,8 +4727,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-055 · Turtle System 1 yazıldığı gibi (son kırılım filtresi + 55 günlük güvenlik kırılımı), günlük mum, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (A'da 10 kriterden 9, "sağlam ama hedefin altında"; B'de 6); taban kuralı tutmadı (oran A′'nün
+  0,98, C′'nün 0,95 katı). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** turtle'ların System 1'inde 20 günlük kırılım, o piyasadaki son kırılım kazandıysa alınmaz (Curtis Faith,
   *Way of the Turtle*). Gerekçe: kazanan bir trendin hemen ardından gelen kırılım daha çok yatay piyasada sahte kırılım
   olur. Büyük trendi kaçırmamak için 55 günlük kırılım filtreye bakılmadan alınır. Serinin turtle'ı (EXP-038 dahil) bu
@@ -4785,3 +4786,54 @@ ettikleri için rakamlar değişebilir.
   turtle_s1`): işlemler ve bitiş sermayesi birebir olmalı.
 - **Yürütme sırası:** filtresiz kontrolün A ve B'deki beş bloğu, S1'in A ve B'deki beş bloğu, her biri bir kez; filtresiz
   kontrolün EXP-038'le karşılaştırması; elle kontrol; kriterler, karar, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez.
+  - **Filtresiz kontrol:** 10 bloğun hepsinde işlemler ve bitiş sermayesi EXP-038'in günlük turtle'ıyla birebir (A
+    274/274, B 625/625). Kurulum farkı yok; aşağıdaki fark yalnız filtreden.
+
+  **A: 2018-01 → 2020-06, spot.** 10 kriterden 9'u (K10 kaldı): "sağlam ama hedefin altında".
+
+  | Blok | S1: işlem, ort. R, PF, getiri, düşüş | Günlük turtle (EXP-038): işlem, ort. R, PF, getiri, düşüş |
+  |---|---|---|
+  | 2018-01 → 06 | 18, −0,14, 0,68, −%2,6, %11,6 | 23, +0,33, 2,01, +%7,5, %11,3 |
+  | 2018-07 → 12 | 49, +0,61, 1,95, +%24,5, %24,1 | 66, +0,26, 1,25, +%9,6, %29,8 |
+  | 2019-01 → 06 | 56, +0,49, 2,04, +%25,8, %17,3 | 68, +0,12, 1,17, +%5,7, %19,9 |
+  | 2019-07 → 12 | 61, +0,16, 1,25, +%7,6, %20,7 | 65, +0,08, 1,11, +%3,7, %19,5 |
+  | 2020-01 → 06 | 56, +1,48, 4,77, +%98,7, %25,0 | 52, +1,42, 5,75, +%88,9, %23,1 |
+  | **Toplam** | **240, +0,62, 2,33, bileşik +%226,3; günde %0,130, oran 0,0052** | **274, +0,41, 1,87, +%144,1; günde %0,098, oran 0,0033** |
+
+  **B: 2020-07 → 2024-06-19, vadeli.** 10 kriterden 6'sı (K4, K5 17/35, K9 ve K10 kaldı).
+
+  | Blok | S1: işlem, ort. R, PF, getiri, düşüş | Günlük turtle (EXP-038): işlem, ort. R, PF, getiri, düşüş |
+  |---|---|---|
+  | 2020-07 → 12 | 74, +0,60, 2,05, +%43,3, %33,6 | 73, +0,73, 2,27, +%54,4, %29,6 |
+  | 2021 | 139, +0,91, 1,99, +%143,5, %35,7 | 152, +0,73, 1,82, +%119,4, %28,1 |
+  | 2022 | 146, −0,03, 0,89, −%8,2, %37,1 | 161, −0,05, 0,85, −%12,0, %35,0 |
+  | 2023 | 145, +0,65, 1,93, +%102,6, %38,7 | 136, +0,96, 2,73, +%163,9, %34,1 |
+  | 2024-01 → 06-19 | 100, −0,30, 0,47, −%27,2, %36,1 | 103, −0,28, 0,50, −%26,4, %38,4 |
+  | **Toplam** | **604, +0,38, 1,60, bileşik +%372,8; günde %0,107, oran 0,0028** | **625, +0,41, 1,72, +%479,1; günde %0,121, oran 0,0032** |
+
+  4h kontroller (aynı beş blok): A′ günde %0,164, oran 0,0053; C′ %0,119, 0,0029. K8 ikisinde de geçti (8 komşunun
+  hepsi artı; A'da PF 1,19-1,57, B'de 1,27-1,61).
+- **Önceden yazılan bilgi:**
+  - İşlem sayısı günlük turtle'ın %88'i (A) ve %97'si (B); beklenen %70-85'in üstü: atlanan kırılımın yerine çoğu kez
+    55 günlük kırılımla ya da boşalan yerle başka bir işlem giriyor.
+  - Ortalama R: A'da +0,62 (günlük +0,41), B'de +0,38 (+0,41). Long / short: A'da +0,64 / +0,59, B'de +0,56 / +0,12.
+  - Stop payı A'da %38 (günlük %41), B'de %44 (%43); ortalama işlem süresi 24,1 / 21,0 gün (günlük 22,9 / 21,0).
+  - Filtrenin attığı işlemler (günlük turtle'da olup S1'de olmayan): A'da 116, ort. R +0,30, net +468 USDT; B'de 255,
+    +0,22, net +724. Eklenenler (S1'de olup günlük turtle'da olmayan): A'da 82, +0,85, net +836; B'de 234, +0,13, net
+    +327. Portföy yeri değiştiği için iki liste de filtrenin doğrudan attığından büyük.
+  - 45 günlük pencere korelasyonu: S1 ~ günlük turtle A 0,94, B 0,98; S1 ~ 4h kontrol 0,96 / 0,95.
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, sha256 52293b9959f5, kural `turtle_s1`): bütün bloklarda işlemler
+  birebir (A 240/240, B 604/604), bitiş sermayesi aynı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Filtre dönemden döneme işaret değiştiriyor (Faith'in de yazdığı gibi): A'nın yatay ve dağınık 2018H2-2019'unda
+    ortalama R'yi 0,1-0,26'dan 0,5-0,6'ya çıkardı; B'de 2023'ün güçlü trendinde getiriyi +%164'ten +%103'e indirdi,
+    2021'de artırdı. Toplamda B'de etkisi hafif eksi.
+  - A'da günlük turtle'ı 4h turtle'ın oranına taşıdı (0,0052 / 0,0053) ama geçmedi; B'de blok düşüşleri %34-39 (K9).
+  - Sonuç günlük turtle'la çok yakın ilişkili (0,94-0,98): aynı kenar, biraz farklı örnekleme; hedefe (~0,014) uzak.
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: A'da K1-K9 geçti ama B'de geçmedi (K4, K5, K9); ikisinde de
+  toplam ortalama R > 0 ve bileşik > 0. Taban kuralı tutmadı (oran A′'nün 0,98, C′'nün 0,95 katı); taban 4h turtle kalır.
+- **Dosyalar:** rapor dosyaları `data/experiments/EXP_055_Turtle_S1_<spot|vadeli>_<blok>_*` ve
+  `EXP_055_Filtresiz_kontrol_<spot|vadeli>_<blok>_*` (`.md` ve `.json`; dosya adındaki zaman UTC). Çalıştırma kaydında
+  20 satır. Strateji dosyası `donchian_turtle_s1.py` kayıt commit'inde (16f9931) kaldı, sonra silindi; modelin
+  `turtle_s1` kuralı serinin aracında kalıyor. Ayar ve kriter çıktıları (`_seri/EXP-055/`) silindi.
