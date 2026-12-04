@@ -76,6 +76,7 @@ olduğundan iyi görünür.
 | EXP-042 | Turtle aynı toplam riskle daha çok pozisyon (20 pozisyon × %0,5 risk; kontrol 10 × %1), 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 500 işlem, günde %0,143, düşüş ≤ %19,7, oran 0,0073 (A′: 0,0053; 1,36 kat, ama ilk bloklarda sembol az, açık risk kontrolün yarısı); B (2020-2024): 1401 işlem, günde %0,112, düşüş %36,7, oran 0,0031 (C′: 0,0029; 1,06 kat, açık risk eşit) | Kaldı |
 | EXP-043 | Turtle soup: başarısız kanal kırılımını ters yönde almak (Raschke), 10 pozisyon, 4h, iki dönem; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 645 işlem, ort. R −0,33, günde −%0,19; B (2020-2024): 2719 işlem, ort. R −0,18, günde −%0,30; ikisinde de 0/10. İşlemlerin üçte ikisi stopla kapanıyor. Turtle ile korelasyon negatif (−0,40 / −0,31) ama birleşimin oranı turtle'ın 0,29 ve 0,03 katı | Kaldı, kapatıldı |
 | EXP-044 | Pozisyonlanma aşırılıkları (açık pozisyon, long/short oranları, taker oranı; Binance arşivi): 2022'de ölçüm ve seçim, 2023 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | 1. aşamada (2022, 75 sembol) uygun özellik çıkmadı: gla ve tkr'de S'nin işareti yarılar arasında değişiyor, oi1d'de |S| 0,86 < 1 (etki yalnızca ilk yarıda), büyük hesap metrikleri (tta, ttp) arşivde 2022'nin çoğunda boş (kapsam %2). 2. aşama çalışmadı | Kaldı, kapatıldı |
+| EXP-045 | Büyük hesapların pozisyonlanması (büyük hesap oranları ve perakendeyle farkı; Binance arşivi): 2023-H1'de ölçüm ve seçim, 2023-07 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3669,3 +3670,61 @@ ettikleri için rakamlar değişebilir.
 - **Dosyalar:** deney raporu çalıştırılmadı (çalıştırma kaydında satır yok). `_seri/EXP-044/` (betikler, mum önbelleği,
   `asama1.json`) silindi. Saatlik özet (`data/binance_metrics/1h/`), hazırlanan kod ve model kuralı EXP-045 için
   kalıyor; EXP-045'in 1. aşaması da geçmezse silinir.
+
+### EXP-045 · Büyük hesapların pozisyonlanması (hesap oranı, pozisyon oranı, perakendeyle farkı), iki aşama: 2023-H1'de ölçüm ve seçim, 2023-07 → 2024-06'da portföy testi (10 pozisyon, 4h, vadeli); turtle ile eşit sermayeli birleşim
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Hipotez (H11'in ikinci kolu):** Binance'in "büyük hesaplar" (top trader) metrikleri, perakende hesaplardan daha bilgili
+  bir grubun pozisyonunu gösteriyor olabilir. Bunların kendi geçmişine göre aşırı değerleri ya da perakendeden
+  ayrışması, sonraki 3 günün göreli getirisiyle bağlantılı olabilir; işaret önceden bilinmiyor. EXP-044 bunları
+  sınayamadı (arşivde 2022'nin çoğunda boş); 2023-01'den 2024-06'ya tam. Sorular EXP-044'ünkiyle aynı: (1) bir
+  özellik 2023-H1'de göreli getiriyi ayırıyor mu; (2) seçilen kural 2023-07 → 2024-06'da maliyet sonrası pozitif mi;
+  (3) turtle ile birleşim orana bir şey katıyor mu.
+  - Beklenti: 1. aşamada bir özellik eşiği geçer (yarıdan az); 2. aşamada ortalama R 0 civarı. Hedefe yetmesi
+    beklenmiyor.
+- **Veri:** EXP-044'ün saatlik özeti (`data/binance_metrics/1h/`, a016da963fbc; sütunlar, zaman kuralı ve 4h muma
+  ekleme orada). 2023 ve sonrasındaki metrik değerlerine bakmadım; EXP-044'te bu dönemden sadece sütunların aylık
+  dolu oranını saydım.
+  - Sızıntı: 2023-H1'in ve 2023-07 → 2024-06'nın genel seyrini biliyorum (2023 başında toparlanma, 2023 sonu-2024 Mart
+    güçlü yükseliş, sonra düşüş). Yön sızıntısına karşı 1. aşamada göreli getiri, 2. aşamada K6.
+  - Seçim sayısı: EXP-044'ün 5 özellik × 2 yönü ve bunun 3 × 2'si aynı aile; 2. aşamada `--variants=16`.
+- **1. aşama (ölçüm, 2023-01 → 06):** `_seri/EXP-045/asama1.py` (sha256 5d6d9283f470; EXP-044'ün betiğinin kopyası,
+  sadece dönem, bölme ve özellikler farklı), `universe.json`'un 2023 bloğu (75 sembol), Binance vadeli 4h mumları
+  (2022-12-01 → 2023-07-01).
+  - Özellikler: tta (büyük hesapların hesap oranı) ve ttp (pozisyon oranı) için ln(değer); div = ln(ttp) − ln(gla)
+    (büyük hesapların pozisyon oranının tüm hesapların oranına göre farkı). z, ileri getiri ve göreli getiri
+    EXP-044'teki gibi (20 gün, 3 gün, evren ortalaması çıkarılır).
+  - Sinyal kapanışı 2023-01-01 … 2023-06-27; yarılar kapanış ≤ 2023-04-01 (H1) ve sonrası (H2).
+  - **Seçim kuralı (EXP-044'ün aynısı):** kapsam ≥ %50; her yarıda her uçta ≥ 200 olay; S'nin işareti iki yarıda
+    aynı; |S| ≥ 1,0 puan; uygunlar arasında |S| en büyük olan; S > 0 "ters" (`fade`), S < 0 "peşi" (`follow`).
+    Uygun yoksa deney burada biter: "Kaldı, kapatıldı".
+- **2. aşama (portföy testi):** iki blok, `_seri/EXP-045/universe_045.json` (sha256 930356e289d3):
+  - 2023-07-01 → 12-31: `universe.json`'un 2023 listesi (2023-01-01 seçimi, 75 sembol). Liste blok başından önce
+    seçildiği için ileriye bakma yok.
+  - 2024-01-01 → 06-19: 2024 listesi (69 sembol).
+  - Strateji: EXP-044 için hazırlanan `crowding_signal.py` (kurallar EXP-044 kaydında), `feature`'a `div` eklenecek
+    (ln ttp − ln gla, ikisi de > 0 olmalı). Parametreler varsayılan (`z_days` 20, `entry_z` 2, `hold_days` 3,
+    `atr_days` 20, `stop_n` 2) + 1. aşamanın seçtiği `feature` ve `direction`.
+  - Araç: EXP-044 için hazırlanan `--metrics`; motorda `entry_time`. Çalıştırma `_seri/run_blocks.py` (sha256
+    d24f5c483121; "2023H2" etiketi eklendi), her blok bir kez, `--show-holdout`, 10 pozisyon, 4h, pencere 150 mum.
+    - Ayarlar C′ ile aynı (`--price-source=futures --sizing=risk --risk-pct=1 --margin=isolated --leverage=2
+      --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=24 --timeout-min=180`).
+    - Ek olarak `--variants=16 --score=quality --metrics=<saatlik özet>`. `--score=quality`, kayıttaki "puan |z|"
+      kuralının motordaki karşılığı (varsayılan puan kâr hedefi mesafesi; bu kuralda hedef yok).
+    - Komşuluk `z_days`, `entry_z`, `hold_days` ±%20: 6 komşu.
+  - Turtle kontrolü: 2024H1 için C′ (EXP-037 raporu); 2023-07 → 12 için aynı kural ve ayarla bir kontrol bloğu
+    (`donchian_turtle_ls.py`, C′'nün ayarları, `--variants=1`, komşuluk C′'deki gibi `entry_days,exit_days,stop_n`).
+- **Kriterler ve karar (2. aşama):** EXP-044'ün 2. aşamasının aynısı: serinin K1-K10'u iki blok birlikte
+  (`kriterler.py` sha256 0247cb56a98d, `blocks` 2, `minPositiveBlocks` 2); karar kuralı serininki. Birleşim
+  (`kombine.py` 2e6fe1f63908, iki blok): birleşik oran turtle'ın aynı iki bloktaki oranının en az 1,2 katıysa ve kural
+  "Kaldı, kapatılır" değilse taban turtle + bu kural.
+- **Bilgi olarak (önceden yazıldı):** 1. aşamanın tüm tablosu (ham ve göreli getiri); 2. aşamada çıkış nedenleri,
+  long ve short ortalama R, adım başına açık pozisyon, turtle ile 45 günlük korelasyon.
+- **Elle kontrol:** `_seri/portfoy_modeli.py` `crowd` kuralı (`div` eklenecek), blokların hepsinde birebir olmalı.
+- **Yürütme sırası:**
+  1. 1. aşama, seçim.
+  2. Uygun özellik varsa (seçilen `div` ise stratejiye, testlere ve modele eklenir) strateji, araç ve testler
+     commit.
+  3. Turtle kontrol bloğu (2023-07 → 12) ve 2. aşamanın iki bloğu; elle kontrol.
+  4. Kriterler, birleşim, karar, bilgi.
