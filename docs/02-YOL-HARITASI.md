@@ -240,6 +240,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        filtre dönemden döneme işaret değiştiriyor).
      - EXP-056, düşük oynaklık / betaya karşı bahis (haftalık sepet): **kapandı** (hiçbir ayar geçmedi; işaret rejime
        bağlı, sepet haftada ~%10 oynuyor).
+     - EXP-057, günlük volatilite kırılımı (gün içi): **kapandı** (brüt sıfır civarı; long'ların artısı piyasa yönünden,
+       aşağı kırılımlar geri dönüyor).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

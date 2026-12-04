@@ -88,7 +88,7 @@ olduğundan iyi görünür.
 | EXP-054 | Genç coin turtle'ı: günlük turtle (20 / 10 gün, stop 2N) yalnız coin o piyasada 365 günden gençken giriş alır, çıkış her yaşta; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli); bilgi için tamamlayıcısı (yalnız 365 gün ve üstü) | Backtest (deney raporu, portföy, 2 × 5 blok + tamamlayıcı) | 2026-12-05 | A: 258 işlem, ort. R +0,43, günde %0,095, düşüş %26,9, oran 0,0035 (A′'nün 0,66 katı; tamamlayıcı 0,0047 daha iyi); B: 347 işlem, ort. R +0,63, günde %0,108, düşüş %33,6, oran 0,0032 (C′'nün 1,10 katı, günlük turtle'la aynı; tamamlayıcı 0,0022). İkisinde de 8/10 (K5, K10 kaldı) | Kaldı |
 | EXP-055 | Turtle System 1 yazıldığı gibi: günlük turtle (20 / 10 gün, stop 2N) + son kırılım filtresi (alınsın alınmasın son kırılım kazandıysa yeni 20 günlük kırılım alınmaz) + 55 günlük kırılım her zaman alınır; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli) | Backtest (deney raporu, portföy, 2 × 5 blok + filtresiz kontrol) | 2026-12-05 | A: 240 işlem, ort. R +0,62, günde %0,130, düşüş %25,0, oran 0,0052 (günlük turtle 0,0033; A′ 0,0053), 9/10 sağlam; B: 604 işlem, ort. R +0,38, günde %0,107, düşüş %38,7, oran 0,0028 (günlük 0,0032; C′ 0,0029), 6/10. Filtre A'da yardım etti, B'de zarar verdi. Filtresiz kontrol EXP-038'le 10 blokta birebir | Kaldı |
 | EXP-056 | Düşük oynaklık / betaya karşı bahis, piyasa yönünden bağımsız, haftalık: her pazartesi son 30 günde oynaklığı en düşük 5 / 10 vadeli long, en yüksek 5 / 10 short; dolar ya da beta dengeli; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-05 | Hiçbir ayar geçmedi: haftalık net ×1,5 −36 ile +65 bps (t −0,30 ile 0,47); 2020H2'de dördü de artı, 2021'de yüksek oynaklıklı coinler öne geçti. Haftalık getiri çok dağınık: bileşik net −%11 ile −%83, düşüş %78-96. Devir haftada ~1 kat. 2. aşama çalışmadı | Kaldı, kapatıldı |
-| EXP-057 | Günlük volatilite kırılımı (Larry Williams): gün içinde fiyat açılış + k × dünün aralığını aşınca long (iki yönlü ayarda açılış − k × aralığın altına inince short), gün kapanışında çıkış, stop yok; günde ilk 10 tetik, her biri sermayenin 1/10'u; k 0,5 / 0,8 × yalnız long / iki yön; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 4 ayar) | 2026-12-05 | — | Kayıtlı |
+| EXP-057 | Günlük volatilite kırılımı (Larry Williams): gün içinde fiyat açılış + k × dünün aralığını aşınca long (iki yönlü ayarda açılış − k × aralığın altına inince short), gün kapanışında çıkış, stop yok; günde ilk 10 tetik, her biri sermayenin 1/10'u; k 0,5 / 0,8 × yalnız long / iki yön; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 4 ayar) | 2026-12-05 | Hiçbir ayar geçmedi: işlem başına brüt −18 ile +2 bps, günlük net ×1,5 −27 ile −51 bps (t −2,5 ile −4,0), bileşik −%89 ile −%99. Long'ların artısı boğa bloklarında piyasa yönünden (2022'de −70 bps); aşağı kırılımlar gün içinde geri dönüyor (short net ×1,5 işlem başına −100 bps). 2. aşama çalışmadı | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4932,8 +4932,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-057 · Günlük volatilite kırılımı (Larry Williams), gün içi giriş, gün sonu çıkış, iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar (4h mum, vadeli, o günün listeleri)
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı, kapatıldı (1. aşamada seçim kuralını geçen ayar yok; 2. aşama çalışmadı). Ayar çalıştırmadan önce
+  sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** gün içinde dünün aralığının belli bir kesrini aşan hareket gün sonuna kadar sürer (gün içi momentum:
   stopların ve geç kalan alıcıların zinciri). Kural Larry Williams'ın volatilite kırılımı; Kore kripto topluluğunda BTC
   için yaygın (k 0,5). Pozisyon yalnız gün içinde tutulur: turtle'ın çok günlük trendlerinden farklı bir ufuk, ilişkisi
@@ -4979,3 +4980,31 @@ ettikleri için rakamlar değişebilir.
 - **Bilgi (karar değil, önceden yazıldı):** işlem sayısı, long / short, işlem başına brüt, isabet oranı, fonlama,
   belirsiz gün sayısı; bileşik net ve en büyük düşüş; blok blok değerler.
 - **Yürütme sırası:** veri tamlık kontrolü; 1. aşama; kontrol; seçim; (varsa) 2. aşama; karar, bilgi.
+- **Veri tamlığı:** indirme çıkış kodu 0; 145 sembolün dosyalarının hepsi var, mumu olmayanlar önceden bilinen 5 sembol
+  (ANT, CTK, CVC, LIT, SXP).
+- **Sonuç:** 914 gün (2020-07-01 → 2022-12-31); günlük net ×1,5 bps, t blokun günleriyle.
+
+  | Ayar | İşlem (long / short) | İşlem başına brüt | 2020H2 | 2021 | 2022 | Birlikte (t) | Bileşik net, düşüş |
+  |---|---|---|---|---|---|---|---|
+  | k0,5 long | 7 972 / 0 | −0,8 | −13 | +13 | −96 | −36 (−2,77) | −%95, %99 |
+  | k0,5 iki yön | 5 499 / 3 459 | −13,1 | −44 | −29 | −76 | −51 (−3,74) | −%99, %99 |
+  | k0,8 long | 6 370 / 0 | +1,7 | +0 | +3 | −71 | −27 (−2,48) | −%89, %98 |
+  | k0,8 iki yön | 5 289 / 2 754 | −18,2 | −21 | −41 | −74 | −50 (−4,00) | −%99, %99 |
+
+  Hiçbir ayar üç blokta da artı değil, birleşik t'lerin hepsi eksi: seçim kuralını geçen yok, 2. aşama çalışmadı.
+- **Önceden yazılan bilgi:**
+  - Günde ortalama 7-10 işlem (aday 14-47); isabet oranı %41-43. Fonlama işlem başına −2,5 ile −4,6 bps.
+  - Long işlemlerin brütü blok blok: 2020H2 +25 / +43, 2021 +60 / +49, 2022 −74 / −70 bps (k0,5 / k0,8): artı bloklar
+    piyasanın yükseldiği bloklar.
+  - Short işlemlerin net ×1,5'i işlem başına −101 / −102 bps: aşağı kırılım gün içinde geri dönüyor.
+  - Aynı mumda iki yön birden tetiklenen (belirsiz) sembol-gün: k0,5'te 281, k0,8'de 47.
+- **Kontrol** (`_seri/EXP-057/kontrol57.py`, sha256 6eb78e31735e): kesme (2022-06-01) 2 796 gün-ayar birebir; bağımsız
+  hesap k0.5_iki'de 5 / 5 gün birebir (aday sayısı, ilk 10'un listesi, günlük net).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Bu evrende gün içi momentum yok: kırılımdan sonra gün sonuna kadar ortalama hareket sıfır civarı. Long tarafın
+    boğadaki artısı kuraldan değil piyasa yönünden; 2022'de aynı kural günde −70 bps.
+  - Seride kısa ufuklu kuralların hepsi (EXP-048, 049, 052, 057) aynı yerde kaldı: brüt kenar ya yok ya da maliyetten
+    küçük.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** 1. aşamada seçim kuralını geçen ayar yok.
+- **Dosyalar:** projede kod değişmedi. `_seri/EXP-057/` (`indir.py`, `vb.py`, `kontrol57.py`, 4h mum ve fonlama önbelleği,
+  çıktılar ve loglar) silindi. Deney raporu aracı kullanılmadı, `CALISTIRMALAR.md`'ye satır eklenmedi.
