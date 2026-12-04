@@ -85,6 +85,7 @@ olduğundan iyi görünür.
 | EXP-051 | Günde %5'ten fazla yükselen günlerin ortak özellikleri (kullanıcının isteği): 198 gösterge bir önceki kapanışta; yükseliş ve düşüş (−%5) günleriyle bütün günlerin karşılaştırması, 2020-07 → 2022 keşif, 2023 → 2024-06 teyit; birleşik skorla her gün en iyi 10 coin, açılışta al kapanışta sat | Ölçüm (gösterge taraması + lojistik model + sepet) | 2026-12-04 | Yükseliş günlerinden önce en çok farklı olan 20 göstergenin hepsi oynaklık göstergesi (ATR, önceki günün aralığı, Bollinger genişliği, yakın geçmişte %5'lik gün sayısı, genç coin) ve aynı fark düşüş günlerinden önce de var. Model büyük günü teyitte AUC 0,64-0,67 ile tanıyor ama yönünü tanıyamıyor (0,53; keşifte 0,69). En iyi 10 sepeti teyitte günde net ×1,5 −27 bps, evrene göre −5 bps; en kötü 10 ile aynı | Kaldı |
 | EXP-052 | Günlük kesitsel kısa vadeli geri dönüş, piyasa yönünden bağımsız: her gün son 1 / 3 günde en çok düşen 5 / 10 vadeli long, en çok yükselen 5 / 10 short, açılışta gir kapanışta çık; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | Hiçbir ayar geçmedi: brüt fark günde −22 ile +7 bps (t −1,24 ile 0,61), maliyet ×1,5 sonrası −66 ile −94 bps. Dünün kazananları ertesi gün evrene göre ~15 bps geri veriyor ama kaybedenler düşmeye devam ediyor; 3 günlük bakışta işaret momentum yönünde. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-053 | Yıllık kırılım turtle'ı: günlük kapanış son 365 günün en yükseğini aşınca long, en düşüğünün altına inince short; 55 günlük ters kanalda çıkış, stop 2N; 10 pozisyon, günlük mum, iki dönem (A 2018-07 → 2020-06 spot, B 2021 → 2024-06 vadeli); sembol en az 440 günlük veriden sonra işlem açar | Backtest (deney raporu, portföy, 2 × 4 blok) | 2026-12-04 | A: 28 işlem, ort. R −0,13, bileşik −%4,4 (günde −%0,006); B: 150 işlem, ort. R −0,08, bileşik −%16,7 (günde −%0,014), 2021'de −%25 ve düşüş %46. Kırılımların %68-73'ü 2N stopla dönüyor; B'de maliyet öncesi sonuç ~0. 4h kontrolle pencere korelasyonu 0,18 / 0,08 | Kaldı, kapatıldı |
+| EXP-054 | Genç coin turtle'ı: günlük turtle (20 / 10 gün, stop 2N) yalnız coin o piyasada 365 günden gençken giriş alır, çıkış her yaşta; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli); bilgi için tamamlayıcısı (yalnız 365 gün ve üstü) | Backtest (deney raporu, portföy, 2 × 5 blok + tamamlayıcı) | 2026-12-05 | — | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4608,3 +4609,62 @@ ettikleri için rakamlar değişebilir.
 - **Rapor dosyaları:** `data/experiments/EXP_053_Yillik_kirilim_spot_<blok>_20261204-2018`,
   `EXP_053_Yillik_kirilim_vadeli_<blok>_20261204-2018/2019/2020` (`.md` ve `.json`; dosya adındaki zaman UTC).
   Çalıştırma kaydında 8 satır. Strateji dosyası değişmedi; ayar ve kriter çıktıları (`_seri/EXP-053/`) silindi.
+
+### EXP-054 · Genç coin turtle'ı: günlük turtle yalnız 365 günden genç coinlerde giriş alır, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** yeni listelenen coinde fiyat henüz keşif aşamasında: sahiplik dağınık, değerleme oturmamış, haber ve
+  likidite akışı güçlü. Bu yüzden genç coinin trendleri yaşlı coinlerinkinden daha uzun ve tek yönlü olur; turtle'ın
+  kenarı büyük ölçüde genç coinlerden gelir. Yaşlı coinlerin işlemleri kenarı sulandırıp düşüşü büyütüyorsa yalnız
+  genç coinlerde işlem oranı yükseltir.
+  - Önceki ipuçları: EXP-051'de büyük günlerden (±%5) önce en çok farklı olan özelliklerden biri genç coin; EXP-053'te
+    yalnız 440 günden yaşlı coinlerde yıllık kırılım iki dönemde de eksi.
+  - Beklenti: işlem sayısı günlük turtle'ın %40-60'ı, ortalama R daha yüksek, oran günlük turtle'ın 0,8-1,5 katı.
+    Hedefe yetmesi beklenmiyor (A'da ~2,7, B'de ~4,8 kat gerekiyor).
+  - Risk: genç coinin listeleme sonrası düşüşü (EXP-026) short tarafı besler ama sert sıçramalar stopları da sık
+    tetikler; bloklar ilerledikçe genç coin sayısı azalır.
+- **Neden bu dönemler ve sızıntı:** serinin iki veri seti, aynı listeler. Günlük turtle'ın (EXP-038) bu verilerdeki
+  sonuçlarını biliyorum; işlemlerini yaşa göre ayırmadım. EXP-051 B'nin verisinde (2020-07 → 2024-06) genç coinlerin
+  büyük gün ürettiğini gösterdi, yönünü değil; A'nın verisi (2018-2020) EXP-051'de kullanılmadı, bu yüzden A daha temiz
+  bir sınama. Ayar önceden ve tek: 365 gün (bir yıl), turtle değerleri EXP-038'in aynısı.
+- **Yaş tanımı:** coinin o piyasadaki (A'da spot, B'de vadeli) ilk mumundan bu yana geçen gün. B'de bu vadeli
+  kontratın yaşı; spotta daha önce listelenmiş coin vadelide genç sayılır (araç spot geçmişini vadeli çalıştırmada
+  görmüyor). 48 saati aşan veri boşluğu sembolün mumlarını bölerse yaş boşluktan sonra yeniden başlar (araç ve model
+  aynı).
+- **Strateji:** `python/strategies/donchian_turtle_age.py` (sha256 8d3163dcc91d; yeni), boş `params` (20 / 10 / 20 /
+  2.0, `min_age_days` 0, `max_age_days` 365, `min_days` 30). `donchian_turtle_ls` 1.0'ın kuralları aynen; tek fark
+  girişte yaş = `len(candles) - 1` gün, `[min_age_days, max_age_days)` aralığında olmalı. Pozisyon açıldıktan sonra yaş
+  çıkışı etkilemez. Yeni sembol ilk 30 gün bekler (EXP-038'deki 30 mumluk pencere kuralının karşılığı).
+  - Sahte mumlarla sınandı: 364 gün → giriş, 365 → yok; 25 mum → bekler, 30 → giriş; pencere dolu (440 mum) → yaşlı,
+    giriş yok ama pozisyonun çıkışı işler; tamamlayıcı ayarda tersi.
+  - Komşuluk `entry_days`, `exit_days`, `stop_n`, `max_age_days` ±%20 (16 / 24, 8 / 12, 1,6 / 2,4, 292 / 438): 8 komşu.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez, `--show-holdout`, komşulukla, 10
+  pozisyon, `1d`, pencere 440 mum ve `--allow-short-window` (strateji sembolün ilk mumundan çalışır; ilk mumu
+  pencereden önce olan sembol 439 gün görünür, en büyük komşu 438'den yaşlı). Ayar dosyaları `_seri/EXP-054/`:
+  `ayar_A.json` (sha256 ae8b067f2e31), `ayar_B.json` (522fd1b360ae).
+  - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1) + EXP-038'in A ayarı (`--sizing=risk --risk-pct=1
+    --margin=isolated --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000
+    --max-gap-hours=48 --variants=1 --timeout-min=180`).
+  - **B:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba) + EXP-038'in B ayarı (`--price-source=futures
+    --sizing=risk --risk-pct=1 --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2
+    --capital=1000 --max-gap-hours=48 --variants=1 --timeout-min=180`).
+  - **Tamamlayıcı (bilgi):** aynı ayar, `params` `{"min_age_days": 365, "max_age_days": 100000}` (yalnız 365 gün ve
+    üstü), komşuluk yalnız `stop_n`; `ayar_A_yasli.json` (sha256 f6370ea2453a), `ayar_B_yasli.json` (e347caeaed26).
+  - **Kontroller (mevcut raporlar, beş blok):** taban A′ (4h turtle, A): günde %0,164, oran 0,0053; C′ (4h turtle, B):
+    günde %0,119, oran 0,0029. Doğrudan karşılaştırma günlük turtle (EXP-038): A 0,0033, B 0,0032.
+- **Kriterler ve karar:** serinin kuralları, iki yönlü, A ve B'de ayrı ayrı (`_seri/kriterler.py`, sha256
+  0247cb56a98d; `kriter.json`, sha256 9a7a281faae6: `sides` both, `neighborCount` 8; beş blok, K4 en az dördünde).
+  - İkisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil); ikisinde de K1-K9 → "Sağlam ama
+    hedefin altında"; birinde toplam ortalama R ≤ 0 ya da bileşik ≤ 0 → "Kaldı, kapatılır"; diğerleri "Kaldı".
+  - **Taban kuralı (önceden yazıldı):** oran (günlük bileşik / en büyük blok düşüşü) iki dönemde de kontrolün (A′
+    0,0053, C′ 0,0029) en az 1,2 katıysa sonraki deneylerde taban genç coin turtle'ı olur; değilse 4h turtle kalır.
+- **Bilgi (karar değil, önceden yazıldı):** tamamlayıcının sonuçları (işlem, ortalama R, bileşik, düşüş, oran) genç
+  kuralla ve günlük turtle'la yan yana; işlem sayısı, ortalama R, long / short ayrı ortalama R, stop payı; blok başına
+  işlem açan sembol sayısı; 45 günlük pencere getirilerinin günlük turtle ve 4h kontrolle korelasyonu.
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 061485ba699e; `turtle_age` kuralı eklendi: `MIN_AGE_DAYS`,
+  `MAX_AGE_DAYS`, `MIN_DAYS`, varsayılan 0 / 365 / 30; diğer kurallar aynı), genç kuralın bütün blokları (`spot 48 440
+  turtle_age`, `futures 48 440 turtle_age`) ve tamamlayıcının birer bloğu (A 2019H2, B 2022): işlemler ve bitiş
+  sermayesi birebir olmalı. Modelin değişmeyen turtle yolu EXP-038'in B 2022 bloğunda yeniden sınanır (161 işlem).
+- **Yürütme sırası:** genç kuralın A ve B'deki beş bloğu, tamamlayıcının A ve B'deki beş bloğu, her biri bir kez; elle
+  kontrol; kriterler, karar, bilgi.
