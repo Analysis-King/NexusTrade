@@ -75,6 +75,7 @@ olduğundan iyi görünür.
 | EXP-041 | Turtle + yön sınırı (aynı yönde en fazla 6 pozisyon; turtle'ın yakın ilişkili piyasalarda birim sınırı), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 271 işlem, günde %0,118, düşüş ≤ %23,1, oran 0,0051 (A′: 0,0053; 0,96 kat; 9/10); B (2020-2024): 610 işlem, günde %0,102, düşüş %36,7, oran 0,0028 (C′: 0,0029; 0,96 kat; 5/10). Sınırın attığı işlemler ortalamadan iyi; düşüş ve getiri birlikte iniyor | Kaldı |
 | EXP-042 | Turtle aynı toplam riskle daha çok pozisyon (20 pozisyon × %0,5 risk; kontrol 10 × %1), 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 500 işlem, günde %0,143, düşüş ≤ %19,7, oran 0,0073 (A′: 0,0053; 1,36 kat, ama ilk bloklarda sembol az, açık risk kontrolün yarısı); B (2020-2024): 1401 işlem, günde %0,112, düşüş %36,7, oran 0,0031 (C′: 0,0029; 1,06 kat, açık risk eşit) | Kaldı |
 | EXP-043 | Turtle soup: başarısız kanal kırılımını ters yönde almak (Raschke), 10 pozisyon, 4h, iki dönem; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 645 işlem, ort. R −0,33, günde −%0,19; B (2020-2024): 2719 işlem, ort. R −0,18, günde −%0,30; ikisinde de 0/10. İşlemlerin üçte ikisi stopla kapanıyor. Turtle ile korelasyon negatif (−0,40 / −0,31) ama birleşimin oranı turtle'ın 0,29 ve 0,03 katı | Kaldı, kapatıldı |
+| EXP-044 | Pozisyonlanma aşırılıkları (açık pozisyon, long/short oranları, taker oranı; Binance arşivi): 2022'de ölçüm ve seçim, 2023 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3535,3 +3536,92 @@ ettikleri için rakamlar değişebilir.
   (ilk 6'sı, çalıştırma sürerken EXP-042'nin sonuç commit'ine girdi). `turtle_soup.py` ve testi silindi; motordaki
   `entry_time` alanı da geri alındı (başka kullanan yok; kod 9781c40'ta). Modelde `soup` kuralı kalıyor. Ayar, eğri ve
   kriter çıktıları (`_seri/EXP-043/`) silindi.
+
+### EXP-044 · Pozisyonlanma aşırılıkları (açık pozisyon, long/short oranları, taker oranı), iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da portföy testi (10 pozisyon, 4h, vadeli); turtle ile eşit sermayeli birleşim
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Hipotez (H11):** vadeli piyasada pozisyonlanma (hesapların ne kadarı long, büyük hesaplar nerede, açık pozisyon ne
+  hızla artıyor, taker'lar alıyor mu satıyor mu) fiyattan ayrı bir bilgi. Bir tarafın aşırı kalabalıklaşması sonraki
+  günlerde fiyatla bağlantılı olabilir, ama işareti önceden bilinmiyor: perakende hesapların long oranı ters gösterge
+  diye anlatılır, açık pozisyonun fiyatla birlikte artması ise trend teyidi diye. EXP-028 → 043 hep fiyat kalıplarıydı
+  ve turtle ailesi tükendi; bu veri projede hiç kullanılmadı. Sorular: (1) beş metrikten biri 2022'de 3 günlük göreli
+  getiriyi ayırıyor mu; (2) seçilen kural 2023 → 2024-06'da maliyet sonrası pozitif mi; (3) turtle ile birleşim orana
+  bir şey katıyor mu.
+  - Beklenti: 1. aşamada bir metrik eşiği geçer (yarı yarıya); 2. aşamada ortalama R 0 ile +0,10 arası, turtle ile
+    korelasyon sıfıra yakın. Hedefe yetmesi beklenmiyor.
+- **Veri:**
+  - Kaynak: Binance'in açık arşivi data.binance.vision,
+    `data/futures/um/daily/metrics/<SEMBOL>/<SEMBOL>-metrics-<gün>.zip` (USD-M vadeli, 5 dakikalık anlık değerler;
+    altcoinlerde 2021-12-01'den, BTC'de 2020-09'dan). Kullanıcı indirmeyi 2026-12-04'te onayladı.
+  - İndirilen: `universe.json`'un (sha256 e93c64316fba) 2022, 2023 ve 2024-01 → 06-19 bloklarının sembolleri (131
+    sembol); her blok için başlangıçtan 31 gün önce → blok sonu, arşivde olan günler: 70.691 dosya (~800 MB). Zip'ler
+    diske yazılmadı; saatlik özet `data/binance_metrics/1h/<SEMBOL>.csv` (ana klasör, git dışı). Betikler
+    `_seri/EXP-044/`: liste `liste.py` (sha256 941f3fa28567), indirme ve özet `indir.py` (1bb118185b4d).
+  - Sütunlar (son günlerde API ile birebir karşılaştırıldı, LINKUSDT 2026-12-02 12:00):
+    - `count_long_short_ratio`: tüm hesapların long/short hesap oranı (gla).
+    - `count_toptrader_long_short_ratio`: büyük hesapların hesap oranı (tta).
+    - `sum_toptrader_long_short_ratio`: büyük hesapların pozisyon oranı (ttp).
+    - `sum_open_interest`: açık pozisyon, kontrat (oi); `sum_open_interest_value` USDT (oiv).
+    - `sum_taker_long_short_vol_ratio`: taker alış/satış hacmi oranı, damgadan önceki 5 dakika (tkr).
+    - Damga UTC ve o anın durumu: oiv/oi damgadaki mark fiyatıyla birebir (BTCUSDT 2022-03-01).
+  - Saatlik özet (H saat kapanışı): anlık değerler H − 10 dakikadaki satırdan (yoksa saatin içinde ondan önceki en
+    son satır); tkr, saatin H − 60 … H − 10 dakika satırlarının ln(oran) ortalaması (n satır). Son 10 dakika yayın
+    gecikmesine pay olarak kullanılmıyor.
+  - 4h mum (açılış t, kapanış C): gla, tta, ttp, oi, oiv H = C satırından; tkr, H ∈ (t, C] saatlerinin n ağırlıklı
+    ortalaması. oiv/oi mum kapanışından %10'dan fazla ayrılırsa (sembolün başka coine verilmesi, yeniden
+    adlandırma) o mum metriksiz sayılır.
+  - Sızıntı: 2022'nin ve 2023 → 2024-06'nın genel seyrini biliyorum (2022 düşüş, 2023-2024 başı yükseliş).
+    Pozisyonlanma verisine bakmadım (indirmeden önce iki örnek dosyanın ilk satırları ve API karşılaştırması). Yön
+    sızıntısına karşı 1. aşamada göreli getiri (evren ortalaması çıkarılıyor), 2. aşamada K6 (long ve short ayrı).
+- **1. aşama (ölçüm, 2022):** `_seri/EXP-044/asama1.py` (sha256 8791eedadfea), `universe.json`'un 2022 bloğu (78
+  sembol), Binance vadeli 4h mumları (fapi).
+  - Özellikler (her 4h kapanışta): gla, tta, ttp için ln(değer); oi1d = ln(oi) − 6 mum önceki ln(oi); tkr mumun
+    değeri. z = (son değer − son 120 değerin ortalaması) / standart sapma (20 gün, son dahil; 120'sinin hepsi var ve
+    mumlar ardışık olmalı).
+  - İleri getiri: sonraki mumun açılışından 18 mum (3 gün) sonraki açılışa ln getiri; göreli getiri = getiri − aynı
+    andaki tüm sembollerin ortalaması. Sinyal kapanışı 2022-01-01 … 2022-12-28 (ileri pencere 2022'de biter).
+  - Her özellik için z ≥ 2 (hi) ve z ≤ −2 (lo) mumlarının ortalama göreli getirisi; S = lo − hi (yüzde puan); 2022H1
+    (kapanış ≤ 07-01) ve H2 ayrı.
+  - **Seçim kuralı:** uygun özellik = z hesaplanabilen mum payı ≥ %50; her yarıda her uçta ≥ 200 olay; S'nin işareti
+    iki yarıda aynı; tüm yılda |S| ≥ 1,0 puan. Uygunlar arasında |S| en büyük olan seçilir. S > 0 ise "ters" (z ≤ −2
+    long, z ≥ 2 short), S < 0 ise "peşi" (z ≥ 2 long, z ≤ −2 short). Uygun yoksa deney burada biter: "Kaldı,
+    kapatıldı".
+- **2. aşama (portföy testi, 2023 ve 2024-01 → 06-19):**
+  - Strateji: `python/strategies/crowding_signal.py` (yeni, 1. aşamadan sonra yazılacak; kurallar burada).
+    Parametreler `feature` (seçilen), `direction` (`fade` / `follow`), `z_days` 20, `entry_z` 2, `hold_days` 3,
+    `atr_days` 20, `stop_n` 2.
+    - z 1. aşamadaki gibi (pencere `z_days` gün; ardışıklık şartı yok, motorun boşluk kuralı var).
+    - Pozisyon yokken z ≥ `entry_z` ya da z ≤ −`entry_z` ise yönüne göre giriş, sonraki açılışta. Puan |z| (yer
+      kalmazsa en büyükler girer).
+    - Stop sinyal kapanışından `stop_n` × N (turtle'ın N'i), taşınmaz. Kâr hedefi yok. Giriş mumu dahil `hold_days`
+      günlük mum dolunca kapanışta kapat, sonraki açılışta çıkış (soup'taki gibi). Motora `entry_time` geri eklenecek
+      (9781c40'taki kod). Pozisyondayken başka karar yok.
+    - Metrik eksikse karar yok (pozisyondaysa süre ve stop sürer).
+  - Araç: deney raporuna `--metrics=<klasör>` eklenecek. Mumlara yukarıdaki alanlar eklenir; metrik dosyası olmayan
+    sembol atlanır ve rapora yazılır.
+  - Çalıştırma: `_seri/run_blocks.py` (sha256 e80318129f90), her blok bir kez, `--show-holdout`. 10 pozisyon, 4h,
+    pencere 150 mum.
+    - Ayarlar C′ ile aynı: `--price-source=futures --sizing=risk --risk-pct=1 --margin=isolated --leverage=2
+      --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=24 --timeout-min=180`.
+    - Ek olarak `--variants=10` (1. aşamada 5 özellik × 2 yön arasından seçildi) ve `--metrics`.
+    - Komşuluk `z_days`, `entry_z`, `hold_days` ±%20 (16/24 gün, 1,6/2,4, 2/4 gün): 6 komşu.
+  - 2022 bloğu da aynı ayarla çalışır ama geliştirme dönemi: sonucu yalnızca bilgi, kararda yok.
+- **Kriterler ve karar (2. aşama):**
+  - Serinin K1-K10'u, 2023 ve 2024H1 birlikte. `kriterler.py`'ye blok sayısı ayarı eklenecek; beş blokta davranış
+    aynı kalır. K4 "iki blokta da getiri > 0"; K10 iki bloğun bileşiği güne çevrilince ≥ %0,5. Karar kuralı
+    serininki.
+  - Turtle kontrolü C′'nün aynı iki bloğu (EXP-037 raporları; yeniden çalışmıyor).
+  - Birleşim (taban kuralı): `kombine.py` (sha256 11cce2c840de) ile turtle C′ ve bu kural eşit sermaye, iki blok.
+    Birleşik oran turtle'ın aynı iki bloktaki oranının en az 1,2 katıysa ve kural "Kaldı, kapatılır" değilse taban
+    turtle + bu kural olur.
+- **Bilgi olarak (önceden yazıldı):** 1. aşamanın tüm tablosu (ham ve göreli getiri, olay ve sembol sayıları); 2.
+  aşamada çıkış nedenleri (süre / stop), long ve short ortalama R, adım başına açık pozisyon, turtle ile 45 günlük
+  korelasyon, 2022 (geliştirme) sonucu.
+- **Elle kontrol:** `_seri/portfoy_modeli.py`'ye (sha256 2e29db456291) kural eklenecek; metrikleri aynı dosyalardan
+  okur. Blokların hepsinde birebir olmalı.
+- **Yürütme sırası:**
+  1. 1. aşama, seçim.
+  2. Uygun özellik varsa strateji, araç, testler; commit.
+  3. 2. aşama blokları (2022, 2023, 2024H1), elle kontrol.
+  4. Kriterler, birleşim, karar, bilgi.
