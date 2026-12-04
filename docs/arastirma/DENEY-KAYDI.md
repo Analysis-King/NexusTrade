@@ -79,6 +79,7 @@ olduğundan iyi görünür.
 | EXP-045 | Büyük hesapların pozisyonlanması (büyük hesap oranları ve perakendeyle farkı; Binance arşivi): 2023-H1'de ölçüm ve seçim, 2023-07 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | 1. aşamada (2023-H1, 73 sembol) uygun özellik çıkmadı: üçünde de S'nin işareti iki çeyrekte aynı ama |S| 1 puanın altında (büyük hesapların hesap oranı 0,96, perakendeyle fark 0,56, pozisyon oranı 0,24). 2. aşama çalışmadı. Pozisyonlanma ailesi (EXP-044, 045) kapandı | Kaldı, kapatıldı |
 | EXP-046 | Piyasa yönünden arındırılmış sembol arası momentum, haftalık (pazartesi: son 14 günde piyasaya göre en güçlü 5 sembol long, en zayıf 5 short), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | 2010 işlem, ort. R +0,032, PF 1,16; bileşik +%83,9 (günde %0,042), en büyük blok düşüşü %14,2, oran 0,0030 (C′ 0,0029); long R +0,082, short −0,015; 6/10. Birleşimin oranı 0,0028 (turtle'ın 0,96 katı; eşik 1,2), korelasyon 0,22 | Kaldı |
 | EXP-047 | Sembol arası fonlama, haftalık (pazartesi: son 7 günün fonlaması evren medyanının en çok altında olan 5 sembol long, en çok üstünde olan 5 short; taşıma + kalabalığın tersi), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | 1955 işlem, ort. R +0,023, PF 1,10; bileşik +%53,0 (günde %0,029), en büyük blok düşüşü %13,8, oran 0,0021 (C′ 0,0029); alınan fonlama +324 USDT ama short'lar fiyatta −332; 6/10. Birleşim 1,00 kat, korelasyon 0,38. Haftalık kesitsel aile (EXP-046, 047) bırakıldı | Kaldı |
+| EXP-048 | Harmonik formasyonlar (16 formasyon, 1h), 12 yeni çıkış/giriş ayarı (stop hedef mesafesinin 0,5 / 1,0'ı ya da X noktası; hedef 1 / 2; anında / teyitli giriş): 2026-08 → 2026-11 tarama, 50 vadeli; aday çıkarsa 2023 → 2024-04'te doğrulama | Backtest (deney raporu, portföy, 12 ayar) | 2026-12-04 | | Kayıtlı, çalışmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3984,3 +3985,66 @@ ettikleri için rakamlar değişebilir.
 - **Dosyalar:** strateji (`xs_momentum.py` 1.0 ve 1.1), testi ve deney raporunun `--market-index` ayarı (`mkt`, `mfr`)
   ed62610 ve 0b09f61'de commit edildi; aile bırakıldığı için bu commit'te geri alındı (kod e5847fc ile aynı). Modelde
   `xsmom` kuralı kalıyor. `_seri/EXP-047/` silindi; raporlar `data/experiments/` altında (git dışı).
+
+### EXP-048 · Harmonik formasyonlarda yeni çıkış ve giriş ayarları: 4 aylık tarama (2026-08 → 2026-11, 50 vadeli, 1h), aday çıkarsa 2023 → 2024-04'te doğrulama
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 (bu kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Kullanıcının isteği (2026-12-04): harmonikte yeni ayarlar denensin, önce 4 aylık getiriye bakılsın; orada
+  hedefi verirse uzun döneme geçilsin. Harmonik Portföy'ün güzel backtest'i replay hatasıydı (EXP-016); düzeltilince 1x'te
+  bile işlem başına zarar. Sebebi büyük ölçüde stop: hedef mesafesinin %20'si kadar yakın, işlemlerin %48-51'i giriş
+  mumunda stop. Soru: daha geniş stop, farklı hedef ya da girişte teyit harmonik formasyonları kârlı yapar mı?
+  - Önceki kanıt zayıf: EXP-016 düzeltilmiş (günde −%3,9 ile −%6,1, 12x), EXP-017 (50 sembolde 1h, 1 yıl −%19), EXP-020
+    (PF 0,54), paper'lar (EXP-005-009) zararda.
+  - Beklenti: ayarların çoğunda ortalama R −0,15 ile +0,05 arası; hedefi geçen ayar beklenmiyor. 12 ayarda biri şansla
+    geçebilir; bu yüzden aday doğrulamasız kabul edilmez.
+- **Neden bu dönem ve sızıntı:** 2026-08-01 → 2026-11-30 (122 gün), en yeni 4 ay (kullanıcının isteği).
+  - Bu dönem EXP-021/022/024'te gösterildi (piyasanın yönü biliniyor). Eski harmonik ayarlar bu dönemde paper'da koştu
+    (EXP-005-008). Buradaki 12 ayar bu dönemde hiç çalışmadı.
+  - Dönem bir tarama dönemi, holdout değil: deney raporunun 60/20/20 bölmesine bakılmaz, `--show-holdout` ile tamamı
+    görülür, karar pencerenin tamamıyla. Görülmemiş veri adımı doğrulamadır (aşağıda).
+  - Duman testi (bu kayıttan önce): 2026-07-20 → 07-24, tek ayar (S05-T2-O), `--no-log`; motorun çalıştığını ve süreyi
+    görmek için. Sonucu kararda yok.
+- **Strateji:** `python/strategies/pine_harmonic_patterns.py` (sha256 6b39c98eda5d; son değişiklik 0477e23), dosya
+  değişmiyor; ayarlar `--params` ile.
+  - Ortak: `recent_signal_bars` 3, `min_reward_risk` 0,5, `exit_mode` single. Gerisi varsayılan: 16 formasyon (ikili
+    tepe/dip kapalı), zigzag 5/10/15/20/25, hata payı %10, repaint açık, trend/ADX/HTF filtreleri kapalı, formasyon
+    seçimi yok.
+  - 12 ayar = stop × hedef × giriş:
+    - Stop: **S05** hedef mesafesinin 0,5'i (RR 2), **S10** 1,0'ı (RR 1), **SX** X noktası (formasyonun geçersizleştiği
+      yer). D'nin X'in ötesinde olduğu formasyonlarda (ör. Yengeç) X stopu ters tarafta kalır, giriş olmaz.
+    - Hedef: **T1** ilk hedef (çoğu formasyonda AD'nin %38,2 geri çekilmesi), **T2** ikinci hedef (%61,8).
+    - Giriş: **A** anında (sinyal mumunun kapanışı, sonraki açılışta dolum), **O** teyitli (fiyat 8 mum içinde kapanışla
+      hedefe giden yolun %10'unu geçince; önce stop seviyesi görülürse iptal).
+  - Eski aday (EXP-016) S=0,2, T2, anında ve 6 seçili formasyondu; burada yok.
+- **Çalıştırma:** `_seri/EXP-048/calistir48.py` (sha256 e4b3e625a00b), her ayar bir kez, başlangıçlar 120 sn arayla
+  (Binance istek sınırı), her rapor `--jobs=2`.
+  - Evren `_seri/EXP-048/universe_2026_08.json` (sha256 e20ed4ae4dfa): 2026-08-01 itibarıyla USDT-M perpetual (coin
+    dayanaklı, stabil ve altın tabanlar hariç, 2026-07-01'den önce listelenmiş), Temmuz 2026 hacmine göre ilk 50. Binance
+    fapi'den (exchangeInfo + günlük mumlar); 643 aday, 1'i (GAIB) mum vermedi. VANRY sonradan delist (SETTLING).
+  - Ayarlar: `--price-source=futures --sizing=risk --risk-pct=1 --margin=isolated --leverage=5 --funding=historical
+    --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=24`, 10 pozisyon, `--score=quality`, 1h, pencere 500
+    mum, `--variants=12`.
+  - Kaldıraç 5x (serideki 2x değil): 10 pozisyonda pozisyon tavanı 2x'te sermayenin %20'si. 1h harmonik stoplarının
+    çoğunda (%1-5) bu tavan risk bazlı büyüklüğü keser, sonuç riskle ölçeklenmez. 5x'te tavan %50; tasfiye ~%19 ters
+    harekette.
+  - Komşuluk yok (tarama); doğrulamada var.
+- **Kriterler (tarama):** `_seri/EXP-048/tarama48.py` (sha256 31e6c8c07c8f), maliyet ×1, pencerenin tamamı:
+  - E1 ≥ 100 kapanan işlem. E2 maliyet ×1,5'te ortalama R > 0. E3 PF (para) ≥ 1,3. E4 günlük bileşik getiri / en büyük
+    düşüş ≥ 0,0167 (risk ölçeklenince günde %0,5'e en fazla %30 düşüşle).
+  - Dördü de → "Aday"; değilse "Kaldı". Hiç aday yoksa deney "Kaldı" ve harmonik bu 12 ayarla kapanır.
+- **Doğrulama (yalnızca aday varsa):** oranı en yüksek en fazla 3 aday, ayar değişmeden.
+  - 2023-01-01 → 2024-04-30, dört 4 aylık pencere. Evren B'nin o yılki listesi (`EXP-025_hazirlik/universe.json`
+    e93c64316fba): 2023 pencerelerinde 2023 listesi, 2024-01 → 04'te 2024H1 listesi. Aynı ayarlar, artı komşuluk
+    (`stop_loss_target_ratio` ±%20; SX'te `error_percent` ±%20).
+  - Harmonik bu dönemde test edilmedi (Haziran 2026 pencereleri 2025-04'ten başlıyor).
+  - Geçme: dört pencere birlikte E1-E4 (bileşik günlük getiri / en büyük pencere düşüşü), en az 3 pencerede getiri > 0,
+    her komşunun dört penceredeki toplam net kârı > 0. Geçen ayar ileriye dönük paper teste önerilir (kullanıcı karar
+    verir).
+- **Bilgi (karar değil):** long ve short ortalama R; kazanma oranı; giriş mumunda kapanan işlem payı (EXP-016'da %48-51);
+  çıkış nedenleri; tasfiye; fonlama ve komisyon; stop, hedef ve girişin ortalama etkisi.
+- **Elle kontrol:** formasyon tespiti bağımsız olarak yeniden yazılamayacak kadar büyük (2400 satır), kontrol iki yoldan:
+  - Geleceği görme testi: en iyi ayar `--end=2026-10-15` ile yeniden çalışır; o güne kadar kapanan işlemler tam ayrıca
+    aynı olmalı (giriş/çıkış zamanı, fiyat, sebep). Sonra gelen mumlar önceki kararları değiştirmemeli.
+  - Hesap: her raporda işlemlerin net kârları toplamı = bitiş − başlangıç sermayesi (açık pozisyon kalmadıysa).
+- **Yürütme sırası:** 12 ayar; tarama kriterleri; kontrol; aday varsa doğrulama; karar, bilgi, temizlik.
