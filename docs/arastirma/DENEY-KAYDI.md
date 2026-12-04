@@ -83,6 +83,7 @@ olduğundan iyi görünür.
 | EXP-049 | BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması (büyük BTC saatinde aynı saatte geride kalan altcoinleri BTC yönünde 1-4 saat tutmak; doğrudan ya da BTC'ye karşı korumalı), 1h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (olay çalışması, 12 ayar) | 2026-12-04 | Hiçbir ayar seçim kuralını geçmedi: geride kalanların brüt hareketi 1-25 bps, maliyet doğrudan 24, korumalı ~57 bps; net ×1,5 −11 ile −86 bps. Geride kalanlar önde gidenlerden ~9-21 bps fazla gidiyor (açığın %4-18'i); altcoinler beklenen tepkinin %91-100'ünü aynı saatte veriyor, ortalama gecikmeli beta ~0. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-050 | Çift ticareti (uzaklık yöntemi): her ay son 30 / 60 günde birlikte en yakın hareket eden 20 vadeli çifti; fark 2 / 2,5 standart sapma açılınca düşüğü long, yükseği short, kesişince ya da ay sonunda çıkış; 4h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | Hiçbir ayar seçim kuralını geçmedi. 30 günlük oluşum eksi (net ×1,5 −40 / −32 bps). 60 günlük artı (+70 / +83 bps, 12 ayın 10 / 9'u artı, yılda taahhüt getirisi +%19,5 / +%18,6), ama t 1,09 / 1,13 (eşik 2,5): işlem getirileri çok dağınık (std ~1300 bps, tek işlemde −%145). Kesişmeyle kapananlar +700-990 bps, ay sonuna kalanlar −680 ile −1005. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-051 | Günde %5'ten fazla yükselen günlerin ortak özellikleri (kullanıcının isteği): 198 gösterge bir önceki kapanışta; yükseliş ve düşüş (−%5) günleriyle bütün günlerin karşılaştırması, 2020-07 → 2022 keşif, 2023 → 2024-06 teyit; birleşik skorla her gün en iyi 10 coin, açılışta al kapanışta sat | Ölçüm (gösterge taraması + lojistik model + sepet) | 2026-12-04 | Yükseliş günlerinden önce en çok farklı olan 20 göstergenin hepsi oynaklık göstergesi (ATR, önceki günün aralığı, Bollinger genişliği, yakın geçmişte %5'lik gün sayısı, genç coin) ve aynı fark düşüş günlerinden önce de var. Model büyük günü teyitte AUC 0,64-0,67 ile tanıyor ama yönünü tanıyamıyor (0,53; keşifte 0,69). En iyi 10 sepeti teyitte günde net ×1,5 −27 bps, evrene göre −5 bps; en kötü 10 ile aynı | Kaldı |
+| EXP-052 | Günlük kesitsel kısa vadeli geri dönüş, piyasa yönünden bağımsız: her gün son 1 / 3 günde en çok düşen 5 / 10 vadeli long, en çok yükselen 5 / 10 short, açılışta gir kapanışta çık; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | — | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4424,3 +4425,50 @@ ettikleri için rakamlar değişebilir.
   sonrası ve evrene göre eksi.
 - **Dosyalar:** projede kod değişmedi. `_seri/EXP-051/` (`indir.py`, `analiz.py`, `kontrol51.py`, günlük mum ve fonlama
   önbelleği, panel ve çıktılar) silindi. Deney raporu aracı kullanılmadı, `CALISTIRMALAR.md`'ye satır eklenmedi.
+
+### EXP-052 · Günlük kesitsel kısa vadeli geri dönüş (dünün kaybedenleri long, kazananları short), iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar (günlük, vadeli, o günün listeleri)
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Bir günde piyasadan çok düşen coin ertesi gün bir kısmını geri alır, çok yükselen bir kısmını geri verir
+  (likidite sağlayıcının kazancı, aşırı tepki). Kaybedenleri long, kazananları short almak piyasa yönünden bağımsız bir
+  getiri verir. Seri haftalık kesitsel momentumda (EXP-046, 14 gün) güçlüleri long almakla kazandı; burada ufuk 1-3 gün
+  ve yön ters.
+  - Önceki kanıt: EXP-051'in tek tek taramasında coinin önceki günkü getirisi ve mum gövdesi, %5 yükseliş günlerinden
+    önce düşüş günlerinden daha düşüktü (d_up − d_dn keşifte −0,16, teyitte −0,13). Yani bu iki dönemde ilişki bir ölçüde
+    görüldü (aşağıda sızıntı). Kısa ufukta yakın stoplu kurallar maliyete yenildi (EXP-048, 049).
+  - Beklenti: brüt fark günde 0-40 bps, maliyet (iki bacak gidiş-dönüş 48 bps, ×1,5'te 72) sonrası eksi. Seçim kuralını
+    geçen ayar beklenmiyor.
+- **Neden bu dönem ve sızıntı:** EXP-051 ile aynı evren (`EXP-025_hazirlik/universe.json`, sha256 e93c64316fba).
+  1. aşama 2020H2, 2021, 2022 blokları; 2. aşama 2023, 2024H1.
+  - **Sızıntı:** EXP-051 bu iki dönemde önceki günün getirisi ile %5'lik günler arasındaki ilişkiyi gösterdi (fark
+    küçük ve yalnız büyük günlerde). Uzun-kısa sepetin maliyet sonrası büyüklüğüne bakılmadı. 2. aşama bu yüzden temiz bir
+    teyit değil. Geçen kural backtest'te ileri götürülmez, önce ileriye dönük paper testine gider.
+  - Ayarlar en yaygın tanımlardan (1 gün; 3 gün); sepet büyüklüğü evrenin ~%7 ve ~%14'ü. Ayar aranmadı.
+- **Veri:** 145 sembolün Binance vadeli günlük mumları ve fonlama geçmişi, 2020-05-01 → 2024-06-21
+  (`_seri/EXP-052/indir.py`, sha256 17eff710b194; `_seri/EXP-052/veri/`). Veri bu kayıttan önce indirilmeye başlandı;
+  içeriğine bakılmadı.
+- **Ölçüm:** `_seri/EXP-052/geri.py` (sha256 1a598c5a8c12).
+  - Gün d'de evren: d'nin bloğunun listesindeki, d−1−L … d mumlarının hepsi olan semboller; en az 2N + 5 yoksa gün sayılmaz.
+    Sinyal S = ln(C_d−1 / C_d−1−L).
+  - Long: S'si en düşük N (eşitlikte ada göre); short: S'si en yüksek N. d'nin açılışında giriş, kapanışında çıkış.
+  - Günlük getiri (her tarafa 1 birim): brüt = long ortalaması − short ortalaması. Fonlama: long'lar d'nin (açılış,
+    kapanış] aralığındaki oranları öder, short'lar alır. Maliyet 2 bacak × 24 bps = 48 bps. net = brüt − 48 bps +
+    fonlama; net ×1,5 = brüt − 72 bps + fonlama.
+  - Bilgi için evren = o günün bütün sembollerinin ortalama açılış-kapanış getirisi; long fazlası = long − evren, short
+    fazlası = evren − short.
+  - 4 ayar: L {1, 3} gün × N {5, 10}.
+- **Seçim kuralı (1. aşama):** uygun ayar = üç blokta da günlük net ×1,5 ortalaması > 0; üç blokta birlikte t ≥ 2,5;
+  long ve short fazlası ayrı ayrı > 0. Uygunlardan birleşik net ×1,5'i en büyük olan seçilir. Uygun yoksa "Kaldı,
+  kapatıldı".
+- **2. aşama (seçilen ayar, ayar değişmeden):** 2023 ve 2024H1'de her blokta net ×1,5 > 0 ve birleşik t ≥ 2 ise "Ölçüm
+  tuttu": ileriye dönük paper testi ayrıca kaydedilir (araç işi gerekir). Değilse "Kaldı, kapatıldı".
+- **Kontrol:** `_seri/EXP-052/kontrol52.py` (sha256 4cb97ba118a1).
+  - Kesme: 1. aşama 2022-06-01 00:00'da kesilmiş veriyle yeniden; o tarihten önceki günler her ayarda birebir aynı
+    (long ve short listeleri, brüt, fonlama).
+  - Bağımsız hesap: seçilen ayarda (yoksa L1-N10) rastgele 5 gün (tohum 52) ayrı kodla.
+  - Script'ler sahte veriyle sınandı (önceki günün sembole özgü hareketinin %30'unu geri veren bir iz; boşluk ve ms
+    kaymalı fonlama zamanları); iz bulundu, kontroller birebir.
+- **Bilgi (karar değil, önceden yazıldı):** long ve short fazlası; fonlama; artı gün payı; bileşik net ve en büyük düşüş
+  (her tarafa 1 birim); blok blok değerler.
+- **Yürütme sırası:** 1. aşama; kontrol; seçim; (varsa) 2. aşama; karar, bilgi.
