@@ -185,6 +185,18 @@ function buildExperimentConfig(input, now = Date.now()) {
     }
   }
 
+  // Pozisyonlanma metrikleri (EXP-044): sembol başına saatlik özet dosyası (`<klasör>/<SEMBOL>.csv`); mumlara
+  // gla, tta, ttp, oi, oiv, tkr eklenir. Veri vadeli piyasanın, özet saatlik.
+  const metricsDir = given(input.metricsDir) ? path.resolve(String(input.metricsDir)) : null;
+  if (metricsDir !== null) {
+    if (market !== 'futures' || priceSource !== 'futures') {
+      throw new Error('Pozisyonlanma verisi (--metrics) sadece vadeli fiyatla: --market=futures --price-source=futures.');
+    }
+    if (base.intervals.some((interval) => portfolio.intervalMs(interval) % HOUR !== 0)) {
+      throw new Error('Pozisyonlanma verisi (--metrics) saatlik özetle çalışır: periyotlar saatin katı olmalı.');
+    }
+  }
+
   const name = String(input.name || '').trim() || defaultName(strategyFile, mode, input.symbol, listed, symbolCount);
   return {
     name,
@@ -217,6 +229,7 @@ function buildExperimentConfig(input, now = Date.now()) {
     drawdownStepPct,
     drawdownCutPct,
     maxSidePositions,
+    metricsDir,
     params,
     startTime: range.startTime,
     endTime: range.endTime,
@@ -693,7 +706,7 @@ function reuseTrap(config, history) {
 // ── Rapor ─────────────────────────────────────────────────────
 
 /** Çalıştırma sonuçlarından rapor (saf fonksiyon; holdout gizliyse holdout'tan türeyen sayı yok). */
-function buildReport({ config: inputConfig, runs, resolvedParams, leverage, symbols, skippedSymbols = [], dataGaps = [], provenance = {}, generatedAt = Date.now(), run = null, history = null }) {
+function buildReport({ config: inputConfig, runs, resolvedParams, leverage, symbols, skippedSymbols = [], dataGaps = [], metrics = null, provenance = {}, generatedAt = Date.now(), run = null, history = null }) {
   // Varyant: beyan ile kayıttaki farklı ayar sayısının büyüğü (F1-5).
   const variantsEffective = history ? Math.max(inputConfig.variants, history.variants.effective) : inputConfig.variants;
   const config = {
@@ -747,6 +760,7 @@ function buildReport({ config: inputConfig, runs, resolvedParams, leverage, symb
     symbols,
     skippedSymbols,
     dataGaps,
+    ...(metrics ? { metrics } : {}),
     leverage,
     resolvedParams,
     segments: segments.map((segment) => ({
@@ -813,6 +827,9 @@ function renderMarkdown(report) {
   lines.push(`- **Rapor tarihi:** ${report.generatedAtIso.replace('T', ' ').slice(0, 16)} UTC`);
   lines.push(`- **Strateji dosyası ve commit:** ${strategyLine(report.strategy)}`);
   lines.push(`- **Semboller / periyot:** ${symbolsLine(report)}`);
+  if (report.metrics) {
+    lines.push(`- **Pozisyonlanma verisi:** \`${report.metrics.dir}\`, ${report.metrics.files} sembol dosyası, sha256 ${report.metrics.sha256.slice(0, 12)} (mumlarda gla, tta, ttp, oi, oiv, tkr)`);
+  }
   lines.push(`- **Veri bölümü:** ${report.segments.map((item) => `${item.label.toLowerCase()} ${item.startIso} → ${item.endIso} (${item.days} gün)`).join(', ')}${shown ? '' : '. **Holdout gizli.**'}`);
   lines.push(`- **Parametreler:** \`${JSON.stringify(report.resolvedParams)}\``);
   lines.push(`- **Denenen varyant sayısı:** ${variantLine(s, report.history)}`);
@@ -1036,8 +1053,14 @@ async function runExperiment(config, deps = {}) {
     hedgeDatasets = await loadCandles({ ...config, priceSource: 'spot' }, symbols, deps, skippedSymbols, log, dataGaps, 'spot');
     symbols = symbols.filter((symbol) => config.intervals.every((interval) => hedgeDatasets[`${symbol}|${interval}`]?.length));
   }
+  let metrics = null;
+  if (config.metricsDir) {
+    metrics = loadMetrics(config, symbols, skippedSymbols, log);
+    symbols = symbols.filter((symbol) => symbol in metrics.tables);
+  }
   if (!symbols.length) throw new Error('Test aralığında verisi olan sembol yok.');
   if (funding) attachFunding(datasets, funding);
+  if (metrics) attachMetrics(datasets, metrics.tables);
 
   const workers = [];
   try {
@@ -1076,6 +1099,7 @@ async function runExperiment(config, deps = {}) {
       symbols,
       skippedSymbols,
       dataGaps: dataGaps.sort((a, b) => a.symbol.localeCompare(b.symbol) || a.from - b.from),
+      metrics: metrics ? metrics.info : null,
       provenance,
       generatedAt: deps.now ?? Date.now(),
       run,
@@ -1258,6 +1282,92 @@ function attachFunding(datasets, funding) {
   }
 }
 
+const METRIC_COLUMNS = ['H', 'oi', 'oiv', 'tta', 'ttp', 'gla', 'tkr', 'n'];
+const METRIC_PRICE_TOLERANCE = 0.10;
+
+/**
+ * Saatlik pozisyonlanma özeti (EXP-044; `_seri/EXP-044/indir.py` yazar): başlık `H,oi,oiv,tta,ttp,gla,tkr,n`. H saat
+ * kapanışı (ms, UTC); anlık değerler H − 10 dakikadan, tkr saatin satırlarındaki ln(taker al/sat) ortalaması, n o
+ * satırların sayısı. Boş alan null. Sonuç: H → satır.
+ */
+function parseMetrics(text, source = 'pozisyonlanma dosyası') {
+  const lines = String(text).split(/\r?\n/).filter((line) => line.trim() !== '');
+  const header = (lines.shift() || '').split(',').map((name) => name.trim());
+  const at = Object.fromEntries(METRIC_COLUMNS.map((name) => [name, header.indexOf(name)]));
+  const missing = METRIC_COLUMNS.filter((name) => at[name] < 0);
+  if (missing.length) throw new Error(`${source}: eksik sütun ${missing.join(', ')}`);
+  const table = new Map();
+  for (const line of lines) {
+    const cells = line.split(',');
+    const value = (name) => {
+      const cell = (cells[at[name]] ?? '').trim();
+      if (cell === '') return null;
+      const number = Number(cell);
+      if (!Number.isFinite(number)) throw new Error(`${source}: sayı değil (${name}): ${line}`);
+      return number;
+    };
+    const hour = value('H');
+    if (hour === null || hour % HOUR !== 0) throw new Error(`${source}: saat kapanışı değil: ${line}`);
+    table.set(hour, { oi: value('oi'), oiv: value('oiv'), tta: value('tta'), ttp: value('ttp'), gla: value('gla'), tkr: value('tkr'), n: value('n') || 0 });
+  }
+  return table;
+}
+
+/**
+ * Pozisyonlanma metrikleri mumlara (EXP-044). Mumun kapanışı C (açılış + periyot): gla, tta, ttp, oi, oiv H = C
+ * satırından (değer C − 10 dakikadan, kapanışta bilinir); tkr, H ∈ (açılış, C] saatlerinin n ağırlıklı ortalaması.
+ * oiv / oi (o anki mark fiyatı) mum kapanışından %10'dan fazla ayrılırsa (sembol başka coine verilmiş ya da yeniden
+ * adlandırılmış) ya da satır yoksa mumun bütün alanları null.
+ */
+function attachMetrics(datasets, tables) {
+  for (const [key, rows] of Object.entries(datasets)) {
+    const [symbol, interval] = key.split('|');
+    const table = tables[symbol] || new Map();
+    const step = portfolio.intervalMs(interval);
+    for (const candle of rows) {
+      const close = Number(candle.t) + step;
+      const row = table.get(close);
+      const fields = { gla: null, tta: null, ttp: null, oi: null, oiv: null, tkr: null };
+      const mark = row && row.oi > 0 && row.oiv > 0 ? row.oiv / row.oi : null;
+      if (mark !== null && Math.abs(mark / Number(candle.c) - 1) <= METRIC_PRICE_TOLERANCE) {
+        Object.assign(fields, { gla: row.gla, tta: row.tta, ttp: row.ttp, oi: row.oi, oiv: row.oiv });
+        let sum = 0;
+        let count = 0;
+        for (let hour = Number(candle.t) + HOUR; hour <= close; hour += HOUR) {
+          const part = table.get(hour);
+          if (part && part.tkr !== null && part.n > 0) {
+            sum += part.tkr * part.n;
+            count += part.n;
+          }
+        }
+        fields.tkr = count ? sum / count : null;
+      }
+      Object.assign(candle, fields);
+    }
+  }
+}
+
+/** Pozisyonlanma dosyaları; dosyası olmayan sembol tek sembolde hata, portföyde atlanır. */
+function loadMetrics(config, symbols, skippedSymbols, log) {
+  const dir = config.metricsDir;
+  if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) throw new Error(`Pozisyonlanma klasörü yok: ${dir}`);
+  const tables = {};
+  const hashes = [];
+  for (const symbol of symbols) {
+    const file = path.join(dir, `${symbol}.csv`);
+    if (!fs.existsSync(file)) {
+      if (config.mode === 'single') throw new Error(`${symbol} için pozisyonlanma verisi yok: ${file}`);
+      skippedSymbols.push({ symbol, reason: 'pozisyonlanma verisi yok' });
+      continue;
+    }
+    const text = fs.readFileSync(file, 'utf8');
+    tables[symbol] = parseMetrics(text, file);
+    hashes.push(`${symbol} ${crypto.createHash('sha256').update(text).digest('hex')}`);
+  }
+  log(`Pozisyonlanma verisi: ${Object.keys(tables).length}/${symbols.length} sembol`);
+  return { tables, info: { dir, files: hashes.length, sha256: crypto.createHash('sha256').update(hashes.join('\n')).digest('hex') } };
+}
+
 /** Geçmiş fonlama; vadeli kontratı olmayan sembol tek sembolde hata, portföyde atlanır. */
 async function loadFunding(config, symbols, deps, skippedSymbols, log) {
   if (config.params.funding_mode !== 'historical') return null;
@@ -1367,6 +1477,8 @@ module.exports = {
   runExperiment,
   trimAtGaps,
   attachFunding,
+  parseMetrics,
+  attachMetrics,
   strategyProvenance,
   workerTimeoutMs,
 };

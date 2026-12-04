@@ -5,12 +5,15 @@
  *    çıkış zamanına göre), pencereler, kriterler, holdout'un gizlenmesi, protokol kuralları.
  * 2. Gerçek worker ile uçtan uca: rapordaki işlemler aynı ayarla doğrudan çalıştırılan worker
  *    `backtest` / `portfolio_backtest` ile birebir aynı; maliyet senaryoları ve parametre komşuluğu
- *    gerçekten çalışıyor; fonlama verisi olmayan sembol tek sembolde hata, portföyde atlanıyor.
+ *    gerçekten çalışıyor; fonlama ya da pozisyonlanma verisi olmayan sembol tek sembolde hata, portföyde
+ *    atlanıyor.
  * 3. Çalıştırma kaydıyla (F1-5): holdout'a bakış sayısı, görüldükten sonra ayar değişince holdout'un
  *    kirlenmesi, kayıttaki farklı ayar sayısının sıkı eşikleri açması. Kayıt fonksiyonları ayrıca
  *    tests/experimentLog.test.ts'de.
  */
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -96,6 +99,9 @@ const lib = require('../scripts/lib/experiment_report.cjs') as {
   runExperiment: (config: Config, deps?: Row) => Promise<Report>;
   workerTimeoutMs: (minutes: unknown) => number;
   trimAtGaps: (rows: Array<{ t: number }>, startTime: number, maxGapMs: number) => { rows: Array<{ t: number }>; gaps: Array<{ side: string; from: number; to: number; dropped: number }> };
+  attachFunding: (datasets: Record<string, Row[]>, funding: Record<string, Array<[number, number]>>) => void;
+  parseMetrics: (text: string, source?: string) => Map<number, Row>;
+  attachMetrics: (datasets: Record<string, Row[]>, tables: Record<string, Map<number, Row>>) => void;
 };
 const logLib = require('../scripts/lib/experiment_log.cjs') as {
   ENTRY_KIND: string;
@@ -291,6 +297,52 @@ describe('ayarlar ve protokol kuralları', () => {
     expect(hourly[23]!.fr).toBeCloseTo(0.0002, 12);
     // Fonlaması olmayan sembolde her mum null.
     expect(datasets['BBBUSDT|1d'].every((candle) => candle.fr === null)).toBe(true);
+  });
+
+  test('pozisyonlanma verisi (EXP-044): ayar kuralları, dosya okuma, mumlara ekleme', () => {
+    const futures = { ...INPUT, priceSource: 'futures', metricsDir: 'data/x' };
+    expect(lib.buildExperimentConfig(futures, NOW).metricsDir).toBe(path.resolve('data/x'));
+    expect(lib.buildExperimentConfig(INPUT, NOW).metricsDir).toBeNull();
+    expect(() => lib.buildExperimentConfig({ ...INPUT, metricsDir: 'data/x' }, NOW)).toThrow(/--metrics.*price-source=futures/);
+    expect(() => lib.buildExperimentConfig({ ...futures, interval: '15m' }, NOW)).toThrow(/saatin katı/);
+    const print = (extra: Row) => logLib.runDescriptor({ config: lib.buildExperimentConfig({ ...INPUT, priceSource: 'futures', ...extra }, NOW), resolvedParams: {}, leverage: 1, symbols: ['ZECUSDT'] }).fingerprint;
+    expect(print({ metricsDir: 'a' })).not.toBe(print({}));
+    expect(print({ metricsDir: 'a' })).toBe(print({ metricsDir: 'b' }));
+
+    const t0 = Date.UTC(2022, 0, 1);
+    const text = ['H,oi,oiv,tta,ttp,gla,tkr,n',
+      `${t0 + H},10,1000,2,1.5,1.2,0.1,11`,
+      `${t0 + 2 * H},10,1010,,,1.3,,0`,
+      `${t0 + 3 * H},10,1020,2.1,1.6,1.4,-0.2,5`,
+      `${t0 + 4 * H},10,1030,2.2,1.7,1.5,0.4,10`,
+      `${t0 + 8 * H},10,2000,2.3,1.8,1.6,0.3,11`,
+      '',
+    ].join('\r\n');
+    const table = lib.parseMetrics(text);
+    expect(table.get(t0 + 2 * H)).toEqual({ oi: 10, oiv: 1010, tta: null, ttp: null, gla: 1.3, tkr: null, n: 0 });
+    expect(() => lib.parseMetrics('H,oi,oiv,tta,ttp,gla,n\n')).toThrow(/eksik sütun tkr/);
+    expect(() => lib.parseMetrics(`H,oi,oiv,tta,ttp,gla,tkr,n\n${t0 + 1},1,1,1,1,1,1,1\n`)).toThrow(/saat kapanışı/);
+    expect(() => lib.parseMetrics(`H,oi,oiv,tta,ttp,gla,tkr,n\n${t0 + H},x,1,1,1,1,1,1\n`)).toThrow(/sayı değil \(oi\)/);
+
+    const candle = (t: number, c: number) => ({ t, o: c, h: c, l: c, c, v: 1 } as Row);
+    // 4h mumlar: ilki 01:00-04:00 saatlerini toplar; ikincinin kapanış satırı fiyatla uyuşmuyor (2000 / 10 = 200);
+    // üçüncünün kapanış satırı yok. Saatlik mum kendi saatinin satırını alır.
+    const four = [candle(t0, 102), candle(t0 + 4 * H, 101), candle(t0 + 8 * H, 100)];
+    const hourly = [candle(t0, 92), candle(t0 + H, 101)];
+    const datasets = { 'AAAUSDT|4h': four, 'AAAUSDT|1h': hourly, 'BBBUSDT|4h': [candle(t0, 1)] };
+    lib.attachMetrics(datasets, { AAAUSDT: table });
+    expect(four[0]).toMatchObject({ gla: 1.5, tta: 2.2, ttp: 1.7, oi: 10, oiv: 1030 });
+    expect(four[0]!.tkr).toBeCloseTo((0.1 * 11 - 0.2 * 5 + 0.4 * 10) / 26, 12);
+    const empty = { gla: null, tta: null, ttp: null, oi: null, oiv: null, tkr: null };
+    expect(four[1]).toMatchObject(empty);
+    expect(four[2]).toMatchObject(empty);
+    // %10 sınırı: 1000 / 10 = 100, mum 92 (%8,7 uzak) kabul; 1010 / 10 = 101'de tkr satırı boş.
+    expect(hourly[0]).toMatchObject({ gla: 1.2, oiv: 1000, tkr: 0.1 });
+    expect(hourly[1]).toMatchObject({ gla: 1.3, tta: null, tkr: null });
+    expect(datasets['BBBUSDT|4h'][0]).toMatchObject(empty);
+    const far = [candle(t0, 112)];
+    lib.attachMetrics({ 'AAAUSDT|1h': far }, { AAAUSDT: table });
+    expect(far[0]).toMatchObject(empty);
   });
 
   test('mum kaynağı: varsayılan spot, market futures ise vadeli (fapi)', async () => {
@@ -960,6 +1012,71 @@ describe('uçtan uca (gerçek worker)', () => {
     };
     await expect(lib.runExperiment(config, deps({ fetchCandles: serverError, fetchFunding }))).rejects.toThrow('HTTP 500');
   }, 240_000);
+
+  test('pozisyonlanma verisi (EXP-044): strateji mumlarda görür; rapor doğrudan portfolio_backtest ile aynı; dosyası olmayan sembol atlanır', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'metrics-'));
+    try {
+      // ZEC için her saat bir satır: mark fiyatı mumun kapanışı, gla saatle değişir; her 50. saat fiyat uyuşmuyor.
+      const lines = ['H,oi,oiv,tta,ttp,gla,tkr,n'];
+      ZEC.forEach((candle, i) => {
+        const oiv = (i % 50 === 0 ? 2 : 1) * candle.c * 100;
+        lines.push(`${candle.t + H},100,${oiv},2,1.5,${1 + (i % 9) / 16},${((i % 5) - 2) / 10},11`);
+      });
+      writeFileSync(path.join(dir, 'ZECUSDT.csv'), `${lines.join('\n')}\n`);
+      const code = `
+def initialize():
+    return {}
+
+
+def on_candle(candle, portfolio, config):
+    gla = indicators.candles()[-1].get('gla')
+    if portfolio.has_position or gla is None:
+        hold()
+        return
+    set_sl(pct=2.0)
+    set_tp(pct=3.0)
+    if gla > 1.45:
+        buy()
+    elif gla < 1.05:
+        sell()
+    else:
+        hold()
+`;
+      const input = { ...INPUT, strategyCode: code, symbol: undefined, symbols: ['ZECUSDT', 'TRXUSDT'], maxPositions: 2, showHoldout: true, priceSource: 'futures', metricsDir: dir };
+      const config = lib.buildExperimentConfig(input, NOW);
+      const logLines: string[] = [];
+      const report = await lib.runExperiment(config, deps({ log: (line: string) => logLines.push(line) }));
+      expect(report.symbols).toEqual(['ZECUSDT']);
+      expect(report.skippedSymbols).toEqual([{ symbol: 'TRXUSDT', reason: 'pozisyonlanma verisi yok' }]);
+      expect(logLines).toContain('Pozisyonlanma verisi: 1/2 sembol');
+      const text = readFileSync(path.join(dir, 'ZECUSDT.csv'), 'utf8');
+      const sha = (value: string) => createHash('sha256').update(value).digest('hex');
+      expect((report as unknown as { metrics: Row }).metrics).toEqual({ dir, files: 1, sha256: sha(`ZECUSDT ${sha(text)}`) });
+      expect(lib.renderMarkdown(report)).toContain(`sembol dosyası, sha256 ${sha(`ZECUSDT ${sha(text)}`).slice(0, 12)}`);
+      expect(report.trades.length).toBeGreaterThan(20);
+      expect(new Set(report.trades.map((trade) => trade.side))).toEqual(new Set(['long', 'short']));
+
+      const warmup = config.startTime - 100 * H;
+      const datasets = { 'ZECUSDT|1h': ZEC.filter((candle) => candle.t >= warmup && candle.t <= config.endTime).map((candle) => ({ ...candle })) };
+      lib.attachMetrics(datasets, { ZECUSDT: lib.parseMetrics(text) });
+      expect(datasets['ZECUSDT|1h'].filter((candle) => candle.gla === null).length).toBeGreaterThan(5);
+      const direct = await worker.request<{ closed: Trade[] }>('portfolio_backtest', {
+        strategy_code: code, params: config.params, datasets,
+        initial_capital: 1000, fee_bps: 10, slippage_bps: 2, max_positions: 2, leverage: 1,
+        score_mode: 'target_distance', entry_intervals: ['1h'], confirm_intervals: [], confirm_bars: 3,
+        max_history_bars: 100, start_time: config.startTime, require_full_window: true,
+      });
+      expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
+
+      // Tek sembolde dosya yoksa hata; klasör yoksa hata.
+      await expect(lib.runExperiment(lib.buildExperimentConfig({ ...INPUT, symbol: 'TRXUSDT', priceSource: 'futures', metricsDir: dir }, NOW), deps()))
+        .rejects.toThrow(/TRXUSDT için pozisyonlanma verisi yok/);
+      await expect(lib.runExperiment(lib.buildExperimentConfig({ ...input, metricsDir: path.join(dir, 'yok') }, NOW), deps()))
+        .rejects.toThrow(/Pozisyonlanma klasörü yok/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 180_000);
 
   test('strateji kökeni: kodun sha256\'sı ve git commit\'i', async () => {
     const config = lib.buildExperimentConfig({ ...INPUT, start: '2026-04-10' }, NOW);
