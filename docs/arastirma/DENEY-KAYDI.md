@@ -87,7 +87,7 @@ olduğundan iyi görünür.
 | EXP-053 | Yıllık kırılım turtle'ı: günlük kapanış son 365 günün en yükseğini aşınca long, en düşüğünün altına inince short; 55 günlük ters kanalda çıkış, stop 2N; 10 pozisyon, günlük mum, iki dönem (A 2018-07 → 2020-06 spot, B 2021 → 2024-06 vadeli); sembol en az 440 günlük veriden sonra işlem açar | Backtest (deney raporu, portföy, 2 × 4 blok) | 2026-12-04 | A: 28 işlem, ort. R −0,13, bileşik −%4,4 (günde −%0,006); B: 150 işlem, ort. R −0,08, bileşik −%16,7 (günde −%0,014), 2021'de −%25 ve düşüş %46. Kırılımların %68-73'ü 2N stopla dönüyor; B'de maliyet öncesi sonuç ~0. 4h kontrolle pencere korelasyonu 0,18 / 0,08 | Kaldı, kapatıldı |
 | EXP-054 | Genç coin turtle'ı: günlük turtle (20 / 10 gün, stop 2N) yalnız coin o piyasada 365 günden gençken giriş alır, çıkış her yaşta; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli); bilgi için tamamlayıcısı (yalnız 365 gün ve üstü) | Backtest (deney raporu, portföy, 2 × 5 blok + tamamlayıcı) | 2026-12-05 | A: 258 işlem, ort. R +0,43, günde %0,095, düşüş %26,9, oran 0,0035 (A′'nün 0,66 katı; tamamlayıcı 0,0047 daha iyi); B: 347 işlem, ort. R +0,63, günde %0,108, düşüş %33,6, oran 0,0032 (C′'nün 1,10 katı, günlük turtle'la aynı; tamamlayıcı 0,0022). İkisinde de 8/10 (K5, K10 kaldı) | Kaldı |
 | EXP-055 | Turtle System 1 yazıldığı gibi: günlük turtle (20 / 10 gün, stop 2N) + son kırılım filtresi (alınsın alınmasın son kırılım kazandıysa yeni 20 günlük kırılım alınmaz) + 55 günlük kırılım her zaman alınır; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli) | Backtest (deney raporu, portföy, 2 × 5 blok + filtresiz kontrol) | 2026-12-05 | A: 240 işlem, ort. R +0,62, günde %0,130, düşüş %25,0, oran 0,0052 (günlük turtle 0,0033; A′ 0,0053), 9/10 sağlam; B: 604 işlem, ort. R +0,38, günde %0,107, düşüş %38,7, oran 0,0028 (günlük 0,0032; C′ 0,0029), 6/10. Filtre A'da yardım etti, B'de zarar verdi. Filtresiz kontrol EXP-038'le 10 blokta birebir | Kaldı |
-| EXP-056 | Düşük oynaklık / betaya karşı bahis, piyasa yönünden bağımsız, haftalık: her pazartesi son 30 günde oynaklığı en düşük 5 / 10 vadeli long, en yüksek 5 / 10 short; dolar ya da beta dengeli; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-05 | — | Kayıtlı |
+| EXP-056 | Düşük oynaklık / betaya karşı bahis, piyasa yönünden bağımsız, haftalık: her pazartesi son 30 günde oynaklığı en düşük 5 / 10 vadeli long, en yüksek 5 / 10 short; dolar ya da beta dengeli; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-05 | Hiçbir ayar geçmedi: haftalık net ×1,5 −36 ile +65 bps (t −0,30 ile 0,47); 2020H2'de dördü de artı, 2021'de yüksek oynaklıklı coinler öne geçti. Haftalık getiri çok dağınık: bileşik net −%11 ile −%83, düşüş %78-96. Devir haftada ~1 kat. 2. aşama çalışmadı | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4841,8 +4841,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-056 · Düşük oynaklık / betaya karşı bahis (BAB), haftalık, piyasa yönünden bağımsız, iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar (günlük mum, vadeli, o günün listeleri)
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı, kapatıldı (1. aşamada seçim kuralını geçen ayar yok; 2. aşama çalışmadı). Ayar çalıştırmadan önce
+  sabitlendi, değişiklik yok. İlk çalıştırma eksik veriyle yapıldı ve geçersiz sayıldı (aşağıda).
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** hisselerde düşük oynaklıklı / düşük betalı varlıklar riskine göre yüksek betalılardan iyi getiri verir
   (Frazzini ve Pedersen, 2014: kaldıraç kısıtlı yatırımcı yüksek betalıya yığılır, fiyatını şişirir). Kriptoda bu
   kısıt daha da güçlü olabilir (perakende, piyango benzeri coinler). Düşük oynaklıklı vadelileri long, yüksekleri short
@@ -4891,3 +4892,39 @@ ettikleri için rakamlar değişebilir.
 - **Bilgi (karar değil, önceden yazıldı):** brüt, fonlama, ortalama devir; long ve short fazlası; haftalık brütün
   piyasaya göre betası; bacakların ortalama betası; bileşik net ve en büyük düşüş; blok blok değerler.
 - **Yürütme sırası:** 1. aşama; kontrol; seçim; (varsa) 2. aşama; karar, bilgi.
+- **Eksik veriyle ilk çalıştırma (geçersiz):** indirme SXPUSDT'de durdu: Binance bu sembolün mumlarında "Invalid
+  symbol" (HTTP 400) döndü, script hata verdi, çıkış kodu boruda (`| tail`) görünmedi. 1. aşama 145 yerine 122 sembolle
+  (TRX, XRP, XLM, VET, ZEC, THETA, UNI dahil 23 sembol eksik) çalıştı. Eksiklik sonuçlardan sonra fark edildi; sonuç
+  geçersiz sayıldı. `indir.py` düzeltildi (400'de "veri yok", sha256 9c96fcfe1b3e), eksik 23 sembol indirildi (mumu
+  olmayanlar önceden bilinen ANT, CTK, CVC, LIT ve SXP), ölçüm, kesme ve bağımsız hesap tam veriyle yeniden yapıldı;
+  ayar ve kural değişmedi. Bilgi: eksik veriyle de hiçbir ayar geçmemişti (dördü de eksi, net ×1,5 −13 ile −117 bps).
+- **Sonuç (tam veri):** haftalık, maliyet ×1,5, bps; t üç bloğun haftalarıyla.
+
+  | Ayar | Hafta | 2020H2 | 2021 | 2022 | Birlikte (t) | Brüt | Fonlama | Devir | Bileşik net, düşüş |
+  |---|---|---|---|---|---|---|---|---|---|
+  | N5 dolar | 130 | +222 | −316 | +116 | −36 (−0,30) | −6 | −10 | 1,10 | −%83, %96 |
+  | N5 beta | 130 | +441 | −49 | −9 | +65 (0,47) | +115 | −26 | 1,33 | −%44, %94 |
+  | N10 dolar | 127 | +136 | −140 | +105 | +10 (0,11) | +35 | −7 | 1,00 | −%40, %79 |
+  | N10 beta | 127 | +245 | +31 | −24 | +47 (0,46) | +86 | −18 | 1,14 | −%11, %78 |
+
+  N10'da 2020H2'nin ilk 3 haftası uygun sembol 25'ten az olduğu için yok. Hiçbir ayar üç blokta da artı değil, t'lerin
+  hepsi 0,5'in altında: seçim kuralını geçen yok, 2. aşama çalışmadı.
+- **Önceden yazılan bilgi:**
+  - Long fazlası (düşük oynaklıklı bacak − piyasa): N5 +34 bps/hafta (t 0,66), N10 +8 (0,18). Short fazlası (piyasa −
+    yüksek oynaklıklı bacak): N5 −40 (−0,41), N10 +27 (0,42). İkisi de gürültü içinde.
+  - Bacakların ortalama betası: düşük oynaklıklı 0,70-0,78, yüksek 1,16-1,18; beklenenden yakın. Haftalık brütün
+    piyasaya göre betası dolar dengelide −0,12, beta dengelide +0,28 / +0,37: beta ölçeği fazla düzeltiyor (geçmiş
+    60 günlük beta haftalık betayı küçük tahmin ediyor).
+  - Devir haftada 1,0-1,33 kat (beklenen "düşük" değil): oynaklık sırası haftadan haftaya çok değişiyor; maliyet
+    haftada 12-16 bps, ×1,5'te 18-24.
+  - Fonlama eksi (long bacak öder): dolar −7 / −10, beta −18 / −26 bps/hafta.
+  - Haftalık brütün standart sapması ~%10: ortalama artı olan ayarlarda bile bileşik net eksi (oynaklık sürüklemesi).
+- **Kontrol** (`_seri/EXP-056/kontrol56.py`, sha256 14f61ffb1a09): kesme (2022-06-01) 392 hafta-ayar birebir; bağımsız
+  hesap N10_beta'da 5 / 5 hafta birebir (uygun sembol sayısı, listeler, brüt, fonlama).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Kriptoda düşük oynaklık primi bu dönemde görünmüyor: 2020H2'de dört ayar da artı, 2021 boğasında yüksek oynaklıklı
+    coinler öne geçti, 2022 karışık. İşaret rejime bağlı, kalıcı bir kenar yok.
+  - Sepet tek başına işlenemeyecek kadar oynak (haftada ~%10); turtle'la birleşimde de düşüşü büyütürdü.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** 1. aşamada seçim kuralını geçen ayar yok.
+- **Dosyalar:** projede kod değişmedi. `_seri/EXP-056/` (`indir.py`, `bab.py`, `kontrol56.py`, günlük mum ve fonlama
+  önbelleği, çıktılar ve loglar) silindi. Deney raporu aracı kullanılmadı, `CALISTIRMALAR.md`'ye satır eklenmedi.

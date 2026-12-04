@@ -238,6 +238,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        günlük turtle'la aynı, A'da yaşlı coinler daha iyi).
      - EXP-055, turtle System 1'in son kırılım filtresi: **kaldı** (A'da 9/10 ve oran 4h turtle seviyesinde, B'de 6/10;
        filtre dönemden döneme işaret değiştiriyor).
+     - EXP-056, düşük oynaklık / betaya karşı bahis (haftalık sepet): **kapandı** (hiçbir ayar geçmedi; işaret rejime
+       bağlı, sepet haftada ~%10 oynuyor).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
