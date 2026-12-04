@@ -224,6 +224,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        kaybediyor; birleşim 1,00 kat). Haftalık kesitsel aile bırakıldı, kodu silindi.
      - EXP-048, harmonik formasyonlarda 12 yeni ayar, son 4 ayda tarama (kullanıcının isteği): **kapandı** (aday yok;
        ort. R −0,10 ile −0,58, maliyetsiz sıfıra yakın).
+     - EXP-049, BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması (2022'de ölçüm): **kapandı** (seçim kuralını
+       geçen ayar yok; brüt 1-25 bps, maliyet 24; gecikme aynı saatte kapanıyor).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

@@ -80,7 +80,7 @@ olduğundan iyi görünür.
 | EXP-046 | Piyasa yönünden arındırılmış sembol arası momentum, haftalık (pazartesi: son 14 günde piyasaya göre en güçlü 5 sembol long, en zayıf 5 short), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | 2010 işlem, ort. R +0,032, PF 1,16; bileşik +%83,9 (günde %0,042), en büyük blok düşüşü %14,2, oran 0,0030 (C′ 0,0029); long R +0,082, short −0,015; 6/10. Birleşimin oranı 0,0028 (turtle'ın 0,96 katı; eşik 1,2), korelasyon 0,22 | Kaldı |
 | EXP-047 | Sembol arası fonlama, haftalık (pazartesi: son 7 günün fonlaması evren medyanının en çok altında olan 5 sembol long, en çok üstünde olan 5 short; taşıma + kalabalığın tersi), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | 1955 işlem, ort. R +0,023, PF 1,10; bileşik +%53,0 (günde %0,029), en büyük blok düşüşü %13,8, oran 0,0021 (C′ 0,0029); alınan fonlama +324 USDT ama short'lar fiyatta −332; 6/10. Birleşim 1,00 kat, korelasyon 0,38. Haftalık kesitsel aile (EXP-046, 047) bırakıldı | Kaldı |
 | EXP-048 | Harmonik formasyonlar (16 formasyon, 1h), 12 yeni çıkış/giriş ayarı (stop hedef mesafesinin 0,5 / 1,0'ı ya da X noktası; hedef 1 / 2; anında / teyitli giriş): 2026-08 → 2026-11 tarama, 50 vadeli; aday çıkarsa 2023 → 2024-04'te doğrulama | Backtest (deney raporu, portföy, 12 ayar) | 2026-12-04 | Hiçbir ayar aday olmadı: ortalama R −0,10 ile −0,58, PF 0,65-0,87, 4 ayda −%37 ile −%100. Maliyetsiz ortalama R −0,13 ile +0,04 (formasyonların brüt kenarı sıfıra yakın, komisyon ve kayma işlem başına 0,07-0,54R). Doğrulama çalışmadı | Kaldı, kapatıldı |
-| EXP-049 | BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması (büyük BTC saatinde aynı saatte geride kalan altcoinleri BTC yönünde 1-4 saat tutmak; doğrudan ya da BTC'ye karşı korumalı), 1h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (olay çalışması, 12 ayar) | 2026-12-04 | — | Kayıtlı |
+| EXP-049 | BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması (büyük BTC saatinde aynı saatte geride kalan altcoinleri BTC yönünde 1-4 saat tutmak; doğrudan ya da BTC'ye karşı korumalı), 1h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (olay çalışması, 12 ayar) | 2026-12-04 | Hiçbir ayar seçim kuralını geçmedi: geride kalanların brüt hareketi 1-25 bps, maliyet doğrudan 24, korumalı ~57 bps; net ×1,5 −11 ile −86 bps. Geride kalanlar önde gidenlerden ~9-21 bps fazla gidiyor (açığın %4-18'i); altcoinler beklenen tepkinin %91-100'ünü aynı saatte veriyor, ortalama gecikmeli beta ~0. 2. aşama çalışmadı | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4097,8 +4097,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-049 · BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da ölçümün tekrarı (1h, vadeli, o günün listeleri)
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı, kapatıldı (1. aşamada seçim kuralını geçen ayar yok; 2. aşama çalışmadı). Ayar çalıştırmadan önce
+  sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** BTC bir saatte büyük hareket yaptığında bazı altcoinler o saatte BTC'ye olağan tepkilerinin altında kalır
   ve sonraki saatlerde arayı kapatır. Geride kalanları BTC'nin yönünde (doğrudan ya da BTC'ye karşı korumalı) 1-4 saat
   tutmak maliyetten sonra pozitif mi? Seri boyunca kurallar 4h/1d fiyat kalıplarıydı; saatlik, BTC'ye bağlı bir kenar
@@ -4143,3 +4144,43 @@ ettikleri için rakamlar değişebilir.
   (gecikmeye göre eğim var mı); ortalama b0 ve b1, geride kalanların b1'i; aynı saatte alınan pay (s × altcoin getirisi
   toplamı / |(b0 + b1) × rb| toplamı); olay başına |rb| ve gecikme; ayar başına olay saati ve işlem sayısı.
 - **Yürütme sırası:** 1. aşama; kontrol; seçim; (varsa) 2. aşama; karar, bilgi.
+- **Sonuç (1. aşama, 2022; `asama.py` çıktısı, 78 sembolün mumları eksiksiz indi, atlanan saat yok):**
+
+  | Ayar | Olay saati | İşlem | Brüt (bps) | Maliyet | Net ×1,5 | t | H1 / H2 net ×1,5 |
+  |---|---|---|---|---|---|---|---|
+  | Z2-H1 doğrudan | 500 | 12.040 | +8,3 | 24,0 | −27,7 | −4,09 | −26,2 / −29,5 |
+  | Z2-H1 korumalı | 500 | 12.040 | +1,5 | 56,9 | −83,9 | −21,18 | −90,4 / −75,9 |
+  | Z2-H2 doğrudan | 433 | 10.426 | +5,7 | 24,0 | −30,3 | −3,13 | −27,6 / −33,5 |
+  | Z2-H2 korumalı | 433 | 10.426 | −1,3 | 56,7 | −86,4 | −14,07 | −94,9 / −76,4 |
+  | Z2-H4 doğrudan | 372 | 8.958 | +7,1 | 24,0 | −28,9 | −2,20 | −11,8 / −47,8 |
+  | Z2-H4 korumalı | 372 | 8.958 | +3,6 | 56,5 | −81,1 | −10,53 | −79,6 / −82,7 |
+  | Z3-H1 doğrudan | 188 | 4.530 | +11,9 | 24,0 | −24,1 | −1,74 | −29,9 / −17,8 |
+  | Z3-H1 korumalı | 188 | 4.530 | +5,6 | 57,5 | −80,7 | −9,92 | −89,2 / −71,5 |
+  | Z3-H2 doğrudan | 170 | 4.098 | +24,6 | 24,0 | −11,4 | −0,66 | −10,2 / −12,8 |
+  | Z3-H2 korumalı | 170 | 4.098 | +14,3 | 57,3 | −71,6 | −6,84 | −83,9 / −58,4 |
+  | Z3-H4 doğrudan | 157 | 3.784 | +5,0 | 24,0 | −31,0 | −1,53 | −1,4 / −65,0 |
+  | Z3-H4 korumalı | 157 | 3.784 | +12,9 | 57,5 | −73,3 | −5,68 | −74,1 / −72,4 |
+
+  - Hiçbir ayar uygun değil: net ×1,5 her ayarda, her yarıda ve iki yönde (yukarı ve aşağı saatler) eksi. Maliyet ×1'de
+    tek artı Z3-H2 doğrudan (+0,6 bps). 2. aşama çalışmadı.
+  - **Kontrol:** bağımsız hesap (Z2-H1 doğrudan, tohum 49, 5 olay) 5/5 aynı (z, yön, 24-25 geride kalan, brüt). Kesme
+    (2022-10-01): 12 ayarın hepsinde kesimden önce biten olaylar birebir aynı (387 / 331 / 285 / 140 / 127 / 120 olay;
+    fark eden ayar 0).
+- **Bilgi (önceden yazılan):**
+  - Gecikmeye göre eğim var ama küçük (doğrudan, brüt bps; geride / hepsi / önde): Z2-H1 +8,3 / +3,8 / −0,6; Z2-H2 +5,7 /
+    +1,2 / −4,7; Z2-H4 +7,1 / +3,4 / −4,0; Z3-H1 +11,9 / +5,2 / −1,3; Z3-H2 +24,6 / +14,2 / +3,6; Z3-H4 +5,0 / −1,7 / −11,3.
+    Geride kalanlar önde gidenlerden ~9-21 bps fazla gidiyor; olay saatinde geride kalanların ortalama açığı Z2'de ~100,
+    Z3'te ~138 bps; sonraki saatlerde açığın %4-18'i (çoğu ayarda %6-9) kapanıyor.
+  - Betalar: ortalama b0 1,29-1,32 (altcoinler saatte BTC'nin ~1,3 katı oynuyor; korumalı maliyet bu yüzden ~57 bps),
+    ortalama b1 −0,01 ile −0,03, geride kalanların b1'i 0,01-0,03. Saatlik mumda sürekli geç tepki veren altcoin yok.
+  - Aynı saatte alınan pay: Z2'de %97-100, Z3'te %91. Olay başına |rb| Z2'de ~188, Z3'te ~253 bps. Saat başına ~72 uygun
+    altcoin, 24-25'i geride kalan.
+- **Gözlemler (karardan sonra, bilgi):**
+  - BTC'nin hareketi altcoinlere neredeyse tamamen aynı saat içinde geçiyor. Kalan küçük yetişme (~10 bps) taker
+    komisyonu ve kaymayla (gidiş-dönüş 24 bps) alınamıyor; BTC'ye karşı korumak maliyeti ikiye katlıyor.
+  - Bu kenar ancak dakika altı ve düşük maliyetli (maker) bir yürütmeyle alınabilir: ayrı altyapı, ayrı hipotez; bu
+    projenin mum tabanlı araçlarının dışında.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** 1. aşamada seçim kuralını geçen ayar yok (en iyisi Z3-H2 doğrudan, net ×1,5
+  −11,4 bps, t −0,66). 2. aşama çalışmadı.
+- **Dosyalar:** projede kod değişmedi. `_seri/EXP-049/` (`asama.py`, `kontrol49.py`, 1h mum önbelleği, çıktılar ve
+  loglar) silindi. Deney raporu aracı kullanılmadı, `CALISTIRMALAR.md`'ye satır eklenmedi.
