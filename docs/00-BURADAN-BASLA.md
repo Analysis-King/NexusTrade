@@ -261,7 +261,11 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    değiştiriyor, açık pozisyon artışında (oi1d) 3 günlük fark 0,86 puan ve sadece ilk yarıda. Büyük hesap
    metrikleri (arşivde 2023'ten tam) 2023-H1'de tutarlı ama küçük: en büyüğü 0,96 puan (eşik 1). İkisinde de 2.
    aşamaya geçilmedi.
-26. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+26. **Piyasa yönünden arındırılmış sembol arası momentum, haftalık: kaldı** (EXP-046). Pazartesi son 14 günde
+   piyasaya göre en güçlü 5 sembol long, en zayıf 5 short. Günde %0,042, en büyük blok düşüşü %14,2: oran turtle'ınkiyle
+   aynı (0,0030). Kâr long tarafından, short'lar başabaş altında (6/10). Turtle ile korelasyon 0,22 ama eşit sermayeli
+   birleşim oranı artırmıyor (0,96 kat).
+27. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -350,6 +354,9 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-045: büyük hesapların pozisyonlanması (2023-H1'de ölçüm, 2023-07 → 2024-06'da test). **Kaldı, kapatıldı:**
     üç özellikte de işaret iki çeyrekte aynı ama |S| 1 puanın altında (en büyüğü 0,96). Hazırlanan 2. aşama kodu
     e1f96e9'da commit edilip geri alındı; metrik önbelleği silindi.
+  - EXP-046: piyasa yönünden arındırılmış sembol arası momentum, haftalık (B'nin beş bloğu). **Kaldı (6/10):** günde
+    %0,042, düşüş ≤ %14,2, oran 0,0030 (turtle 0,0029); short'lar −0,015R. Turtle ile birleşim 0,96 kat. Model
+    birleşik kontrolü 2010/2010. Strateji ve `--market-index` EXP-047 için kalıyor.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
@@ -413,9 +420,9 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 045) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 046) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (EXP-046: piyasa yönünden arındırılmış sembol arası momentum, haftalık; aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (EXP-047: sembol arası fonlama, haftalık: son 7 günün fonlaması evren ortalamasının altında olanlar long, üstünde olanlar short; fonlama taşıması + kalabalık). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski

@@ -218,6 +218,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        **kapandı** (1. aşamada seçim kuralını geçen özellik yok; büyük hesap metrikleri arşivde 2022'de boş).
      - EXP-045, büyük hesapların pozisyonlanması (2023-H1'de ölçüm, 2023-07 → 2024-06'da test): **kapandı**
        (işaret tutarlı ama |S| < 1; en büyüğü 0,96).
+     - EXP-046, piyasa yönünden arındırılmış sembol arası momentum, haftalık: **kaldı** (6/10; oran 0,0030, turtle
+       0,0029; short'lar eksi; birleşim 0,96 kat, korelasyon 0,22).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

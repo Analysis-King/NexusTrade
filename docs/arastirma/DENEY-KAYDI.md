@@ -77,7 +77,7 @@ olduğundan iyi görünür.
 | EXP-043 | Turtle soup: başarısız kanal kırılımını ters yönde almak (Raschke), 10 pozisyon, 4h, iki dönem; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 645 işlem, ort. R −0,33, günde −%0,19; B (2020-2024): 2719 işlem, ort. R −0,18, günde −%0,30; ikisinde de 0/10. İşlemlerin üçte ikisi stopla kapanıyor. Turtle ile korelasyon negatif (−0,40 / −0,31) ama birleşimin oranı turtle'ın 0,29 ve 0,03 katı | Kaldı, kapatıldı |
 | EXP-044 | Pozisyonlanma aşırılıkları (açık pozisyon, long/short oranları, taker oranı; Binance arşivi): 2022'de ölçüm ve seçim, 2023 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | 1. aşamada (2022, 75 sembol) uygun özellik çıkmadı: gla ve tkr'de S'nin işareti yarılar arasında değişiyor, oi1d'de |S| 0,86 < 1 (etki yalnızca ilk yarıda), büyük hesap metrikleri (tta, ttp) arşivde 2022'nin çoğunda boş (kapsam %2). 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-045 | Büyük hesapların pozisyonlanması (büyük hesap oranları ve perakendeyle farkı; Binance arşivi): 2023-H1'de ölçüm ve seçim, 2023-07 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | 1. aşamada (2023-H1, 73 sembol) uygun özellik çıkmadı: üçünde de S'nin işareti iki çeyrekte aynı ama |S| 1 puanın altında (büyük hesapların hesap oranı 0,96, perakendeyle fark 0,56, pozisyon oranı 0,24). 2. aşama çalışmadı. Pozisyonlanma ailesi (EXP-044, 045) kapandı | Kaldı, kapatıldı |
-| EXP-046 | Piyasa yönünden arındırılmış sembol arası momentum, haftalık (pazartesi: son 14 günde piyasaya göre en güçlü 5 sembol long, en zayıf 5 short), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
+| EXP-046 | Piyasa yönünden arındırılmış sembol arası momentum, haftalık (pazartesi: son 14 günde piyasaya göre en güçlü 5 sembol long, en zayıf 5 short), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | 2010 işlem, ort. R +0,032, PF 1,16; bileşik +%83,9 (günde %0,042), en büyük blok düşüşü %14,2, oran 0,0030 (C′ 0,0029); long R +0,082, short −0,015; 6/10. Birleşimin oranı 0,0028 (turtle'ın 0,96 katı; eşik 1,2), korelasyon 0,22 | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3760,8 +3760,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-046 · Piyasa yönünden arındırılmış sembol arası momentum, haftalık (pazartesi: son 14 günde piyasaya göre en güçlü 5 sembol long, en zayıf 5 short), 4h, 2020-07 → 2024-06 vadeli; turtle ile eşit sermayeli birleşim
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (10 kriterden 6; ortalama R ve bileşik pozitif, short tarafı eksi). Taban kuralı tutmadı;
+  taban turtle tek başına kalır. Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** Seri, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar arıyor (EXP-043: karşı strateji
   kendini ödemeli). Sembol arası (kesitsel) momentum, zaman serisi trendinden (turtle) farklı bir şeye bahis: piyasanın
   yönüne değil, sembollerin birbirine göre gidişine. Long ve short eşit sayıda olduğu için piyasa yönüne açıklık
@@ -3823,3 +3824,60 @@ ettikleri için rakamlar değişebilir.
   1. Beş blok, her biri bir kez.
   2. Elle kontrol ve eğriler.
   3. Kriterler (C′ için de), birleşim, karar, bilgi.
+- **Sonuç (beş blok, raporlar `data/experiments/EXP_046_Kesitsel_momentum_<blok>_20261204-06xx`):**
+
+  | Blok | İşlem | Getiri | En büyük düşüş |
+  |---|---|---|---|
+  | 2020H2 | 260 | +%32,12 | %8,5 |
+  | 2021 | 518 | +%1,79 | %14,2 |
+  | 2022 | 472 | +%4,75 | %7,8 |
+  | 2023 | 520 | +%43,96 | %12,8 |
+  | 2024H1 | 240 | −%9,31 | %14,0 |
+
+  | Kriter | Değer | |
+  |---|---|---|
+  | K1 ort. R > 0, ×1,5'te > 0 | +0,032R / +0,028R (2010 işlem) | Geçti |
+  | K2 PF ≥ 1,2 | 1,163 | Kaldı |
+  | K3 bileşik > 0, en iyi blok çıkınca > 0 | +%83,94; 2023 çıkınca +%27,77 | Geçti |
+  | K4 en az 4 blok artı | 4/5 | Geçti |
+  | K5 pozitif pencere ≥ %60 | 19/35 (%54,3) | Kaldı |
+  | K6 long ve short ayrı ayrı ort. R > 0 | long 980 işlem +0,082 (net +942); short 1030 işlem −0,015 (net −209) | Kaldı |
+  | K7 en iyi 3 sembol çıkınca net > 0 | +733; TRB, RUNE, FTM çıkınca +236 | Geçti |
+  | K8 komşuluk | `lookback_days` 11: +420, PF 1,12; 17: +388, PF 1,11; `stop_n` 2,4: +676, PF 1,15; 3,6: +495, PF 1,17 | Geçti |
+  | K9 her blokta düşüş ≤ %35 | en büyüğü %14,2 | Geçti |
+  | K10 günde ≥ %0,5 | %0,042 (1450 gün) | Kaldı |
+
+  - Oran (günlük bileşik / en büyük blok düşüşü) 0,0030; C′ 0,0029 (1,03 kat). R/gün +0,045; %0,5/gün için işlem
+    başına risk ~%11 gerekirdi. Fonlama +134 USDT (alınan), komisyon 171 USDT.
+  - **Birleşim** (`kombine.py`, turtle C′ ile eşit sermaye): 10 kriterden 8 (K5 14/35 ve K10 kaldı), günde %0,086,
+    en büyük blok düşüşü %31,1, oran 0,0028; turtle'ın 0,96 katı (eşik 1,2). 45 günlük pencere korelasyonu 0,22.
+    Eğri kontrolü (birleşik eğrinin blok sonu ile raporların farkı) en fazla 0,0003 puan.
+  - **Elle kontrol:** model (`xsmom`, endeksi kendisi hesaplar) beş blokta birebir: 260/260, 518/518, 472/472,
+    520/520, 240/240, en büyük net farkı 0,0000. Turtle C′ aynı modelle: 91/91, 197/197, 181/181, 176/176, 107/107.
+- **Bilgi (önceden yazılan):**
+  - Çıkış: süre (pazar) 1785 işlem (%88,8), ort. +0,136R; stop 164 (%8,2), −1,00R; tasfiye 22 (%1,1; 19'u short),
+    −0,67R; veri sonu 39 (%1,9), +0,03R.
+  - Adım başına ortalama açık pozisyon 8,99-9,41. Yön sınırı yüzünden atlanan aday 32 / 138 / 174 / 76 / 52.
+  - 206 hafta: 156'sında 5 long + 5 short, 50'sinde 4 long + 5 short (aşağıda).
+  - Haftalık sepet (işlemlerin giriş-çıkış fiyatından, eşit ağırlık): long sepeti ortalama +%1,93, short sepeti +%0,90;
+    fark +%1,04, haftaların %52'sinde artı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Momentum farkı var ama gürültülü: long sepeti short sepetini ortalama haftada ~1 puan geçiyor, ama haftaların
+    sadece yarısında. Kârın hepsi long tarafından; short sepeti de çoğu blokta yükseldiği için short'lar başabaş
+    altında (K6).
+  - Tek başına oran turtle'ınkiyle aynı (0,0030 ve 0,0029), korelasyon düşük (0,22). Eşit sermayede bu kuralın riski
+    turtle'ın kabaca üçte biri (blok düşüşü %14 ve %41); birleşim getiriyi de düşüşü de aynı oranda azalttı.
+    Riskleri dengeleyen ağırlıkla bile korelasyon 0,22'de çeşitlendirme oranı en fazla ~√(2 / 1,22) ≈ 1,28 kat
+    artırabilir; hedef için gereken ~5 kat (0,0029 → ~0,014).
+  - **Veri sonu ve yer:** verisi blok içinde biten sembolde (BZRX 2021-12-19, eski BTT 2022-01-26) açık pozisyon
+    motorun veri sonu kuralıyla sembolün son kapanışından kapanıyor ama yeri blok sonuna kadar dolu kalıyor; 2022'nin
+    48 haftasında 4 long açıldı (2021'de 2 hafta). Motorun mevcut kuralı, model de aynısını yapıyor; etkisi küçük.
+  - **Tasfiyeler:** çok oynak sembollerde (ör. XRP, 2021-01) 3N stop, 2x izole marjinin tasfiye noktasından (~%50)
+    uzak; pozisyon stoptan önce tasfiye oluyor, zarar 1R'nin altında (ort. −0,67R).
+- **Karar ve gerekçe:** **Kaldı.** K1, K3, K4, K7, K8, K9 geçti; K2 (PF 1,16), K5 (%54), K6 (short −0,015R) ve K10
+  kaldı. Ortalama R ve bileşik pozitif olduğu için "kapatılır" değil. Birleşim turtle'ın 0,96 katı: taban turtle tek
+  başına kalır.
+- **Dosyalar:** strateji (`xs_momentum.py`), testi ve deney raporunun `--market-index` ayarı ed62610'da; EXP-047
+  (aynı haftalık kesitsel çerçeve, fonlamayla) kullanacağı için kalıyor; aile kapanırsa silinecek. `_seri/` altında
+  ayar, kriter, birleşim ve model çıktıları (`_seri/EXP-046/`) birleşim bitince silindi; raporlar
+  `data/experiments/` altında (git dışı). Modelde `xsmom` kuralı kalıyor.
