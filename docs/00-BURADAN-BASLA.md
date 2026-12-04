@@ -256,7 +256,11 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 24. **Turtle soup (başarısız kırılımı ters yönde almak): kapandı** (EXP-043). İki dönemde de ağır zarar (ortalama R
    −0,33 ve −0,18, 0/10); işlemlerin üçte ikisinde fiyat 3 gün içinde ucu yeniden kırıyor. Turtle ile korelasyonu
    negatif ama kendini ödemediği için birleşim oranı düşürüyor (0,29 ve 0,03 kat).
-25. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+25. **Pozisyonlanma aşırılıkları (Binance metrics arşivi): kapandı** (EXP-044). 2022'de ölçülen beş metrikten
+   hiçbiri seçim kuralını geçmedi: perakende long oranı (gla) ve taker oranında etki yarılar arasında yön
+   değiştiriyor, açık pozisyon artışında (oi1d) 3 günlük fark 0,86 puan ve sadece ilk yarıda. Büyük hesap
+   metrikleri arşivde 2022'nin çoğunda boş; 2023'ten sonrası ayrı sınanmalı (EXP-045).
+26. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -338,6 +342,10 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-043: turtle soup (yeni `turtle_soup.py`; zaman çıkışı için motorda `entry_time`, `9781c40`), iki dönem ve
     turtle ile birleşim. **Kaldı, kapatıldı:** ortalama R −0,33 ve −0,18 (0/10); birleşim 0,29 ve 0,03 kat. Elle
     kontrol 645/645 ve 2719/2719. Strateji, testi ve `entry_time` geri alındı.
+  - EXP-044: pozisyonlanma (Binance'in data.binance.vision metrics arşivi; kullanıcı onayıyla 70.691 gün dosyası,
+    saatlik özet `data/binance_metrics/1h/`, git dışı). İki aşamalı kayıt: 2022'de ölçüm ve seçim, 2023 → 2024-06'da
+    test. **Kaldı, kapatıldı:** 1. aşamada seçim kuralını geçen özellik yok; 2. aşama çalışmadı. Büyük hesap
+    sütunları arşivde 2022'nin çoğunda boş.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
@@ -401,9 +409,9 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 043) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 044) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (EXP-044: turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar; EXP-043 karşı stratejinin kendini ödemesi gerektiğini gösterdi). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (EXP-045: büyük hesapların pozisyonlanması; arşivde 2023'ten tam: 2023-H1'de ölçüm, 2023-07 → 2024-06'da test. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski

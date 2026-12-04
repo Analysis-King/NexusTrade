@@ -214,6 +214,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        1,06 kat; A'daki fark açık riskin ilk bloklarda düşük kalmasından).
      - EXP-043, turtle soup (başarısız kırılımı ters yönde almak), iki dönem ve turtle ile birleşim: **kapandı**
        (0/10 ve 0/10; ortalama R −0,33 ve −0,18; birleşim 0,29 ve 0,03 kat).
+     - EXP-044, pozisyonlanma aşırılıkları (Binance metrics arşivi; 2022'de ölçüm, 2023 → 2024-06'da test):
+       **kapandı** (1. aşamada seçim kuralını geçen özellik yok; büyük hesap metrikleri arşivde 2022'de boş).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

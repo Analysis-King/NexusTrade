@@ -75,7 +75,7 @@ olduğundan iyi görünür.
 | EXP-041 | Turtle + yön sınırı (aynı yönde en fazla 6 pozisyon; turtle'ın yakın ilişkili piyasalarda birim sınırı), 10 pozisyon, 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 271 işlem, günde %0,118, düşüş ≤ %23,1, oran 0,0051 (A′: 0,0053; 0,96 kat; 9/10); B (2020-2024): 610 işlem, günde %0,102, düşüş %36,7, oran 0,0028 (C′: 0,0029; 0,96 kat; 5/10). Sınırın attığı işlemler ortalamadan iyi; düşüş ve getiri birlikte iniyor | Kaldı |
 | EXP-042 | Turtle aynı toplam riskle daha çok pozisyon (20 pozisyon × %0,5 risk; kontrol 10 × %1), 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 500 işlem, günde %0,143, düşüş ≤ %19,7, oran 0,0073 (A′: 0,0053; 1,36 kat, ama ilk bloklarda sembol az, açık risk kontrolün yarısı); B (2020-2024): 1401 işlem, günde %0,112, düşüş %36,7, oran 0,0031 (C′: 0,0029; 1,06 kat, açık risk eşit) | Kaldı |
 | EXP-043 | Turtle soup: başarısız kanal kırılımını ters yönde almak (Raschke), 10 pozisyon, 4h, iki dönem; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 645 işlem, ort. R −0,33, günde −%0,19; B (2020-2024): 2719 işlem, ort. R −0,18, günde −%0,30; ikisinde de 0/10. İşlemlerin üçte ikisi stopla kapanıyor. Turtle ile korelasyon negatif (−0,40 / −0,31) ama birleşimin oranı turtle'ın 0,29 ve 0,03 katı | Kaldı, kapatıldı |
-| EXP-044 | Pozisyonlanma aşırılıkları (açık pozisyon, long/short oranları, taker oranı; Binance arşivi): 2022'de ölçüm ve seçim, 2023 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
+| EXP-044 | Pozisyonlanma aşırılıkları (açık pozisyon, long/short oranları, taker oranı; Binance arşivi): 2022'de ölçüm ve seçim, 2023 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | 1. aşamada (2022, 75 sembol) uygun özellik çıkmadı: gla ve tkr'de S'nin işareti yarılar arasında değişiyor, oi1d'de |S| 0,86 < 1 (etki yalnızca ilk yarıda), büyük hesap metrikleri (tta, ttp) arşivde 2022'nin çoğunda boş (kapsam %2). 2. aşama çalışmadı | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3539,8 +3539,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-044 · Pozisyonlanma aşırılıkları (açık pozisyon, long/short oranları, taker oranı), iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da portföy testi (10 pozisyon, 4h, vadeli); turtle ile eşit sermayeli birleşim
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı, kapatıldı (1. aşamada seçim kuralını geçen özellik yok; 2. aşama çalışmadı). Ayar çalıştırmadan
+  önce sabitlendi; tek değişiklik `asama1.py`'nin mum indirmesinde (aşağıda), ölçüm aynı.
+- **Tarih:** başlangıç ve bitiş 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez (H11):** vadeli piyasada pozisyonlanma (hesapların ne kadarı long, büyük hesaplar nerede, açık pozisyon ne
   hızla artıyor, taker'lar alıyor mu satıyor mu) fiyattan ayrı bir bilgi. Bir tarafın aşırı kalabalıklaşması sonraki
   günlerde fiyatla bağlantılı olabilir, ama işareti önceden bilinmiyor: perakende hesapların long oranı ters gösterge
@@ -3625,3 +3626,46 @@ ettikleri için rakamlar değişebilir.
   2. Uygun özellik varsa strateji, araç, testler; commit.
   3. 2. aşama blokları (2022, 2023, 2024H1), elle kontrol.
   4. Kriterler, birleşim, karar, bilgi.
+- **Veri (indirme bitti):** 131 sembolün hepsi, 70.691 gün dosyası; saatlik özet 153 MB (`data/binance_metrics/1h/`;
+  dosyaların sha256'larının listesinin sha256'sı a016da963fbc, aracın `--metrics` özetiyle aynı yöntem).
+- **Çalıştırmadan önce düzeltme:** `asama1.py`'nin vadeli mum indirmesi hata yutuyordu: Binance'in hız sınırı (HTTP 429)
+  boş sayfa sayılıyor, eksik mumlar önbelleğe yazılıyordu (ilk denemede ENJ, IOTA, REN boş, ALGO yarım geldi). Şimdi
+  yeniden deniyor, sadece HTTP 400 (sembol yok) boş sayılıyor; önbellek silinip yeniden indirildi. Ölçüm kodu
+  değişmedi. sha256 8791eedadfea → 005887e8d033.
+- **Sonuç (1. aşama, 2022):** 75 sembol. TLM, CTK, SXP'nin vadeli API'de mumu yok (EXP-026'daki gibi); LUNA (2022-05'e
+  kadar), BTT (2022-01'e kadar), ICP (kontrat 2022-09'da yeniden açıldı) kısmi. Çıktı `asama1.json` (sha256
+  1942a34b0380).
+
+  | Özellik | Kapsam | 2022H1 hi / lo: olay, göreli getiri | 2022H2 hi / lo | S: H1 / H2 / yıl (puan) | Uygun |
+  |---|---|---|---|---|---|
+  | gla | %83,2 | 1509, +%0,10 / 3541, +%0,04 | 1872, +%0,07 / 4699, +%0,49 | −0,06 / +0,42 / +0,22 | Hayır: işaret değişiyor, \|S\| < 1 |
+  | tta | %2,2 | 21, −%2,63 / 363, +%1,06 | olay yok | +3,69 / – / +3,69 | Hayır: kapsam; H1'de hi 21 olay |
+  | ttp | %2,2 | 285, +%1,25 / 91, +%0,13 | olay yok | −1,11 / – / −1,11 | Hayır: kapsam |
+  | oi1d | %93,8 | 2848, −%1,44 / 1923, +%0,41 | 3398, +%0,18 / 1792, +%0,18 | +1,85 / +0,00 / +0,86 | Hayır: \|S\| < 1 |
+  | tkr | %58,1 | 285, +%0,11 / 415, −%0,26 | 2237, +%0,13 / 2430, +%0,13 | −0,37 / +0,01 / −0,05 | Hayır: işaret değişiyor, \|S\| < 1 |
+
+- **Bilgi (önceden yazılan): ham 3 günlük getiri, hi / lo** (yıl; H1; H2): gla −%3,62 / −%0,42 (−%5,16 / −%1,40;
+  −%2,38 / +%0,32); oi1d −%2,00 / −%2,36 (−%4,23 / −%2,80; −%0,13 / −%1,90); tkr −%0,73 / −%1,57 (−%4,07 / −%5,80;
+  −%0,31 / −%0,85); tta ve ttp sadece H1: tta −%0,21 / +%7,46, ttp +%8,57 / +%6,73.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Arşivin kapsamı (bütün sembollerin saatlik satırları, aylık): büyük hesap sütunları (tta, ttp) 2021-12'de dolu,
+    2022'nin çoğunda boş (Şubat-Mayıs %1-2, Haziran %79, Ağustos-Ekim %0, Aralık %56), 2023-01'den 2024-06'ya tam.
+    tkr 2022-01 → 05 boş, 2022-06'dan tam. gla ve oi her ay tam. Yani büyük hesapların pozisyonlanması bu deneyde
+    sınanamadı; 2023 ve sonrası için ayrı bir deney gerekir.
+  - gla'nın göreli etkisi sıfıra yakın ama ham farkı büyük ve iki yarıda da aynı yönde (yüksek z'den sonra 3 günde
+    −%3,6, düşükten sonra −%0,4). Perakende long oranı sembollerde aynı anda yükseliyor (çoğunlukla düşüşten sonra,
+    dipten alım). Bu sembol seçimi değil piyasa zamanlaması bilgisi ve 2022'nin düşüş trendinde "düşüş sürüyor"
+    demek; kayıt yön sızıntısına karşı göreli getiriyi seçmişti. Ham etki ayrı ve sızıntılı bir soru (2022'nin yönü
+    biliniyor).
+  - oi1d: açık pozisyonu bir günde hızla artan semboller ilk yarıda 3 günde evrenin 1,4 puan altında kaldı, ikinci
+    yarıda fark yok.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** Önceden yazılan seçim kuralını geçen özellik yok (kapsam, işaret
+  tutarlılığı ya da |S| ≥ 1); 2. aşama çalışmadı, birleşim ve taban kuralı uygulanmaz.
+- **Kod ve araçlar:** 2. aşama için strateji (`crowding_signal.py`), deney raporuna `--metrics`, motora `entry_time`
+  (9781c40'taki kod) ve testleri 1. aşamadan önce hazırlanmıştı (commit edilmedi; testler 208/208, stratejiye 16 ve
+  araca 3 bilerek bozma, hepsi yakalandı). Turtle C′'nün 2023 ve 2024H1 eğrileri modelle yeniden üretildi (176/176,
+  107/107; `portfoy_modeli.py` sha256 d4efbdd620b4, `crowd` kuralı eklendi, turtle yolu aynı). `kriterler.py`
+  (0247cb56a98d) ve `kombine.py` (2e6fe1f63908) blok sayısı ayarı aldı; beş blokta C′ yine 7/10.
+- **Dosyalar:** deney raporu çalıştırılmadı (çalıştırma kaydında satır yok). `_seri/EXP-044/` (betikler, mum önbelleği,
+  `asama1.json`) silindi. Saatlik özet (`data/binance_metrics/1h/`), hazırlanan kod ve model kuralı EXP-045 için
+  kalıyor; EXP-045'in 1. aşaması da geçmezse silinir.
