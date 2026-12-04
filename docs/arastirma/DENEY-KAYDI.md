@@ -76,7 +76,7 @@ olduğundan iyi görünür.
 | EXP-042 | Turtle aynı toplam riskle daha çok pozisyon (20 pozisyon × %0,5 risk; kontrol 10 × %1), 4h, iki dönem | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 500 işlem, günde %0,143, düşüş ≤ %19,7, oran 0,0073 (A′: 0,0053; 1,36 kat, ama ilk bloklarda sembol az, açık risk kontrolün yarısı); B (2020-2024): 1401 işlem, günde %0,112, düşüş %36,7, oran 0,0031 (C′: 0,0029; 1,06 kat, açık risk eşit) | Kaldı |
 | EXP-043 | Turtle soup: başarısız kanal kırılımını ters yönde almak (Raschke), 10 pozisyon, 4h, iki dönem; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-04 | A (2018-2020): 645 işlem, ort. R −0,33, günde −%0,19; B (2020-2024): 2719 işlem, ort. R −0,18, günde −%0,30; ikisinde de 0/10. İşlemlerin üçte ikisi stopla kapanıyor. Turtle ile korelasyon negatif (−0,40 / −0,31) ama birleşimin oranı turtle'ın 0,29 ve 0,03 katı | Kaldı, kapatıldı |
 | EXP-044 | Pozisyonlanma aşırılıkları (açık pozisyon, long/short oranları, taker oranı; Binance arşivi): 2022'de ölçüm ve seçim, 2023 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | 1. aşamada (2022, 75 sembol) uygun özellik çıkmadı: gla ve tkr'de S'nin işareti yarılar arasında değişiyor, oi1d'de |S| 0,86 < 1 (etki yalnızca ilk yarıda), büyük hesap metrikleri (tta, ttp) arşivde 2022'nin çoğunda boş (kapsam %2). 2. aşama çalışmadı | Kaldı, kapatıldı |
-| EXP-045 | Büyük hesapların pozisyonlanması (büyük hesap oranları ve perakendeyle farkı; Binance arşivi): 2023-H1'de ölçüm ve seçim, 2023-07 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
+| EXP-045 | Büyük hesapların pozisyonlanması (büyük hesap oranları ve perakendeyle farkı; Binance arşivi): 2023-H1'de ölçüm ve seçim, 2023-07 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | 1. aşamada (2023-H1, 73 sembol) uygun özellik çıkmadı: üçünde de S'nin işareti iki çeyrekte aynı ama |S| 1 puanın altında (büyük hesapların hesap oranı 0,96, perakendeyle fark 0,56, pozisyon oranı 0,24). 2. aşama çalışmadı. Pozisyonlanma ailesi (EXP-044, 045) kapandı | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3673,8 +3673,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-045 · Büyük hesapların pozisyonlanması (hesap oranı, pozisyon oranı, perakendeyle farkı), iki aşama: 2023-H1'de ölçüm ve seçim, 2023-07 → 2024-06'da portföy testi (10 pozisyon, 4h, vadeli); turtle ile eşit sermayeli birleşim
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı, kapatıldı (1. aşamada seçim kuralını geçen özellik yok; 2. aşama çalışmadı). Ayar çalıştırmadan
+  önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez (H11'in ikinci kolu):** Binance'in "büyük hesaplar" (top trader) metrikleri, perakende hesaplardan daha bilgili
   bir grubun pozisyonunu gösteriyor olabilir. Bunların kendi geçmişine göre aşırı değerleri ya da perakendeden
   ayrışması, sonraki 3 günün göreli getirisiyle bağlantılı olabilir; işaret önceden bilinmiyor. EXP-044 bunları
@@ -3728,3 +3729,30 @@ ettikleri için rakamlar değişebilir.
      commit.
   3. Turtle kontrol bloğu (2023-07 → 12) ve 2. aşamanın iki bloğu; elle kontrol.
   4. Kriterler, birleşim, karar, bilgi.
+- **Sonuç (1. aşama, 2023-01 → 06):** 73 sembol (LIT ve ANT'nin vadeli API'de mumu yok). Çıktı `asama1.json` (sha256
+  a7e7ad971ee5).
+
+  | Özellik | Kapsam | H1 (Ocak-Mart) hi / lo: olay, göreli getiri | H2 (Nisan-Haziran) hi / lo | S: H1 / H2 / tüm (puan) | Uygun |
+  |---|---|---|---|---|---|
+  | tta | %84,9 | 1555, +%0,43 / 2302, −%0,51 | 991, +%0,50 / 1184, −%0,49 | −0,93 / −0,99 / −0,96 | Hayır: \|S\| < 1 |
+  | ttp | %98,3 | 2871, −%0,51 / 1823, −%0,64 | 2034, +%0,09 / 2654, −%0,41 | −0,14 / −0,50 / −0,24 | Hayır: \|S\| < 1 |
+  | div | %97,7 | 2421, −%0,40 / 1282, +%0,13 | 1949, −%0,21 / 1108, +%0,37 | +0,53 / +0,58 / +0,56 | Hayır: \|S\| < 1 |
+
+- **Bilgi (önceden yazılan): ham 3 günlük getiri, hi / lo** (tüm; H1; H2): tta −%0,40 / +%0,89 (+%0,55 / +%2,20;
+  −%1,89 / −%1,65); ttp +%0,74 / −%0,68 (+%2,00 / +%0,75; −%1,03 / −%1,67); div +%0,82 / −%0,84 (+%1,97 / +%0,08;
+  −%0,62 / −%1,90).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Üç özellikte de işaret iki çeyrekte aynı, ama etkiler küçük. En büyüğü tta: büyük hesapların long hesap oranı kendi
+    geçmişine göre yüksek olan semboller 3 günde evrenin ~0,5 puan üstünde, düşük olanlar ~0,5 puan altında (yani
+    büyük hesapların peşinden gitmek). Eşik 1 puandı, çünkü iki yönlü kuralda bacak başına ~0,5 puanlık fark, işlem
+    başına ~%0,24'lük gidiş-dönüş maliyetinden sonra hedefe bir şey katamaz.
+  - Göreli ve ham getirinin farklı olması, aşırı değerlerin zamanda kümelendiğini gösteriyor (bütün sembollerde aynı
+    anda); EXP-044'teki gla'da olduğu gibi.
+  - Pozisyonlanma verisi (EXP-044, 045) bu evrende ve 3 günlük ufukta sembol seçimi için zayıf; aile kapandı.
+- **Karar ve gerekçe:** **Kaldı, kapatıldı.** Önceden yazılan seçim kuralını geçen özellik yok (|S| ≥ 1 şartı). 2.
+  aşama, birleşim ve taban kuralı uygulanmaz.
+- **Dosyalar:** deney raporu çalıştırılmadı (çalıştırma kaydında satır yok). EXP-044 ve 045'in 2. aşaması için
+  hazırlanan kod (`crowding_signal.py` ve testi, deney raporuna `--metrics`, motorda `entry_time`) e1f96e9'da
+  commit edildi ve bu commit'te geri alındı (gerçek veride hiç çalışmadı). `_seri/EXP-045/` ve saatlik özet
+  (`data/binance_metrics/`) silindi. Modelde `crowd` kuralı, `run_blocks.py`'de "2023H2" etiketi, `kriterler.py` ve
+  `kombine.py`'de blok sayısı ayarı kalıyor.
