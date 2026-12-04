@@ -85,7 +85,7 @@ olduğundan iyi görünür.
 | EXP-051 | Günde %5'ten fazla yükselen günlerin ortak özellikleri (kullanıcının isteği): 198 gösterge bir önceki kapanışta; yükseliş ve düşüş (−%5) günleriyle bütün günlerin karşılaştırması, 2020-07 → 2022 keşif, 2023 → 2024-06 teyit; birleşik skorla her gün en iyi 10 coin, açılışta al kapanışta sat | Ölçüm (gösterge taraması + lojistik model + sepet) | 2026-12-04 | Yükseliş günlerinden önce en çok farklı olan 20 göstergenin hepsi oynaklık göstergesi (ATR, önceki günün aralığı, Bollinger genişliği, yakın geçmişte %5'lik gün sayısı, genç coin) ve aynı fark düşüş günlerinden önce de var. Model büyük günü teyitte AUC 0,64-0,67 ile tanıyor ama yönünü tanıyamıyor (0,53; keşifte 0,69). En iyi 10 sepeti teyitte günde net ×1,5 −27 bps, evrene göre −5 bps; en kötü 10 ile aynı | Kaldı |
 | EXP-052 | Günlük kesitsel kısa vadeli geri dönüş, piyasa yönünden bağımsız: her gün son 1 / 3 günde en çok düşen 5 / 10 vadeli long, en çok yükselen 5 / 10 short, açılışta gir kapanışta çık; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | Hiçbir ayar geçmedi: brüt fark günde −22 ile +7 bps (t −1,24 ile 0,61), maliyet ×1,5 sonrası −66 ile −94 bps. Dünün kazananları ertesi gün evrene göre ~15 bps geri veriyor ama kaybedenler düşmeye devam ediyor; 3 günlük bakışta işaret momentum yönünde. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-053 | Yıllık kırılım turtle'ı: günlük kapanış son 365 günün en yükseğini aşınca long, en düşüğünün altına inince short; 55 günlük ters kanalda çıkış, stop 2N; 10 pozisyon, günlük mum, iki dönem (A 2018-07 → 2020-06 spot, B 2021 → 2024-06 vadeli); sembol en az 440 günlük veriden sonra işlem açar | Backtest (deney raporu, portföy, 2 × 4 blok) | 2026-12-04 | A: 28 işlem, ort. R −0,13, bileşik −%4,4 (günde −%0,006); B: 150 işlem, ort. R −0,08, bileşik −%16,7 (günde −%0,014), 2021'de −%25 ve düşüş %46. Kırılımların %68-73'ü 2N stopla dönüyor; B'de maliyet öncesi sonuç ~0. 4h kontrolle pencere korelasyonu 0,18 / 0,08 | Kaldı, kapatıldı |
-| EXP-054 | Genç coin turtle'ı: günlük turtle (20 / 10 gün, stop 2N) yalnız coin o piyasada 365 günden gençken giriş alır, çıkış her yaşta; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli); bilgi için tamamlayıcısı (yalnız 365 gün ve üstü) | Backtest (deney raporu, portföy, 2 × 5 blok + tamamlayıcı) | 2026-12-05 | — | Kayıtlı |
+| EXP-054 | Genç coin turtle'ı: günlük turtle (20 / 10 gün, stop 2N) yalnız coin o piyasada 365 günden gençken giriş alır, çıkış her yaşta; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli); bilgi için tamamlayıcısı (yalnız 365 gün ve üstü) | Backtest (deney raporu, portföy, 2 × 5 blok + tamamlayıcı) | 2026-12-05 | A: 258 işlem, ort. R +0,43, günde %0,095, düşüş %26,9, oran 0,0035 (A′'nün 0,66 katı; tamamlayıcı 0,0047 daha iyi); B: 347 işlem, ort. R +0,63, günde %0,108, düşüş %33,6, oran 0,0032 (C′'nün 1,10 katı, günlük turtle'la aynı; tamamlayıcı 0,0022). İkisinde de 8/10 (K5, K10 kaldı) | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4612,8 +4612,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-054 · Genç coin turtle'ı: günlük turtle yalnız 365 günden genç coinlerde giriş alır, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Kayıtlı, çalışmadı.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (A'da da B'de de 10 kriterden 8; K5 ve K10 kaldı); taban kuralı tutmadı (oran A'da 0,66, B'de
+  1,10 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** yeni listelenen coinde fiyat henüz keşif aşamasında: sahiplik dağınık, değerleme oturmamış, haber ve
   likidite akışı güçlü. Bu yüzden genç coinin trendleri yaşlı coinlerinkinden daha uzun ve tek yönlü olur; turtle'ın
   kenarı büyük ölçüde genç coinlerden gelir. Yaşlı coinlerin işlemleri kenarı sulandırıp düşüşü büyütüyorsa yalnız
@@ -4668,3 +4669,57 @@ ettikleri için rakamlar değişebilir.
   sermayesi birebir olmalı. Modelin değişmeyen turtle yolu EXP-038'in B 2022 bloğunda yeniden sınanır (161 işlem).
 - **Yürütme sırası:** genç kuralın A ve B'deki beş bloğu, tamamlayıcının A ve B'deki beş bloğu, her biri bir kez; elle
   kontrol; kriterler, karar, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez.
+
+  **A: 2018-01 → 2020-06, spot.** 10 kriterden 8'i (K5 11/20 ve K10 kaldı).
+
+  | Blok | Genç: işlem, sembol, ort. R, PF, getiri, düşüş | Tamamlayıcı (yaşlı): işlem, getiri, düşüş |
+  |---|---|---|
+  | 2018-01 → 06 | 23, 5, +0,33, 2,00, +%7,5, %11,3 | 0, %0, %0 |
+  | 2018-07 → 12 | 56, 12, +0,12, 1,09, +%3,1, %26,0 | 13, +%9,9, %6,3 |
+  | 2019-01 → 06 | 58, 14, −0,06, 0,84, −%5,1, %26,9 | 39, +%29,3, %10,5 |
+  | 2019-07 → 12 | 65, 23, +0,05, 1,07, +%2,3, %17,9 | 68, −%3,3, %25,4 |
+  | 2020-01 → 06 | 56, 30, +1,73, 5,46, +%120,0, %24,3 | 49, +%114,6, %22,9 |
+  | **Toplam** | **258, +0,43, 1,96, bileşik +%136,7; günde %0,095, oran 0,0035** | **169, ort. R +0,82; +%194,9; günde %0,119, düşüş %25,4, oran 0,0047** |
+
+  **B: 2020-07 → 2024-06-19, vadeli.** 10 kriterden 8'i (K5 18/35 ve K10 kaldı).
+
+  | Blok | Genç: işlem, sembol, ort. R, PF, getiri, düşüş | Tamamlayıcı (yaşlı): işlem, getiri, düşüş |
+  |---|---|---|
+  | 2020-07 → 12 | 73, 28, +0,43, 1,72, +%30,9, %33,6 | 4, +%25,3, %3,0 |
+  | 2021 | 106, 43, +1,35, 2,43, +%163,3, %28,4 | 120, +%61,7, %28,5 |
+  | 2022 | 59, 18, +0,13, 1,30, +%7,1, %15,4 | 159, −%11,4, %37,4 |
+  | 2023 | 39, 9, +1,06, 2,84, +%38,9, %17,2 | 136, +%181,6, %33,5 |
+  | 2024-01 → 06-19 | 70, 19, −0,10, 0,80, −%7,2, %21,5 | 98, −%25,3, %41,2 |
+  | **Toplam** | **347, +0,63, 1,98, bileşik +%376,1; günde %0,108, oran 0,0032** | **517, ort. R +0,36; +%277,8; günde %0,092, düşüş %41,2, oran 0,0022** |
+
+  Karşılaştırma (aynı beş blok): günlük turtle A 274 işlem, ort. R +0,41, oran 0,0033; B 625, +0,41, 0,0032. 4h A′
+  0,0053, C′ 0,0029. K8 ikisinde de geçti (8 komşunun hepsi artı, A'da PF 1,09-1,44, B'de 1,91-2,49).
+- **Önceden yazılan bilgi:**
+  - İşlem sayısı günlük turtle'ın %94'ü (A) ve %56'sı (B); A'da beklenen %40-60'ın çok üstü: Binance spotu 2017-07'de
+    başladığı için A'da coinlerin çoğu blokların büyük kısmında genç. A'da genç kural günlük turtle'la neredeyse aynı
+    (45 günlük pencere korelasyonu 0,96).
+  - Ortalama R: A'da genç +0,43, yaşlı +0,82 (hipotezin tersi); B'de genç +0,63, yaşlı +0,36 (hipotez yönünde).
+  - Long / short: A'da genç long +0,48, short +0,38. B'de genç long 193 işlem +1,10, short 154 işlem +0,04: B'deki fark
+    genç coinlerin long'larından; genç coinin short'u (listeleme sonrası düşüş) turtle'la kazandırmıyor.
+  - Stop payı genç %43 / %42, yaşlı %38 / %40; ortalama işlem süresi ~22-23 gün, hepsinde benzer.
+  - B'de genç kuralın fonlama gideri 584 USDT, 455'i 2021'de (long'lar).
+  - İşlem açan sembol sayısı: A'da 5 / 12 / 14 / 23 / 30, B'de 28 / 43 / 18 / 9 / 19.
+  - 45 günlük pencere korelasyonu: genç ~ günlük turtle A 0,96, B 0,92; genç ~ 4h kontrol 0,94 / 0,92; genç ~ yaşlı
+    0,87 / 0,38.
+- **Elle kontrol** (`_seri/portfoy_modeli.py`, sha256 061485ba699e, kural `turtle_age`): genç kuralın bütün bloklarında
+  işlemler birebir (A 258/258, B 347/347), bitiş sermayesi aynı; tamamlayıcı A 2019H2 68/68, B 2022 159/159. Modelin
+  turtle yolu EXP-038 B 2022'de 161/161.
+- **Gözlemler (karardan sonra, bilgi):**
+  - B'de işlem başına kenar genç coinlerde gerçekten daha büyük (ort. R 1,7 kat), ama oran günlük turtle'la aynı: daha
+    az işlem daha az bileşik getiri, düşüş biraz azalıyor; ikisi birbirini götürüyor. A'da fark yok ya da ters.
+  - B'deki farkın çoğu tek bir rejimden: 2021'in genç coin long'ları (+%163). 2022-2024'te genç kural 9-19 sembolde
+    işlem açıyor; 2023'ün yaşlı coinleri (+%182) genç kuraldan çok daha iyi.
+  - Genç ve yaşlı coinlerin pencere korelasyonu B'de 0,38: iki parça farklı zamanlarda kazanıyor, ama ikisini birlikte
+    işlemek zaten günlük turtle (oran 0,0032).
+- **Karar ve gerekçe:** **Kaldı.** Önceden yazılan kural: ikisinde de toplam ortalama R > 0 ve bileşik > 0, ama K1-K9'u
+  geçmedi (ikisinde de K5). Taban kuralı tutmadı (oran A′'nün 0,66, C′'nün 1,10 katı); taban 4h turtle kalır.
+- **Dosyalar:** rapor dosyaları `data/experiments/EXP_054_Genc_coin_turtle_<spot|vadeli>_<blok>_*` ve
+  `EXP_054_Yasli_coin_turtle_<spot|vadeli>_<blok>_*` (`.md` ve `.json`; dosya adındaki zaman UTC). Çalıştırma kaydında
+  20 satır. Strateji dosyası `donchian_turtle_age.py` kayıt commit'inde (31bbf8c) kaldı, sonra silindi; modelin
+  `turtle_age` kuralı serinin aracında kalıyor. Ayar ve kriter çıktıları (`_seri/EXP-054/`) silindi.
