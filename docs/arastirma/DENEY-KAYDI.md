@@ -78,6 +78,7 @@ olduğundan iyi görünür.
 | EXP-044 | Pozisyonlanma aşırılıkları (açık pozisyon, long/short oranları, taker oranı; Binance arşivi): 2022'de ölçüm ve seçim, 2023 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | 1. aşamada (2022, 75 sembol) uygun özellik çıkmadı: gla ve tkr'de S'nin işareti yarılar arasında değişiyor, oi1d'de |S| 0,86 < 1 (etki yalnızca ilk yarıda), büyük hesap metrikleri (tta, ttp) arşivde 2022'nin çoğunda boş (kapsam %2). 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-045 | Büyük hesapların pozisyonlanması (büyük hesap oranları ve perakendeyle farkı; Binance arşivi): 2023-H1'de ölçüm ve seçim, 2023-07 → 2024-06'da portföy testi, 10 pozisyon, 4h; turtle ile eşit sermayeli birleşim | Ölçüm + backtest (deney raporu, portföy, 2 blok) | 2026-12-04 | 1. aşamada (2023-H1, 73 sembol) uygun özellik çıkmadı: üçünde de S'nin işareti iki çeyrekte aynı ama |S| 1 puanın altında (büyük hesapların hesap oranı 0,96, perakendeyle fark 0,56, pozisyon oranı 0,24). 2. aşama çalışmadı. Pozisyonlanma ailesi (EXP-044, 045) kapandı | Kaldı, kapatıldı |
 | EXP-046 | Piyasa yönünden arındırılmış sembol arası momentum, haftalık (pazartesi: son 14 günde piyasaya göre en güçlü 5 sembol long, en zayıf 5 short), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | 2010 işlem, ort. R +0,032, PF 1,16; bileşik +%83,9 (günde %0,042), en büyük blok düşüşü %14,2, oran 0,0030 (C′ 0,0029); long R +0,082, short −0,015; 6/10. Birleşimin oranı 0,0028 (turtle'ın 0,96 katı; eşik 1,2), korelasyon 0,22 | Kaldı |
+| EXP-047 | Sembol arası fonlama, haftalık (pazartesi: son 7 günün fonlaması evren medyanının en çok altında olan 5 sembol long, en çok üstünde olan 5 short; taşıma + kalabalığın tersi), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | | Kayıtlı, çalışmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -3881,3 +3882,48 @@ ettikleri için rakamlar değişebilir.
   (aynı haftalık kesitsel çerçeve, fonlamayla) kullanacağı için kalıyor; aile kapanırsa silinecek. `_seri/` altında
   ayar, kriter, birleşim ve model çıktıları (`_seri/EXP-046/`) birleşim bitince silindi; raporlar
   `data/experiments/` altında (git dışı). Modelde `xsmom` kuralı kalıyor.
+
+### EXP-047 · Sembol arası fonlama, haftalık (pazartesi: son 7 günün fonlaması evren medyanının en çok altında olan 5 sembol long, en çok üstünde olan 5 short), 4h, 2020-07 → 2024-06 vadeli; turtle ile eşit sermayeli birleşim
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 (bu bölüm çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-046'nın haftalık, piyasa yönünden arındırılmış çerçevesinde başka bir kenar: fonlama. Fonlaması
+  evrenin geri kalanından yüksek olan vadelide long'lar kalabalık; short'u fonlama alır. Fonlaması düşük (çoğu zaman
+  eksi) olanda short'lar kalabalık; long'u fonlama alır. Kural iki bacakta da taşıma kazanıyor ve kalabalığın tersinde
+  duruyor. Sorular: (1) maliyet ve fiyat hareketi sonrası pozitif mi; (2) turtle ile birleşim orana bir şey katıyor mu.
+  - Önceki kanıt: delta-nötr fonlama (EXP-027) fonlamayı topluyor ama küçük (4 yılda +%38,8, 1x); fonlama taşıması
+    EXP-013b'de holdout'ta eksi; kalabalık long kırılımlar turtle'da kötü değil (EXP-037: +0,75R); pozisyonlanma
+    verisi 3 günde zayıf (EXP-044, 045); EXP-046'da güçlü sembolleri long almak kârlıydı. Fonlaması yüksek semboller
+    çoğunlukla son dönemin güçlüleri; short bacağının fiyat tarafı EXP-046'nın tersine düşebilir.
+  - Beklenti: alınan fonlama artı (iki bacakta), fiyat bacağı eksi; ortalama R −0,10 ile +0,05 arası, turtle ile
+    korelasyon düşük ya da eksi, birleşimin oranı turtle'ın 0,8-1,1 katı. Hedefe yetmesi beklenmiyor.
+- **Neden bu dönem ve sızıntı:** EXP-046 ile aynı (B; A'nın listeleri küçük ve 2018-2019'da vadeli fonlama yok).
+  Fonlama kesitini bu dönemde sıralamadım; EXP-037'de turtle'ın kırılım anındaki fonlamasına baktım. Ayarlar sabit: 7
+  gün (bir haftalık fonlama: Binance'te 21 ödeme), takvim, stop ve seçim EXP-046'nın aynısı. Ayar aranmadı. Yön
+  sızıntısına karşı K6.
+- **Strateji:** `python/strategies/xs_momentum.py` 1.1 (sha256 a5a3cadd849f; commit 0b09f61), `params` {"signal":
+  "funding"} (varsayılanlar `funding_days` 7, `atr_days` 20, `stop_n` 3; `lookback_days` kullanılmıyor).
+  - Fonlama: `--funding=historical` her mumun `fr` alanına mumun (açılış, kapanış] aralığındaki fonlama oranlarının
+    toplamını yazar (EXP-027). `--market-index` aynı mumda testteki sembollerin `fr` medyanını `mfr` olarak ekler
+    (aynı commit). Medyan, çünkü sakin haftalarda sembollerin çoğu taban fonlamada (8 saatte %0,01). Ortalamaya göre
+    hepsi eşit puan alır ve motor eşitliği ada göre bozardı; medyana göre farkları tam 0 ve girmezler.
+  - Pozisyon yokken, kapanışı pazartesi 00:00 UTC olan mumda: FR = son 7 günün 42 mumunda (sinyal mumu dahil,
+    kesintisiz) (fr − mfr) toplamı. Bir mumda biri yoksa giriş yok. FR < 0 long, FR > 0 short, FR = 0 giriş yok; puan
+    |FR|. Giriş sonraki açılışta.
+  - Stop 3N, çıkış (pazar 20:00), seçim (`--score=quality --max-side-positions=5`) EXP-046'daki gibi.
+  - Komşuluk `funding_days` (6 / 8) ve `stop_n` (2,4 / 3,6) ±%20: 4 komşu (`neighborCount` 4).
+- **Çalıştırma:** EXP-046'nın aynısı (`_seri/run_blocks.py` d24f5c483121, `EXP-025_hazirlik/universe.json`
+  e93c64316fba, C′'nün ayarları + `--score=quality --max-side-positions=5 --market-index`, `--variants=1`, 10 pozisyon,
+  4h, pencere 150 mum, her blok bir kez, `--show-holdout`), sadece `params` {"signal": "funding"}.
+  - `--variants=1`: bu kuralın ilk çalıştırması (EXP-013b'nin taşıması başka araç, dönem ve kuraldı).
+  - Kontrol (yeniden çalışmıyor): C′ (günde %0,119, en büyük blok düşüşü %41,1, oran 0,0029).
+- **Kriterler ve karar:** EXP-046'nın aynısı. Tek başına `kriterler.py` (0247cb56a98d; `sides` both, `neighborCount`
+  4); birleşim `kombine.py` (2e6fe1f63908) turtle C′ ile, taban kuralı aynı (oran turtle'ın en az 1,2 katı ve kural
+  "Kaldı, kapatılır" değil).
+- **Bilgi olarak (karar değil, önceden yazıldı):** alınan fonlama (toplam, long ve short ayrı); çıkış nedenleri ve
+  ortalama R'leri; long ve short ortalama R; blok blok getiri ve düşüş; haftada açılan long ve short sayısı; turtle ile
+  45 günlük korelasyon; aynı hafta EXP-046'nın long aldığı sembollerden bu kuralın short aldıklarının payı (ve tersi).
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 1d0b955de68a; `xsmom` kuralına `SIGNAL=funding` eklendi; medyanı
+  kendisi hesaplar), beş blok `futures 24 150 xsmom` ve `SIGNAL=funding SIDE_CAP=5 STOP_N=3`, `EGRI` ile eğriler.
+  Turtle eğrileri EXP-046'daki gibi C′ raporlarından yeniden. Hepsi birebir aynı olmalı.
+- **Yürütme sırası:** beş blok; elle kontrol ve eğriler; kriterler, birleşim, karar, bilgi.
