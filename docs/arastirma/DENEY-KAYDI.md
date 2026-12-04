@@ -81,6 +81,7 @@ olduğundan iyi görünür.
 | EXP-047 | Sembol arası fonlama, haftalık (pazartesi: son 7 günün fonlaması evren medyanının en çok altında olan 5 sembol long, en çok üstünde olan 5 short; taşıma + kalabalığın tersi), 4h, 2020-07 → 2024-06, o günün likit vadelileri; turtle ile eşit sermayeli birleşim | Backtest (deney raporu, portföy, 5 blok) | 2026-12-04 | 1955 işlem, ort. R +0,023, PF 1,10; bileşik +%53,0 (günde %0,029), en büyük blok düşüşü %13,8, oran 0,0021 (C′ 0,0029); alınan fonlama +324 USDT ama short'lar fiyatta −332; 6/10. Birleşim 1,00 kat, korelasyon 0,38. Haftalık kesitsel aile (EXP-046, 047) bırakıldı | Kaldı |
 | EXP-048 | Harmonik formasyonlar (16 formasyon, 1h), 12 yeni çıkış/giriş ayarı (stop hedef mesafesinin 0,5 / 1,0'ı ya da X noktası; hedef 1 / 2; anında / teyitli giriş): 2026-08 → 2026-11 tarama, 50 vadeli; aday çıkarsa 2023 → 2024-04'te doğrulama | Backtest (deney raporu, portföy, 12 ayar) | 2026-12-04 | Hiçbir ayar aday olmadı: ortalama R −0,10 ile −0,58, PF 0,65-0,87, 4 ayda −%37 ile −%100. Maliyetsiz ortalama R −0,13 ile +0,04 (formasyonların brüt kenarı sıfıra yakın, komisyon ve kayma işlem başına 0,07-0,54R). Doğrulama çalışmadı | Kaldı, kapatıldı |
 | EXP-049 | BTC'nin saatlik hareketinin altcoinlere gecikmeli yansıması (büyük BTC saatinde aynı saatte geride kalan altcoinleri BTC yönünde 1-4 saat tutmak; doğrudan ya da BTC'ye karşı korumalı), 1h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (olay çalışması, 12 ayar) | 2026-12-04 | Hiçbir ayar seçim kuralını geçmedi: geride kalanların brüt hareketi 1-25 bps, maliyet doğrudan 24, korumalı ~57 bps; net ×1,5 −11 ile −86 bps. Geride kalanlar önde gidenlerden ~9-21 bps fazla gidiyor (açığın %4-18'i); altcoinler beklenen tepkinin %91-100'ünü aynı saatte veriyor, ortalama gecikmeli beta ~0. 2. aşama çalışmadı | Kaldı, kapatıldı |
+| EXP-050 | Çift ticareti (uzaklık yöntemi): her ay son 30 / 60 günde birlikte en yakın hareket eden 20 vadeli çifti; fark 2 / 2,5 standart sapma açılınca düşüğü long, yükseği short, kesişince ya da ay sonunda çıkış; 4h, iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-04 | — | Kayıtlı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -4184,3 +4185,56 @@ ettikleri için rakamlar değişebilir.
   −11,4 bps, t −0,66). 2. aşama çalışmadı.
 - **Dosyalar:** projede kod değişmedi. `_seri/EXP-049/` (`asama.py`, `kontrol49.py`, 1h mum önbelleği, çıktılar ve
   loglar) silindi. Deney raporu aracı kullanılmadı, `CALISTIRMALAR.md`'ye satır eklenmedi.
+
+### EXP-050 · Çift ticareti (uzaklık yöntemi), iki aşama: 2022'de ölçüm ve seçim, 2023 → 2024-06'da tekrar (4h, vadeli, o günün listeleri)
+
+- **Durum:** Kayıtlı, çalışmadı.
+- **Tarih:** başlangıç 2026-12-04 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Geçmişte birlikte hareket eden iki vadelinin fiyatları birbirinden açıldığında, açılan fark sonraki
+  günlerde kapanma eğiliminde. Düşüğü long, yükseği short almak piyasa yönünden bağımsız bir getiri verir. Seri boyunca
+  kurallar tek sembollüydü ya da kesitseldi (EXP-046, 047); iki bacaklı göreli fiyat dönüşü sınanmadı. Turtle trend
+  izliyor, bu kural farkın tersine oynuyor: ilişkisinin düşük ya da eksi olması beklenir.
+  - Önceki kanıt: hisselerde uzaklık yöntemi (aylık işlem dönemi, ilk 20 çift) maliyet öncesi ayda ~%1 verdi, yıllar
+    içinde azaldı. Kriptoda saatlik ve daha kısa periyotta kârlı, günlükte zayıf sonuçlar anlatılır. Bu veride
+    kesitsel momentum (EXP-046) kârlıydı: bu, kısa vadede açılan farkın sürdüğünü, kapanmadığını düşündürüyor.
+  - Beklenti: kesişmeyle kapanan işlemler kârlı, ay sonuna kalanlar zararlı; işlem başına net ×1,5 −50 ile +30 bps.
+    Seçim kuralını geçen ayar beklenmiyor.
+- **Neden bu dönem ve sızıntı:** EXP-049 ile aynı çerçeve (`EXP-025_hazirlik/universe.json`, sha256 e93c64316fba;
+  1. aşama 2022 bloğu, 78 sembol; 2. aşama 2023 ve 2024H1 blokları). Dönemlerin genel seyrini ve 4h mumlarını
+  biliyorum; çiftlerin fiyat farkına hiç bakmadım. Kural piyasa yönünden bağımsız (her işlem bir long, bir short), yön
+  sızıntısı küçük. 2022'de LUNA çöküşü (Mayıs) ve FTT (Kasım) çiftlerde uç zararlar üretebilir; ayıklanmaz.
+- **Ölçüm:** `_seri/EXP-050/cift.py` (sha256 08e9b585a20f), Binance vadeli 4h mumları ve fonlama geçmişi (fapi; ilk
+  çalıştırmada indirilip `_seri/EXP-050/veri/` altına yazılır).
+  - İşlem dönemleri blokların takvim ayları (2024H1'in son dönemi 06-19'da biter). Her dönem başında (T0) oluşum
+    penceresi: önceki F günün 4h mumları. Uygun sembol: oluşum mumlarının hepsi ve T0 mumu var.
+  - Normalize fiyat = kapanış / oluşumun ilk mumunun kapanışı. Bütün uygun çiftlerde SSD = Σ (normA − normB)²; en
+    küçük 20 çift (eşitlikte ada göre; bir sembol birden fazla çiftte olabilir). σ = oluşumdaki (normA − normB)'nin
+    standart sapması.
+  - Dönemde fark d = C_A / O_A,T0 − C_B / O_B,T0. Pozisyon yokken |d| ≥ K × σ ise düşüğü long, yükseği short (1'er
+    birim), sonraki mumun açılışında (dönem içinde olmalı). d'nin işareti girişinkinin tersine dönerse ya da 0 olursa
+    sonraki açılışta çıkış (kesişme). Dönem sonunda açık olan T1 açılışında kapanır (dönem); o mum iki sembolden birinde
+    yoksa iki bacak da verisi önce biten sembolün son kapanışında (veri; ör. kotasyondan kalkma). Aynı dönemde yeniden
+    açılabilir. Stop yok (yöntemin kendisi).
+  - Getiri (birim başına): long bacağın getirisi − short bacağın getirisi; fonlama: long'un (giriş, çıkış] aralığındaki
+    oranları ödenir, short'unki alınır. Maliyet 4 × (10 + 2) = 48 bps. net = brüt − maliyet + fonlama; net ×1,5 =
+    brüt − 1,5 × maliyet + fonlama.
+  - Taahhüt edilen sermaye getirisi: her ay o dönemin işlemlerinin net toplamı / 20 (çift başına 1 birim long + 1
+    birim short).
+  - 4 ayar: F {30, 60} gün × K {2,0, 2,5}.
+  - Script sahte veriyle sınandı (8'i ortalamaya dönen, 7'si rastgele 15 çift ve dönem ortasında kotasyondan kalkan bir
+    sembol). Sınarken veri sonu çıkışında bir hata düzeltildi (öteki bacak dönem sonuna kadar açık kalıyordu). Gerçek
+    veriye bakılmadı.
+- **Seçim kuralı (1. aşama):** uygun ayar = en az 100 işlem; her yarıda (giriş 2022-07-01'den önce / sonra) işlem başına
+  net ×1,5 > 0; tüm yılda net ×1,5 > 0 ve t ≥ 2,5 (işlem başına); 12 ayın en az 8'inde taahhüt getirisi > 0.
+  Uygunlardan yıllık taahhüt getirisi (aylık toplam) en büyük olan seçilir. Uygun yoksa "Kaldı, kapatıldı".
+- **2. aşama (seçilen ayar, ayar değişmeden):** 2023 ve 2024H1 bloklarında aynı simülasyon. Her blokta net ×1,5 > 0 ve
+  taahhüt getirisi > 0, birleşik t ≥ 2 ise "Ölçüm tuttu": portföy testi EXP-051 olarak ayrıca kaydedilir (araçta iki
+  bacaklı pozisyon gerekir). Değilse "Kaldı, kapatıldı".
+- **Kontrol:** `_seri/EXP-050/kontrol50.py` (sha256 eaf457a29c10).
+  - Kesme: 2022 verisi (mum ve fonlama) 2022-10-01 00:00'da kesilip 1. aşama yeniden; çıkışı kesimden önce olan
+    işlemler her ayarda birebir aynı olmalı (çift, yön, giriş, çıkış, neden, brüt, fonlama).
+  - Bağımsız hesap: seçilen ayarda (yoksa F60-K2,0) rastgele 4 ay (tohum 50) ayrı yazılmış kodla; çift seçimi ve
+    işlemler aynı olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** çıkış nedenlerine göre işlem sayısı ve ortalama brüt; ortalama süre;
+  ortalama fonlama; aylık taahhüt getirileri; en büyük 5 zarar ve çiftleri; çiftlerde en sık geçen semboller.
+- **Yürütme sırası:** 1. aşama; kontrol; seçim; (varsa) 2. aşama; karar, bilgi.
