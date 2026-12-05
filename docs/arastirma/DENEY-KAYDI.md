@@ -107,7 +107,7 @@ olduğundan iyi görünür.
 | EXP-073 | Turtle'a geri çekilmede giriş: kırılım kovalanmaz; kapanış kırılım seviyesinin ±0,5N bandındaysa giriş, uzaktaysa en fazla 3 gün banda dönmesi beklenir; stop seviyenin 1,5N ötesinde; kanal çıkışı ve büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0078 (turtle 0,0071; 1,11 kat), B'de 0,0020 (0,0038; 0,52 kat). A'da geri çekilmede girilenler +0,84R (hemen girilenler +0,51R), B'de fark yok (+0,25 / +0,23R) ve stop 293 → 408. Kriterler A 9/10, B 6/10. Elle kontrol birebir | Kaldı |
 | EXP-074 | Turtle'a hafta sonu filtresi: açılışı cumartesi ya da pazar (UTC) olan mumdaki kırılım alınmaz; çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0064 (turtle 0,0071; 0,91 kat), B'de 0,0029 (0,0038; 0,77 kat). Turtle'ın hafta sonu sinyalli işlemleri gerçekten zayıf (A +0,48R / hafta içi +0,63R; B −0,02R / +0,42R), ama boşalan yerlere girenler de zayıf (B −0,02R). Kriterler A 9/10, B 6/10. Elle kontrol birebir | Kaldı |
 | EXP-075 | Turtle'a short'ta hızlı çıkış: short pozisyon kapanış önceki 5 günün en yükseğini aşınca kapanır (long 10 gün, aynen); giriş, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
-| EXP-076 | Üç hızlı turtle'a oynaklık katmanı: 10/5, 20/10, 55/20 günlük turtle'ın eşit sermayeli birleşimi (EXP-036), EXP-061'in haftalık katmanı birleşik eğriye; 4h, alt portföy başına 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar ölçekli oranla | Backtest (deney raporu, portföy, 2 × 2 × 5 blok + mevcut turtle eğrileri) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-076 | Üç hızlı turtle'a oynaklık katmanı: 10/5, 20/10, 55/20 günlük turtle'ın eşit sermayeli birleşimi (EXP-036), EXP-061'in haftalık katmanı birleşik eğriye; 4h, alt portföy başına 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar ölçekli oranla | Backtest (deney raporu, portföy, 2 × 2 × 5 blok + mevcut turtle eğrileri) | 2026-12-05 | Birleşimin ölçekli oranı A'da 0,0080 (ölçekli turtle 0,0071; 1,13 kat), B'de 0,0050 (0,0038; 1,33 kat); ölçeksiz A 1,20, B 1,11 kat (EXP-036 ile tutarlı). Katman ve çeşitlenme B'de üst üste biniyor, A'da kısmen. Hızlar arası günlük korelasyon A 0,71-0,83, B 0,47-0,74. Elle kontrol birebir | Kaldı |
 | EXP-077 | Turtle'a portföy çöküş çıkışı: portföyün mark değeri son 3 günün en yükseğinden %10 düşünce bütün açık pozisyonlar sonraki açılışta kapanır (motora `--crash-exit-pct` / `--crash-exit-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-078 | Oynaklık katmanının yavaş sürümü: EXP-061'in haftalık katmanı 30 yerine 60 günlük sapmayla; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0065 (30 günlük katman 0,0071; 0,93 kat), B'de 0,0043 (0,0038; 1,15 kat). B'deki artışın çoğu 2023'ten (+%170 / +%124); A'da 2019H2 ve 2018H1 zayıfladı | Kaldı |
 
@@ -6470,8 +6470,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-076 · Üç hızlı turtle'a oynaklık katmanı, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli A 1,13, B 1,33 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** EXP-036'da üç hızın (10/5, 20/10, 55/20) eşit sermayeli birleşimi ölçeksiz oranı A'da 1,21, B'de 1,09
   kat yaptı; o zaman oynaklık katmanı (EXP-061) yoktu. Katman turtle'ın oranını A'da 1,25, B'de 1,27 kat artırdı ve
   taban ölçekli turtle oldu. İki kazanç farklı kaynaktan: birleşim farklı işlemlerle çeşitlendiriyor, katman zamanla
@@ -6507,6 +6507,43 @@ ettikleri için rakamlar değişebilir.
   getiri ve düşüş.
 - **Yürütme sırası:** EXP-075'in motor çalışmaları bittikten sonra hızlı A, hızlı B, yavaş A, yavaş B, her blok bir kez;
   elle kontrol (eğriler dahil); birleşim, oranlar ve karar; bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez; birleşim günlük seri üzerinde (her blok başında üç alt portföye eşit
+  sermaye).
+
+  | Blok | Ölçekli turtle (EXP-061) | Birleşim ölçeksiz | Birleşim ölçekli |
+  |---|---|---|---|
+  | 2018H1 | +%15,9 / %10,6 | +%7,2 / %7,5 | +%10,2 / %7,5 |
+  | 2018H2 | +%19,6 / %19,5 | +%29,3 / %20,6 | +%23,7 / %14,2 |
+  | 2019H1 | +%19,9 / %11,9 | +%36,1 / %17,2 | +%27,8 / %12,8 |
+  | 2019H2 | +%4,9 / %17,0 | +%2,2 / %15,2 | +%3,8 / %11,0 |
+  | 2020H1 | +%101,7 / %13,3 | +%85,5 / %18,6 | +%54,3 / %13,3 |
+  | 2020H2 | +%39,3 / %35,7 | +%49,7 / %30,5 | +%48,5 / %36,9 |
+  | 2021 | +%63,5 / %35,2 | +%235,9 / %42,4 | +%361,7 / %26,8 |
+  | 2022 | +%35,8 / %27,3 | −%7,2 / %28,5 | −%4,7 / %36,2 |
+  | 2023 | +%123,9 / %37,0 | +%96,6 / %35,0 | +%170,5 / %39,1 |
+  | 2024H1 | +%8,7 / %23,7 | −%16,5 / %29,1 | −%2,8 / %31,4 |
+
+  (getiri / düşüş, günlük seri).
+  - **Oranlar (karar):** A ölçeksiz 0,0068 (turtle 0,0057; 1,20 kat), ölçekli **0,0080** (0,0071; **1,13 kat**; günde
+    %0,113, düşüş %14,2). B ölçeksiz 0,0033 (0,0030; 1,11 kat), ölçekli **0,0050** (0,0038; **1,33 kat**; günde %0,196,
+    düşüş %39,1).
+- **Önceden yazılan bilgi:**
+  - Alt portföylerin kendi oranları (ölçeksiz / ölçekli): hızlı A 0,0045 / 0,0041, yavaş A 0,0055 / 0,0044; hızlı B
+    0,0028 / 0,0024, yavaş B 0,0030 / 0,0045 (orta, yani turtle: A 0,0057 / 0,0071, B 0,0030 / 0,0038).
+  - Günlük getiri korelasyonu: A hızlı-orta 0,83, hızlı-yavaş 0,71, orta-yavaş 0,81; B 0,74 / 0,47 / 0,62.
+  - Katmanın w'si birleşimde: A ortalama 0,77 (alt sınırda haftaların %31'i), B 1,29 (üst sınırda %24).
+- **Kontrol:** elle kontrol 20 blokta birebir (hızlı A 48 / 124 / 113 / 167 / 139, hızlı B 155 / 306 / 352 / 308 / 183,
+  yavaş A 16 / 25 / 40 / 50 / 53, yavaş B 54 / 92 / 112 / 117 / 73 işlem). Hızlı A 2018H2 ilk denemede Windows çökme
+  koduyla (3221226505) rapor yazmadan durdu, yeniden çalıştı; kayıtta tek satır.
+- **Gözlemler (karardan sonra, bilgi):**
+  - B'de iki kazanç üst üste biniyor (1,11 × ~1,2 ≈ 1,33): yavaş turtle B'de katmanla en çok kazanan alt portföy
+    (0,0030 → 0,0045) ve hızlarla korelasyonu düşük (0,47). Kazancın çoğu 2021'den (+%362 / %26,8).
+  - A'da katman birleşimin w'sini sık sık alt sınıra çekiyor (%31): çeşitlenme oynaklığı zaten düşürdüğü için katmanın
+    ek kazancı küçük (1,20 → 1,13 kat oranla, mutlak 0,0068 → 0,0080).
+  - Hızlı turtle iki dönemde de en zayıf alt portföy ve katman ona zarar veriyor (0,91 / 0,86 kat).
+- **Karar ve gerekçe:** **Kaldı**: ölçekli A 1,13, B 1,33 kat (eşik ikisinde 1,2). Taban ölçekli tek hız turtle kalıyor.
+- **Dosyalar:** `_seri/EXP-076/` (ayarlar, `birlesim76.py`, `bilgi76.py`, `model76.sh`, eğriler) silindi; ayarlar ve
+  betikler bu kaydın ön kayıt commit'inde (e91ae03) duruyor. Raporlar `data/experiments/EXP_076_*`.
 
 ### EXP-077 · Turtle'a portföy çöküş çıkışı, 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
