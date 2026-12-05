@@ -277,8 +277,9 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      - EXP-080, oynaklık katmanı aşağı yarı sapmayla: **kaldı** (A 0,95, B 0,95 kat).
      - EXP-081, başabaş stopu: **kaldı** (ölçekli A 1,08, B 1,09 kat).
      - EXP-082, oynaklık katmanı 0,25-4,0 sınırlarıyla: **kaldı** (A 1,03, B 0,78 kat).
-     - EXP-084, oynaklık katmanına strateji momentumu: **geçti, yeni katman** (A 1,23, B 1,21 kat;
-       kesit dışı tekrarı EXP-085'te).
+     - EXP-084, oynaklık katmanına strateji momentumu: **geçti, ama kesit dışı tekrarlanmadı** (A 1,23, B 1,21 kat;
+       EXP-085'te 0,91 / 0,69 kat).
+     - EXP-085, momentumlu katmanın ikinci kademede tekrarı: **tekrarlanmadı** (0,91 / 0,69 kat).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
