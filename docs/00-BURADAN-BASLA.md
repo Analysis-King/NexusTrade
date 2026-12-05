@@ -396,7 +396,11 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    kazancı şansa yazıldı; EXP-083'ün (1h) B'deki aynı desendeki artışına da şüpheyle bakılmalı.
 68. **Büyüklük (likidite) faktörü, haftalık, piyasa nötr: kaldı** (EXP-090). Ölçekli oran B 0,0005 (0,13 kat). Beş bloğun
    üçü eksi; artı bloklar beta (2021) ve dönem (2022) kaynaklı. Turtle'la korelasyon 0,05 ama kendi başına çok zayıf.
-69. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+69. **Kalıntı (residual) momentum, haftalık, piyasa nötr: kaldı** (EXP-091). Ölçekli oran B 0,0017 (0,46 kat); ham momentum
+   aynı ayarla 0,18 kat, yani kalıntılaştırma yarıyor ama kenar küçük (günde %0,03, haftalık devir 0,94). Ayrıca:
+   Binance vadeli API'si kaldırılmış ve yeniden listelenmiş sembollerin eski mumlarını artık vermiyor (SXP, CVC, CTK,
+   TLM, LIT, ANT); eski deney verisi yeniden indirilince listeler eksik çıkabilir.
+70. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -568,6 +572,8 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-089: doruk çıkışının ikinci kademe vadelilerde katmansız sınaması. **Tekrarlanmadı** ((a) 0,60, (b) 0,72
     kat). Elle kontrol birebir.
   - EXP-090: büyüklük (likidite) faktörü, haftalık, piyasa nötr, B. **Kaldı** (ölçekli 0,13 kat). Kontrol birebir.
+  - EXP-091: kalıntı momentum, haftalık, piyasa nötr, B. **Kaldı** (ölçekli 0,46 kat; ham momentum 0,18). Kontrol
+    birebir; eksik veriyle ilk koşu ve API'den kalkan semboller kayıtta.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
@@ -631,7 +637,7 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 090) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 091) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
 - **Sıradaki adım:** hedef serisi sürüyor (sonraki hipotez seçiliyor). En iyi oranlar: ölçekli turtle A 0,0071, B 0,0038 (EXP-061 katmanı; momentumlu katman A 0,0087, B 0,0045 verdi ama kesit dışı tekrarlanmadı); zaman stoplu turtle A 0,0084, B 0,0052 (EXP-068, A'da eşiğin hemen altında, ikinci kademede tekrarlanmadı); ölçekli birleşim B 0,0044; B'de tek başına en iyisi chandelier'li turtle 0,0052 ama A'da tutmadı, ikinci kademe vadelilerde de tekrarlanmadı. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi

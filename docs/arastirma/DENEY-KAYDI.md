@@ -122,7 +122,7 @@ olduğundan iyi görünür.
 | EXP-088 | İkili momentum (mutlak + göreli), yalnız long, haftalık: pazartesi piyasa endeksi son 14 günde yükseldiyse piyasaya göre güçlü coinler long (en güçlü 10), stop 3N, hafta sonunda çıkış; 4h, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0021 (turtle 0,0071; 0,30 kat), B'de 0,0012 (0,0038; 0,32 kat); günde %0,03-0,04. Ort. R +0,08 / +0,06, işlem başına kenar maliyetle neredeyse eşit; 2022 ve 2024H1 eksi, A'da 2018H2 ve 2019H2 eksi. Kapı her yükselişte açık, ama haftalık tutuş trendin yalnız başını alıyor; turtle'la günlük korelasyon 0,65-0,69. Kriterler A 5/10, B 6/10 (K6: B'de BTC al-tut'un altında). Elle kontrol birebir | Kaldı |
 | EXP-089 | EXP-086'nın sonradan bulgusunun kesit dışı sınaması: doruk çıkışı (katmansız) ikinci kademe vadelilerde (2022 → 2024H1; (a) vadeli fiyat, (b) spot fiyat) aynı coinlerdeki düz turtle'dan (EXP-067 / 069) iyi mi | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Kat (doruk / turtle, ölçeksiz): (a) vadeli fiyat 0,60 (0,0030 / 0,0050), (b) spot fiyat 0,72 (0,0008 / 0,0012); katmanla 0,46 / 0,59. Doruk çıkışı büyük trendi kesiyor (2023 (a) +%206 → +%99, 2024H1 +%59 → +%24); düşüşü az kısaltıyor. EXP-086'nın B'deki ölçeksiz kazancı şansa yazıldı. Elle kontrol birebir ((b) 2023'te bilinen tek işlemlik fark) | Tekrarlanmadı |
 | EXP-090 | Büyüklük (likidite) faktörü, haftalık, piyasa nötr: pazartesi 30 günlük ortalama işlem hacmi en küçük beşte bir long, en büyük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri (A'nın listeleri küçük); karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0005 (turtle B 0,0038; 0,13 kat), ölçeksiz 0,0014 (günde %0,035, düşüş %25). Beş bloğun üçü eksi (2020H2 −%14, 2023 −%11, 2024H1 −%3); 2021 +%81, 2022 +%24. Long bacak (küçükler) 2021'de +%273, 2022'de −%45; faktör çoğunlukla beta ve dönem farkı. Turtle'la günlük korelasyon 0,05 ama kendi başına zayıf. Maliyet ×1,5'te 0,10 kat. Kontrol birebir | Kaldı |
-| EXP-091 | Kalıntı (residual) momentum, haftalık, piyasa nötr: pazartesi her coinin son 90 günlük getirisi eşit ağırlıklı piyasa getirisine regresyonla ayrılır, son 28 günün kalıntı toplamı / kalıntı sapması en yüksek beşte bir long, en düşük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri; karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Çalıştırılmadı | Açık |
+| EXP-091 | Kalıntı (residual) momentum, haftalık, piyasa nötr: pazartesi her coinin son 90 günlük getirisi eşit ağırlıklı piyasa getirisine regresyonla ayrılır, son 28 günün kalıntı toplamı / kalıntı sapması en yüksek beşte bir long, en düşük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri; karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0017 (turtle B 0,0038; 0,46 kat), ölçeksiz 0,0013 (günde %0,030, düşüş %22,9); ölçeksiz dört blok artı. Ham momentum aynı ayarla 0,18 kat: kalıntılaştırma oranı iki kattan fazla artırıyor ama getiri küçük, haftalık devir 0,94 (maliyet ×1,5'te 0,35 kat). Turtle'la korelasyon 0,21. Yürütme: ilk koşu indirme kopunca eksik veriyle çalıştı (kısmi sonuç görüldü, kullanılmadı); SXPUSDT API'den bugün kaldırıldı, 6 sembolün mum geçmişi API'de boş (yeniden listelenmiş); son listeler 28 / 74 / 75 / 73 / 69. Kontrol birebir | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7643,11 +7643,16 @@ ettikleri için rakamlar değişebilir.
 - **Karar ve gerekçe:** **Kaldı**: ölçekli oran 0,0005, eşiğin (1,2 × 0,0038) çok altında (0,13 kat).
 - **Dosyalar:** `_seri/EXP-090/` (`indir90.py`, `boyut90.py`, `olc90.py`, indirilen veri, sonuçlar) silindi; tanımları ve
   sha256'ları ön kayıtta. Depoya dosya eklenmedi.
+- **Sonradan not (2026-12-06, EXP-091 sırasında):** Binance vadeli API'si yeniden listelenmiş sembollerin eski mum
+  geçmişini vermiyor (CVCUSDT'nin ilk mumu artık 2025-05-16). EXP-091'de 2021'de CVC ve CTK, 2022'de TLM ve CTK, 2023'te
+  LIT ve ANT boş geldi; CVC'nin boşluğu EXP-090'ın aralığında da doğrulandı. EXP-090 bu sembolleri de büyük olasılıkla
+  hiç uygun saymadı (veri dosyası boş, kontrol yalnız dosya sayısına bakıyordu); blok başına ~2 sembol, sonuç yönünü
+  değiştirmesi beklenmez.
 
 ### EXP-091 · Kalıntı (residual) momentum, haftalık, piyasa nötr, B: 2020-07 → 2024-06
 
-- **Durum:** Açık. Ölçüm hesaplanmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-06 ("Sonuç"tan önceki kısım hesaplamadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli 0,46 kat). Ölçüm hesaplanmadan önce sabitlendi; kural ve ölçüm değişmedi, indirme betiği bir kez düzeltildi (aşağıda).
+- **Tarih:** başlangıç ve bitiş 2026-12-06 ("Sonuç"tan önceki kısım hesaplamadan önce yazıldı)
 - **Hipotez:** Sembol arası momentumun zayıf yanı piyasa betası: kazananlar sepeti yükselişte yüksek betalı coinlerle
   doluyor, dönüşte birlikte çöküyor. Kalıntı momentumu bu betayı ayıklıyor: her coinin getirisi piyasaya regresyonla
   ayrılıyor, sıralama yalnız coine özgü (kalıntı) kısmın birikimiyle yapılıyor. Hisselerde kalıntı momentumunun ham
@@ -7685,3 +7690,44 @@ ettikleri için rakamlar değişebilir.
   (aynı ayar, puan = son 28 günün bileşik getirisi; `kalinti91.py ham`), kalıntılaştırmanın katkısını görmek için; turtle
   ile günlük korelasyon (EXP-061 `seriB.json`, sha256 23a451fc8d9c); ortalama haftalık devir.
 - **Yürütme:** veri indirildikten sonra bir kez (kalıntı maliyet ×1 ve ×1,5, ham maliyet ×1).
+- **Yürütme (sapmalar):**
+  - İlk koşuda indirme 2021 bloğunda SXPUSDT'de durdu, zincir `;` ile bağlı olduğu için ölçüm eksik veriyle çalıştı
+    (2020H2 tam, 2021 77 sembolün 28'iyle). Kısmi sonuç görüldü: 2020H2 +%34,6, 2021 −%38,9, ölçekli −0,30 kat.
+    Kullanılmadı; sonraki koşular tamlık kontrolünden sonra çalıştı.
+  - SXPUSDT bugün vadeli API'sinden kaldırıldı (400 "Invalid symbol"; birkaç saat önce EXP-090 indirebilmişti).
+    `indir91.py` kaldırılmış sembolü atlayıp yazacak şekilde düzeltildi (sha256 eb95415ccdf0 → bb738596c16d); kural ve
+    ölçüm betikleri aynı.
+  - Yeniden listelenmiş sembollerin mum geçmişi API'de boş: 2021 CVC ve CTK, 2022 TLM ve CTK, 2023 LIT ve ANT (fonlama
+    geçmişi duruyor). Kurala göre mumu olmayan sembol uygun değil. Mumlu listeler 28 / 74 / 75 / 73 / 69.
+- **Sonuç:** her biri bir kez (kalıntı maliyet ×1 ve ×1,5, ham ×1). Her hücre blok getirisi / blok içi en büyük düşüş
+  (günlük seri).
+
+  | Blok | Kalıntı, ölçeksiz | Kalıntı, katmanla | Long bacak | Short bacak | Ham momentum |
+  |---|---|---|---|---|---|
+  | 2020H2 | +%34,6 / %17,1 | +%40,2 / %17,1 | +%53,1 | −%14,3 | +%62,6 |
+  | 2021 | +%6,5 / %22,9 | +%23,8 / %16,5 | +%166,9 | −%71,0 | −%3,6 |
+  | 2022 | −%2,4 / %18,2 | −%1,1 / %28,6 | −%51,7 | +%72,8 | −%17,7 |
+  | 2023 | +%7,4 / %11,7 | +%17,5 / %15,8 | +%53,8 | −%37,0 | +%8,4 |
+  | 2024H1 | +%2,5 / %8,3 | +%1,5 / %11,3 | −%14,5 | +%14,9 | −%6,1 |
+  | Oran | 0,0013 (turtle 0,0030) | **0,0017 (turtle 0,0038; 0,46 kat)** | 0,0013 | −0,0011 | 0,0006 (katmanla 0,18 kat) |
+
+  - Günlük: ölçeksiz %0,030 (düşüş %22,9), katmanla %0,049 (düşüş %28,6).
+  - Maliyet ×1,5: ölçeksiz 0,0009, katmanla 0,0013 (0,35 kat).
+  - Turtle ile günlük korelasyon 0,21 (1.450 gün). 207 hafta, ortalama haftalık devir 0,94.
+  - Kontrol: her blokta seri, gün sonu değeri ve haftalık defterden blok sonu sermayesi birebir aynı.
+- **Gözlemler:**
+  - Kalıntılaştırma beklenen yönde çalıştı: aynı ayarla ham momentum 0,18 kat, kalıntı 0,46 kat. Ölçeksiz beş bloğun
+    dördü artı, en büyük düşüş %23. Hisselerdeki bulgunun yönü kriptoda da görülüyor.
+  - Ama kenar küçük: günde %0,03, yılda ~%11. Haftalık devir 0,94 (sepet her hafta neredeyse tümüyle değişiyor),
+    maliyet yılda ~%6 alıyor; maliyet ×1,5'te oran dörtte bir düşüyor.
+  - Bacaklar tek başına yine piyasa yönüne bahis (long 2021'de +%167, 2022'de −%52); kalıntıyla seçim betayı bacaklar
+    arasında dengeliyor ama dolar nötr sepetin kalanı küçük.
+  - Evrene duyarlılık: eksik veriyle (2021'de 28 sembol) 2021 −%38,9, tam listeyle +%6,5. Sonuç, listenin genişliğine
+    bağlı.
+  - Turtle'la ilişki 0,21; birleşimin oranı artırması için ikinci bacağın kendi oranı turtle'a yakın olmalı, burada
+    yarısının altında.
+- **Karar ve gerekçe:** **Kaldı**: ölçekli oran 0,0017, eşiğin (1,2 × 0,0038) altında (0,46 kat).
+- **Dosyalar:** `_seri/EXP-091/` (`indir91.py`, `kalinti91.py`, `olc91.py`, veri, eksik veriyle koşu çıktıları, sonuçlar)
+  silindi; tanımları ve sha256'ları ön kayıtta ve burada. Depoya dosya eklenmedi.
+  - Araç notu: vadeli API'si kaldırılmış ve yeniden listelenmiş sembollerin geçmişini artık vermiyor; eski deneylerin
+    verisini yeniden indirmek aynı listeyi vermeyebilir. Veri kontrolü dosya sayısına değil içeriğe bakmalı.
