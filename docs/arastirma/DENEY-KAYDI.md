@@ -118,6 +118,7 @@ olduğundan iyi görünür.
 | EXP-084 | Oynaklık katmanına strateji momentumu: EXP-061'in haftalık katmanı aynen, ek olarak pazartesi turtle'ın önceki 30 günlük (ölçeksiz) bileşik getirisi eksiyse w yarıya iner; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0087 (EXP-061 katmanı 0,0071; 1,23 kat), B'de 0,0045 (0,0038; 1,21 kat); düşüş A %12,9, B %29,7 (B'de her blok %35'in altında). Yarılanan hafta A 48 / 131, B 106 / 207. Uyarılar: aynı serilerde beşinci katman tanımı, B eşiğin hemen üstünde, kural B'nin düşüş aralıkları görüldükten sonra seçildi; kesit dışı tekrarı tutmadı (EXP-085: 0,91 / 0,69 kat) | Geçti, kesit dışı tekrarlanmadı; taban EXP-061 katmanı |
 | EXP-085 | Momentumlu katmanın (EXP-084) kesit dışı tekrarı: ikinci kademe vadelilerde turtle (2022 → 2024H1; EXP-067'nin raporları vadeli fiyatla, EXP-069'unkiler spot fiyatla), aynı eğrilerde EXP-061 ve EXP-084 katmanı karşılaştırılır | Eğri üzerinde hesap (mevcut raporların model eğrileri; yeni motor çalışması yok) | 2026-12-05 | Kat (momentumlu / EXP-061 katmanı): (a) vadeli fiyat 0,91 (0,0076 / 0,0084), (b) spot fiyat 0,69 (0,0019 / 0,0027). Katman düşüşü az azaltıyor, getiriyi çok kesiyor. EXP-084'ün geçişi şansa yazıldı; taban EXP-061 katmanı. Elle kontrol birebir (b'de bilinen tek işlemlik fark) | Tekrarlanmadı |
 | EXP-086 | Turtle'a doruk çıkışı: pozisyon yönünde bir günlük kapanış hareketi 3N'yi geçerse kapanışta çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-087 | Turtle ile delta-nötr fonlama taşımasının aynı sermayede yığılması: B'de turtle'ın EXP-061 katmanlı günlük getirisine EXP-027'nin taşıma getirisi eklenir (spot bacak sermayenin yarısı, vadeli bacaklar ve turtle aynı çapraz marjin cüzdanında); 2020-07 → 2024-06 (A'da vadeli yok) | Eğri üzerinde hesap (mevcut seriler ve raporlar; yeni çalıştırma yok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7243,3 +7244,42 @@ ettikleri için rakamlar değişebilir.
   karşılıklarınınki (A′ / C′ ile; `_seri/EXP-086/bilgi86.py`, sha256 8f6d1c59e7b3).
 - **Yürütme sırası:** EXP-083'ün motor çalışmaları bittikten sonra A'nın beş, B'nin beş bloğu, her biri bir kez; elle
   kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
+
+### EXP-087 · Turtle + delta-nötr fonlama taşıması aynı sermayede (yığma), B: 2020-07 → 2024-06
+
+- **Durum:** Açık. Ölçüm hesaplanmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım hesaplamadan önce yazıldı)
+- **Hipotez:** Turtle'ın vadeli pozisyonları sermayeyi değil marjini kullanıyor; sermayenin çoğu cüzdanda boş duruyor.
+  EXP-027'nin delta-nötr taşıması (vadeli short + aynı adette spot long) 1x'te yılda +%8,6, düşüşü ≤ %0,24: getirisi
+  fiyat yönünden değil fonlamadan. İkisi aynı sermayede çalışırsa taşıma, turtle'ın düşüşünü neredeyse büyütmeden
+  getirisine eklenir; oran (günlük getiri / en büyük blok düşüşü) yükselir.
+  - Gerçekleşme (k = 1): EXP-027'deki gibi çift başına vadeli tutar sermaye / 10 / 2, spot bacak aynı tutar (spot
+    cüzdanında; en fazla sermayenin yarısı). Kalan yarı USDT vadeli cüzdanında çapraz marjin: taşımanın short'ları ve
+    turtle'ın pozisyonları aynı marjini kullanır. Turtle'ın büyüklüğü toplam sermayeden (risk bazlı) aynen. Aynı
+    sembolde turtle long ve taşıma short'u için hedge modu (iki yönlü pozisyon) gerekir. Portföy marjininde (spot
+    teminat) spot bacak da teminat olur ve aynı sermaye iki kat çift taşır (k = 2; yalnız bilgi).
+  - Riskler: taşıma short'u ani yükselişte vadeli cüzdandan zarar yazar, karşılığındaki spot kâr ayrı cüzdanda kalır
+    (likidasyon riski; bu hesapta yok). Turtle'ın büyük düşüşleri 2020-08 → 11 ve 2021-09 → 10'da; taşıma o
+    aylarda düşüşü kısmaz, sadece getiriyi artırır.
+  - **Sızıntı:** iki seri de biliniyor (EXP-027 bileşik +%38,8, turtle B katmanlı günde %0,139, düşüş %37,0); sonuç
+    büyük ölçüde aritmetik: taşıma günde ~%0,02 ekler, düşüş az değişir, k = 1'de oran ~1,15 kat bekleniyor. Deney
+    bir yapı taşının değerini kayda geçirmek için; başka k ya da taşıma ayarı denenmeyecek.
+  - Beklenti: k = 1'de 1,10-1,20 kat; geçme olasılığı ~%30. Geçse de hedefin (günde %0,5) çok altında.
+- **Veri:** turtle B'nin günlük serisi `_seri/EXP-061/seriB.json` (sha256 23a451fc8d9c; EXP-061 katmanı `vol61.olc`
+  ile, sha256 1b7f534b2193). EXP-027'nin raporları (`data/experiments/EXP_027_Delta_notr_fonlama_1d_<blok>_…json`;
+  2020H2 cb1d09b8f089, 2021 f2eba29bda20, 2022 12ca350bf71e, 2023 98bd5b41ba1d, 2024H1 44b1aa1a4708).
+- **Ölçüm:** `_seri/EXP-087/yigma87.py` (sha256 827745683b30). Taşıma serisi: her işlemin net kârı (iki bacak,
+  komisyon, kayma, fonlama; rapordaki `netPnl`) giriş gününden çıkış gününe (hariç, en az bir gün) eşit dağıtılır;
+  günlük getiri = o günün kârı / gün başındaki taşıma sermayesi (blok başında 1000). Yığılmış günlük getiri = turtle'ın
+  katmanlı getirisi + k × taşıma getirisi. Oran vol61 ile aynı (blokların bileşiğinin günlüğü / en büyük blok
+  düşüşü).
+  - Kontrol: k = 0 EXP-061'in B oranını (0,0037668339…) birebir vermeli; her bloğun taşıma serisi raporun bitiş
+    sermayesine eşit bitmeli (blok dışına düşen kâr sıfır olmalı).
+  - Dağıtım taşımanın işlem içi fiyat farkı oynamalarını düzleştirir; taşımanın düşüşü olduğundan az görünür (EXP-027'de
+    ≤ %0,24, yığılmış düşüşü belirleyen turtle).
+- **Karar (önceden):** k = 1'de oran EXP-061 B tabanının (0,0038) en az 1,2 katıysa **"geçti: yapı taşı (yalnız B)"**;
+  değilse "Kaldı". Geçerse taban değişmez (A'da vadeli yok, bağımsız tekrar yok); paper ya da canlı öncesi Binance'in
+  marjin kurallarıyla (hedge modu, çapraz marjin, likidasyon) ayrıca doğrulanmalı.
+- **Bilgi (karar değil):** k = 2'nin oranı; blok blok getiri ve düşüş; taşımanın tek başına oranı; turtle ile günlük
+  korelasyon.
+- **Yürütme:** bir kez.
