@@ -266,6 +266,7 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        alt yarısı üst yarının 1,56 katı; kanıt karışık).
      - EXP-070, zaman stopu ikinci kademe vadelilerde: **tekrarlanmadı** (vadeli 0,57, spot 0,89 kat).
      - EXP-071, yer azken az likit kırılıma öncelik: **kaldı** (ölçekli A 1,12, B 0,76 kat).
+     - EXP-072, turtle'ın stopu yalnız mum kapanışında: **kaldı** (ölçekli A 0,80, B 1,30 kat).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

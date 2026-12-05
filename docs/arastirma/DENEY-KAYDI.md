@@ -103,7 +103,7 @@ olduğundan iyi görünür.
 | EXP-069 | EXP-067'nin sonradan bulgusunun sınaması: turtle daha az likit vadelilerde mi daha iyi? (a) İkinci kademe ile birinci kademe 2022 → 2024H1'de spot fiyatlarıyla (kaldırılmış kontratlar da veride); (b) B'nin beş bloğunda listenin hacimce üst ve alt yarısı ayrı portföyler; 4h, 10 pozisyon, düz turtle; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 + 2 × 5 blok) | 2026-12-05 | (a) İkinci kademe spot fiyatlarıyla ölçekli 0,0027, birinci kademe 0,0034 (0,79 kat): EXP-067'deki üstünlük fiyat kaynağı değişince kayboluyor, kaldırılmış kontratların katkısı küçük (+69 USDT). (b) B listelerinin alt yarısı üst yarıdan iyi (ölçekli 0,0042'ye 0,0027, 1,56 kat; 5 bloğun 3'ünde; alt yarı ölçeksiz 9/10 kriter). Elle kontrol 15 blokta birebir, birinde bir stopun mumu farklı (sermaye aynı) | Kaldı ((a) kaldı) |
 | EXP-070 | EXP-068'in zaman stopunun kesit dışında tekrarı: zaman stoplu turtle ile turtle, seride hiç zaman stopuyla çalıştırılmamış ikinci kademe vadelilerde (EXP-067'nin listeleri, 2022 → 2024H1), vadeli ve spot fiyatlarıyla; 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Zaman stoplunun ölçekli oranı vadelide 0,0048 (turtle 0,0084; 0,57 kat), spotta 0,0024 (0,0027; 0,89 kat); iki kurulumda da üç bloğun hepsinde turtle'dan kötü. Elle kontrol birebir (spot 2023'te EXP-069'daki stop eşitliği) | Tekrarlanmadı |
 | EXP-071 | Turtle'a az likit öncelik: yer azken aynı mumdaki kırılımlardan son 20 günün hacmi (kapanış × hacim) en düşük olan önce alınır; giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0079 (turtle 0,0071; 1,12 kat), B'de 0,0028 (0,0038; 0,76 kat). A'da öncelik daha iyi işlem seçti (eklenenler +0,54R, atılanlar +0,40R), B'de kötü (−0,06R, +0,00R). Kriterler A 9/10, B 6/10. Elle kontrol birebir | Kaldı |
-| EXP-072 | Turtle'a kapanışta tetiklenen stop: 2N stop yalnız 4h mum kapanışı stopun ötesindeyse tetiklenir, çıkış o kapanıştan (motorun `stop_trigger_mode=close` seçeneği); giriş, kanal çıkışı, stop seviyesi, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-072 | Turtle'a kapanışta tetiklenen stop: 2N stop yalnız 4h mum kapanışı stopun ötesindeyse tetiklenir, çıkış o kapanıştan (motorun `stop_trigger_mode=close` seçeneği); giriş, kanal çıkışı, stop seviyesi, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0056 (turtle 0,0071; 0,80 kat), B'de 0,0049 (0,0038; 1,30 kat). B'de stop sayısı 293 → 187, ort. R +0,33 → +0,45; A'da +0,60 → +0,54. Stop çıkışları −1,15R (turtle −1,02R); likidasyon A 2, B 8. Kriterler A 8/10, B 7/10. Elle kontrol birebir | Kaldı |
 | EXP-073 | Turtle'a geri çekilmede giriş: kırılım kovalanmaz; kapanış kırılım seviyesinin ±0,5N bandındaysa giriş, uzaktaysa en fazla 3 gün banda dönmesi beklenir; stop seviyenin 1,5N ötesinde; kanal çıkışı ve büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
@@ -6183,8 +6183,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-072 · Turtle'a kapanışta tetiklenen stop, 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli A 0,80, B 1,30 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** Kriptoda 4h mumlarda likidasyon dalgalarıyla gelen uzun fitiller sık. Turtle'ın 2N stopu mum içinde
   dokunuşla tetikleniyor: fitil stopun ötesine gidip mum stopun berisinde kapanınca pozisyon trend sürerken kapanıyor.
   Stop yalnız mum kapanışı stopun ötesindeyse tetiklenirse (çıkış o kapanıştan) bu erken çıkışlar kalkar. Bedeli: gerçek
@@ -6220,6 +6220,46 @@ ettikleri için rakamlar değişebilir.
   `_seri/EXP-072/bilgi72.py`, sha256 db1ac8ba0ed0).
 - **Yürütme sırası:** A'nın beş bloğu, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
   kriterler, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez.
+
+  | Blok | Turtle (A′ / C′) | Kapanış stoplu |
+  |---|---|---|
+  | 2018H1 | +%10,7 / %10,7 | +%10,6 / %10,7 |
+  | 2018H2 | +%13,3 / %30,6 | +%16,2 / %28,3 |
+  | 2019H1 | +%23,4 / %22,7 | +%20,6 / %22,7 |
+  | 2019H2 | +%11,5 / %17,4 | +%3,2 / %19,8 |
+  | 2020H1 | +%157,0 / %22,7 | +%135,0 / %23,1 |
+  | 2020H2 | +%41,0 / %29,0 | +%53,0 / %27,1 |
+  | 2021 | +%110,5 / %41,1 | +%125,8 / %40,5 |
+  | 2022 | +%4,4 / %31,7 | +%10,4 / %31,5 |
+  | 2023 | +%96,7 / %37,1 | +%142,0 / %34,4 |
+  | 2024H1 | −%8,1 / %26,2 | −%6,1 / %27,4 |
+
+  (getiri / düşüş, rapor). Ölçekli bloklar (günlük): A +%15,9 / %10,6, +%14,8 / %19,1, +%16,8 / %11,8, −%3,6 / %20,5,
+  +%90,7 / %16,7; B +%51,9 / %31,9, +%102,3 / %32,3, +%45,2 / %25,0, +%163,7 / %34,9, +%0,5 / %26,0.
+  - **Oranlar (karar; günlük çözünürlük, model eğrileri, EXP-061 katmanıyla):** A ölçeksiz 0,0056 (turtle 0,0057; 0,98
+    kat), ölçekli **0,0056** (0,0071; **0,80 kat**; günde %0,115, düşüş %20,5). B ölçeksiz 0,0038 (0,0030; 1,29 kat),
+    ölçekli **0,0049** (0,0038; **1,30 kat**; günde %0,170, düşüş %34,9).
+- **Önceden yazılan bilgi:**
+  - İşlemler: A 322 (turtle 326), ort. R +0,54 (+0,60); long / short +0,53 / +0,55 (+0,68 / +0,53). B 688 (752), +0,45
+    (+0,33); +0,69 / +0,09 (+0,52 / +0,06).
+  - Stop çıkışları: A 84 (turtle 113), ort. R −1,15 (−1,02), en kötü −2,20, −1,5R'den kötü 2 (0); likidasyon 2 (0). B
+    187 (293), −1,16 (−1,03), en kötü −2,02, −1,5R'den kötü 9 (2); likidasyon 8 (1).
+  - Turtle'da stopla kapanan ortak işlemler: A 102, turtle'da −1,02R, kapanış stopuyla −1,10R (76'sı yine stopla); B
+    194, −1,04R ve −0,99R (142'si yine stopla).
+  - Maliyet ×1,5 (rapor): A +%10,5 / +%15,4 / +%19,9 / +%2,6 / +%133,9; B +%51,9 / +%123,6 / +%9,1 / +%137,8 / −%6,7.
+  - Kriterler: A 8/10 (K5: pencerelerin %55'i, K10), B 7/10 (K5: %51, K9: 2021'de düşüş %40,5, K10).
+- **Kontrol:** elle kontrol 10 blokta birebir (A 28 / 76 / 70 / 83 / 65, B 79 / 182 / 171 / 161 / 95 işlem); raporlarda
+  `execution.stop_trigger_mode` `close`.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Fitil korumasının kendisi iki dönemde de kazanç değil: turtle'da stopla kapanan ortak işlemlerin üçte ikisi
+    kapanış stopuyla da kapanıyor, ortalama R neredeyse aynı (A daha kötü). B'deki kazanç kurtarılan işlemlerden değil,
+    işlem akışının değişmesinden (daha az stop, daha az ve daha uzun işlem, long'lar +0,52 → +0,69R).
+  - B dört değişiklikte ~1,3 kat gösterdi (hacim teyidi 1,38 ölçeksiz, chandelier 1,37, zaman stopu 1,37, kapanış stopu 1,30), A
+    hiçbirinde. Ya vadeli piyasa gerçekten farklı, ya da C′'nin oranı kendi dağılımının alt ucunda ve birçok küçük
+    değişiklik onu rastlantıyla geçiyor. İkinci kademe tekrarları (EXP-067, 070) ikinci açıklamayı destekliyor.
+- **Karar ve gerekçe:** **Kaldı**: ölçekli A 0,80, B 1,30 kat (eşik ikisinde 1,2). Taban kural değişmiyor.
+- **Dosyalar:** strateji değişmedi; modeldeki `STOP_TRIGGER` seçeneği duruyor. `_seri/EXP-072/` silindi.
 
 ### EXP-073 · Turtle'a geri çekilmede giriş, 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
