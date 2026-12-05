@@ -6588,8 +6588,8 @@ ettikleri için rakamlar değişebilir.
     ek kazancı küçük (1,20 → 1,13 kat oranla, mutlak 0,0068 → 0,0080).
   - Hızlı turtle iki dönemde de en zayıf alt portföy ve katman ona zarar veriyor (0,91 / 0,86 kat).
 - **Karar ve gerekçe:** **Kaldı**: ölçekli A 1,13, B 1,33 kat (eşik ikisinde 1,2). Taban ölçekli tek hız turtle kalıyor.
-- **Dosyalar:** `_seri/EXP-076/` (ayarlar, `birlesim76.py`, `bilgi76.py`, `model76.sh`, eğriler) silindi; ayarlar ve
-  betikler bu kaydın ön kayıt commit'inde (e91ae03) duruyor. Raporlar `data/experiments/EXP_076_*`.
+- **Dosyalar:** `_seri/EXP-076/` (ayarlar, `birlesim76.py`, `bilgi76.py`, `model76.sh`, eğriler) silindi. `_seri/` git'te tutulmuyor (`data/` yok sayılıyor); ayarlar
+  ve betikler yalnız ön kayıttaki (e91ae03) tanım ve sha256'larıyla belgeli. Raporlar `data/experiments/EXP_076_*`.
 
 ### EXP-077 · Turtle'a portföy çöküş çıkışı, 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
@@ -6677,7 +6677,8 @@ ettikleri için rakamlar değişebilir.
     boğa piyasasının sert düzeltmelerinde zarar veriyor. Hangisinin geldiği o anda bilinmiyor.
 - **Karar ve gerekçe:** **Kaldı**: ölçekli A 0,97, B 0,33 kat (eşik ikisinde 1,2). Önceden yazıldığı gibi motor seçeneği
   geri alındı (1487b8a); modeldeki `CRASH_PCT` duruyor.
-- **Dosyalar:** `_seri/EXP-077/` silindi; ayarlar ve betikler ön kayıt commit'inde (4db042e) duruyor. Raporlar
+- **Dosyalar:** `_seri/EXP-077/` silindi. `_seri/` git'te tutulmuyor (`data/` yok sayılıyor); ayarlar ve betikler
+  yalnız ön kayıttaki tanım ve sha256'larıyla belgeli; motor seçeneği ön kayıt commit'inde (4db042e). Raporlar
   `data/experiments/EXP_077_*`.
 
 ### EXP-078 · Oynaklık katmanının yavaş sürümü (60 günlük sapma), turtle A ve B
@@ -6815,7 +6816,8 @@ ettikleri için rakamlar değişebilir.
     stopunu tekrarlayamadı; bu sonuç onu değiştirmiyor.
 - **Karar ve gerekçe:** **Kaldı**: ölçekli A 1,09, B 1,30 kat (eşik ikisinde 1,2). Önceden yazıldığı gibi motor
   seçeneği geri alındı (89c4fe6); modeldeki `ROTATE_DAYS` duruyor.
-- **Dosyalar:** `_seri/EXP-079/` silindi; ayarlar ve betikler ön kayıt commit'inde (d53ddbc) duruyor. Raporlar
+- **Dosyalar:** `_seri/EXP-079/` silindi. `_seri/` git'te tutulmuyor (`data/` yok sayılıyor); ayarlar ve betikler
+  yalnız ön kayıttaki tanım ve sha256'larıyla belgeli; motor seçeneği ön kayıt commit'inde (d53ddbc). Raporlar
   `data/experiments/EXP_079_*`.
 
 ### EXP-080 · Oynaklık katmanının aşağı yönlü sürümü (30 günlük aşağı yarı sapma), turtle A ve B
@@ -6957,8 +6959,9 @@ ettikleri için rakamlar değişebilir.
   - Momentumlu katmanla (EXP-084, bu deneyden sonra geçti; bilgi): A 0,0083 (turtle 0,0087; 0,95 kat), B 0,0045
     (0,0045; 0,99 kat). Başabaş yeni katmanla da turtle'ı geçmiyor.
 - **Karar ve gerekçe:** **Kaldı**: ölçekli A 1,08, B 1,09 kat (eşik ikisinde 1,2).
-- **Dosyalar:** `python/strategies/donchian_turtle_be.py` (bu sonuç commit'i ile) ve `_seri/EXP-081/` silindi; strateji, ayarlar ve
-  betikler ön kayıt commit'inde (1c2bf23) duruyor. Modeldeki `turtle_be` kuralı duruyor. Raporlar
+- **Dosyalar:** `python/strategies/donchian_turtle_be.py` (bu sonuç commit'i ile) ve `_seri/EXP-081/` silindi. Strateji ön kayıt
+  commit'inde (1c2bf23) duruyor; `_seri/` git'te tutulmuyor (`data/` yok sayılıyor), ayarlar ve betikler yalnız ön kayıttaki tanım ve
+  sha256'larıyla belgeli. Modeldeki `turtle_be` kuralı duruyor. Raporlar
   `data/experiments/EXP_081_*`.
 
 ### EXP-082 · Oynaklık katmanının geniş sınırlı sürümü (kırpma 0,25-4,0), turtle A ve B
