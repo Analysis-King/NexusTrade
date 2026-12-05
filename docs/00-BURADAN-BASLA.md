@@ -305,7 +305,10 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    %0,05 / %0,10'un altına inince long, fonlama normale dönünce çıkış: maliyet ×1,5'ten sonra işlem başına +165 / +301
    bps, üç blokta da artı ve her blokta BTC'den iyi. Ama seyrek (1-3 pozisyon) ve çöken coinleri alıyor (LUNA −%95,
    2022'de düşüş %52-58): t 2,1-2,25 (eşik 2,5), oran 0,0026. Pozitif uçta short sıfır civarı.
-39. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+39. **Negatif fonlamada long + %20 felaket stopu: kaldı, kapatıldı** (EXP-059). Stop düşüşü %58'den %39'a indirdi
+   (oran 0,0026 → 0,0032) ama işlem başına neti de düşürdü. Temiz dönemde (2023 → 2024-06) 2023 artı, 2024H1 eksi
+   (işlem başına −115 bps), t 1,57 < 2. Fonlama ailesi kapandı: yalnız delta-nötr taşıma istikrarlı, o da küçük.
+40. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -426,6 +429,8 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-058: aşırı fonlamada ters yönde pozisyon (4h mumla, 2020-07 → 2022'de ölçüm, 4 ayar). **Kaldı,
     kapatıldı:** dördü de üç blokta artı ama t 1,30-2,25 (eşik 2,5); negatif fonlamada long işlem başına +165 / +301
     bps, düşüş çöken coinlerden (%52-58). 2. aşama çalışmadı. Kontroller birebir.
+  - EXP-059: negatif fonlamada long + %20 felaket stopu, temiz sınama 2023 → 2024-06. **Kaldı, kapatıldı:** 2024H1
+    eksi, t 1,57 < 2. Kontroller birebir.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
@@ -489,9 +494,9 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 058) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 059) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (EXP-059: henüz tasarlanmadı. En güçlü iz EXP-058'in negatif fonlamada long'u: işlem başına kenar büyük ama düşüşü çöken coinlerden; bir çöküş koruması 2023 → 2024-06'da, bu kural ailesinde bakılmamış veride sınanabilir. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (EXP-060: turtle ile negatif fonlama long'unun birleşimi; çöküşlerde biri kazanıp diğeri kaybedebilir. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski

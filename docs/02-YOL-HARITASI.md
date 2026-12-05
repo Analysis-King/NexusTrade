@@ -244,6 +244,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        aşağı kırılımlar geri dönüyor).
      - EXP-058, aşırı fonlamada ters yönde pozisyon: **kapandı** (t 1,30-2,25 < 2,5; negatif fonlamada long işlem başına
        +165 / +301 bps ama seyrek ve çöken coinlerde düşüş %52-58; pozitif uçta short sıfır).
+     - EXP-059, negatif fonlamada long + felaket stopu: **kapandı** (temiz dönemde 2024H1 eksi, t 1,57; fonlama ailesi
+       kapandı).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
