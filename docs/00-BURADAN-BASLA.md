@@ -381,7 +381,11 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 63. **Turtle + delta-nötr fonlama taşıması aynı sermayede: kaldı** (EXP-087). Taşıma turtle'a günde ~%0,02 ekliyor
    (günlük korelasyon 0,04) ama düşüşü kısmıyor: B'de oran 0,0038 → 0,0044 (1,17 kat; eşik 1,2). Portföy marjininde
    (spot teminat, iki kat çift) 1,34 kat ve günde %0,18 olurdu (bilgi; likidasyon riski hesapta yok). Hedefin üçte biri.
-64. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+64. **Turtle'a doruk çıkışı (bir günde 3N): kaldı** (EXP-086). Ölçekli oran A 0,0056 (0,80 kat), B 0,0043 (1,13 kat).
+   Ölçeksizde B 0,0052'ye çıkıyor (turtle 0,0030; boşalan yerlere yeni işlem girdiği ve düşüş kısaldığı için), ama
+   A'da 0,0045'e iniyor; çıkış kazananları kesiyor (erken kapananlar ort. 0,5-1,2R az kazandı). Katman B'de oranı
+   düşürüyor (2021 düşüşü %25 → %43).
+65. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -543,6 +547,8 @@ dolmadan bırakılmamasını şart koşuyor.
     B 1,21 kat; EXP-061 katmanına göre), kesit dışı tekrarlanmadı (EXP-085).
   - EXP-085: momentumlu katmanın ikinci kademe vadelilerde tekrarı. **Tekrarlanmadı** (vadeli fiyatla 0,91, spot
     fiyatla 0,69 kat); taban EXP-061 katmanı. Elle kontrol birebir.
+  - EXP-086: turtle'a doruk çıkışı (bir günde 3N). **Kaldı** (ölçekli A 0,80, B 1,13 kat; ölçeksiz B 1,74 kat, A
+    0,79). Elle kontrol birebir.
   - EXP-087: turtle + delta-nötr fonlama taşıması aynı sermayede (B). **Kaldı** (1,17 kat; portföy marjininde
     bilgi olarak 1,34). Kontrol birebir.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
@@ -608,10 +614,10 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 087) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 088) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (EXP-083: turtle 1h mumda, A'da kaldı (0,86 kat), B blokları tamamlanıyor; EXP-086: turtle'a doruk çıkışı, kayıtlı,
-  EXP-083'ün motoru bitince çalışacak). En iyi oranlar: ölçekli turtle A 0,0071, B 0,0038 (EXP-061 katmanı; momentumlu katman A 0,0087, B 0,0045 verdi ama kesit dışı tekrarlanmadı); zaman stoplu turtle A 0,0084, B 0,0052 (EXP-068, A'da eşiğin hemen altında, ikinci kademede tekrarlanmadı); ölçekli birleşim B 0,0044; B'de tek başına en iyisi chandelier'li turtle 0,0052 ama A'da tutmadı, ikinci kademe vadelilerde de tekrarlanmadı. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (EXP-083: turtle 1h mumda, A'da kaldı (0,86 kat), B'nin elle kontrolü sürüyor; EXP-088: ikili momentum, motor
+  bitti, elle kontrol sürüyor). En iyi oranlar: ölçekli turtle A 0,0071, B 0,0038 (EXP-061 katmanı; momentumlu katman A 0,0087, B 0,0045 verdi ama kesit dışı tekrarlanmadı); zaman stoplu turtle A 0,0084, B 0,0052 (EXP-068, A'da eşiğin hemen altında, ikinci kademede tekrarlanmadı); ölçekli birleşim B 0,0044; B'de tek başına en iyisi chandelier'li turtle 0,0052 ama A'da tutmadı, ikinci kademe vadelilerde de tekrarlanmadı. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
