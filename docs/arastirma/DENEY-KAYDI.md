@@ -99,7 +99,7 @@ olduğundan iyi görünür.
 | EXP-065 | Oynaklık katmanının hızlı sürümü: 30 günlük eşit ağırlıklı sapma yerine RiskMetrics EWMA (λ 0,94); H haftalık (pazartesi), G günlük ve 0,25 bantlı; sınırlar 0,5-2; turtle'ın A ve B serileri (EXP-061'in eğrileri); EXP-061 katmanıyla karşılaştırma | Büyüklük katmanı (mevcut seriler, 2 varyant) | 2026-12-05 | İkisi de EXP-061 katmanından kötü: ölçekli oran H A 0,0059 / B 0,0035, G A 0,0064 / B 0,0037 (EXP-061: 0,0071 / 0,0038; 0,83-0,97 kat). Hızlı tahmin w'yi gürültülü oynatıyor; şoka erken tepki kazancı bunu karşılamıyor | Kaldı |
 | EXP-066 | Turtle'a piyasa rejimi filtresi: long kırılım ancak piyasa endeksi (bloğun coinlerinin eşit ağırlıklı log endeksi) son 20 günde yükseldiyse, short ancak düştüyse alınır; çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Ölçekli oran A'da 0,0054 (turtle 0,0071; 0,76 kat), B'de 0,0018 (0,0038; 0,48 kat); ölçeksiz A 0,78, B 0,60 kat. Piyasaya ters kırılımlar kötü değil: A'da atılanlar ort. +1,13R (turtle +0,60), B'de +0,25R (+0,33) ama yerine girenler +0,13R. Kriterler A 9/10, B 6/10. Nötr kontrol ve elle kontrol birebir | Kaldı |
 | EXP-067 | EXP-063'ün B'deki sonucunun kesit dışında tekrarı: turtle ve chandelier'li turtle, B'nin 2022, 2023, 2024H1 bloklarında seride hiç kullanılmamış ikinci kademe vadelilerde (blok başında önceki ayın vadeli hacmine göre 81-160. sıralar, spot paritesi olanlar); 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Chandelier'in ölçekli oranı 0,0030, turtle'ın 0,0084 (0,36 kat): tekrarlanmadı. Beklenmedik: turtle ikinci kademede birinci kademenin aynı bloklarından çok iyi (ölçekli 0,0084'e 0,0036), ama kâr birkaç işlemde yoğun ve kaldırılmış 11 kontrat veride yok. Elle kontrol birebir | Tekrarlanmadı |
-| EXP-068 | Turtle'a zaman stopu: pozisyon 10 gündür açıkken kapanış giriş fiyatının üstünde değilse (short'ta altında değilse) çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-068 | Turtle'a zaman stopu: pozisyon 10 gündür açıkken kapanış giriş fiyatının üstünde değilse (short'ta altında değilse) çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0084 (turtle 0,0071; 1,19 kat), B'de 0,0052 (0,0038; 1,37 kat); ölçeksiz A 1,18, B 1,46 kat. Zaman stopuyla kapananlar ort. −0,2R, ama boşalan yerlere girenler iyi (A +0,95R, B +0,65R). A eşiğin hemen altında. Kriterler A 9/10, B 7/10. Elle kontrol birebir | Kaldı (sınırda) |
 | EXP-069 | EXP-067'nin sonradan bulgusunun sınaması: turtle daha az likit vadelilerde mi daha iyi? (a) İkinci kademe ile birinci kademe 2022 → 2024H1'de spot fiyatlarıyla (kaldırılmış kontratlar da veride); (b) B'nin beş bloğunda listenin hacimce üst ve alt yarısı ayrı portföyler; 4h, 10 pozisyon, düz turtle; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 + 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
@@ -5850,8 +5850,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-068 · Turtle'a zaman stopu (10 gün sonra kârda değilse çıkış), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı, sınırda (ölçekli oran A'da 1,19, B'de 1,37 kat; eşik ikisinde de 1,2). Ayar çalıştırmadan önce
+  sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** turtle'ın yerleri çoğu zaman dolu (adım başına ortalama 8,5-9 açık pozisyon, en fazla 10). 10 gün sonra hâlâ
   giriş fiyatının altında (short'ta üstünde) duran bir kırılım ne stopa ne 10 günlük ters kanala değmiş, yatay kalmış:
   trend başlamamış. Bu işlemler yer tutarken yeni kırılımlar giremiyor. Zaman stopu onları kapatıp yeri yeni kırılımlara
@@ -5892,6 +5893,54 @@ ettikleri için rakamlar değişebilir.
   (A′ / C′ ile; `_seri/EXP-068/bilgi68.py`, sha256 bef7a52a403c).
 - **Yürütme sırası:** A'nın beş bloğu, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
   kriterler, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez.
+
+  | Blok | Turtle: getiri / düşüş (rapor) | Zaman stoplu: getiri / düşüş (rapor) | Zaman stoplu ölçekli (günlük) |
+  |---|---|---|---|
+  | A 2018H1 | +%10,7 / %10,7 | +%11,9 / %9,7 | +%17,7 / %8,6 |
+  | A 2018H2 | +%13,3 / %30,6 | +%21,3 / %28,8 | +%23,5 / %18,3 |
+  | A 2019H1 | +%23,4 / %22,7 | +%48,2 / %18,5 | +%36,8 / %11,0 |
+  | A 2019H2 | +%11,5 / %17,4 | +%28,3 / %14,2 | +%26,6 / %10,7 |
+  | A 2020H1 | +%157,0 / %22,7 | +%96,5 / %21,2 | +%61,3 / %17,1 |
+  | B 2020H2 | +%41,0 / %29,0 | +%72,9 / %24,7 | +%66,0 / %28,5 |
+  | B 2021 | +%110,5 / %41,1 | +%209,8 / %30,8 | +%161,5 / %27,5 |
+  | B 2022 | +%4,4 / %31,7 | +%17,6 / %26,4 | +%48,8 / %33,2 |
+  | B 2023 | +%96,7 / %37,1 | +%167,0 / %40,2 | +%289,4 / %38,0 |
+  | B 2024H1 | −%8,1 / %26,2 | −%31,9 / %39,6 | −%25,5 / %39,1 |
+
+  - **Oranlar (karar; günlük çözünürlük, model eğrileri):** A ölçeksiz 0,0067 (turtle 0,0057; 1,18 kat), ölçekli
+    **0,0084** (turtle 0,0071; **1,19 kat**; günde %0,154, düşüş %18,3). B ölçeksiz 0,0043 (turtle 0,0030; 1,46 kat),
+    ölçekli **0,0052** (turtle 0,0038; **1,37 kat**; günde %0,202, düşüş %39,1).
+  - **Kriterler:** A 9/10 (K10 kaldı): "sağlam ama hedefin altında". B 7/10 (K5: pozitif pencere %51,4; K9: 2023'te
+    düşüş %40,2, 2024H1'de %39,6; K10): "Kaldı". Komşuların hepsi artı (`ts_days` 8: PF 1,22, 12: PF 1,15).
+- **Önceden yazılan bilgi:**
+  - Maliyet ×1,5 (rapor): A blokları +%11,7 / +%20,5 / +%47,2 / +%27,5 / +%95,3; B +%71,3 / +%206,2 / +%15,7 / +%161,2 /
+    −%32,6.
+  - İşlem sayısı A 357 (turtle 326), B 910 (752). Ortalama R A +0,62 (turtle +0,60), B +0,42 (+0,33). Long / short A
+    +0,64 / +0,59 (turtle +0,68 / +0,53), B +0,68 / +0,05 (+0,52 / +0,06). Ortalama süre A 18,0 gün (20,4), B 14,8 (18,3).
+  - Zaman stopuyla kapananlar (model): A 82 işlem (hepsinin %23'ü), ort. R −0,22; B 269 (%30), −0,20.
+  - Kısalan işlemler (aynı giriş, daha erken çıkış): A 61, ort. R −0,25; turtle'da aynı işlemler +0,28 (7'si +1R'den
+    büyük). B 171, −0,19; turtle'da −0,14 (16'sı +1R'den büyük).
+  - Turtle'da olup zaman stoplu portföyde olmayanlar: A 55 (ort. R +0,48), B 185 (+0,42). Zaman stoplu portföyde olup
+    turtle'da olmayanlar (boşalan yerlere girenler): A 86 (+0,95), B 343 (+0,65).
+- **Kontrol:** elle kontrol (`turtle_ts`) 10 blokta işlemler ve bitiş sermayesi birebir (A 31 / 79 / 80 / 82 / 85, B 106 /
+  214 / 221 / 225 / 144 işlem). Model kuralı çalıştırmadan önce bir kopyada yazıldı ve sha256'sı kayda geçti; kopya A′
+  2019H1'de zaman stopu kapalıyken birebir (73 / 73); A'nın kontrolü bu kopyayla, B'ninki aynı içerikteki model dosyasıyla.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Mekanizma hipotezdeki gibi çalışıyor: kesilen işlemler kendi başına küçük zarar (B'de turtle'da da zarardaydılar),
+    kazanç boşalan yerlere giren yeni kırılımlardan geliyor. Turtle'ın yerleri dolu olduğu için ölü işlemi tutmanın
+    bedeli, kaçırılan kırılımlar.
+  - Serinin oynaklık katmanından sonra iki dönemde de iyileştiren ilk değişikliği: chandelier A'da 0,96, sıkışma filtresi
+    B'de 1,00, piyasa filtresi ikisinde de 1'in altındaydı. Ama A'da eşiğin hemen altında (1,19) ve kural önceden
+    yazıldığı gibi uygulanıyor.
+  - Zayıf yanlar: A'nın büyük trend dönemi 2020H1'de (+%157 → +%97) ve B'nin 2024H1'inde (−%8 → −%32) kötüleşiyor; B'de
+    düşüş azalmıyor (%39). Short'lar B'de hâlâ ~0R.
+  - Hedefe uzak: ölçekli oran A 0,0084, B 0,0052; hedef ~0,014.
+- **Karar ve gerekçe:** **Kaldı (sınırda).** Ölçekli oran A'da 1,19, B'de 1,37 kat; kural iki dönemde de 1,2 kat
+  istiyordu. Taban turtle (EXP-061 katmanıyla) kalıyor. Zaman stoplu turtle'ın ileriye dönük paper'a alınması
+  kullanıcının kararı; bu iki veri seti onu daha fazla ayıramaz (ayar değiştirip yeniden denemek veri madenciliği olur).
+- **Dosyalar:** strateji `donchian_turtle_ts.py` olası bir paper için duruyor; modeldeki `turtle_ts` kuralı duruyor.
+  `_seri/EXP-068/` silindi.
 
 ### EXP-069 · Turtle daha az likit vadelilerde mi daha iyi? (EXP-067'nin sonradan bulgusu), 2020-07 → 2024-06
 

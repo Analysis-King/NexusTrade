@@ -330,7 +330,11 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 47. **Chandelier'in vadeli kazancı ikinci kademe vadelilerde tekrarlanmadı** (EXP-067; 2022 → 2024H1, hacimce 81-160.
    sıradaki vadeliler): turtle'ın 0,36 katı. Beklenmedik: turtle orada birinci kademeden çok iyi (ölçekli 0,0084'e
    0,0036), ama kâr birkaç işlemde ve 11 kaldırılmış kontrat veride yok. Sonradan bulgu, ayrıca sınanacak.
-48. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+48. **Turtle'a zaman stopu (10 gün sonra kârda değilse çıkış): kaldı, sınırda** (EXP-068). Ölçekli oran A'da 0,0084
+   (1,19 kat; eşik 1,2), B'de 0,0052 (1,37 kat): oynaklık katmanından sonra iki dönemde de iyileştiren ilk değişiklik.
+   Kesilen işlemler küçük zarar; kazanç boşalan yerlere giren kırılımlardan (A +0,95R, B +0,65R). Paper kararı
+   kullanıcının.
+49. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -468,6 +472,8 @@ dolmadan bırakılmamasını şart koşuyor.
     kontrol birebir.
   - EXP-067: chandelier'li turtle ikinci kademe vadelilerde. **Tekrarlanmadı** (turtle'ın 0,36 katı); turtle'ın
     kendisi orada güçlü (sonradan bulgu). Elle kontrol birebir.
+  - EXP-068: turtle'a zaman stopu. **Kaldı, sınırda** (ölçekli oran A 1,19, B 1,37 kat; eşik ikisinde 1,2). Elle
+    kontrol birebir.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
@@ -531,9 +537,9 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 067) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 068) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (EXP-068: turtle'a zaman stopu. En iyi oranlar: ölçekli turtle A 0,0071, B 0,0038; ölçekli birleşim B 0,0044; B'de tek başına en iyisi chandelier'li turtle 0,0052 ama A'da tutmadı, ikinci kademe vadelilerde de tekrarlanmadı. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (EXP-069: turtle daha az likit vadelilerde mi daha iyi. En iyi oranlar: ölçekli turtle A 0,0071, B 0,0038; zaman stoplu turtle A 0,0084, B 0,0052 (EXP-068, A'da eşiğin hemen altında); ölçekli birleşim B 0,0044; B'de tek başına en iyisi chandelier'li turtle 0,0052 ama A'da tutmadı, ikinci kademe vadelilerde de tekrarlanmadı. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
