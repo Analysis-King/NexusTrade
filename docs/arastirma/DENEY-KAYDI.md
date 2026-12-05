@@ -94,7 +94,7 @@ olduğundan iyi görünür.
 | EXP-060 | Turtle (C′, 4h vadeli, 10 × %1) ile negatif fonlamada long'un (EXP-059 e05_stop) eşit sermayeli birleşimi; trend takibi ile çöküşte alış farklı anlarda kaybediyor mu; 2020-07 → 2024-06, günlük çözünürlük | Birleşim (mevcut seriler) | 2026-12-05 | Oran 0,0030 → 0,0037 (1,24 kat, eşik 1,2): günlük korelasyon 0,03. Ama beklenen koruma yok: birinin en kötü 10 gününde diğeri de eksi (−%1,06 ve −%0,72); kazanç ortalama ilişkisizlikten. Günde %0,124, düşüş %33,7; %0,5 için ~4 kat kaldıraç, düşüş ~%136 | Birleşim değer katıyor (yapı taşı adayı, paper değil) |
 | EXP-061 | Turtle'a portföy düzeyinde haftalık oynaklık hedefleme: her pazartesi maruziyet = kırp(son 30 günün oynaklığının genişleyen medyanı / son 30 günün oynaklığı, 0,5, 2); iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′); bilgi olarak EXP-060 birleşimine | Büyüklük katmanı (mevcut seriler) | 2026-12-05 | Oran A'da 0,0057 → 0,0071 (1,25 kat), B'de 0,0030 → 0,0038 (1,27 kat); A'da düşüşü kesiyor (%28,9 → %19,5), B'de 2022 ve 2024H1'i artıya çeviriyor, 2021'i küçültüyor. Birleşimde 1,20 kat (0,0044) | Taban kuralı tuttu: varsayılan büyüklük katmanı |
 | EXP-062 | Haftalık zaman serisi momentumu (TSMOM): her pazartesi bloğun bütün uygun coinlerinde son L günün getirisi artıysa long, eksiyse short; büyüklük coinin 30 günlük oynaklığıyla ters orantılı, toplam risk bütçesi turtle'ın 10 pozisyonuna eşit, brüt ≤ 3; L 28 / 84 gün; üstüne EXP-061 katmanı; iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06) | Ölçüm (günlük mum, 2 ayar) | 2026-12-05 | İkisi de turtle'ın çok altında: ölçekli oran A'da 0,0017 / −0,0001 (turtle 0,0071), B'de 0,0023 / 0,0005 (turtle 0,0038). Stopsuz, hep piyasada olan momentum yatay dönemlerde %35-64 düşüyor; turtle'ın kenarı çıkış yapısında | Kaldı |
-| EXP-063 | Turtle'a chandelier çıkışı: pozisyondayken kapanış son 22 günün tepesinin 3N altına inerse (short'ta dibin 3N üstüne çıkarsa) çıkış; kanal çıkışı ve 2N stop aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-063 | Turtle'a chandelier çıkışı: pozisyondayken kapanış son 22 günün tepesinin 3N altına inerse (short'ta dibin 3N üstüne çıkarsa) çıkış; kanal çıkışı ve 2N stop aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Ölçekli oran A'da 0,0068 (turtle 0,0071; 0,96 kat), B'de 0,0052 (0,0038; 1,37 kat). B'de beş bloğun dördünde getiri artıp düşüş azalıyor (2021: %41 → %27); A'da ölçeksiz küçük kazanç (1,04 kat) oynaklık katmanıyla kayboluyor, 2020H1'in büyük trendinden erken çıkıyor (+%157 → +%104). Kriterler A 9/10, B 8/10. Nötr kontrol ve elle kontrol birebir | Kaldı (B'de güçlü, A'da yok) |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5419,8 +5419,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-063 · Turtle'a chandelier çıkışı (son 22 günün tepesinden 3N geride izleyen stop), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli oran B'de 1,37 kat, A'da 0,96 kat; kural iki dönemde de 1,2 kat istiyordu). Ayar
+  çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** EXP-062'nin gözlemi: turtle'ın kenarı çıkış yapısında (kaybedeni 2N'de kesip kazananı taşıyor). Ama
   kazananın çıkışı 10 günlük ters kanal: güçlü bir yükselişten sonra 10 günlük dip tepeden çok uzakta kalabiliyor ve açık
   kârın büyük kısmı geri veriliyor. Chandelier çıkışı (Chuck LeBeau: tepe − 3 × ATR) izleyen stopu oynaklığa göre tepeye
@@ -5471,3 +5472,50 @@ ettikleri için rakamlar değişebilir.
   girişlerin sayısı; ortalama işlem süresi.
 - **Yürütme sırası:** nötr kontrolün A ve B'deki beş bloğu, chandelier'li turtle'ın A ve B'deki beş bloğu, her biri bir
   kez; nötr kontrolün A′ / C′ ile karşılaştırması; elle kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez.
+  - **Nötr kontrol:** 10 bloğun hepsinde işlemler ve bitiş sermayesi A′ ve C′ ile birebir (A 326 / 326, B 752 / 752
+    işlem). Model `CH_N=1000`'de C′ 2021'de de birebir (197 / 197). Kurulum farkı yok; aşağıdaki fark yalnız chandelier'den.
+
+  | Blok | Turtle: getiri / düşüş (rapor) | Chandelier: getiri / düşüş (rapor) | Chandelier ölçekli (günlük) |
+  |---|---|---|---|
+  | A 2018H1 | +%10,7 / %10,7 | +%12,2 / %9,1 | +%16,4 / %9,0 |
+  | A 2018H2 | +%13,3 / %30,6 | +%18,7 / %27,8 | +%13,7 / %20,1 |
+  | A 2019H1 | +%23,4 / %22,7 | +%32,3 / %16,7 | +%28,2 / %11,4 |
+  | A 2019H2 | +%11,5 / %17,4 | +%19,1 / %16,7 | +%20,1 / %13,0 |
+  | A 2020H1 | +%157,0 / %22,7 | +%104,4 / %17,7 | +%69,4 / %9,7 |
+  | B 2020H2 | +%41,0 / %29,0 | +%57,2 / %19,1 | +%55,4 / %26,9 |
+  | B 2021 | +%110,5 / %41,1 | +%141,6 / %27,0 | +%105,4 / %32,3 |
+  | B 2022 | +%4,4 / %31,7 | +%7,5 / %21,4 | +%24,3 / %29,8 |
+  | B 2023 | +%96,7 / %37,1 | +%130,9 / %33,7 | +%220,6 / %30,2 |
+  | B 2024H1 | −%8,1 / %26,2 | −%24,5 / %33,5 | −%11,8 / %27,9 |
+
+  - **Oranlar (karar; günlük çözünürlük, model eğrileri):** A ölçeksiz 0,0059 (turtle 0,0057; 1,04 kat), ölçekli
+    **0,0068** (turtle 0,0071; **0,96 kat**; günde %0,136, düşüş %20,1). B ölçeksiz 0,0042 (turtle 0,0030; 1,42 kat),
+    ölçekli **0,0052** (turtle 0,0038; **1,37 kat**; günde %0,167, düşüş %32,3).
+  - **Kriterler:** A 9/10 (K10 kaldı): "sağlam ama hedefin altında". B 8/10 (K5: 45 günlük pencerelerin %37'si artı; K10):
+    "Kaldı".
+- **Önceden yazılan bilgi:**
+  - Maliyet ×1,5 (rapor düşüşüyle): A oranı 0,0056 (×1'de 0,0058), B 0,0038 (0,0040).
+  - İşlem sayısı A 375 (turtle 326), B 900 (752). Ortalama R A +0,49 (turtle +0,60), B +0,31 (+0,33). Long / short A
+    +0,44 / +0,55 (turtle +0,68 / +0,53), B +0,48 / +0,03 (+0,52 / +0,06).
+  - Ortalama işlem süresi A 16,3 gün (turtle 20,4), B 14,8 (18,3).
+  - Turtle'la aynı sembol, yön ve giriş zamanlı işlemlerden chandelier'in erken kapattıkları: A 68 (işlemlerin %18'i),
+    B 136 (%15). Bu işlemlerde ortalama R A +1,36 (turtle'da +1,37), B +1,80 (+1,70): erken çıkış bu kazananlarda
+    ortalamada az şey değiştiriyor. Erken çıkıştan sonra 5 gün içinde aynı yönde yeniden giriş A'da 1, B'de 3.
+- **Kontrol:** elle kontrol (`turtle_ch`, `CH_DAYS` 22, `CH_N` 3) 10 blokta işlemler ve bitiş sermayesi birebir (A 29 /
+  80 / 87 / 91 / 88, B 105 / 239 / 210 / 227 / 119 işlem).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Farkın çoğu yol bağımlılığından: erken kapanan pozisyon yer açıyor (B'de yerler çoğu zaman dolu, ortalama 9,1-9,5
+    açık pozisyon), sonraki işlemler değişiyor; işlem sayısı %15-20 artıyor.
+  - İki dönem ayrışıyor. B'de (vadeli, 2020-07 → 2024-06) chandelier beş bloğun dördünde getiriyi artırıp düşüşü
+    azaltıyor; artış tek bir bloktan gelmiyor (EXP-039'un hacim filtresinde B'deki 1,38 katın hepsi 2021'dendi). A'da
+    (spot, 2018 → 2020-06) dört blok iyileşiyor ama 2020H1'in büyük trendinde chandelier erken çıkıyor (+%157 → +%104)
+    ve oynaklık katmanı A'daki düşüş kazancını zaten sağlıyordu.
+  - 2024H1 chandelier'de daha kötü (−%8 → −%25).
+  - Temiz veri kalmadı (2018-01 → 2024-06 serinin bütün verisi kullanıldı). Chandelier'i yeniden değerlendirmenin yolu
+    ileriye dönük veri; bu kayıt bir paper önerisi değil.
+- **Karar ve gerekçe:** **Kaldı.** Ölçekli oran B'de 1,37 kat ama A'da 0,96 kat; taban kuralı iki dönemde de 1,2 kat
+  istiyordu. Taban turtle (EXP-061 katmanıyla) kalıyor.
+- **Dosyalar:** strateji `donchian_turtle_ch.py` silindi (f68d612'de duruyor); modeldeki `turtle_ch` kuralı duruyor.
+  `_seri/EXP-063/` (ayarlar, eğriler, sonuçlar, `karsilastir63.py`, `bilgi63.py`) EXP-064'ün nötr kontrolü için duruyor;
+  EXP-064 bitince silinecek.

@@ -252,6 +252,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        katmanı. Hedefe yetmiyor.
      - EXP-062, haftalık zaman serisi momentumu: **kaldı** (stopsuz momentum yatay dönemlerde ağır kaybediyor; turtle'ın
        kenarı çıkış yapısında).
+     - EXP-063, turtle'a chandelier çıkışı: **kaldı** (ölçekli oran B'de 1,37 kat, A'da 0,96 kat; B'deki iyileşme dört
+       bloğa yayılmış ama kural iki dönem istiyordu).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
