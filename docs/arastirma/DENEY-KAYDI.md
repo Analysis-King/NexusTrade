@@ -98,6 +98,7 @@ olduğundan iyi görünür.
 | EXP-064 | Turtle'a sıkışma filtresi: kırılım ancak sinyal günü hariç son 5 günün N'i son 20 günün N'inden büyük değilse alınır (oynaklık genişlemişken gelen kırılım atlanır); çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Ölçekli oran A'da 0,0075 (turtle 0,0071; 1,06 kat), B'de 0,0038 (0,0038; 1,00 kat). Ölçeksiz A 1,12, B 1,22 kat: filtre işlem kalitesini artırıyor (B'de ort. R +0,33 → +0,41; atılanlar +0,29, yerine girenler +0,42) ama kazanç oynaklık katmanıyla kayboluyor. Kriterler A 9/10, B 8/10. Nötr kontrol ve elle kontrol birebir | Kaldı |
 | EXP-065 | Oynaklık katmanının hızlı sürümü: 30 günlük eşit ağırlıklı sapma yerine RiskMetrics EWMA (λ 0,94); H haftalık (pazartesi), G günlük ve 0,25 bantlı; sınırlar 0,5-2; turtle'ın A ve B serileri (EXP-061'in eğrileri); EXP-061 katmanıyla karşılaştırma | Büyüklük katmanı (mevcut seriler, 2 varyant) | 2026-12-05 | İkisi de EXP-061 katmanından kötü: ölçekli oran H A 0,0059 / B 0,0035, G A 0,0064 / B 0,0037 (EXP-061: 0,0071 / 0,0038; 0,83-0,97 kat). Hızlı tahmin w'yi gürültülü oynatıyor; şoka erken tepki kazancı bunu karşılamıyor | Kaldı |
 | EXP-066 | Turtle'a piyasa rejimi filtresi: long kırılım ancak piyasa endeksi (bloğun coinlerinin eşit ağırlıklı log endeksi) son 20 günde yükseldiyse, short ancak düştüyse alınır; çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-067 | EXP-063'ün B'deki sonucunun kesit dışında tekrarı: turtle ve chandelier'li turtle, B'nin 2022, 2023, 2024H1 bloklarında seride hiç kullanılmamış ikinci kademe vadelilerde (blok başında önceki ayın vadeli hacmine göre 81-160. sıralar, spot paritesi olanlar); 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5720,3 +5721,44 @@ ettikleri için rakamlar değişebilir.
   olmayan) ve eklenenler, sayı ve ortalama R (`_seri/EXP-066/bilgi66.py`, sha256 63a6775c883c).
 - **Yürütme sırası:** nötr kontrolün A ve B'deki beş bloğu, filtreli turtle'ın A ve B'deki beş bloğu, her biri bir kez;
   nötr kontrolün A′ / C′ ile karşılaştırması; elle kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
+
+### EXP-067 · Chandelier'li turtle ikinci kademe vadelilerde (kesit dışı tekrar), 2022-01 → 2024-06
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Soru:** EXP-063'te chandelier çıkışı B'de (vadeli, 2020-07 → 2024-06) ölçekli oranı 1,37 kat artırdı, A'da (spot
+  2018-2020) 0,96 kattı. B gerçek işlem yapılacak piyasaya (vadeli) daha yakın. B'deki artış bu coin listesine özgü bir
+  rastlantı mı, yoksa vadeli piyasada genel mi? Seride hiç kullanılmamış coinlerde aynı karşılaştırma bunu ayırır.
+  - **Neden bu veri:** zamanın temiz verisi yok (2018-01 → 2024-06 kullanıldı; 2026 H2 holdout'u da bitti). Ama B'nin
+    listeleri her blokta yalnız hacimce ilk 80'den seçildi; 81-160. sıradaki vadeliler serinin hiçbir deneyinde
+    çalıştırılmadı. Dönemin piyasa yönü biliniyor (sızıntı), coinlerin kendi fiyat yolları değil. Yalnız 2022, 2023 ve
+    2024H1: 2020H2'de 30, 2021'de 80 vadeli vardı, ikinci kademe yoktu.
+  - Beklenti: chandelier'in turtle'a katı 0,9-1,4; ikinci kademe daha oynak ve daha az likit olduğu için turtle'ın
+    kendisi zayıf olabilir. Kural tutsa bile bu bir paper önerisi değil, bilgi: chandelier'in B'deki kazancının genel
+    olup olmadığı.
+- **Veri:** `_seri/EXP-067/uni67.py` (sha256 4e6fba0c19f9; EXP-025'in `universe.py`'sinin kopyası, tek fark sıralar
+  81-160 ve yalnız üç blok) → `universe67.json` (sha256 5d96903874f6). Seçim yalnız önceki ayın vadeli hacmi ve spot gün
+  sayısıyla (fiyata bakılmadı): 2022'de 54 (81-138. sıralar; 4'ü spotsuz dışarıda), 2023'te 66 (8 dışarıda), 2024H1'de 74
+  (6 dışarıda) vadeli; birinci kademeyle ortak coin yok.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez, `--show-holdout`, komşulukla, 10
+  pozisyon, `4h`, pencere 150 mum, B'nin ayarları (`--price-source=futures --sizing=risk --risk-pct=1 --margin=isolated
+  --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=24 --variants=1
+  --timeout-min=180`).
+  - **Turtle:** `donchian_turtle_ls.py` 1.0 (değişmedi), komşuluk `entry_days`, `exit_days`, `stop_n`; `ayar_turtle.json`
+    (sha256 92e707883f01).
+  - **Chandelier:** `donchian_turtle_ch.py` (sha256 365378ae8be6; EXP-063'teki dosya, f68d612'den geri getirildi),
+    komşuluk + `ch_n`; `ayar_ch.json` (sha256 ee2c7babece5).
+- **Karar (önceden):** elle kontrol modelinin eğrileri (`EGRI`, maliyet ×1) → `_seri/EXP-061/vol61.py` (sha256
+  1b7f534b2193) `egri` ve `olc`; günlük çözünürlük, EXP-061 katmanıyla (katman ilk ~10 haftada w = 1).
+  - Chandelier'in ölçekli oranı turtle'ınkinin en az 1,2 katıysa **"chandelier'in vadeli kazancı kesit dışında
+    tekrarlandı"**; değilse **"tekrarlanmadı"**. İkisi de taban kuralını değiştirmez (A'da tutmadı); sonuç ileride
+    vadeli için bir paper kararına bilgi olur.
+  - Turtle'ın ölçekli oranı ≤ 0 ise karşılaştırma anlamsız: "ikinci kademede turtle çalışmıyor" yazılır.
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 c0e2469605b6): turtle (`futures 24 150 turtle`) ve chandelier
+  (`futures 24 150 turtle_ch`) üç blokta; işlemler ve bitiş sermayesi birebir olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oranlar; blok blok getiri ve düşüş; işlem sayısı, ortalama R, long /
+  short; maliyet ×1,5 (ikinci kademede 2 bps kayma iyimser); serinin kriterleri üç blokla (`kriterler.py`, sha256
+  0247cb56a98d; `kriter_turtle.json` 7a57357c7569 ve `kriter_ch.json` 7508439cb003: `blocks` 3, `minPositiveBlocks` 2);
+  birinci kademedeki (B'nin aynı üç bloğu) oranlarla yan yana.
+- **Yürütme sırası:** turtle'ın üç bloğu, chandelier'in üç bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar
+  ve karar; bilgi.
