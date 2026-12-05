@@ -185,6 +185,11 @@ function buildExperimentConfig(input, now = Date.now()) {
     }
   }
 
+  // Piyasa endeksi (EXP-046): mumlara testteki sembollerin eşit ağırlıklı log endeksi (`mkt`). Sadece çok sembolde
+  // (tek sembolde endeks sembolün kendisi olur).
+  const marketIndex = Boolean(input.marketIndex);
+  if (marketIndex && mode === 'single') throw new Error('Piyasa endeksi (--market-index) sadece çok sembolde.');
+
   const name = String(input.name || '').trim() || defaultName(strategyFile, mode, input.symbol, listed, symbolCount);
   return {
     name,
@@ -217,6 +222,7 @@ function buildExperimentConfig(input, now = Date.now()) {
     drawdownStepPct,
     drawdownCutPct,
     maxSidePositions,
+    marketIndex,
     params,
     startTime: range.startTime,
     endTime: range.endTime,
@@ -957,7 +963,8 @@ function symbolsLine(report) {
     : s.hedge === 'spot' ? 'vadeli short + aynı adette spot long, fiyat vadeli ve spot mumlarından'
       : s.priceSource === 'futures' ? 'vadeli, fiyat vadeli mumlarından' : 'vadeli';
   const side = s.maxSidePositions ? ` (aynı yönde en fazla ${s.maxSidePositions})` : '';
-  return `${list} (${source}) / ${intervals}; en fazla ${s.maxPositions} pozisyon${side}, puan ${s.scoreMode} (${market})`;
+  const index = s.marketIndex ? '; mumlarda piyasa endeksi `mkt` (sembollerin eşit ağırlıklı log endeksi)' : '';
+  return `${list} (${source}) / ${intervals}; en fazla ${s.maxPositions} pozisyon${side}, puan ${s.scoreMode} (${market})${index}`;
 }
 
 function costLine(s, params, leverage) {
@@ -1038,6 +1045,7 @@ async function runExperiment(config, deps = {}) {
   }
   if (!symbols.length) throw new Error('Test aralığında verisi olan sembol yok.');
   if (funding) attachFunding(datasets, funding);
+  if (config.marketIndex) attachMarketIndex(datasets, symbols);
 
   const workers = [];
   try {
@@ -1258,6 +1266,52 @@ function attachFunding(datasets, funding) {
   }
 }
 
+/**
+ * Piyasa endeksi mumlara (EXP-046): her mumun `mkt` alanı, testteki sembollerin (aynı periyot) eşit ağırlıklı log
+ * endeksi, mumun kapanışında. Endeks bir zaman adımında, o adımda mumu ve tam bir mum aralığı önce de mumu olan
+ * sembollerin log getirilerinin (ln kapanış / önceki kapanış) ortalaması kadar değişir; böyle sembol yoksa değişmez.
+ * İlk adımda 0. Sadece o ana kadarki kapanışlar kullanılır (kapanışta bilinir). Boşlukla kesilmiş mumlar
+ * (trimAtGaps) endekse girmez; sembol listesi testteki semboller (atlananlar hariç). Toplama sırası sembol adına
+ * göre (mumlar indirilme sırasıyla gelir; sıra sabit olsun diye).
+ */
+function attachMarketIndex(datasets, symbols) {
+  const byInterval = new Map();
+  for (const key of Object.keys(datasets).sort()) {
+    const rows = datasets[key];
+    const [symbol, interval] = key.split('|');
+    if (!symbols.includes(symbol)) continue;
+    if (!byInterval.has(interval)) byInterval.set(interval, []);
+    byInterval.get(interval).push(rows);
+  }
+  for (const [interval, series] of byInterval) {
+    const step = portfolio.intervalMs(interval);
+    const moves = new Map();
+    for (const rows of series) {
+      for (let i = 0; i < rows.length; i += 1) {
+        const t = Number(rows[i].t);
+        if (!moves.has(t)) moves.set(t, [0, 0]);
+        if (i === 0 || Number(rows[i - 1].t) !== t - step) continue;
+        const now = Number(rows[i].c);
+        const before = Number(rows[i - 1].c);
+        if (!(now > 0 && before > 0)) continue;
+        const move = moves.get(t);
+        move[0] += Math.log(now / before);
+        move[1] += 1;
+      }
+    }
+    const level = new Map();
+    let value = 0;
+    for (const t of [...moves.keys()].sort((a, b) => a - b)) {
+      const [sum, count] = moves.get(t);
+      if (count) value += sum / count;
+      level.set(t, value);
+    }
+    for (const rows of series) {
+      for (const candle of rows) candle.mkt = level.get(Number(candle.t));
+    }
+  }
+}
+
 /** Geçmiş fonlama; vadeli kontratı olmayan sembol tek sembolde hata, portföyde atlanır. */
 async function loadFunding(config, symbols, deps, skippedSymbols, log) {
   if (config.params.funding_mode !== 'historical') return null;
@@ -1367,6 +1421,7 @@ module.exports = {
   runExperiment,
   trimAtGaps,
   attachFunding,
+  attachMarketIndex,
   strategyProvenance,
   workerTimeoutMs,
 };
