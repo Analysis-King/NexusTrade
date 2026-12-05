@@ -102,6 +102,7 @@ olduğundan iyi görünür.
 | EXP-068 | Turtle'a zaman stopu: pozisyon 10 gündür açıkken kapanış giriş fiyatının üstünde değilse (short'ta altında değilse) çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0084 (turtle 0,0071; 1,19 kat), B'de 0,0052 (0,0038; 1,37 kat); ölçeksiz A 1,18, B 1,46 kat. Zaman stopuyla kapananlar ort. −0,2R, ama boşalan yerlere girenler iyi (A +0,95R, B +0,65R). A eşiğin hemen altında. Kriterler A 9/10, B 7/10. Elle kontrol birebir | Kaldı (sınırda) |
 | EXP-069 | EXP-067'nin sonradan bulgusunun sınaması: turtle daha az likit vadelilerde mi daha iyi? (a) İkinci kademe ile birinci kademe 2022 → 2024H1'de spot fiyatlarıyla (kaldırılmış kontratlar da veride); (b) B'nin beş bloğunda listenin hacimce üst ve alt yarısı ayrı portföyler; 4h, 10 pozisyon, düz turtle; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 + 2 × 5 blok) | 2026-12-05 | (a) İkinci kademe spot fiyatlarıyla ölçekli 0,0027, birinci kademe 0,0034 (0,79 kat): EXP-067'deki üstünlük fiyat kaynağı değişince kayboluyor, kaldırılmış kontratların katkısı küçük (+69 USDT). (b) B listelerinin alt yarısı üst yarıdan iyi (ölçekli 0,0042'ye 0,0027, 1,56 kat; 5 bloğun 3'ünde; alt yarı ölçeksiz 9/10 kriter). Elle kontrol 15 blokta birebir, birinde bir stopun mumu farklı (sermaye aynı) | Kaldı ((a) kaldı) |
 | EXP-070 | EXP-068'in zaman stopunun kesit dışında tekrarı: zaman stoplu turtle ile turtle, seride hiç zaman stopuyla çalıştırılmamış ikinci kademe vadelilerde (EXP-067'nin listeleri, 2022 → 2024H1), vadeli ve spot fiyatlarıyla; 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-071 | Turtle'a az likit öncelik: yer azken aynı mumdaki kırılımlardan son 20 günün hacmi (kapanış × hacim) en düşük olan önce alınır; giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6070,3 +6071,43 @@ ettikleri için rakamlar değişebilir.
   stopuyla kapanan işlem sayısı ve ortalama R; maliyet ×1,5; kriterler (`kriterler.py`, sha256 0247cb56a98d;
   `kriter_vadeli.json` 9962a0487e3c, `kriter_spot.json` ba512d5b97ec; üç blok).
 - **Yürütme sırası:** vadeli ve spot, her blok bir kez; elle kontrol (eğriler dahil); oranlar ve karar; bilgi.
+
+### EXP-071 · Turtle'a az likit öncelik (yer azken hacmi düşük kırılım önce), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-069'da B listelerinin hacimce alt yarısı üst yarıdan iyiydi (ölçekli 1,56 kat; ölçeksiz 2 kat). Az
+  likit coinlerin kendi hikâyesi daha büyük, trendleri daha uzun. Turtle'ın yerleri çoğu zaman dolu; aynı mumda yerden
+  fazla kırılım gelince bugün sembol adına göre (alfabe) seçiliyor. Hacmi düşük olanı önce almak portföyü listeden
+  çıkarmadan alt yarıya kaydırır.
+  - **Sızıntı:** B'de alt yarının üstünlüğünü biliyorum (EXP-069); B bu hipotez için bağımsız değil. A'nın listesi
+    (spot, ilk 50) hiç bölünmedi; A bu boyutta temiz ama turtle'ın A sonuçları biliniyor. EXP-069'un ikinci kademe spot
+    sınamasında likidite etkisi görünmedi (0,79 kat); kanıt karışık.
+  - Beklenti: B'de 1,0-1,3, A'da 0,9-1,2 kat; geçme olasılığı ~%15.
+- **Strateji:** `python/strategies/donchian_turtle_liq.py` (sha256 db3301d9f438), boş `params` (20 / 10 / 20 / 2,0,
+  `liq_days` 20).
+  - `donchian_turtle_ls` 1.0'ın kuralları aynen; tek fark giriş sinyaline puan: quality = 10⁹ / QV, QV son `liq_days`
+    günün mumlarının (sinyal mumu dahil) kapanış × hacim toplamı. `set_meta(quality=...)` ile verilir; portföy
+    `--score=quality` ile aynı mumdaki adayları buna göre sıralar (eşitlikte sembol adı). Yer bol iken işlemler turtle'la
+    aynı.
+  - Sahte mumlarla sınandı (8 seri): kararlar ve stoplar `donchian_turtle_ls`'le birebir; 109 girişin hepsinde puan ayrı
+    kodla aynı.
+  - Komşuluk `entry_days`, `exit_days`, `stop_n`, `liq_days` ±%20 (16 / 24, 8 / 12, 1,6 / 2,4, 16 / 24): 8 komşu. 24 gün
+    = 144 mum, 150 mumluk pencereye sığıyor.
+- **Çalıştırma:** A ve B'nin evrenleri ve ayarları EXP-063'teki gibi, ek olarak `--score=quality`. `_seri/EXP-071/`:
+  `ayar_A.json` (sha256 e9e3af959465), `ayar_B.json` (02e2c46d9290). Nötr kontrol yok: aynı kurulum EXP-063 / 064 / 066'da
+  birebir tuttu; `--score=quality` EXP-034'te kullanıldı.
+- **Karar (önceden):** EXP-068'deki gibi: elle kontrol modelinin eğrileri → `_seri/EXP-061/vol61.py` (sha256
+  1b7f534b2193) `egri` ve `olc`; günlük çözünürlük, EXP-061 katmanıyla.
+  - Ölçekli oran A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni turtle tabanı"**; değilse
+    "Kaldı".
+  - Serinin kriterleri (`_seri/kriterler.py`, sha256 0247cb56a98d; `kriter.json`, sha256 b80e1c509532: `sides` both,
+    `neighborCount` 8), A ve B'de ayrı ayrı: ikisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 0dea105b06dd; `turtle_liq` kuralı eklendi: puan ayrı kodla, adaylar
+  puana göre, eşitlikte ada göre; diğer kurallar aynı): 10 blok (`spot 48 150 turtle_liq`, `futures 24 150 turtle_liq`);
+  işlemler ve bitiş sermayesi birebir olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (turtle A 0,0057, B 0,0030); maliyet ×1,5'te getiri; blok blok
+  getiri ve düşüş; işlem sayısı, ortalama R, long / short; turtle'da olup bunda olmayan ve bunda olup turtle'da olmayan
+  işlemler (A′ / C′ ile; `_seri/EXP-071/bilgi71.py`, sha256 958ba4f01838).
+- **Yürütme sırası:** A'nın beş bloğu, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
+  kriterler, bilgi.
