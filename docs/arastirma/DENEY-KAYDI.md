@@ -105,7 +105,7 @@ olduğundan iyi görünür.
 | EXP-071 | Turtle'a az likit öncelik: yer azken aynı mumdaki kırılımlardan son 20 günün hacmi (kapanış × hacim) en düşük olan önce alınır; giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0079 (turtle 0,0071; 1,12 kat), B'de 0,0028 (0,0038; 0,76 kat). A'da öncelik daha iyi işlem seçti (eklenenler +0,54R, atılanlar +0,40R), B'de kötü (−0,06R, +0,00R). Kriterler A 9/10, B 6/10. Elle kontrol birebir | Kaldı |
 | EXP-072 | Turtle'a kapanışta tetiklenen stop: 2N stop yalnız 4h mum kapanışı stopun ötesindeyse tetiklenir, çıkış o kapanıştan (motorun `stop_trigger_mode=close` seçeneği); giriş, kanal çıkışı, stop seviyesi, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0056 (turtle 0,0071; 0,80 kat), B'de 0,0049 (0,0038; 1,30 kat). B'de stop sayısı 293 → 187, ort. R +0,33 → +0,45; A'da +0,60 → +0,54. Stop çıkışları −1,15R (turtle −1,02R); likidasyon A 2, B 8. Kriterler A 8/10, B 7/10. Elle kontrol birebir | Kaldı |
 | EXP-073 | Turtle'a geri çekilmede giriş: kırılım kovalanmaz; kapanış kırılım seviyesinin ±0,5N bandındaysa giriş, uzaktaysa en fazla 3 gün banda dönmesi beklenir; stop seviyenin 1,5N ötesinde; kanal çıkışı ve büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0078 (turtle 0,0071; 1,11 kat), B'de 0,0020 (0,0038; 0,52 kat). A'da geri çekilmede girilenler +0,84R (hemen girilenler +0,51R), B'de fark yok (+0,25 / +0,23R) ve stop 293 → 408. Kriterler A 9/10, B 6/10. Elle kontrol birebir | Kaldı |
-| EXP-074 | Turtle'a hafta sonu filtresi: açılışı cumartesi ya da pazar (UTC) olan mumdaki kırılım alınmaz; çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-074 | Turtle'a hafta sonu filtresi: açılışı cumartesi ya da pazar (UTC) olan mumdaki kırılım alınmaz; çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0064 (turtle 0,0071; 0,91 kat), B'de 0,0029 (0,0038; 0,77 kat). Turtle'ın hafta sonu sinyalli işlemleri gerçekten zayıf (A +0,48R / hafta içi +0,63R; B −0,02R / +0,42R), ama boşalan yerlere girenler de zayıf (B −0,02R). Kriterler A 9/10, B 6/10. Elle kontrol birebir | Kaldı |
 | EXP-075 | Turtle'a short'ta hızlı çıkış: short pozisyon kapanış önceki 5 günün en yükseğini aşınca kapanır (long 10 gün, aynen); giriş, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-076 | Üç hızlı turtle'a oynaklık katmanı: 10/5, 20/10, 55/20 günlük turtle'ın eşit sermayeli birleşimi (EXP-036), EXP-061'in haftalık katmanı birleşik eğriye; 4h, alt portföy başına 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar ölçekli oranla | Backtest (deney raporu, portföy, 2 × 2 × 5 blok + mevcut turtle eğrileri) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-077 | Turtle'a portföy çöküş çıkışı: portföyün mark değeri son 3 günün en yükseğinden %10 düşünce bütün açık pozisyonlar sonraki açılışta kapanır (motora `--crash-exit-pct` / `--crash-exit-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
@@ -6352,8 +6352,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-074 · Turtle'a hafta sonu filtresi, 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli A 0,91, B 0,77 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** Hafta sonu kriptoda hacim ve derinlik düşük (kurumsal masalar, CME ve fiat girişleri kapalı). İnce
   defterde kanal kırılımı küçük akışla oluşur ve hafta başında geri alınma ihtimali yüksek. Hafta sonu mumundaki
   kırılımı atlamak sahte kırılımları azaltır; yer azken boşalan yer hafta içi kırılımlara kalır.
@@ -6387,6 +6387,46 @@ ettikleri için rakamlar değişebilir.
   ortalama R'si; atılan ve eklenen işlemler (A′ / C′ ile; `_seri/EXP-074/bilgi74.py`, sha256 242bfba63b1d).
 - **Yürütme sırası:** EXP-073'ün motor çalışmaları bittikten sonra A'nın beş, B'nin beş bloğu, her biri bir kez; elle
   kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez.
+
+  | Blok | Turtle (A′ / C′) | Hafta içi girişli |
+  |---|---|---|
+  | 2018H1 | +%10,7 / %10,7 | +%10,6 / %10,7 |
+  | 2018H2 | +%13,3 / %30,6 | +%15,9 / %28,9 |
+  | 2019H1 | +%23,4 / %22,7 | +%38,7 / %18,8 |
+  | 2019H2 | +%11,5 / %17,4 | +%5,7 / %19,1 |
+  | 2020H1 | +%157,0 / %22,7 | +%116,0 / %21,5 |
+  | 2020H2 | +%41,0 / %29,0 | +%33,4 / %27,5 |
+  | 2021 | +%110,5 / %41,1 | +%131,9 / %40,1 |
+  | 2022 | +%4,4 / %31,7 | −%9,6 / %29,5 |
+  | 2023 | +%96,7 / %37,1 | +%82,1 / %33,8 |
+  | 2024H1 | −%8,1 / %26,2 | −%21,8 / %30,1 |
+
+  (getiri / düşüş, rapor). Ölçekli bloklar (günlük): A +%16,0 / %10,6, +%19,7 / %19,5, +%31,5 / %12,3, −%0,2 / %18,7,
+  +%72,0 / %12,7; B +%37,2 / %31,2, +%90,0 / %33,0, −%4,2 / %37,4, +%140,2 / %34,1, −%18,9 / %30,7.
+  - **Oranlar (karar; günlük çözünürlük, model eğrileri, EXP-061 katmanıyla):** A ölçeksiz 0,0055 (turtle 0,0057; 0,98
+    kat), ölçekli **0,0064** (0,0071; **0,91 kat**; günde %0,125, düşüş %19,5). B ölçeksiz 0,0025 (0,0030; 0,86 kat),
+    ölçekli **0,0029** (0,0038; **0,77 kat**; günde %0,109, düşüş %37,4).
+- **Önceden yazılan bilgi:**
+  - İşlemler: A 307 (turtle 326), ort. R +0,61 (+0,60); long / short +0,63 / +0,58 (+0,68 / +0,53). B 730 (752), +0,30
+    (+0,33); +0,46 / +0,07 (+0,52 / +0,06).
+  - Turtle'ın hafta sonu sinyalli işlemleri: A 59 (ort. +0,48R; hafta içi 267, +0,63R), B 155 (−0,02R; hafta içi 597,
+    +0,42R).
+  - Turtle'da olup bunda olmayan / bunda olup turtle'da olmayan: A 83 (+0,90R) / 64 (+1,02R); B 268 (+0,11R) / 246
+    (−0,02R).
+  - Maliyet ×1,5 (rapor): A +%10,4 / +%15,2 / +%38,0 / +%5,0 / +%115,0; B +%32,3 / +%129,5 / −%10,8 / +%78,7 / −%22,4.
+  - Kriterler: A 9/10 (yalnız K10), B 6/10 (K4: 3 blok artı, K5: pencerelerin %49'u, K9: 2021'de düşüş %40,1, K10).
+- **Kontrol:** elle kontrol 10 blokta birebir (A 28 / 74 / 65 / 81 / 59, B 87 / 177 / 184 / 175 / 107 işlem). Model
+  yamalı dosyanın aynı içerikli kopyasından çalıştı (sha256 aaf77313a649; EXP-076'nın modelleri gerçek dosyayı okurken).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Mekanizmanın ilk yarısı doğru: hafta sonu kırılımları turtle'da açıkça kötü, B'de ortalaması sıfır (155 işlem).
+  - İkinci yarısı tutmadı: yerler (B'de adım başına ~9,5 / 10 pozisyon) hemen başka kırılımlarla doluyor ve onlar da
+    ~0R. Yerlerin hep dolu olduğu portföyde kötü işlemi atmak, yerine gelen işlem daha iyi değilse oranı artırmıyor;
+    turtle'ın B'deki "sıradaki" işlemi ortalamada sıfıra yakın. Seçim kuralları (EXP-034, 071) ve filtreler (EXP-039,
+    064, 066, 074) bu yüzden zayıf kalıyor olabilir.
+- **Karar ve gerekçe:** **Kaldı**: ölçekli A 0,91, B 0,77 kat (eşik ikisinde 1,2). Taban kural değişmiyor.
+- **Dosyalar:** strateji `donchian_turtle_wk.py` silindi (8a3bb8b'de duruyor); modeldeki `turtle_wk` kuralı duruyor.
+  `_seri/EXP-074/` silindi.
 
 ### EXP-075 · Turtle'a short'ta hızlı çıkış (5 günlük kanal), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
