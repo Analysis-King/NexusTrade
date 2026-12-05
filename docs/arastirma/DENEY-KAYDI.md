@@ -89,6 +89,7 @@ olduğundan iyi görünür.
 | EXP-055 | Turtle System 1 yazıldığı gibi: günlük turtle (20 / 10 gün, stop 2N) + son kırılım filtresi (alınsın alınmasın son kırılım kazandıysa yeni 20 günlük kırılım alınmaz) + 55 günlük kırılım her zaman alınır; 10 pozisyon, günlük mum, iki dönem (A 2018-2020 spot, B 2020-07 → 2024-06 vadeli) | Backtest (deney raporu, portföy, 2 × 5 blok + filtresiz kontrol) | 2026-12-05 | A: 240 işlem, ort. R +0,62, günde %0,130, düşüş %25,0, oran 0,0052 (günlük turtle 0,0033; A′ 0,0053), 9/10 sağlam; B: 604 işlem, ort. R +0,38, günde %0,107, düşüş %38,7, oran 0,0028 (günlük 0,0032; C′ 0,0029), 6/10. Filtre A'da yardım etti, B'de zarar verdi. Filtresiz kontrol EXP-038'le 10 blokta birebir | Kaldı |
 | EXP-056 | Düşük oynaklık / betaya karşı bahis, piyasa yönünden bağımsız, haftalık: her pazartesi son 30 günde oynaklığı en düşük 5 / 10 vadeli long, en yüksek 5 / 10 short; dolar ya da beta dengeli; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-05 | Hiçbir ayar geçmedi: haftalık net ×1,5 −36 ile +65 bps (t −0,30 ile 0,47); 2020H2'de dördü de artı, 2021'de yüksek oynaklıklı coinler öne geçti. Haftalık getiri çok dağınık: bileşik net −%11 ile −%83, düşüş %78-96. Devir haftada ~1 kat. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-057 | Günlük volatilite kırılımı (Larry Williams): gün içinde fiyat açılış + k × dünün aralığını aşınca long (iki yönlü ayarda açılış − k × aralığın altına inince short), gün kapanışında çıkış, stop yok; günde ilk 10 tetik, her biri sermayenin 1/10'u; k 0,5 / 0,8 × yalnız long / iki yön; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 4 ayar) | 2026-12-05 | Hiçbir ayar geçmedi: işlem başına brüt −18 ile +2 bps, günlük net ×1,5 −27 ile −51 bps (t −2,5 ile −4,0), bileşik −%89 ile −%99. Long'ların artısı boğa bloklarında piyasa yönünden (2022'de −70 bps); aşağı kırılımlar gün içinde geri dönüyor (short net ×1,5 işlem başına −100 bps). 2. aşama çalışmadı | Kaldı, kapatıldı |
+| EXP-058 | Aşırı fonlamada ters yönde pozisyon: 4 saatin katındaki fonlama anında 8 saate çevrilmiş oran ≤ −eşik ise long (iki yönlü ayarda ≥ eşik ise short), fonlama normale dönünce (long'da ≥ 0, short'ta ≤ %0,01) ya da en geç 7 günde çıkış; en fazla 10 pozisyon, her biri sermayenin 1/10'u; eşik %0,05 / %0,10 × yalnız long / iki yön; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 4 ayar) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5008,3 +5009,64 @@ ettikleri için rakamlar değişebilir.
 - **Karar ve gerekçe:** **Kaldı, kapatıldı.** 1. aşamada seçim kuralını geçen ayar yok.
 - **Dosyalar:** projede kod değişmedi. `_seri/EXP-057/` (`indir.py`, `vb.py`, `kontrol57.py`, 4h mum ve fonlama önbelleği,
   çıktılar ve loglar) silindi. Deney raporu aracı kullanılmadı, `CALISTIRMALAR.md`'ye satır eklenmedi.
+
+### EXP-058 · Aşırı fonlamada ters yönde pozisyon (negatif fonlamada long, iki yönlü ayarda pozitifte short), iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar (4h mum, vadeli, o günün listeleri)
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** fonlama oranı çok negatifse short tarafı kalabalık: short'lar long'lara ödüyor ve fiyat döndüğünde
+  sıkışıyor (short squeeze). Long pozisyon hem fonlamayı alır hem sıkışmadan kazanır. İki yönlü ayar tersini de dener:
+  oran çok pozitifken long'lar kalabalık, short fonlamayı alır.
+  - Turtle'dan farklı bir kaynak (konumlanma ve fonlama), ufuk günler: maliyet (gidiş-dönüş 24 bps) beklenen hareketin
+    küçük bir parçası olmalı. Seride fonlama yalnız delta-nötr (EXP-027), filtre (EXP-037) ve haftalık kesitsel medyan
+    ayrımı (EXP-047) olarak denendi; aşırı uçta yönlü pozisyon denenmedi.
+  - Beklenti: EXP-047'de fonlaması yüksek coinler yükselmeye devam etti (short bacak fiyatta kaybetti), EXP-037'de
+    yüksek fonlama güçlü trendle birlikteydi: pozitif uçta short'un kaybetmesi beklenir. Negatif uçta momentum (düşen
+    coin düşmeye devam eder) ile sıkışma yarışıyor; yön önceden belli değil. Seçim kuralını geçen ayar olasılığı ~%15.
+- **Neden bu dönem ve sızıntı:** EXP-052 / 056 / 057 ile aynı evren (`EXP-025_hazirlik/universe.json`, sha256
+  e93c64316fba); 1. aşama 2020H2, 2021, 2022; 2. aşama 2023, 2024H1.
+  - **Sızıntı:** EXP-027'de bu dönemin fonlama düzeylerini (2022'de düşük), EXP-037 / 047'de yüksek fonlamalı coinlerin
+    seyrini gördüm. Negatif uçtan sonraki fiyat hareketi ölçülmedi. Büyük çöküşlerden (2021-05, LUNA 2022-05, FTX
+    2022-11) sonra fonlamanın çok negatif olduğu genel bilgi. Eşikler yuvarlak değerler (temel oran %0,01'in 5 ve 10
+    katı); ayar aranmadı.
+- **Veri:** 145 sembolün Binance vadeli 4h mumları ve fonlama geçmişi, 2020-06-01 → 2024-06-21 (`_seri/EXP-058/indir.py`,
+  sha256 39c28d406b6c; `_seri/EXP-058/veri/`; geçersiz sembolde boş liste, başka hatada çıkış kodu 1). Veri bu kayıttan
+  önce indirilmeye başlandı; içeriğine bakılmadı. Çalıştırmadan önce: indirme çıkış kodu 0, 145 sembolün iki dosyası da
+  var, mumu olmayanlar önceden bilinen 5 sembol (ANT, CTK, CVC, LIT, SXP).
+- **Ölçüm:** `_seri/EXP-058/fon.py` (sha256 ab76e4e3b66d).
+  - Fonlama zamanları dakikaya yuvarlanır. Sinyal yalnız 4 saatin katına düşen fonlama anlarında (T): f8 = oran × 8 /
+    önceki fonlamadan bu yana geçen saat (1, 2, 4, 8 dışındaysa 8; 2023'ten sonra bazı semboller 4 saatlik). Long:
+    f8 ≤ −eşik; iki yönlü ayarda short: f8 ≥ eşik.
+  - Giriş T'de açılan 4h mumun açılışında (oran T'de kesinleşiyor). Sembol bloğun listesinde, elde değil, aynı T'de
+    çıkmamış olmalı. En fazla 10 pozisyon; adaylar |f8| büyükten küçüğe, eşitlikte sembol adı.
+  - Çıkış (4h mum açılışında): long'da f8 ≥ 0, short'ta f8 ≤ %0,01 olan ilk fonlama anı; en geç 7 gün; blok sonunda
+    hepsi (sonraki bloğun ilk açılışında). Mum eksikse önceki mumun kapanışında zorunlu çıkış (kapanan semboller dahil).
+  - Fonlama (giriş, çıkış] aralığındaki bütün kayıtlar; long oran pozitifse öder, negatifse alır; short tersi. Maliyet
+    dolum başına 12 bps (×1,5'te 18).
+  - Portföy: her 4h adımda açık pozisyonların adım getirisi (açılıştan açılışa, fonlama ve maliyet dahil) toplamı / 10;
+    ağırlıklar her adımda 1/10 (yaklaşım: işlem neti ile portföy katkısı bileşik farkı kadar ayrışır). Günlük getiri
+    altı adımın bileşiği; pozisyon yoksa 0. Düşüş adım bazlı bileşik sermayeden.
+  - t: günlük net ×1,5'in Newey-West t'si (7 gün gecikme; pozisyonlar günlerce sürdüğü için günler bağımsız değil).
+  - 4 ayar: eşik {%0,05, %0,10} (8 saatlik) × {yalnız long, iki yön}.
+- **Seçim kuralı (1. aşama):** uygun ayar = üç blokta da günlük net ×1,5 ortalaması > 0; üç blokta birlikte t ≥ 2,5;
+  iki yönlü ayarda long ve short işlemlerin net ×1,5 ortalaması ayrı ayrı > 0 (üç blok birlikte); yalnız long ayarında
+  her blokta Σ (işlem neti ×1,5 − aynı aralıkta BTC'nin açılıştan açılışa getirisi) > 0 (aynı süre BTC tutmaktan iyi).
+  Uygunlardan birleşik günlük net ×1,5'i en büyük olan seçilir. Uygun yoksa "Kaldı, kapatıldı".
+- **2. aşama (seçilen ayar, ayar değişmeden):** 2023 ve 2024H1'de her blokta günlük net ×1,5 ortalaması > 0 ve birleşik
+  t ≥ 2 ise "Ölçüm tuttu": ileriye dönük paper testi ayrıca kaydedilir (araç işi gerekir), turtle'la ilişkisi ve hedefe
+  uzaklığı bilgi olarak hesaplanır. Değilse "Kaldı, kapatıldı".
+- **Kontrol:** `_seri/EXP-058/kontrol58.py` (sha256 2299ff45df8c).
+  - Kesme: 1. aşama 2022-06-01 00:00'da kesilmiş veriyle yeniden; 2020H2 ve 2021 tamamen, 2022'de 2022-05-31'den önceki
+    günler ve 2022-05-31 00:00'dan önce kapanan işlemler her ayarda birebir (kesimde açık pozisyonlar son gün zorunlu
+    kapanıyor, o yüzden son gün hariç).
+  - Bağımsız hesap: seçilen ayarda (yoksa e05_iki) rastgele 5 işlem ve 5 işlemli gün (tohum 58) ham dosyalardan ayrı
+    kodla: liste, f8 ve yön, giriş, çıkış anı ve nedeni, fiyatlar, fonlama, net, yer (10 sınırı); günlerde altı adımın
+    getirisi.
+  - Script'ler sahte veriyle sınandı (`sahte.py`, sha256 f6524b8e666a: 30 sembol + BTC, negatif fonlamadan sonra
+    yükseliş izi, ms kaymalı fonlama, üç sembol 2023'ten 4 saatlik, boşluklar, 2022-05-10'da kapanan sembol): iz bulundu
+    (dört ayar da artı); kesme 7 319 / 7 319, bağımsız hesap iki aşamada 10 / 10 birebir; dört çıkış nedeni (fonlama,
+    süre, eksik mum, blok sonu) ve 4 saatlik fonlamada girişler oluştu.
+- **Bilgi (karar değil, önceden yazıldı):** işlem sayısı, long / short, işlem başına brüt, fonlama, net ×1,5; isabet;
+  ortalama tutma süresi ve açık pozisyon sayısı; çıkış nedenleri; bileşik net ve en büyük düşüş; blok blok değerler; en
+  çok kazandıran 3 sembol çıkınca net.
+- **Yürütme sırası:** veri tamlık kontrolü; 1. aşama; kontrol; seçim; (varsa) 2. aşama; karar, bilgi.
