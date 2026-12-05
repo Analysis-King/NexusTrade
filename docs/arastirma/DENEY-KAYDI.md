@@ -114,7 +114,7 @@ olduğundan iyi görünür.
 | EXP-080 | Oynaklık katmanının aşağı yönlü sürümü: EXP-061'in haftalık katmanında 30 günlük standart sapma yerine 30 günlük aşağı yarı sapma; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0067 (30 günlük toplam sapmalı katman 0,0071; 0,95 kat), B'de 0,0036 (0,0038; 0,95 kat). B'de 2022'yi eksiye çeviriyor (düşüş %44,3), 2023 ve 2024H1'de önde | Kaldı |
 | EXP-081 | Turtle'a başabaş stopu: pozisyondayken kapanış girişin 2N ötesine geçince (~1R kâr) stop bir kez giriş fiyatına çekilir; giriş, kanal çıkışı, ilk stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0076 (turtle 0,0071; 1,08 kat), B'de 0,0041 (0,0038; 1,09 kat). Başabaşla kapananlar ort. ~0R (A 56, B 113 işlem); turtle'daki karşılıkları A'da +1,07R, B'de +0,21R: kesilenlerin çoğu girişe dönüp sonra trende devam ediyor. −0,9R altı kayıplar az azaldı (A 121 → 112, B 296 → 283). Kriterler A 9/10, B 7/10. Elle kontrol birebir | Kaldı |
 | EXP-082 | Oynaklık katmanının geniş sınırlı sürümü: EXP-061'in haftalık katmanında kırpma 0,5-2,0 yerine 0,25-4,0; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0073 (0,5-2 sınırlı katman 0,0071; 1,03 kat), B'de 0,0029 (0,0038; 0,78 kat). B'nin iki büyük düşüşü (2020-08 → 11 %43,0, 2021-09 → 10) w'nin 2'nin üstüne çıktığı sakin haftalarda: sakin dönem turtle'ın testere dönemi; alt sınırın açılması A'da az kazandırdı | Kaldı |
-| EXP-083 | Turtle 1h mumda: `donchian_turtle_ls` 1.0 aynen (kanallar ve N gün cinsinden: 20 / 10 / 20 gün = 480 / 240 / 480 mum), karar her saat kapanışında; 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-083 | Turtle 1h mumda: `donchian_turtle_ls` 1.0 aynen (kanallar ve N gün cinsinden: 20 / 10 / 20 gün = 480 / 240 / 480 mum), karar her saat kapanışında; 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0061 (4h turtle 0,0071; 0,86 kat), B'de 0,0037 (0,0038; 0,975 kat). Ölçeksizde EXP-086 gibi ayrışıyor: A 0,0046 (0,82 kat), B 0,0045 (1,52 kat; günde %0,166). Katman B'de düşüşü büyütüyor (2021 %36 → %45, 2022 %37 → %46). 1h girişi ~+30 bps daha iyi fiyattan alıyor, ama eşleşen işlemlerin R'si artmıyor; B'deki kazanç yalnız 1h'nin aldığı işlemlerden (ort. +0,48R, 4h'ninkiler +0,23R). A'da 2020H1'in büyük trendi +%157 → +%52. Kriterler A 9/10, B 7/10. Elle kontrol birebir | Kaldı |
 | EXP-084 | Oynaklık katmanına strateji momentumu: EXP-061'in haftalık katmanı aynen, ek olarak pazartesi turtle'ın önceki 30 günlük (ölçeksiz) bileşik getirisi eksiyse w yarıya iner; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0087 (EXP-061 katmanı 0,0071; 1,23 kat), B'de 0,0045 (0,0038; 1,21 kat); düşüş A %12,9, B %29,7 (B'de her blok %35'in altında). Yarılanan hafta A 48 / 131, B 106 / 207. Uyarılar: aynı serilerde beşinci katman tanımı, B eşiğin hemen üstünde, kural B'nin düşüş aralıkları görüldükten sonra seçildi; kesit dışı tekrarı tutmadı (EXP-085: 0,91 / 0,69 kat) | Geçti, kesit dışı tekrarlanmadı; taban EXP-061 katmanı |
 | EXP-085 | Momentumlu katmanın (EXP-084) kesit dışı tekrarı: ikinci kademe vadelilerde turtle (2022 → 2024H1; EXP-067'nin raporları vadeli fiyatla, EXP-069'unkiler spot fiyatla), aynı eğrilerde EXP-061 ve EXP-084 katmanı karşılaştırılır | Eğri üzerinde hesap (mevcut raporların model eğrileri; yeni motor çalışması yok) | 2026-12-05 | Kat (momentumlu / EXP-061 katmanı): (a) vadeli fiyat 0,91 (0,0076 / 0,0084), (b) spot fiyat 0,69 (0,0019 / 0,0027). Katman düşüşü az azaltıyor, getiriyi çok kesiyor. EXP-084'ün geçişi şansa yazıldı; taban EXP-061 katmanı. Elle kontrol birebir (b'de bilinen tek işlemlik fark) | Tekrarlanmadı |
 | EXP-086 | Turtle'a doruk çıkışı: pozisyon yönünde bir günlük kapanış hareketi 3N'yi geçerse kapanışta çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0056 (turtle 0,0071; 0,80 kat), B'de 0,0043 (0,0038; 1,13 kat). Ölçeksizde ters yönde ayrışıyor: A 0,0045 (turtle 0,0057; 0,79 kat), B 0,0052 (0,0030; 1,74 kat; her blok artı, en büyük düşüş %34,5). Katman B'de oranı düşürüyor (2021 düşüşü %25 → %43). Doruk çıkışı kazananı kesiyor (erken kapananlar ort. A +2,18R / turtle'da +3,35R, B +2,95R / +3,48R); B'deki kazanç boşalan yerlere giren yeni işlemlerden. Kriterler A 9/10, B 8/10. Elle kontrol birebir | Kaldı |
@@ -7030,8 +7030,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-083 · Turtle 1h mumda (karar her saat kapanışında), en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli A 0,86, B 0,975 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç 2026-12-05, bitiş 2026-12-06 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** Turtle günlük mumda (EXP-038) 4h'nin A'da 0,62, B'de 1,09 katı oran verdi: karar aralığı inceldikçe en
   azından A'da kenar artıyor. 1h'de kanallar ve N aynı (gün cinsinden), yalnız kapanış her saat kontrol edilir.
   Kırılım daha erken, kanal seviyesine daha yakın fiyattan alınır; kanal çıkışı da daha erken yapılır. Stop mesafesi
@@ -7069,6 +7069,50 @@ ettikleri için rakamlar değişebilir.
   eşleşen / eşleşmeyen işlemlerin ortalama R'si (`_seri/EXP-083/bilgi83.py`, sha256 21f4e354c9f1).
 - **Yürütme sırası:** A'nın beş, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
   kriterler, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez. Rapor yazılmadan (çıkış 1) duran denemeler yeniden çalıştırıldı: A 2019H1
+  bir, B 2021 ve 2022 ikişer kez (nedeni günlükte kalmadı; günlük yeniden denemede üzerine yazılıyor); kayıtta blok
+  başına bir satır. Her hücre blok getirisi / blok içi en büyük düşüş (model eğrisi, günlük).
+
+  | Blok | Ölçeksiz | EXP-061 katmanıyla | 4h turtle (A′ / C′, rapor) |
+  |---|---|---|---|
+  | 2018H1 | +%13,1 / %8,7 | +%18,2 / %8,7 | +%10,7 / %10,7 |
+  | 2018H2 | +%18,5 / %27,9 | +%13,2 / %19,7 | +%13,3 / %30,6 |
+  | 2019H1 | +%32,4 / %16,1 | +%38,2 / %16,0 | +%23,4 / %22,7 |
+  | 2019H2 | +%20,3 / %14,2 | +%17,5 / %15,7 | +%11,5 / %17,4 |
+  | 2020H1 | +%51,6 / %21,8 | +%37,3 / %11,8 | +%157,0 / %22,7 |
+  | A oran | 0,0046 (4h 0,0057; 0,82 kat) | **0,0061 (4h 0,0071; 0,86 kat)** | |
+  | 2020H2 | +%83,8 / %28,0 | +%47,0 / %36,5 | +%41,0 / %29,0 |
+  | 2021 | +%130,6 / %36,3 | +%192,6 / %45,3 | +%110,5 / %41,1 |
+  | 2022 | −%15,5 / %36,9 | −%20,9 / %45,8 | +%4,4 / %31,7 |
+  | 2023 | +%231,4 / %35,5 | +%246,2 / %28,7 | +%96,7 / %37,1 |
+  | 2024H1 | −%6,6 / %29,6 | −%2,7 / %32,0 | −%8,1 / %26,2 |
+  | B oran | 0,0045 (4h 0,0030; 1,52 kat) | **0,0037 (4h 0,0038; 0,975 kat)** | |
+
+  - Günlük: A ölçeksiz %0,129, ölçekli %0,120 (düşüş %19,7); B ölçeksiz %0,166, ölçekli %0,168 (düşüş %45,8). Katmanın
+    w ortalaması A 0,79, B 1,16.
+  - Elle kontrol: 10 blokta işlemler ve bitiş sermayesi birebir (A 364, B 788 işlem).
+  - Kriterler: A 9/10 (yalnız K10 kaldı; "sağlam ama hedefin altında"), B 7/10 (K4: 2022 ve 2024H1 eksi; K9: üç blokta
+    düşüş %35'in üstünde; K10).
+  - Bilgi: maliyet ×1,5'te getiri her blokta ×1'e yakın (A 2018H1 +%12,9 … B 2022 −%16,9). İşlem A 364 (4h 326), B 788
+    (752); ort. R A +0,427 (4h +0,602; long +0,318, short +0,538), B +0,454 (4h +0,331; long +0,722, short +0,082); ort.
+    süre A 18,3 gün (20,4), B 17,5 (18,3); stopla kapanan A 110 (113), B 259 (293); −0,9R altında A 122 (121), B 264
+    (296).
+  - Eşleşme (aynı sembol ve yön, bir gün içinde açılan 4h işlemi): A 212 işlem (1h'nin %58'i), B 380 (%48). 1h girişi
+    yönle işaretli ortalama A +28,6, B +33,8 bps daha iyi fiyattan (1h önce giren A 147, B 260). Ama eşleşen işlemlerin
+    R'si artmıyor: A 1h +0,451 / 4h +0,496, B +0,422 / +0,433. Eşleşmeyenler: A 1h +0,395, 4h +0,799; B 1h +0,484,
+    4h +0,227.
+- **Gözlemler:**
+  - Daha iyi giriş fiyatı R'ye dönüşmüyor: saatlik kapanışla kanal çıkışı da erken tetikleniyor ve aynı trendde
+    pozisyon daha erken kapanıyor. Hipotezin mekanizması (aynı işlem, daha iyi giriş) tutmadı.
+  - Fark işlem kümesinde: B'de yalnız 1h'nin aldığı işlemler iyi (+0,48R), A'da yalnız 4h'ninkiler iyi (+0,80R; 2020H1'in
+    büyük trendini 4h tuttu, 1h kaçırdı: +%157'ye +%52).
+  - EXP-086 ile aynı desen: değişiklik B'de ölçeksiz oranı artırıyor (1,52 kat), A'da düşürüyor; EXP-061 katmanı B'de
+    kazancı geri alıyor (w ortalaması 1,16; sakin haftalarda büyütüp 2021 ve 2022'de düşüşü %45-46'ya çıkarıyor). B'deki
+    ölçeksiz artışın gerçek olup olmadığı tek başına ayrı bir soru (EXP-089 aynı soruyu doruk çıkışı için soruyor).
+- **Karar ve gerekçe:** **Kaldı**: ölçekli A 0,86, B 0,975 kat (eşik ikisinde 1,2). Turtle 4h'de kalıyor.
+- **Dosyalar:** strateji değişmedi. `_seri/EXP-083/` (ayarlar, `model83.sh`, `bilgi83.py`, eğriler, sonuçlar) silindi;
+  tanımları ve sha256'ları ön kayıtta. Modelin 1h girişi `_seri/portfoy_modeli.py`'de kalıyor (şimdiki sürüm sha256
+  34a3cf9d6f20: 1h + `turtle_cx` + `xsdual`).
 
 ### EXP-084 · Oynaklık katmanına strateji momentumu (son 30 gün eksideyse maruziyet yarıya), turtle A ve B
 
