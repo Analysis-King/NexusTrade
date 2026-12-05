@@ -119,6 +119,7 @@ olduğundan iyi görünür.
 | EXP-085 | Momentumlu katmanın (EXP-084) kesit dışı tekrarı: ikinci kademe vadelilerde turtle (2022 → 2024H1; EXP-067'nin raporları vadeli fiyatla, EXP-069'unkiler spot fiyatla), aynı eğrilerde EXP-061 ve EXP-084 katmanı karşılaştırılır | Eğri üzerinde hesap (mevcut raporların model eğrileri; yeni motor çalışması yok) | 2026-12-05 | Kat (momentumlu / EXP-061 katmanı): (a) vadeli fiyat 0,91 (0,0076 / 0,0084), (b) spot fiyat 0,69 (0,0019 / 0,0027). Katman düşüşü az azaltıyor, getiriyi çok kesiyor. EXP-084'ün geçişi şansa yazıldı; taban EXP-061 katmanı. Elle kontrol birebir (b'de bilinen tek işlemlik fark) | Tekrarlanmadı |
 | EXP-086 | Turtle'a doruk çıkışı: pozisyon yönünde bir günlük kapanış hareketi 3N'yi geçerse kapanışta çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-087 | Turtle ile delta-nötr fonlama taşımasının aynı sermayede yığılması: B'de turtle'ın EXP-061 katmanlı günlük getirisine EXP-027'nin taşıma getirisi eklenir (spot bacak sermayenin yarısı, vadeli bacaklar ve turtle aynı çapraz marjin cüzdanında); 2020-07 → 2024-06 (A'da vadeli yok) | Eğri üzerinde hesap (mevcut seriler ve raporlar; yeni çalıştırma yok) | 2026-12-05 | Oran (k = 1) 0,0044 (EXP-061 B tabanı 0,0038; 1,17 kat): günde %0,162, düşüş %36,8 (taban %0,139 / %37,0). Taşıma tek başına günde %0,023, turtle'la günlük korelasyon 0,04; getiri ekliyor, düşüşü kısmıyor (turtle'ın düşüşleri taşımanın sıfıra yakın olduğu 2022-2023'te ya da az kattığı aylarda). Portföy marjininde (k = 2, bilgi) 1,34 kat. Kontrol k = 0 birebir | Kaldı |
+| EXP-088 | İkili momentum (mutlak + göreli), yalnız long, haftalık: pazartesi piyasa endeksi son 14 günde yükseldiyse piyasaya göre güçlü coinler long (en güçlü 10), stop 3N, hafta sonunda çıkış; 4h, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7313,3 +7314,61 @@ ettikleri için rakamlar değişebilir.
   taşımıyor.
 - **Dosyalar:** `_seri/EXP-087/` (`yigma87.py`, `sonuc87.json`) silindi; `_seri/` git'te tutulmuyor, betiğin tanımı ve
   sha256'sı ön kayıtta (commit b15b392).
+
+### EXP-088 · İkili momentum (piyasa rejimi + sembol arası), yalnız long, haftalık, 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Turtle her coinde ayrı kanal kırılımı bekliyor; piyasanın genel yönüne bakmıyor ve ayı piyasasında da
+  long kırılımları alıp stoplanıyor. İkili momentum (Antonacci, "Dual Momentum Investing", 2014) iki filtreyi birleştirir:
+  mutlak momentum (piyasa son L günde yükseldiyse yatırımda kal, yoksa nakit) ve göreli momentum (yükselen piyasada
+  en güçlüleri tut). Kriptoda piyasa getirisinin 1-4 haftalık momentumu (Liu ve Tsyvinski, "Risks and Returns of
+  Cryptocurrency", RFS 2021) ve sembol arası momentum (Liu, Tsyvinski ve Wu, JF 2022) raporlandı. Haftalık rejim
+  kapısı ayı dönemlerini toptan dışarıda bırakır; yükselişte en güçlü 10 coin tutulur.
+  - Turtle'dan farkı: tek tek kırılım yerine haftalık seçim, piyasa düzeyinde kapı, yalnız long. Stop 3N (EXP-046'daki
+    gibi, yalnız aşırı hareketlere karşı).
+  - Bilinen riskler: hafta içi çöküşte (2021-05) kapı ancak sonraki pazartesi kapanır; her hafta bütün pozisyonlar
+    kapanıp yeniden açılır (maliyet). A'nın listeleri küçük (2018-2019'da 5-19 sembol): seçim zayıf, kapı ağır basar.
+  - **Sızıntı:** EXP-046'da (B, piyasadan arındırılmış sembol arası momentum, iki yönlü) long tarafın ortalama R'si
+    +0,082, short −0,015 idi: long tarafın artı olduğunu biliyorum. EXP-066'da turtle'a piyasa rejimi filtresi
+    kaldı (0,76 / 0,48 kat). Dönemlerin genel seyrini (2018 ve 2022 ayı, 2019-H1, 2021 ve 2023 yükseliş) biliyorum:
+    yalnız long + rejim kapısının yükseliş yıllarında kazanacağı tahmin edilebilir; kriterlerde K6 (her blokta BTC
+    al-tut'tan fazlası) ve blok blok sonuç buna karşı. L (14 gün) ve stop (3N) EXP-046'dan aynen; kapı aynı L'yle, yeni
+    ayar yok.
+  - Beklenti: ölçekli oran turtle'ın 0,6-1,1 katı; geçme olasılığı ~%7.
+- **Strateji:** `python/strategies/xs_dual_momentum.py` 1.0 (sha256 da0ba6f83ca4; commit 23fd7f5), boş `params`
+  (`lookback_days` 14, `atr_days` 20, `stop_n` 3).
+  - `xs_momentum` 1.0'ın (EXP-046) kuralları; farklar: pozisyon yokken kapanışı pazartesi 00:00 UTC olan mumda M =
+    mkt − mkt_L > 0 ve RS = ln(c / c_L) − M > 0 ise long (sembolün kendi getirisi de artı); short yok; puan RS.
+    Çıkış pazar 20:00 mumunun kapanışında karar, sonraki açılışta (her pazartesi yerler boş, yeniden seçilir); stop
+    sinyal kapanışından 3N, taşınmaz.
+  - Piyasa endeksi `--market-index` (EXP-046'nın aracı; EXP-066'dan sonra kaldırılmıştı, 23fd7f5'te geri geldi):
+    testteki sembollerin eşit ağırlıklı log endeksi, mumun kapanışında. Uçtan uca test raporu doğrudan
+    `portfolio_backtest` ile aynı veriyor ve endeks yokken strateji işlem açmıyor.
+  - Sınama, test dönemlerinin dışında: 2025-01 → 2025-06, 8 büyük vadeli, 4 pozisyon, `--no-log` (kayda yazılmadı).
+    İlk sınama endeks seçeneği araçta yokken çalıştı ve hiç işlem açmadı (araç bilinmeyen seçeneği sessizce yok
+    sayıyor); seçenek geri gelince 34 işlem, elle kontrol modeli 34'ünü birebir ve bitiş sermayesini aynı verdi.
+  - Komşuluk `lookback_days` (11 / 17 gün) ve `stop_n` (2,4 / 3,6) ±%20: 4 komşu.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez (ağ hatası ya da Windows çökme koduyla
+  rapor yazılmadan duran blok yeniden çalıştırılır), `--show-holdout`, 10 pozisyon, `4h`, pencere 150 mum, `--score=quality
+  --market-index`; A ve B'nin evrenleri ve ayarları EXP-063'teki gibi. `_seri/EXP-088/`: `ayar_A.json` (sha256
+  109c3cbb2918), `ayar_B.json` (4c298194a2ad).
+- **Karar (önceden):** elle kontrol modelinin eğrileri → `_seri/EXP-061/vol61.py` (sha256 1b7f534b2193) `egri` ve
+  `olc`; günlük çözünürlük, EXP-061 katmanıyla.
+  - Ölçekli oran A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"geçti"**; değilse "Kaldı".
+    Geçerse taban olmadan önce kesit dışı tekrar (ikinci kademe vadeliler, EXP-085'teki gibi), ikisinde de 1,0 katın
+    üstünde olmalı.
+  - Serinin kriterleri (`_seri/kriterler.py`, sha256 0247cb56a98d), tek yönlü (long): `kriter_A.json` (sha256
+    668e83f991f2), `kriter_B.json` (f17edde5e6f1); `neighborCount` 4, `btcBlocks` blok başına BTC al-tut getirisi (%;
+    A spot, B vadeli; ilk açılıştan son kapanışa, günlük mumlar): 2018H1 −53,41, 2018H2 −42,06, 2019H1 +193,26,
+    2019H2 −33,71, 2020H1 +27,01, 2020H2 +216,8, 2021 +59,63, 2022 −64,21, 2023 +155,87, 2024H1 +53,46. İkisinde de
+    10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py`'ye `xsdual` kuralı (EXP-086'nın `turtle_cx`'inden sonra; sha256
+  34a3cf9d6f20, EXP-086'nın modelleri bitene kadar aynı içerikli kopyadan çalışır): 10 blok (`spot 48 150 xsdual`,
+  `futures 24 150 xsdual`, `STOP_N=3`; `_seri/EXP-088/model88.sh`, sha256 d43ff4a5c4fb); işlemler ve bitiş sermayesi
+  birebir olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (turtle A 0,0057, B 0,0030); maliyet ×1,5'te getiri; blok blok
+  getiri ve düşüş; işlem sayısı, ortalama R, stop payı, ortalama süre; girişli hafta sayısı; turtle ile günlük
+  korelasyon (EXP-061'in serileriyle; `_seri/EXP-088/bilgi88.py`, sha256 1b0b0a1b1f68).
+- **Yürütme sırası:** EXP-086'nın motor çalışmaları bittikten sonra A'nın beş, B'nin beş bloğu, her biri bir kez;
+  elle kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
