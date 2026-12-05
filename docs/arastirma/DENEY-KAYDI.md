@@ -93,6 +93,7 @@ olduğundan iyi görünür.
 | EXP-059 | Negatif fonlamada long + çöküş koruması: EXP-058'in yalnız long kuralı (8 saatlik fonlama ≤ −%0,05 / −%0,10, fonlama ≥ 0 olunca ya da en geç 7 günde çıkış), üstüne girişin %20 altında felaket stopu ve stoptan sonra o sembole 7 gün giriş yok; 1. aşama (2020-07 → 2022, kirli) yalnız iki eşik arasında seçim, temiz sınama 2023 → 2024-06; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 2 ayar) | 2026-12-05 | 1. aşamada ikisi de üç blokta artı (t 2,11 / 2,10), stop düşüşü %58'den %39'a indirdi (oran 0,0026 → 0,0032) ama işlem başına neti de düşürdü (+165 → +113 bps). Seçilen e05_stop temiz dönemde: 2023 günde +18 bps (t 2,03), 2024H1 −7 bps (işlem başına −115); birleşik t 1,57 < 2 | Kaldı, kapatıldı |
 | EXP-060 | Turtle (C′, 4h vadeli, 10 × %1) ile negatif fonlamada long'un (EXP-059 e05_stop) eşit sermayeli birleşimi; trend takibi ile çöküşte alış farklı anlarda kaybediyor mu; 2020-07 → 2024-06, günlük çözünürlük | Birleşim (mevcut seriler) | 2026-12-05 | Oran 0,0030 → 0,0037 (1,24 kat, eşik 1,2): günlük korelasyon 0,03. Ama beklenen koruma yok: birinin en kötü 10 gününde diğeri de eksi (−%1,06 ve −%0,72); kazanç ortalama ilişkisizlikten. Günde %0,124, düşüş %33,7; %0,5 için ~4 kat kaldıraç, düşüş ~%136 | Birleşim değer katıyor (yapı taşı adayı, paper değil) |
 | EXP-061 | Turtle'a portföy düzeyinde haftalık oynaklık hedefleme: her pazartesi maruziyet = kırp(son 30 günün oynaklığının genişleyen medyanı / son 30 günün oynaklığı, 0,5, 2); iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′); bilgi olarak EXP-060 birleşimine | Büyüklük katmanı (mevcut seriler) | 2026-12-05 | Oran A'da 0,0057 → 0,0071 (1,25 kat), B'de 0,0030 → 0,0038 (1,27 kat); A'da düşüşü kesiyor (%28,9 → %19,5), B'de 2022 ve 2024H1'i artıya çeviriyor, 2021'i küçültüyor. Birleşimde 1,20 kat (0,0044) | Taban kuralı tuttu: varsayılan büyüklük katmanı |
+| EXP-062 | Haftalık zaman serisi momentumu (TSMOM): her pazartesi bloğun bütün uygun coinlerinde son L günün getirisi artıysa long, eksiyse short; büyüklük coinin 30 günlük oynaklığıyla ters orantılı, toplam risk bütçesi turtle'ın 10 pozisyonuna eşit, brüt ≤ 3; L 28 / 84 gün; üstüne EXP-061 katmanı; iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06) | Ölçüm (günlük mum, 2 ayar) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5331,3 +5332,49 @@ ettikleri için rakamlar değişebilir.
 - **Dosyalar:** projede kod değişmedi. `_seri/EXP-061/` (`vol61.py`, eğriler, seriler, sahte veri, sonuçlar) ve
   `_seri/EXP-060/` sonraki deneylerin karşılaştırması için tutuluyor (`vol61.py` katman olarak kullanılacak; eğriler yeniden
   üretmek ~15 dakikalık indirme istiyor); sahte veriler silindi.
+
+### EXP-062 · Haftalık zaman serisi momentumu (TSMOM), varlık başına oynaklıkla boyutlanmış, long / short, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** turtle'ın kenarı trend; aynı kenarı zaman serisi momentumuyla (Moskowitz, Ooi, Pedersen 2012; kriptoda
+  1-4 haftalık momentum, Liu ve Tsyvinski 2021) daha verimli almak mümkün. Turtle'dan farkları: (1) bloğun bütün uygun
+  coinlerine eşit risk (10 yer için yarışma yok), (2) her zaman piyasada, sinyal yön değiştirince ters döner, (3) haftalık
+  dengeleme, daha az devir. Oranın ölçekli turtle'ınkinden belirgin yüksek olması bekleniyor; turtle'la korelasyon yüksek
+  olabilir (aynı kenar).
+  - Beklenti: oran turtle'ın 0,8-1,3 katı; geçme olasılığı ~%20.
+  - **Sızıntı:** iki dönemin genel seyri ve turtle'ın bu dönemlerdeki sonuçları biliniyor. L değerleri literatürün yaygın
+    seçimleri (4 ve 12 hafta); risk bütçesi turtle'ınkine eşitlendi; ayar aranmadı.
+- **Veri:** `_seri/EXP-062/indir62.py` (sha256 bda26fc218ab): A için `universe_2018_2020.json`'un 61 sembolünün spot günlük
+  mumları (2017-07 → 2020-07), B için `EXP-025_hazirlik/universe.json`'un 145 sembolünün vadeli günlük mumları
+  (2020-01 → 2024-06-21) ve fonlama geçmişi. İndirme çıkış kodu 0; A'nın 61 sembolünün hepsinde mum var; B'de mumu
+  olmayanlar önceden bilinen 5 sembol. Veriye çalıştırmadan önce bakılmadı.
+- **Ölçüm:** `_seri/EXP-062/tsmom62.py` (sha256 2e57b3f66557).
+  - Dengeleme günleri: bloğun ilk günü ve blok içindeki her pazartesi (UTC 00:00). Ağırlıklar bir önceki güne kadarki
+    kapanışlarla hesaplanır, bir sonraki dengelemeye kadar sabit kalır.
+  - Uygun sembol: bloğun listesinde ve son max(L, 30) + 1 günün mumları eksiksiz. Sinyal = işaret(kapanış[D−1] /
+    kapanış[D−1−L] − 1); o = son 30 günlük getirilerin standart sapması.
+  - Ağırlık = sinyal × 0,005 / o × 10 / N (N uygun sembol sayısı): toplam risk bütçesi turtle'ın 10 pozisyon × ~%0,5
+    günlük oynaklığına eşit. Toplam |ağırlık| 3'ü aşarsa orantılı küçültülür.
+  - Günlük getiri: Σ ağırlık × günlük kapanış getirisi; mumu olmayan gün 0. Ağırlıklar hafta içinde sabit (her gün
+    maliyetsiz yeniden eşitleme varsayımı; yaklaşım).
+  - Fonlama: B'de gerçek oranlar ((gün, gün+1] anları, long pozitif oranı öder); A'da sabit +1 bps / 8 saat (motorun
+    fixed modu gibi). Maliyet: dengeleme günü Σ |Δağırlık| × 12 bps (×1,5'te 18); bloğun son günü kalanların kapanışı.
+  - Ayarlar: L = 28 ve 84 gün. Bloklar ayrı (blok başında sermaye 1000, blok sonunda pozisyonlar kapanır).
+- **Karar kuralı (önceden):** `_seri/EXP-062/analiz62.py` (sha256 7e9e376e2338). Oranlar EXP-061'in yöntemiyle (blok
+  bileşiği, günlük çözünürlük, maliyet ×1), EXP-061 katmanı uygulanmış hâlde (`vol61.olc`).
+  - Bir ayar "geçer": ölçekli oranı ölçekli turtle'ınkinin (A 0,0071, B 0,0038) en az 1,2 katı ve en az 4 blokta getirisi
+    artı (ölçeksiz), A'da ve B'de ayrı ayrı. Geçen varsa (ikisi de geçerse iki dönemdeki katlarının küçüğü büyük olan)
+    "TSMOM yeni taban": sonraki deneyler turtle yerine onunla karşılaştırılır. Yoksa "Kaldı".
+- **Kontrol:** `_seri/EXP-062/kontrol62.py` (sha256 765a94da40c2).
+  - Kesme: A 2019-03-01'de, B 2022-06-01'de kesilmiş veriyle; kesimden önceki günler (kesik çalışmanın son günü hariç)
+    her ayarda birebir.
+  - Bağımsız hesap (tohum 62): her dönem ve ayarda rastgele 3 dengeleme gününün ağırlıkları ve 3 günün neti, ham
+    dosyalardan ayrı kodla.
+  - Script'ler sahte veriyle sınandı (`sahte62.py`, sha256 755755e25e82: 60-120 günlük eğilim rejimleri, boşluklar, 4
+    saatlik fonlama): iz bulundu (iki dönemde on bloğun hepsi artı); kesme 846 / 846 ve 1 398 / 1 398, bağımsız hesap 12 / 12
+    ve 12 / 12 birebir; brüt sınırı ayrıca düşük oynaklıklı iki sembolle sınandı (brüt tam 3).
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran, maliyet ×1,5'te ölçekli oran, blok blok getiri ve düşüş, long ve
+  short katkısı, fonlama, yıllık devir, ortalama brüt, turtle'la günlük korelasyon, turtle'la eşit sermayeli birleşimin
+  ölçekli oranı.
+- **Yürütme sırası:** A ve B; kesme; bağımsız hesap; karar (`analiz62.py`), bilgi.
