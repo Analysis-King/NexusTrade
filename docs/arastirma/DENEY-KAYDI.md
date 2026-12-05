@@ -101,6 +101,7 @@ olduğundan iyi görünür.
 | EXP-067 | EXP-063'ün B'deki sonucunun kesit dışında tekrarı: turtle ve chandelier'li turtle, B'nin 2022, 2023, 2024H1 bloklarında seride hiç kullanılmamış ikinci kademe vadelilerde (blok başında önceki ayın vadeli hacmine göre 81-160. sıralar, spot paritesi olanlar); 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Chandelier'in ölçekli oranı 0,0030, turtle'ın 0,0084 (0,36 kat): tekrarlanmadı. Beklenmedik: turtle ikinci kademede birinci kademenin aynı bloklarından çok iyi (ölçekli 0,0084'e 0,0036), ama kâr birkaç işlemde yoğun ve kaldırılmış 11 kontrat veride yok. Elle kontrol birebir | Tekrarlanmadı |
 | EXP-068 | Turtle'a zaman stopu: pozisyon 10 gündür açıkken kapanış giriş fiyatının üstünde değilse (short'ta altında değilse) çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0084 (turtle 0,0071; 1,19 kat), B'de 0,0052 (0,0038; 1,37 kat); ölçeksiz A 1,18, B 1,46 kat. Zaman stopuyla kapananlar ort. −0,2R, ama boşalan yerlere girenler iyi (A +0,95R, B +0,65R). A eşiğin hemen altında. Kriterler A 9/10, B 7/10. Elle kontrol birebir | Kaldı (sınırda) |
 | EXP-069 | EXP-067'nin sonradan bulgusunun sınaması: turtle daha az likit vadelilerde mi daha iyi? (a) İkinci kademe ile birinci kademe 2022 → 2024H1'de spot fiyatlarıyla (kaldırılmış kontratlar da veride); (b) B'nin beş bloğunda listenin hacimce üst ve alt yarısı ayrı portföyler; 4h, 10 pozisyon, düz turtle; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 + 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-070 | EXP-068'in zaman stopunun kesit dışında tekrarı: zaman stoplu turtle ile turtle, seride hiç zaman stopuyla çalıştırılmamış ikinci kademe vadelilerde (EXP-067'nin listeleri, 2022 → 2024H1), vadeli ve spot fiyatlarıyla; 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5992,3 +5993,35 @@ ettikleri için rakamlar değişebilir.
   `kriter3.json` 1d13a82ea575 ve `kriter5.json` 863f1ae2396a, `neighborCount` 2).
 - **Yürütme sırası:** (a)'nın iki portföyü, (b)'nin iki portföyü, her blok bir kez; elle kontrol (eğriler dahil);
   oranlar ve karar; bilgi.
+
+### EXP-070 · Zaman stoplu turtle ikinci kademe vadelilerde (EXP-068'in kesit dışı tekrarı), 2022-01 → 2024-06
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Soru:** EXP-068'de zaman stopu ölçekli oranı A'da 1,19, B'de 1,37 kat artırdı (eşik 1,2; kaldı, sınırda). Kazanç
+  zaman stopuyla boşalan yerlere giren kırılımlardan geliyordu. Bu A ve B'nin coinlerine özgü mü? EXP-067'deki chandelier
+  sınamasıyla aynı yol: seride zaman stopuyla hiç çalıştırılmamış coinler, ikinci kademe vadeliler (hacimce 81-160. sıra).
+  Turtle'ın kendisinin bu coinlerdeki sonuçları biliniyor (EXP-067 vadeli, EXP-069 spot), zaman stoplu hâli bilinmiyor.
+  - İki fiyat kaynağı: vadeli (EXP-067'nin kurulumu; kaldırılmış 11 kontrat veride yok) ve spot (EXP-069 (a)'nın kurulumu;
+    hepsi veride). EXP-069 ikinci kademenin turtle sonucunun fiyat kaynağına çok duyarlı olduğunu gösterdi (2023'te
+    vadeli +%206, spot +%45), bu yüzden ikisi de.
+  - Beklenti: iki kurulumda da 0,9-1,4 kat; geçme olasılığı ~%30.
+- **Kural ve kurulum:** `donchian_turtle_ts.py` 1.0 (sha256 239fe99969e1, EXP-068'deki; boş `params`: 10 gün, eşik 0),
+  4h, 10 pozisyon, pencere 150 mum, `--show-holdout`, her blok bir kez.
+  - Vadeli: `_seri/EXP-070/ayar_vadeli.json` (sha256 01bb0c46a477): EXP-067'nin `ayar_turtle.json`'ı, strateji ve komşuluk
+    (`entry_days`, `exit_days`, `stop_n`, `ts_days`) farklı. Kontrol EXP-067'nin turtle'ı (ölçekli oran 0,0084).
+  - Spot: `ayar_spot.json` (56870ad6f207): EXP-069'un `ayar_k2_spot.json`'ı, strateji ve komşuluk (`stop_n`, `ts_days`)
+    farklı. Kontrol EXP-069'un ikinci kademe spotu (oranı EXP-069'un kararında hesaplanıyor).
+- **Karar (önceden):** elle kontrol modelinin eğrileri (`EGRI`, maliyet ×1) → `_seri/EXP-061/vol61.py` (sha256
+  1b7f534b2193) `egri` ve `olc`, üç bloklu seri; günlük çözünürlük, EXP-061 katmanıyla. Kontrollerin eğrileri kendi
+  deneylerinden.
+  - Bir kurulum geçer: zaman stoplunun ölçekli oranı kontrolünkünün en az 1,2 katı (kontrolün oranı ≤ 0 ise zaman
+    stoplunun oranı > 0).
+  - İkisi de geçerse **"zaman stopunun kazancı kesit dışında tekrarlandı"** (EXP-068'in paper adaylığını güçlendirir,
+    karar kullanıcının); değilse **"tekrarlanmadı"**. Taban kural ikisinde de değişmez.
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 92ecaff0019a): `futures 24 150 turtle_ts` ve `spot 24 150
+  turtle_ts`, altı blok; işlemler ve bitiş sermayesi birebir olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oranlar; blok blok getiri ve düşüş; işlem sayısı, ortalama R; zaman
+  stopuyla kapanan işlem sayısı ve ortalama R; maliyet ×1,5; kriterler (`kriterler.py`, sha256 0247cb56a98d;
+  `kriter_vadeli.json` 9962a0487e3c, `kriter_spot.json` ba512d5b97ec; üç blok).
+- **Yürütme sırası:** vadeli ve spot, her blok bir kez; elle kontrol (eğriler dahil); oranlar ve karar; bilgi.
