@@ -120,6 +120,7 @@ olduğundan iyi görünür.
 | EXP-086 | Turtle'a doruk çıkışı: pozisyon yönünde bir günlük kapanış hareketi 3N'yi geçerse kapanışta çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0056 (turtle 0,0071; 0,80 kat), B'de 0,0043 (0,0038; 1,13 kat). Ölçeksizde ters yönde ayrışıyor: A 0,0045 (turtle 0,0057; 0,79 kat), B 0,0052 (0,0030; 1,74 kat; her blok artı, en büyük düşüş %34,5). Katman B'de oranı düşürüyor (2021 düşüşü %25 → %43). Doruk çıkışı kazananı kesiyor (erken kapananlar ort. A +2,18R / turtle'da +3,35R, B +2,95R / +3,48R); B'deki kazanç boşalan yerlere giren yeni işlemlerden. Kriterler A 9/10, B 8/10. Elle kontrol birebir | Kaldı |
 | EXP-087 | Turtle ile delta-nötr fonlama taşımasının aynı sermayede yığılması: B'de turtle'ın EXP-061 katmanlı günlük getirisine EXP-027'nin taşıma getirisi eklenir (spot bacak sermayenin yarısı, vadeli bacaklar ve turtle aynı çapraz marjin cüzdanında); 2020-07 → 2024-06 (A'da vadeli yok) | Eğri üzerinde hesap (mevcut seriler ve raporlar; yeni çalıştırma yok) | 2026-12-05 | Oran (k = 1) 0,0044 (EXP-061 B tabanı 0,0038; 1,17 kat): günde %0,162, düşüş %36,8 (taban %0,139 / %37,0). Taşıma tek başına günde %0,023, turtle'la günlük korelasyon 0,04; getiri ekliyor, düşüşü kısmıyor (turtle'ın düşüşleri taşımanın sıfıra yakın olduğu 2022-2023'te ya da az kattığı aylarda). Portföy marjininde (k = 2, bilgi) 1,34 kat. Kontrol k = 0 birebir | Kaldı |
 | EXP-088 | İkili momentum (mutlak + göreli), yalnız long, haftalık: pazartesi piyasa endeksi son 14 günde yükseldiyse piyasaya göre güçlü coinler long (en güçlü 10), stop 3N, hafta sonunda çıkış; 4h, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-089 | EXP-086'nın sonradan bulgusunun kesit dışı sınaması: doruk çıkışı (katmansız) ikinci kademe vadelilerde (2022 → 2024H1; (a) vadeli fiyat, (b) spot fiyat) aynı coinlerdeki düz turtle'dan (EXP-067 / 069) iyi mi | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7414,3 +7415,45 @@ ettikleri için rakamlar değişebilir.
   korelasyon (EXP-061'in serileriyle; `_seri/EXP-088/bilgi88.py`, sha256 1b0b0a1b1f68).
 - **Yürütme sırası:** EXP-086'nın motor çalışmaları bittikten sonra A'nın beş, B'nin beş bloğu, her biri bir kez;
   elle kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
+
+### EXP-089 · Doruk çıkışının kesit dışı sınaması (katmansız): ikinci kademe vadeliler, 2022 → 2024H1
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez (sonradan bulgu, EXP-086):** doruk çıkışı B'de ölçeksiz oranı 0,0030'dan 0,0052'ye çıkardı (1,74 kat; her
+  blok artı), A'da düşürdü (0,79 kat); EXP-061 katmanı B'de kazancı geri aldı. Önerilen mekanizma: yerlerin hep dolu
+  olduğu vadeli portföyde doruk çıkışı yeri boşaltıyor, yerine taze bir kırılım giriyor (B'de işlem 752 → 919) ve
+  düşüşler kısalıyor. Gerçekse tasarımda hiç kullanılmamış başka bir vadeli portföyde de katmansız turtle'dan iyi
+  olmalı.
+  - Örnekler (EXP-085'teki gibi, aynı coinler, iki fiyat kaynağı): ikinci kademe vadeliler (her blokta hacimce
+    81-160. sıradakiler; 54 / 66 / 74 sembol), (a) vadeli fiyat ve geçmiş fonlama, (b) spot fiyat ve sabit fonlama.
+    Kontrol aynı coinlerde düz turtle: (a) EXP-067'nin turtle raporları, (b) EXP-069'un ikinci kademe spot raporları
+    (yeniden çalışmıyor).
+  - İki örnek bağımsız değil (aynı coinler ve dönem); dönem B'nin son üç bloğuyla çakışıyor (aynı piyasa), kesit farklı.
+  - **Sızıntı:** iki kontrol portföyünün sonuçlarını biliyorum (EXP-067 / 069 / 085; ölçeksiz (a) 2022 +%5,2, 2023
+    +%205,9, 2024H1 +%59,4; (b) 2022 −%14,9, 2023 +%44,8). Doruk çıkışı bu coinlerde hiç çalıştırılmadı. Hipotez
+    EXP-086'nın B sonucunu görünce kuruldu; ayar (3N, bir gün) EXP-086'dakiyle aynı, başka ayar denenmeyecek.
+  - Beklenti: kat (doruk / turtle, ölçeksiz) 0,9-1,4; "tekrarlandı" olasılığı ~%30. Tekrarlansa bile A'da kaldığı için
+    taban değişmez; hedefe (günde %0,5) yetmez.
+- **Strateji:** `python/strategies/donchian_turtle_cx.py` (sha256 54e71f679746; 734e983'teki dosya, aynen geri
+  getirildi), boş `params`. EXP-086'nın elle kontrolü 10 blokta 1.357 işlemi birebir verdi; yeni sınama yok.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez (ağ hatası ya da Windows çökme koduyla
+  rapor yazılmadan duran blok yeniden çalıştırılır), `--show-holdout`, 10 pozisyon, `4h`, pencere 150 mum, komşuluk
+  `stop_n` ve `cx_n` (bilgi). Evren `_seri/EXP-089/universe89.json` (sha256 9e1604bfaf87; EXP-067'nin raporlarındaki
+  sembol listeleri, EXP-069'unkilerle aynı). `ayar_a.json` (sha256 94cf229e498d; `--price-source=futures
+  --funding=historical`, B'nin diğer ayarları), `ayar_b.json` (d005a7f03881; spot fiyat, `--funding=fixed
+  --funding-bps=1`, `--max-gap-hours=24`; EXP-069'un ikinci kademe spot ayarları).
+- **Eğriler:** elle kontrol modeli (`_seri/portfoy_modeli.py`'nin EXP-088 sürümü, sha256 34a3cf9d6f20; `turtle` ve
+  `turtle_cx` kuralları): kontroller ve doruk çıkışı, (a) `futures 24 150`, (b) `spot 24 150`, `CX_N=3`
+  (`_seri/EXP-089/model89.sh`, sha256 59842354a27b). İşlemler raporla birebir olmalı (EXP-069 (b) 2023'te bilinen tek
+  işlemlik yuvarlama farkı: 192 / 193).
+- **Hesap:** `_seri/EXP-089/olc89.py` (sha256 007f0e7c6b8f): her seri için `vol61.py egri` ve `olc` (sha256
+  1b7f534b2193). Kat = doruk çıkışının oranı / aynı örnekte turtle'ın oranı.
+- **Karar (önceden), ölçeksiz kat:**
+  - (a) ve (b)'nin ikisinde de ≥ 1,2 → **"Tekrarlandı"**: katmansız doruk çıkışı vadeli portföy için yapı taşı adayı
+    (A'da kaldığı için taban değil; paper değil).
+  - Birinde < 1,0 → **"Tekrarlanmadı"**: EXP-086'nın B'deki ölçeksiz kazancı şansa yazılır.
+  - Diğer durumlarda **"Kısmen"**.
+- **Bilgi (karar değil):** EXP-061 katmanıyla katlar; blok blok getiri ve düşüş; işlem sayıları.
+- **Yürütme sırası:** EXP-088'in modelleri bittikten sonra (a)'nın ve (b)'nin üçer bloğu, her biri bir kez; 12 model
+  çalışması; hesap bir kez.
