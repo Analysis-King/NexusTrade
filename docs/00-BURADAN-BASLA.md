@@ -373,6 +373,7 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    blok %35'in altında). Uyarılar: aynı serilerde beşinci katman tanımı, B eşiğin hemen üstünde, kural B'nin
    düşüş aralıkları görüldükten sonra seçildi. İkinci kademe vadelilerde tekrarlanmadı (EXP-085: vadeli fiyatla
    0,91, spot fiyatla 0,69 kat; düşüşü az azaltıp getiriyi çok kesiyor): şansa yazıldı, taban EXP-061 katmanı.
+   Aynı tasarım dışı portföylerde EXP-061 katmanı ise güçlü tekrarlandı (ölçeksize göre 1,69 ve 2,38 kat).
 62. **Turtle'a başabaş stopu (1R kârda stop girişe): kaldı** (EXP-081). Ölçekli oran A'da 1,08, B'de 1,09 kat.
    Başabaşla kapananlar ~0R ama turtle'daki karşılıkları A'da +1,07R: kâra geçip girişe dönen pozisyonların çoğu
    sonra trende devam ediyor. Büyük kayıpların çoğu hiç 1R kâra geçmeden geliyor; stop taşıma (EXP-063, 081) A'da

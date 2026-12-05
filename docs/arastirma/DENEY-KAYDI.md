@@ -7188,6 +7188,9 @@ ettikleri için rakamlar değişebilir.
   - EXP-084'teki kazanç büyük ölçüde B'nin 2020-2021 testere haftalarından geliyordu; kural bu aralıklar görüldükten
     sonra seçilmişti. Aynı serilerde beş katman tanımının en iyisinin sınırda geçmesi seçim yanlılığıyla
     açıklanabiliyor; tekrar bunu doğruluyor.
+  - Buna karşılık EXP-061'in oynaklık katmanı bu tasarım dışı portföylerde güçlü tekrarlanıyor: ölçeksizden ölçekliye
+    (a) 0,0050 → 0,0084 (1,69 kat), (b) 0,0011 → 0,0027 (2,38 kat); A ve B'de 1,25 ve 1,27 kattı. Serinin kesit
+    dışında da tutan tek kazancı bu katman.
 - **Karar ve gerekçe:** **Tekrarlanmadı**: (a) 0,91, (b) 0,69 kat; ikisi de 1,0'ın altında. Önceden yazıldığı gibi taban EXP-061
   katmanına döner; EXP-084'ün geçişi şansa yazılır.
 - **Dosyalar:** `_seri/EXP-085/` (`model85.sh`, eğriler, sonuçlar) ve `_seri/EXP-084/` (`vol84.py`) silindi. `_seri/` git'te
