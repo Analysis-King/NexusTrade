@@ -96,7 +96,7 @@ olduğundan iyi görünür.
 | EXP-062 | Haftalık zaman serisi momentumu (TSMOM): her pazartesi bloğun bütün uygun coinlerinde son L günün getirisi artıysa long, eksiyse short; büyüklük coinin 30 günlük oynaklığıyla ters orantılı, toplam risk bütçesi turtle'ın 10 pozisyonuna eşit, brüt ≤ 3; L 28 / 84 gün; üstüne EXP-061 katmanı; iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06) | Ölçüm (günlük mum, 2 ayar) | 2026-12-05 | İkisi de turtle'ın çok altında: ölçekli oran A'da 0,0017 / −0,0001 (turtle 0,0071), B'de 0,0023 / 0,0005 (turtle 0,0038). Stopsuz, hep piyasada olan momentum yatay dönemlerde %35-64 düşüyor; turtle'ın kenarı çıkış yapısında | Kaldı |
 | EXP-063 | Turtle'a chandelier çıkışı: pozisyondayken kapanış son 22 günün tepesinin 3N altına inerse (short'ta dibin 3N üstüne çıkarsa) çıkış; kanal çıkışı ve 2N stop aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Ölçekli oran A'da 0,0068 (turtle 0,0071; 0,96 kat), B'de 0,0052 (0,0038; 1,37 kat). B'de beş bloğun dördünde getiri artıp düşüş azalıyor (2021: %41 → %27); A'da ölçeksiz küçük kazanç (1,04 kat) oynaklık katmanıyla kayboluyor, 2020H1'in büyük trendinden erken çıkıyor (+%157 → +%104). Kriterler A 9/10, B 8/10. Nötr kontrol ve elle kontrol birebir | Kaldı (B'de güçlü, A'da yok) |
 | EXP-064 | Turtle'a sıkışma filtresi: kırılım ancak sinyal günü hariç son 5 günün N'i son 20 günün N'inden büyük değilse alınır (oynaklık genişlemişken gelen kırılım atlanır); çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Çalıştırılmadı | Açık |
-| EXP-065 | Oynaklık katmanının hızlı sürümü: 30 günlük eşit ağırlıklı sapma yerine RiskMetrics EWMA (λ 0,94); H haftalık (pazartesi), G günlük ve 0,25 bantlı; sınırlar 0,5-2; turtle'ın A ve B serileri (EXP-061'in eğrileri); EXP-061 katmanıyla karşılaştırma | Büyüklük katmanı (mevcut seriler, 2 varyant) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-065 | Oynaklık katmanının hızlı sürümü: 30 günlük eşit ağırlıklı sapma yerine RiskMetrics EWMA (λ 0,94); H haftalık (pazartesi), G günlük ve 0,25 bantlı; sınırlar 0,5-2; turtle'ın A ve B serileri (EXP-061'in eğrileri); EXP-061 katmanıyla karşılaştırma | Büyüklük katmanı (mevcut seriler, 2 varyant) | 2026-12-05 | İkisi de EXP-061 katmanından kötü: ölçekli oran H A 0,0059 / B 0,0035, G A 0,0064 / B 0,0037 (EXP-061: 0,0071 / 0,0038; 0,83-0,97 kat). Hızlı tahmin w'yi gürültülü oynatıyor; şoka erken tepki kazancı bunu karşılamıyor | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5568,8 +5568,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-065 · Oynaklık katmanının hızlı sürümü (RiskMetrics EWMA), haftalık ve bantlı günlük, iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′)
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (iki varyant da iki dönemde EXP-061 katmanının altında). Ayar çalıştırmadan önce sabitlendi,
+  değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** EXP-061'in katmanı 30 günlük eşit ağırlıklı sapmayla haftada bir ölçekliyor. Kriptoda oynaklık şokları
   ani (Mart 2020, Mayıs 2021, LUNA, FTX); 30 günlük pencere yeni şoku geç ve eski şoku uzun süre görüyor. RiskMetrics
   EWMA (λ 0,94, etkin ~16 gün) şoka daha hızlı tepki verir; günlük sürüm hafta sonunu da beklemez. Harvey vd. (2018, "The
@@ -5601,3 +5602,32 @@ ettikleri için rakamlar değişebilir.
 - **Bilgi (karar değil, önceden yazıldı):** blok blok getiri ve düşüş; w'nin ortalaması, sınırlarda geçen pay, değişim
   sayısı; EXP-060 birleşimine aynı varyantlar.
 - **Yürütme sırası:** A, B, birleşim; kontrol; karar, bilgi.
+- **Sonuç:** maliyet ×1, günlük çözünürlük; ölçekli blok getirisi / düşüşü.
+
+  | Blok | EXP-061 (30 gün, haftalık) | H (EWMA, haftalık) | G (EWMA, günlük, bant) |
+  |---|---|---|---|
+  | A 2018H1 | +%15,9 / %10,6 | +%14,7 / %10,6 | +%13,1 / %10,6 |
+  | A 2018H2 | +%19,6 / %19,5 | +%10,8 / %20,9 | +%7,8 / %19,6 |
+  | A 2019H1 | +%19,9 / %11,9 | +%17,5 / %11,7 | +%21,7 / %17,1 |
+  | A 2019H2 | +%4,9 / %17,0 | +%3,6 / %17,8 | +%4,1 / %18,5 |
+  | A 2020H1 | +%101,7 / %13,3 | +%98,3 / %11,7 | +%101,5 / %11,8 |
+  | **A oran** | **0,0071** | **0,0059 (0,83 kat)** | **0,0064 (0,90 kat)** |
+  | B 2020H2 | +%39,3 / %35,7 | +%45,9 / %35,4 | +%46,6 / %34,7 |
+  | B 2021 | +%63,5 / %35,2 | +%58,6 / %36,8 | +%69,8 / %36,1 |
+  | B 2022 | +%35,8 / %27,3 | +%33,0 / %26,5 | +%41,2 / %26,9 |
+  | B 2023 | +%123,9 / %37,0 | +%114,0 / %31,0 | +%97,1 / %31,6 |
+  | B 2024H1 | +%8,7 / %23,7 | −%0,2 / %23,3 | −%1,3 / %24,7 |
+  | **B oran** | **0,0038** | **0,0035 (0,94 kat)** | **0,0037 (0,97 kat)** |
+
+  Ölçeksiz turtle: A 0,0057, B 0,0030. Hiçbir varyant 1,2 kata yaklaşmadı.
+- **Önceden yazılan bilgi:**
+  - w ortalaması A'da H 0,79 / G 0,81 (alt sınırda %22 / %14), B'de 1,19 / 1,15 (H'de üst sınırda %9). Değişim H'de
+    haftaların %73 / %86'sında (A / B), G'de 26 / 83 kez.
+  - EXP-060 birleşiminde ölçekli oran H 0,0034, G 0,0038 (EXP-061 katmanıyla 0,0044).
+- **Kontrol** (`kontrol65.py`): A ve B'de H ve G'nin blok ölçekli getirileri σ kapalı formülle ve ayrı kodla kurulan w
+  yollarından birebir (en büyük fark 3e-15).
+- **Gözlemler (karardan sonra, bilgi):** hızlı tahmin sakin dönemde maruziyeti çabuk büyütüp şokta çabuk küçültüyor, ama
+  turtle'ın en iyi günleri oynaklığın yükseldiği trend başlarında; 30 günlük pencerenin gecikmesi bu günlerde maruziyeti
+  yüksek tutuyor. Bu verideki sonuç sahte verideki beklentiyle aynı yönde (EWMA < 30 gün).
+- **Karar ve gerekçe:** **Kaldı.** EXP-061 katmanı varsayılan kalıyor.
+- **Dosyalar:** projede kod değişmedi. `_seri/EXP-065/` (script'ler, sonuçlar) silindi.

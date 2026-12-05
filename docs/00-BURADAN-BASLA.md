@@ -320,7 +320,9 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 43. **Turtle'a chandelier çıkışı (22 günün tepesinden 3N): kaldı, ama B'de güçlü** (EXP-063). Ölçekli oran B'de
    0,0052 (turtle 0,0038; 1,37 kat, beş bloğun dördünde iyi, 2021 düşüşü %41 → %27), A'da 0,0068 (0,0071; 0,96 kat:
    2020H1'in büyük trendinden erken çıkıyor). Kural iki dönemde de 1,2 kat istiyordu.
-44. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+44. **Oynaklık katmanının hızlı sürümü (EWMA, haftalık ya da günlük): kaldı** (EXP-065). EXP-061'in 30 günlük
+   katmanının 0,83-0,97 katı; 30 günlük pencere varsayılan kalıyor.
+45. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -451,6 +453,7 @@ dolmadan bırakılmamasını şart koşuyor.
     Kontroller birebir.
   - EXP-063: turtle'a chandelier çıkışı. **Kaldı** (ölçekli oran A 0,96, B 1,37 kat; iki dönemde de 1,2 kat
     gerekiyordu). Nötr kontrol ve elle kontrol birebir.
+  - EXP-065: oynaklık katmanının hızlı (EWMA) sürümü. **Kaldı** (EXP-061 katmanının 0,83-0,97 katı). Kontrol birebir.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.

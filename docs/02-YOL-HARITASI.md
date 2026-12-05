@@ -254,6 +254,7 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        kenarı çıkış yapısında).
      - EXP-063, turtle'a chandelier çıkışı: **kaldı** (ölçekli oran B'de 1,37 kat, A'da 0,96 kat; B'deki iyileşme dört
        bloğa yayılmış ama kural iki dönem istiyordu).
+     - EXP-065, oynaklık katmanının hızlı (EWMA) sürümü: **kaldı** (EXP-061'in 30 günlük katmanından kötü).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
