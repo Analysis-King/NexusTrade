@@ -100,6 +100,7 @@ olduğundan iyi görünür.
 | EXP-066 | Turtle'a piyasa rejimi filtresi: long kırılım ancak piyasa endeksi (bloğun coinlerinin eşit ağırlıklı log endeksi) son 20 günde yükseldiyse, short ancak düştüyse alınır; çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Ölçekli oran A'da 0,0054 (turtle 0,0071; 0,76 kat), B'de 0,0018 (0,0038; 0,48 kat); ölçeksiz A 0,78, B 0,60 kat. Piyasaya ters kırılımlar kötü değil: A'da atılanlar ort. +1,13R (turtle +0,60), B'de +0,25R (+0,33) ama yerine girenler +0,13R. Kriterler A 9/10, B 6/10. Nötr kontrol ve elle kontrol birebir | Kaldı |
 | EXP-067 | EXP-063'ün B'deki sonucunun kesit dışında tekrarı: turtle ve chandelier'li turtle, B'nin 2022, 2023, 2024H1 bloklarında seride hiç kullanılmamış ikinci kademe vadelilerde (blok başında önceki ayın vadeli hacmine göre 81-160. sıralar, spot paritesi olanlar); 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Chandelier'in ölçekli oranı 0,0030, turtle'ın 0,0084 (0,36 kat): tekrarlanmadı. Beklenmedik: turtle ikinci kademede birinci kademenin aynı bloklarından çok iyi (ölçekli 0,0084'e 0,0036), ama kâr birkaç işlemde yoğun ve kaldırılmış 11 kontrat veride yok. Elle kontrol birebir | Tekrarlanmadı |
 | EXP-068 | Turtle'a zaman stopu: pozisyon 10 gündür açıkken kapanış giriş fiyatının üstünde değilse (short'ta altında değilse) çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-069 | EXP-067'nin sonradan bulgusunun sınaması: turtle daha az likit vadelilerde mi daha iyi? (a) İkinci kademe ile birinci kademe 2022 → 2024H1'de spot fiyatlarıyla (kaldırılmış kontratlar da veride); (b) B'nin beş bloğunda listenin hacimce üst ve alt yarısı ayrı portföyler; 4h, 10 pozisyon, düz turtle; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 + 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5891,3 +5892,54 @@ ettikleri için rakamlar değişebilir.
   (A′ / C′ ile; `_seri/EXP-068/bilgi68.py`, sha256 bef7a52a403c).
 - **Yürütme sırası:** A'nın beş bloğu, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
   kriterler, bilgi.
+
+### EXP-069 · Turtle daha az likit vadelilerde mi daha iyi? (EXP-067'nin sonradan bulgusu), 2020-07 → 2024-06
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Soru:** EXP-067'de düz turtle, hacimce 81-160. sıradaki vadelilerde (ikinci kademe) 2022 → 2024H1'de birinci
+  kademenin aynı bloklarından çok iyiydi: ölçekli oran 0,0084'e 0,0036. Bu sonradan bir bulgu ve iki zayıf yanı var:
+  kâr birkaç işlemde yoğun, ve vadeli API'si kaldırılmış 11 kontratın mumlarını vermediği için onlar veride yoktu
+  (birinci kademede 5). Gerçekse mekanizma makul: küçük coinlerin kendi hikâyesi (ortak piyasa hareketi dışında) daha
+  büyük, trendleri daha uzun ve sert. Bu deney iki şeye bakar.
+  - **(a) Hayatta kalma kontrolü:** ikinci ve birinci kademe aynı üç blokta (2022, 2023, 2024H1) spot fiyatlarıyla. Spot
+    API'si kaldırılmış pariteleri de veriyor, listeler EXP-025 ve EXP-067'ninkiler (hepsinin spot paritesi var), yani
+    kaldırılmış kontratlar veride. Fark hâlâ varsa hayatta kalma yanlılığı açıklamıyor.
+  - **(b) Başka bir kesit:** B'nin beş bloğunda (2020-07 → 2024-06, vadeli fiyat, EXP-025 listeleri) listenin hacimce üst
+    yarısı (2020H2'de 1-14, sonra ~1-40. sıralar) ile alt yarısı (~41-80) ayrı portföyler. Liste bölünmesi serinin hiçbir
+    deneyinde kullanılmadı; 2020H2 ve 2021 ikinci kademenin olmadığı bloklar.
+  - **Sızıntı:** EXP-067'nin ikinci kademe sonuçlarını (vadeli) biliyorum; (a) aynı coin ve dönemde, yalnız fiyat kaynağı
+    ve veri kapsamı farklı, yani bağımsız bir kanıt değil, bir yanlılık kontrolü. (b)'de birinci kademenin toplam turtle
+    sonuçlarını biliyorum, yarılara göre ayrımını bilmiyorum.
+  - Beklenti: (a)'da fark küçülür ama kalır (oran 1,2-2 kat); (b)'de alt yarı biraz iyi (1,0-1,4 kat). Geçme olasılığı
+    ~%25.
+- **Kural ve kurulum:** düz turtle (`donchian_turtle_ls.py` 1.0, boş `params`), 4h, 10 pozisyon, pencere 150 mum,
+  `--show-holdout`, her blok bir kez, komşuluk yalnız `stop_n` (zaman için; kriterlerde K8 iki komşuyla).
+  - (a) `ayar_k1_spot.json` (sha256 d4724b364d5a; EXP-025 listeleri, yalnız 2022 / 2023 / 2024H1 blokları) ve
+    `ayar_k2_spot.json` (cf19dc325148; `_seri/EXP-067/universe67.json`, sha256 5d96903874f6). Spot fiyatı ve A'nın
+    maliyetleri (`--sizing=risk --risk-pct=1 --margin=isolated --leverage=2 --funding=fixed --funding-bps=1 --fee-bps=10
+    --slippage-bps=2 --capital=1000 --variants=1 --timeout-min=180`), sembol yeniden kullanımı için
+    `--max-gap-hours=24`.
+  - (b) `_seri/EXP-069/uni69.py` (sha256 033c8344955c): EXP-025 listesinin her bloğu hacim sırasıyla ikiye, üst yarı
+    ilk ⌈n/2⌉ sembol (`universe_ust.json`, 2f681848d505: 14 / 39 / 39 / 38 / 35 sembol), alt yarı kalanlar
+    (`universe_alt.json`, 449d1891c27a: 14 / 38 / 39 / 37 / 34). B'nin ayarları (`--price-source=futures
+    --funding=historical --max-gap-hours=24`, diğerleri aynı): `ayar_ust.json` (eb3fc392a260), `ayar_alt.json`
+    (1d1a6e300309).
+- **Karar (önceden):** elle kontrol modelinin eğrileri (`EGRI`, maliyet ×1) → `_seri/EXP-061/vol61.py` (sha256
+  1b7f534b2193) `egri` ve `olc`, her portföy kendi serisi olarak (a'da üç blok, b'de beş blok); günlük çözünürlük,
+  EXP-061 katmanıyla.
+  - (a) geçer: ikinci kademe spot ölçekli oranı birinci kademe spotunkinin en az 1,2 katı.
+  - (b) geçer: alt yarının ölçekli oranı üst yarınınkinin en az 1,2 katı ve alt yarının (ölçeksiz) blok getirisi beş
+    bloğun en az üçünde üst yarınınkinden yüksek.
+  - İkisi de geçerse **"daha az likit vadelilerde turtle daha iyi: destek var"**: ikinci kademe (ya da alt yarı) için
+    ileriye dönük paper bir aday olur (kullanıcının kararı; A döneminde sınanamaz, 2018-2019'da spot USDT listesi 50'ye
+    ulaşmıyor). Yalnız (a) geçerse "dönemine özgü, başka kesitte görünmüyor"; (a) kalırsa "EXP-067'deki fark hayatta
+    kalma yanlılığı ya da şans".
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 92ecaff0019a): (a) `spot 24 150 turtle`, (b) `futures 24 150
+  turtle`; 16 blokta işlemler ve bitiş sermayesi birebir olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oranlar; blok blok getiri ve düşüş; işlem sayısı, ortalama R, long /
+  short; maliyet ×1,5; en iyi 5 işlemin ve en iyi 3 sembolün payı; (a)'da kaldırılmış kontratların sayısı ve katkısı,
+  ikinci kademe spot ile EXP-067'nin vadeli sonucu yan yana; kriterler (`kriterler.py`, sha256 0247cb56a98d;
+  `kriter3.json` 1d13a82ea575 ve `kriter5.json` 863f1ae2396a, `neighborCount` 2).
+- **Yürütme sırası:** (a)'nın iki portföyü, (b)'nin iki portföyü, her blok bir kez; elle kontrol (eğriler dahil);
+  oranlar ve karar; bilgi.
