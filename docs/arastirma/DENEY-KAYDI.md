@@ -92,6 +92,7 @@ olduğundan iyi görünür.
 | EXP-058 | Aşırı fonlamada ters yönde pozisyon: 4 saatin katındaki fonlama anında 8 saate çevrilmiş oran ≤ −eşik ise long (iki yönlü ayarda ≥ eşik ise short), fonlama normale dönünce (long'da ≥ 0, short'ta ≤ %0,01) ya da en geç 7 günde çıkış; en fazla 10 pozisyon, her biri sermayenin 1/10'u; eşik %0,05 / %0,10 × yalnız long / iki yön; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 4 ayar) | 2026-12-05 | Hiçbir ayar geçmedi: dördü de üç blokta artı ama birleşik t 1,30-2,25 (eşik 2,5). Negatif fonlamada long işlem başına net ×1,5 +165 / +301 bps, her blokta BTC'den iyi; ama seyrek (ortalama 1,6-3,1 pozisyon) ve çöken coinlerde ağır (LUNA −%95, 2022'de düşüş %52-58), oran 0,0026. Pozitif uçta short sıfır civarı. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-059 | Negatif fonlamada long + çöküş koruması: EXP-058'in yalnız long kuralı (8 saatlik fonlama ≤ −%0,05 / −%0,10, fonlama ≥ 0 olunca ya da en geç 7 günde çıkış), üstüne girişin %20 altında felaket stopu ve stoptan sonra o sembole 7 gün giriş yok; 1. aşama (2020-07 → 2022, kirli) yalnız iki eşik arasında seçim, temiz sınama 2023 → 2024-06; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 2 ayar) | 2026-12-05 | 1. aşamada ikisi de üç blokta artı (t 2,11 / 2,10), stop düşüşü %58'den %39'a indirdi (oran 0,0026 → 0,0032) ama işlem başına neti de düşürdü (+165 → +113 bps). Seçilen e05_stop temiz dönemde: 2023 günde +18 bps (t 2,03), 2024H1 −7 bps (işlem başına −115); birleşik t 1,57 < 2 | Kaldı, kapatıldı |
 | EXP-060 | Turtle (C′, 4h vadeli, 10 × %1) ile negatif fonlamada long'un (EXP-059 e05_stop) eşit sermayeli birleşimi; trend takibi ile çöküşte alış farklı anlarda kaybediyor mu; 2020-07 → 2024-06, günlük çözünürlük | Birleşim (mevcut seriler) | 2026-12-05 | Oran 0,0030 → 0,0037 (1,24 kat, eşik 1,2): günlük korelasyon 0,03. Ama beklenen koruma yok: birinin en kötü 10 gününde diğeri de eksi (−%1,06 ve −%0,72); kazanç ortalama ilişkisizlikten. Günde %0,124, düşüş %33,7; %0,5 için ~4 kat kaldıraç, düşüş ~%136 | Birleşim değer katıyor (yapı taşı adayı, paper değil) |
+| EXP-061 | Turtle'a portföy düzeyinde haftalık oynaklık hedefleme: her pazartesi maruziyet = kırp(son 30 günün oynaklığının genişleyen medyanı / son 30 günün oynaklığı, 0,5, 2); iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′); bilgi olarak EXP-060 birleşimine | Büyüklük katmanı (mevcut seriler) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5256,3 +5257,42 @@ ettikleri için rakamlar değişebilir.
   (fonlama bacağı EXP-059'da kaldı); yapı taşı adayı olarak not edildi. Hedefe uzak: oran 0,0037.
 - **Dosyalar:** projede kod değişmedi. `_seri/EXP-060/` (eğriler, `birlesim60.py`, sahte veri, sonuç ve log) EXP-061 için
   eğriler ve birleşim serisi alındıktan sonra silinecek.
+
+### EXP-061 · Turtle'a portföy düzeyinde haftalık oynaklık hedefleme (volatility-managed), iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′)
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** oynaklık kümelenir: son haftaların yüksek oynaklığı yakın geleceğin oynaklığını öngörür ama getirisini
+  artırmaz. Maruziyeti son 30 günün oynaklığıyla ters orantılı ölçeklemek getiri / düşüş oranını yükseltir (Moreira ve Muir
+  2017, "Volatility-Managed Portfolios"; momentumda Barroso ve Santa-Clara 2015). Turtle her işlemi ATR'ye göre boyutluyor
+  ama kriptoda pozisyonlar birlikte hareket ettiği için portföyün oynaklığı dönemden döneme çok değişiyor.
+  - EXP-040'tan farkı: o kural düşüşe göre yalnız küçültüyordu; bu kural oynaklığa göre iki yönde ölçekliyor (sakin
+    dönemde büyütür).
+  - Beklenti: oran 0,9-1,3 kat. Risk: kriptoda oynaklık rejimleri 30 günlük pencereden hızlı değişirse ölçek geride
+    kalır (sahte veride 6 haftalık rejimlerde oran 0,49 kat, 13 haftalıkta 2,2 kat).
+  - **Sızıntı:** iki dönemin turtle sonuçları ve düşüş yolları biliniyor; oynaklık rejimlerinin kabaca zamanı da (2021
+    yüksek, 2023 düşük) genel bilgi. Değerler literatürün yaygın seçimleri (30 gün, haftalık, sınırlar 0,5-2); ayar
+    aranmadı.
+- **Veri:** turtle'ın günlük getirileri `_seri/portfoy_modeli.py` (sha256 52293b9959f5, `EGRI`) piyasa değerli
+  eğrilerinden, maliyet ×1.
+  - A′: `EXP_038_Kontrol_turtle_4h_spot_<blok>_…` (`spot 48 150 turtle`); model beş blokta da raporla birebir (28 / 78 /
+    73 / 83 / 64 işlem, bitiş sermayeleri aynı).
+  - C′: `EXP_037_Kontrol_turtle_vadeli_<blok>_…` (EXP-060'ın eğrileri, `futures 24 150 turtle`).
+  - Bilgi olarak EXP-060'ın eşit sermayeli birleşim serisi (turtle + negatif fonlama long'u, B).
+  - Eğrilerden çıkan blok getirileri raporlarla yuvarlama farkı içinde aynı (A ve B'nin on bloğu).
+- **Ölçüm:** `_seri/EXP-061/vol61.py` (sha256 1b7f534b2193).
+  - Her pazartesi (UTC) w = kırp(m / s30, 0,5, 2,0). s30 = önceki 30 günün günlük getirilerinin standart sapması (pazar
+    dahil). m = önceki pazartesilerde hesaplanan s30'ların medyanı (genişleyen, dönem boyunca, bloklar arasında sürer).
+    En az 8 önceki değer ya da 30 günlük geçmiş yoksa w = 1. w hafta boyunca sabit.
+  - Ölçekli günlük getiri = w × r. Pazartesi maliyeti |w − w_önceki| × %0,24 (brüt pozisyon ~2 kat sermaye × 12 bps;
+    yaklaşım).
+  - Blok başında sermaye yeniden 1000 (seri gibi); oran = blokların bileşiğinin günlüğü / en büyük blok düşüşü, ölçekli
+    ve ölçeksiz aynı yöntemle (günlük çözünürlük).
+- **Taban kuralı (önceden):** ölçekli oran A'da ve B'de ölçeksizin en az 1,2 katıysa oynaklık hedefleme sonraki
+  deneylerin varsayılan büyüklük katmanı olur (hedefe yetmesi beklenmiyor); değilse "Kaldı".
+- **Kontrol:** eğrilerin model kontrolü (yukarıda); rastgele 3 pazartesinin w'si ayrı kodla (tohum 61); sahte veriyle
+  sınandı (sakin ve oynak rejimler; w yalnız pazartesi değişiyor, ilk haftalarda 1, sınırlar içinde; eğri dönüşümü
+  EXP-060'ın hesabıyla aynı).
+- **Bilgi (karar değil, önceden yazıldı):** blok blok getiri ve düşüş (ölçeksiz / ölçekli); w'nin ortalaması ve
+  sınırlarda geçen hafta payı; EXP-060 birleşimine aynı katman.
+- **Yürütme sırası:** ölçüm (A, B, birleşim); kontrol; karar, bilgi.
