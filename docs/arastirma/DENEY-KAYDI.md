@@ -94,6 +94,7 @@ olduğundan iyi görünür.
 | EXP-060 | Turtle (C′, 4h vadeli, 10 × %1) ile negatif fonlamada long'un (EXP-059 e05_stop) eşit sermayeli birleşimi; trend takibi ile çöküşte alış farklı anlarda kaybediyor mu; 2020-07 → 2024-06, günlük çözünürlük | Birleşim (mevcut seriler) | 2026-12-05 | Oran 0,0030 → 0,0037 (1,24 kat, eşik 1,2): günlük korelasyon 0,03. Ama beklenen koruma yok: birinin en kötü 10 gününde diğeri de eksi (−%1,06 ve −%0,72); kazanç ortalama ilişkisizlikten. Günde %0,124, düşüş %33,7; %0,5 için ~4 kat kaldıraç, düşüş ~%136 | Birleşim değer katıyor (yapı taşı adayı, paper değil) |
 | EXP-061 | Turtle'a portföy düzeyinde haftalık oynaklık hedefleme: her pazartesi maruziyet = kırp(son 30 günün oynaklığının genişleyen medyanı / son 30 günün oynaklığı, 0,5, 2); iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′); bilgi olarak EXP-060 birleşimine | Büyüklük katmanı (mevcut seriler) | 2026-12-05 | Oran A'da 0,0057 → 0,0071 (1,25 kat), B'de 0,0030 → 0,0038 (1,27 kat); A'da düşüşü kesiyor (%28,9 → %19,5), B'de 2022 ve 2024H1'i artıya çeviriyor, 2021'i küçültüyor. Birleşimde 1,20 kat (0,0044) | Taban kuralı tuttu: varsayılan büyüklük katmanı |
 | EXP-062 | Haftalık zaman serisi momentumu (TSMOM): her pazartesi bloğun bütün uygun coinlerinde son L günün getirisi artıysa long, eksiyse short; büyüklük coinin 30 günlük oynaklığıyla ters orantılı, toplam risk bütçesi turtle'ın 10 pozisyonuna eşit, brüt ≤ 3; L 28 / 84 gün; üstüne EXP-061 katmanı; iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06) | Ölçüm (günlük mum, 2 ayar) | 2026-12-05 | İkisi de turtle'ın çok altında: ölçekli oran A'da 0,0017 / −0,0001 (turtle 0,0071), B'de 0,0023 / 0,0005 (turtle 0,0038). Stopsuz, hep piyasada olan momentum yatay dönemlerde %35-64 düşüyor; turtle'ın kenarı çıkış yapısında | Kaldı |
+| EXP-063 | Turtle'a chandelier çıkışı: pozisyondayken kapanış son 22 günün tepesinin 3N altına inerse (short'ta dibin 3N üstüne çıkarsa) çıkış; kanal çıkışı ve 2N stop aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5415,3 +5416,58 @@ ettikleri için rakamlar değişebilir.
   - L84 2020H1'de (Mart 2020 çöküşü) −%62: yavaş sinyal çöküşte long kaldı.
 - **Karar ve gerekçe:** **Kaldı.** İki ayar da iki dönemde eşiğin (1,2 kat) çok altında.
 - **Dosyalar:** projede kod değişmedi. `_seri/EXP-062/` (script'ler, veri, sahte veri, çıktılar) silindi.
+
+### EXP-063 · Turtle'a chandelier çıkışı (son 22 günün tepesinden 3N geride izleyen stop), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-062'nin gözlemi: turtle'ın kenarı çıkış yapısında (kaybedeni 2N'de kesip kazananı taşıyor). Ama
+  kazananın çıkışı 10 günlük ters kanal: güçlü bir yükselişten sonra 10 günlük dip tepeden çok uzakta kalabiliyor ve açık
+  kârın büyük kısmı geri veriliyor. Chandelier çıkışı (Chuck LeBeau: tepe − 3 × ATR) izleyen stopu oynaklığa göre tepeye
+  yakın tutar. Kanal çıkışından önce gelirse açık kârın daha çoğu korunur; gelmezse hiçbir şey değişmez (kanal çıkışı ve
+  ilk stop aynen). Beklenen etki: büyük kazananların geri verdiği kâr ve blok düşüşleri azalır. Bedeli: trendin
+  ortasındaki sert geri çekilmede erken çıkış (ve sonraki kırılımda yeniden giriş, ek maliyet).
+  - Beklenti: işlem sayısı turtle'ın %100-115'i, ortalama R biraz düşük, düşüş biraz düşük; ölçekli oran turtle'ın
+    0,9-1,25 katı; geçme olasılığı ~%25. Hedefe yetmesi beklenmiyor.
+  - **Sızıntı:** iki dönemin turtle sonuçları ve büyük trendleri biliniyor. 22 gün ve 3 kat LeBeau'nun yaygın
+    varsayılanları; ayar aranmadı. Turtle'ın bu verilerde açık kârı ne kadar geri verdiğine bakmadım.
+- **Strateji:** `python/strategies/donchian_turtle_ch.py` (sha256 365378ae8be6; yeni), boş `params` (20 / 10 / 20 / 2,0,
+  `ch_days` 22, `ch_n` 3,0).
+  - `donchian_turtle_ls` 1.0'ın kuralları aynen (giriş, ilk stop, kanal çıkışı, ısınma süresi). Tek fark pozisyondayken
+    ikinci çıkış koşulu: long'da kapanış < son `ch_days` günün (sinyal mumu dahil; 4h'te 132 mum) en yükseği − `ch_n` × N,
+    short'ta kapanış > en düşüğü + `ch_n` × N ise kapanışta karar, sonraki açılışta çıkış. N girişteki gibi 20 günlük, o
+    mumdaki değer. Tepe girişten öncesini de kapsayabilir (LeBeau'nun 22 günlük tanımı).
+  - Sahte mumlarla sınandı (8 seri, 22 800 karar): `ch_n` 1000'de kararlar `donchian_turtle_ls`'le birebir; `ch_n` 3'te
+    pozisyondaki her karar ayrı kodla birebir, 22 çıkış yalnız chandelier'den.
+  - Komşuluk `entry_days`, `exit_days`, `stop_n`, `ch_n` ±%20 (16 / 24, 8 / 12, 1,6 / 2,4, 2,4 / 3,6): 8 komşu.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez, `--show-holdout`, komşulukla, 10
+  pozisyon, `4h`, pencere 150 mum: A′ (EXP-038'in 4h kontrolü) ve C′ (EXP-037'nin kontrolü) ile aynı kurulum. Ayar
+  dosyaları `_seri/EXP-063/`: `ayar_A.json` (sha256 668f5a5a682b), `ayar_B.json` (98d02045d77c).
+  - **A:** `universe_2018_2020.json` (sha256 c37d67b82ee1), `--sizing=risk --risk-pct=1 --margin=isolated --leverage=2
+    --funding=fixed --funding-bps=1 --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=48 --variants=1
+    --timeout-min=180`.
+  - **B:** `EXP-025_hazirlik/universe.json` (sha256 e93c64316fba), `--price-source=futures --sizing=risk --risk-pct=1
+    --margin=isolated --leverage=2 --funding=historical --fee-bps=10 --slippage-bps=2 --capital=1000 --max-gap-hours=24
+    --variants=1 --timeout-min=180`.
+  - **Nötr kontrol (araç kontrolü):** aynı ayar, `ch_n` 1000 (chandelier hiç çalışmaz), komşuluk yalnız `stop_n`;
+    `ayar_A_notr.json` (sha256 46641aeec7b1), `ayar_B_notr.json` (52fb967eb8f9). Her blokta işlemler ve bitiş sermayesi
+    A′ (`EXP_038_Kontrol_turtle_4h_spot_<blok>_…`) ve C′ (`EXP_037_Kontrol_turtle_vadeli_<blok>_…`) ile birebir olmalı;
+    değilse kurulum farkı var demektir, sonuç yorumlanmadan önce açıklanır.
+- **Karar (önceden):** EXP-061'in yöntemiyle: elle kontrol modelinin piyasa değerli eğrileri (`EGRI`, maliyet ×1) →
+  `_seri/EXP-061/vol61.py` (sha256 1b7f534b2193) `egri` ve `olc`; oran = blokların bileşiğinin günlüğü / en büyük blok
+  düşüşü, günlük çözünürlük, EXP-061 katmanıyla (ölçekli).
+  - Ölçekli oran A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni turtle tabanı"**: sonraki
+    deneylerde turtle yerine chandelier'li turtle kullanılır. Değilse "Kaldı".
+  - Serinin kriterleri de (`_seri/kriterler.py`, sha256 0247cb56a98d; `kriter.json`, sha256 b4c305322ce4: `sides` both,
+    `neighborCount` 8; beş blok, K4 en az dördünde), A ve B'de ayrı ayrı: ikisinde de 10/10 → "Hedefe ulaştı" (ileriye
+    dönük paper'a hazır, canlı değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 e4c37e6ad748; `turtle_ch` kuralı eklendi, `CH_DAYS` 22 ve `CH_N`
+  3 varsayılan, ayrı kodla; diğer kurallar aynı): chandelier'li turtle'ın 10 bloğu (`spot 48 150 turtle_ch`, `futures 24
+  150 turtle_ch`); işlemler ve bitiş sermayesi birebir olmalı. Çalıştırmadan önce: model `CH_N=1000`'de A′ 2019H1 ve C′
+  2021 raporlarıyla turtle'ı veriyor mu sınandı: A′ 2019H1'de 73 / 73 işlem ve bitiş sermayesi birebir; C′ 2021 kayıt sırasında sürüyordu, sonucu "Sonuç"ta.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (turtle A 0,0057, B 0,0030); maliyet ×1,5'te oran; blok blok
+  getiri ve düşüş; işlem sayısı, ortalama R, long / short ortalama R; turtle'la aynı sembol ve giriş zamanlı işlemlerden
+  chandelier'in erken kapattıklarının payı ve bunlarda R farkı; erken çıkıştan sonra 5 gün içinde aynı yönde yeniden
+  girişlerin sayısı; ortalama işlem süresi.
+- **Yürütme sırası:** nötr kontrolün A ve B'deki beş bloğu, chandelier'li turtle'ın A ve B'deki beş bloğu, her biri bir
+  kez; nötr kontrolün A′ / C′ ile karşılaştırması; elle kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
