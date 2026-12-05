@@ -121,7 +121,7 @@ olduğundan iyi görünür.
 | EXP-087 | Turtle ile delta-nötr fonlama taşımasının aynı sermayede yığılması: B'de turtle'ın EXP-061 katmanlı günlük getirisine EXP-027'nin taşıma getirisi eklenir (spot bacak sermayenin yarısı, vadeli bacaklar ve turtle aynı çapraz marjin cüzdanında); 2020-07 → 2024-06 (A'da vadeli yok) | Eğri üzerinde hesap (mevcut seriler ve raporlar; yeni çalıştırma yok) | 2026-12-05 | Oran (k = 1) 0,0044 (EXP-061 B tabanı 0,0038; 1,17 kat): günde %0,162, düşüş %36,8 (taban %0,139 / %37,0). Taşıma tek başına günde %0,023, turtle'la günlük korelasyon 0,04; getiri ekliyor, düşüşü kısmıyor (turtle'ın düşüşleri taşımanın sıfıra yakın olduğu 2022-2023'te ya da az kattığı aylarda). Portföy marjininde (k = 2, bilgi) 1,34 kat. Kontrol k = 0 birebir | Kaldı |
 | EXP-088 | İkili momentum (mutlak + göreli), yalnız long, haftalık: pazartesi piyasa endeksi son 14 günde yükseldiyse piyasaya göre güçlü coinler long (en güçlü 10), stop 3N, hafta sonunda çıkış; 4h, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0021 (turtle 0,0071; 0,30 kat), B'de 0,0012 (0,0038; 0,32 kat); günde %0,03-0,04. Ort. R +0,08 / +0,06, işlem başına kenar maliyetle neredeyse eşit; 2022 ve 2024H1 eksi, A'da 2018H2 ve 2019H2 eksi. Kapı her yükselişte açık, ama haftalık tutuş trendin yalnız başını alıyor; turtle'la günlük korelasyon 0,65-0,69. Kriterler A 5/10, B 6/10 (K6: B'de BTC al-tut'un altında). Elle kontrol birebir | Kaldı |
 | EXP-089 | EXP-086'nın sonradan bulgusunun kesit dışı sınaması: doruk çıkışı (katmansız) ikinci kademe vadelilerde (2022 → 2024H1; (a) vadeli fiyat, (b) spot fiyat) aynı coinlerdeki düz turtle'dan (EXP-067 / 069) iyi mi | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Kat (doruk / turtle, ölçeksiz): (a) vadeli fiyat 0,60 (0,0030 / 0,0050), (b) spot fiyat 0,72 (0,0008 / 0,0012); katmanla 0,46 / 0,59. Doruk çıkışı büyük trendi kesiyor (2023 (a) +%206 → +%99, 2024H1 +%59 → +%24); düşüşü az kısaltıyor. EXP-086'nın B'deki ölçeksiz kazancı şansa yazıldı. Elle kontrol birebir ((b) 2023'te bilinen tek işlemlik fark) | Tekrarlanmadı |
-| EXP-090 | Büyüklük (likidite) faktörü, haftalık, piyasa nötr: pazartesi 30 günlük ortalama işlem hacmi en küçük beşte bir long, en büyük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri (A'nın listeleri küçük); karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Çalıştırılmadı | Açık |
+| EXP-090 | Büyüklük (likidite) faktörü, haftalık, piyasa nötr: pazartesi 30 günlük ortalama işlem hacmi en küçük beşte bir long, en büyük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri (A'nın listeleri küçük); karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0005 (turtle B 0,0038; 0,13 kat), ölçeksiz 0,0014 (günde %0,035, düşüş %25). Beş bloğun üçü eksi (2020H2 −%14, 2023 −%11, 2024H1 −%3); 2021 +%81, 2022 +%24. Long bacak (küçükler) 2021'de +%273, 2022'de −%45; faktör çoğunlukla beta ve dönem farkı. Turtle'la günlük korelasyon 0,05 ama kendi başına zayıf. Maliyet ×1,5'te 0,10 kat. Kontrol birebir | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7573,8 +7573,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-090 · Büyüklük (likidite) faktörü, haftalık, piyasa nötr, B: 2020-07 → 2024-06
 
-- **Durum:** Açık. Ölçüm hesaplanmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-06 ("Sonuç"tan önceki kısım hesaplamadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli 0,13 kat). Ölçüm hesaplanmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-06 ("Sonuç"tan önceki kısım hesaplamadan önce yazıldı)
 - **Hipotez:** Kripto getirilerinin kesitinde büyüklük faktörü raporlandı: küçük coinler büyüklerden haftalık
   ufukta daha çok kazanıyor (Liu, Tsyvinski ve Wu, "Common Risk Factors in Cryptocurrency", Journal of Finance,
   2022; piyasa, büyüklük ve momentum üç faktör). Mekanizma: küçük coinlerin likidite ve risk primi. Seride büyüklük
@@ -7611,3 +7611,34 @@ ettikleri için rakamlar değişebilir.
 - **Bilgi (karar değil):** ölçeksiz oran; blok blok getiri ve düşüş; maliyet ×1,5; long ve short bacak ayrı; turtle ile
   günlük korelasyon (EXP-061 `seriB.json`, sha256 23a451fc8d9c); ortalama haftalık devir.
 - **Yürütme:** veri indirildikten sonra bir kez (maliyet ×1 ve ×1,5).
+- **Sonuç:** veri eksiksiz (28 / 77 / 78 / 75 / 69 sembol, mum ve fonlama), ölçüm bir kez. Her hücre blok getirisi /
+  blok içi en büyük düşüş (günlük seri).
+
+  | Blok | Faktör, ölçeksiz | Faktör, katmanla | Long bacak (küçükler) | Short bacak (büyükler) |
+  |---|---|---|---|---|
+  | 2020H2 | −%14,1 / %25,0 | −%21,8 / %33,0 | +%28,7 | −%36,3 |
+  | 2021 | +%80,5 / %18,7 | +%45,2 / %23,7 | +%273,2 | −%65,3 |
+  | 2022 | +%24,4 / %8,9 | +%29,0 / %10,3 | −%45,3 | +%94,2 |
+  | 2023 | −%10,6 / %22,0 | −%11,8 / %27,4 | +%43,0 | −%43,2 |
+  | 2024H1 | −%3,3 / %17,3 | −%1,8 / %17,9 | −%13,3 | +%7,5 |
+  | Oran | 0,0014 (turtle 0,0030) | **0,0005 (turtle 0,0038; 0,13 kat)** | 0,0018 | −0,0013 |
+
+  - Günlük: ölçeksiz %0,035 (düşüş %25,0), katmanla %0,016 (düşüş %33,0).
+  - Maliyet ×1,5: ölçeksiz oran 0,0013, katmanla 0,0004 (0,10 kat).
+  - Turtle ile günlük korelasyon 0,05 (1.450 gün). 207 hafta, ortalama haftalık devir 0,32.
+  - Kontrol: her blokta seri, gün sonu değeri ve haftalık defterden blok sonu sermayesi birebir aynı (maliyet ×1 ve
+    ×1,5).
+- **Gözlemler:**
+  - Küçüklük primi tutarlı değil: beş bloğun üçünde faktör eksi. Artı çıkan iki blok farklı nedenlerle artı: 2021'de
+    küçükler yükselişte çok daha fazla kazandı (beta), 2022'de büyüklerin sepeti (SOL, AVAX, NEAR ve çöküş
+    haftasında LUNA short taraftaydı) küçüklerden fazla düştü.
+  - Bacaklar tek başına piyasa yönüne bahis: long bacak 2021'de +%273, 2022'de −%45; short bacak tersine. Dolar nötr
+    sepet beta nötr değil, kalan getiri de dönemden döneme işaret değiştiriyor.
+  - Turtle'la ilişki çok düşük (0,05), aranan özellik bu. Ama kendi oranı turtle'ın 0,13 katı. Birleşimin oranı
+    artırması için ikinci bacağın kendi başına daha güçlü olması gerekirdi. Birleşim ön kayıtta yalnız "geçti"
+    durumunda vardı, hesaplanmadı.
+  - Listeler hacimce ilk ~80 vadeli: literatürdeki etki mikro coinlerde. Vadeli listesinin küçük ucu orta büyüklükte
+    coinler; burada prim görülmedi.
+- **Karar ve gerekçe:** **Kaldı**: ölçekli oran 0,0005, eşiğin (1,2 × 0,0038) çok altında (0,13 kat).
+- **Dosyalar:** `_seri/EXP-090/` (`indir90.py`, `boyut90.py`, `olc90.py`, indirilen veri, sonuçlar) silindi; tanımları ve
+  sha256'ları ön kayıtta. Depoya dosya eklenmedi.

@@ -285,6 +285,7 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      - EXP-087, turtle + taşıma aynı sermayede: **kaldı** (B 1,17 kat; portföy marjininde 1,34, bilgi).
      - EXP-088, ikili momentum (yalnız long, haftalık): **kaldı** (ölçekli A 0,30, B 0,32 kat).
      - EXP-089, doruk çıkışının ikinci kademede sınaması: **tekrarlanmadı** (0,60 / 0,72 kat).
+     - EXP-090, büyüklük (likidite) faktörü, haftalık, piyasa nötr: **kaldı** (ölçekli 0,13 kat).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
