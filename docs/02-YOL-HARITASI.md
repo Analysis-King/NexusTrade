@@ -248,6 +248,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        kapandı).
      - EXP-060, turtle + negatif fonlama long'u birleşimi: **değer katıyor** (oran 1,24 kat, 0,0037; korelasyon 0,03 ama
        çöküşte koruma yok). Yapı taşı adayı, hedefe uzak.
+     - EXP-061, haftalık oynaklık hedefleme: **taban kuralı tuttu** (oran A 1,245, B 1,268 kat); varsayılan büyüklük
+       katmanı. Hedefe yetmiyor.
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

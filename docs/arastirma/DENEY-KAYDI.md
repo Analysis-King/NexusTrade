@@ -92,7 +92,7 @@ olduğundan iyi görünür.
 | EXP-058 | Aşırı fonlamada ters yönde pozisyon: 4 saatin katındaki fonlama anında 8 saate çevrilmiş oran ≤ −eşik ise long (iki yönlü ayarda ≥ eşik ise short), fonlama normale dönünce (long'da ≥ 0, short'ta ≤ %0,01) ya da en geç 7 günde çıkış; en fazla 10 pozisyon, her biri sermayenin 1/10'u; eşik %0,05 / %0,10 × yalnız long / iki yön; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 4 ayar) | 2026-12-05 | Hiçbir ayar geçmedi: dördü de üç blokta artı ama birleşik t 1,30-2,25 (eşik 2,5). Negatif fonlamada long işlem başına net ×1,5 +165 / +301 bps, her blokta BTC'den iyi; ama seyrek (ortalama 1,6-3,1 pozisyon) ve çöken coinlerde ağır (LUNA −%95, 2022'de düşüş %52-58), oran 0,0026. Pozitif uçta short sıfır civarı. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-059 | Negatif fonlamada long + çöküş koruması: EXP-058'in yalnız long kuralı (8 saatlik fonlama ≤ −%0,05 / −%0,10, fonlama ≥ 0 olunca ya da en geç 7 günde çıkış), üstüne girişin %20 altında felaket stopu ve stoptan sonra o sembole 7 gün giriş yok; 1. aşama (2020-07 → 2022, kirli) yalnız iki eşik arasında seçim, temiz sınama 2023 → 2024-06; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 2 ayar) | 2026-12-05 | 1. aşamada ikisi de üç blokta artı (t 2,11 / 2,10), stop düşüşü %58'den %39'a indirdi (oran 0,0026 → 0,0032) ama işlem başına neti de düşürdü (+165 → +113 bps). Seçilen e05_stop temiz dönemde: 2023 günde +18 bps (t 2,03), 2024H1 −7 bps (işlem başına −115); birleşik t 1,57 < 2 | Kaldı, kapatıldı |
 | EXP-060 | Turtle (C′, 4h vadeli, 10 × %1) ile negatif fonlamada long'un (EXP-059 e05_stop) eşit sermayeli birleşimi; trend takibi ile çöküşte alış farklı anlarda kaybediyor mu; 2020-07 → 2024-06, günlük çözünürlük | Birleşim (mevcut seriler) | 2026-12-05 | Oran 0,0030 → 0,0037 (1,24 kat, eşik 1,2): günlük korelasyon 0,03. Ama beklenen koruma yok: birinin en kötü 10 gününde diğeri de eksi (−%1,06 ve −%0,72); kazanç ortalama ilişkisizlikten. Günde %0,124, düşüş %33,7; %0,5 için ~4 kat kaldıraç, düşüş ~%136 | Birleşim değer katıyor (yapı taşı adayı, paper değil) |
-| EXP-061 | Turtle'a portföy düzeyinde haftalık oynaklık hedefleme: her pazartesi maruziyet = kırp(son 30 günün oynaklığının genişleyen medyanı / son 30 günün oynaklığı, 0,5, 2); iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′); bilgi olarak EXP-060 birleşimine | Büyüklük katmanı (mevcut seriler) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-061 | Turtle'a portföy düzeyinde haftalık oynaklık hedefleme: her pazartesi maruziyet = kırp(son 30 günün oynaklığının genişleyen medyanı / son 30 günün oynaklığı, 0,5, 2); iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′); bilgi olarak EXP-060 birleşimine | Büyüklük katmanı (mevcut seriler) | 2026-12-05 | Oran A'da 0,0057 → 0,0071 (1,25 kat), B'de 0,0030 → 0,0038 (1,27 kat); A'da düşüşü kesiyor (%28,9 → %19,5), B'de 2022 ve 2024H1'i artıya çeviriyor, 2021'i küçültüyor. Birleşimde 1,20 kat (0,0044) | Taban kuralı tuttu: varsayılan büyüklük katmanı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5260,8 +5260,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-061 · Turtle'a portföy düzeyinde haftalık oynaklık hedefleme (volatility-managed), iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′)
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Taban kuralı tuttu (oran A'da 1,245, B'de 1,268 kat): oynaklık hedefleme sonraki deneylerin varsayılan
+  büyüklük katmanı. Hedefe yetmiyor. Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** oynaklık kümelenir: son haftaların yüksek oynaklığı yakın geleceğin oynaklığını öngörür ama getirisini
   artırmaz. Maruziyeti son 30 günün oynaklığıyla ters orantılı ölçeklemek getiri / düşüş oranını yükseltir (Moreira ve Muir
   2017, "Volatility-Managed Portfolios"; momentumda Barroso ve Santa-Clara 2015). Turtle her işlemi ATR'ye göre boyutluyor
@@ -5296,3 +5297,37 @@ ettikleri için rakamlar değişebilir.
 - **Bilgi (karar değil, önceden yazıldı):** blok blok getiri ve düşüş (ölçeksiz / ölçekli); w'nin ortalaması ve
   sınırlarda geçen hafta payı; EXP-060 birleşimine aynı katman.
 - **Yürütme sırası:** ölçüm (A, B, birleşim); kontrol; karar, bilgi.
+- **Sonuç:** maliyet ×1, günlük çözünürlük; blok getirisi / en büyük düşüş.
+
+  | Blok | Ölçeksiz | Ölçekli |
+  |---|---|---|
+  | A 2018H1 | +%10,7 / %10,6 | +%15,9 / %10,6 |
+  | A 2018H2 | +%13,3 / %28,9 | +%19,6 / %19,5 |
+  | A 2019H1 | +%23,4 / %22,7 | +%19,9 / %11,9 |
+  | A 2019H2 | +%11,5 / %17,0 | +%4,9 / %17,0 |
+  | A 2020H1 | +%157,0 / %22,4 | +%101,7 / %13,3 |
+  | **A toplam** | **+%344; günde %0,163; %28,9; oran 0,0057** | **+%252; %0,138; %19,5; 0,0071** |
+  | B 2020H2 | +%41,0 / %28,8 | +%39,3 / %35,7 |
+  | B 2021 | +%110,5 / %40,0 | +%63,5 / %35,2 |
+  | B 2022 | +%4,4 / %30,6 | +%35,8 / %27,3 |
+  | B 2023 | +%96,7 / %35,5 | +%123,9 / %37,0 |
+  | B 2024H1 | −%8,1 / %23,4 | +%8,7 / %23,7 |
+  | **B toplam** | **+%460; %0,119; %40,0; 0,0030** | **+%653; %0,139; %37,0; 0,0038** |
+
+  Ölçekli oran A'da 1,245, B'de 1,268 kat: iki dönemde de eşiğin (1,2) üstünde.
+- **Önceden yazılan bilgi:**
+  - w ortalaması A'da 0,81 (haftaların %22'si alt sınırda, hiç üst sınırda değil), B'de 1,23 (%7 alt, %16 üst sınırda).
+  - EXP-060 birleşimine aynı katman: oran 0,0037 → 0,0044 (1,198 kat); 2023 +%96 → +%184, 2021 +%118 → +%67.
+- **Kontrol:** eğrilerin model kontrolü birebir (A 28 / 78 / 73 / 83 / 64, B 91 / 197 / 181 / 176 / 107 işlem); rastgele 3
+  pazartesinin w'si ayrı kodla, A ve B'de 6 / 6 birebir.
+- **Gözlemler (karardan sonra, bilgi):**
+  - A'da kazanç düşüşten: oynaklık yükselince küçülüyor (2018H2 düşüşü %28,9 → %19,5, 2020H1 %22,4 → %13,3), getiri de
+    biraz düşüyor. B'de kazanç sakin dönemlerden: 2022 ve 2024H1'de büyütülmüş pozisyonlar artı getirdi, 2021'in yüksek
+    oynaklığında küçültülmüş pozisyonlar getirinin bir kısmını kaçırdı. İki dönemde kazancın kaynağı farklı; etkinin
+    büyüklüğü (1,25 kat) bu yüzden kesin değil.
+  - Maliyet yaklaşımı kaba (|Δw| × %0,24); w haftalık ortalama ~0,1-0,2 değişiyor, yıllık maliyet ~%1-2.
+- **Karar ve gerekçe:** **Taban kuralı tuttu** (önceden yazılan: iki dönemde de ≥ 1,2 kat). Sonraki deneylerde
+  karşılaştırma ölçekli turtle'la (A 0,0071, B 0,0038) yapılır. Hedef oran ~0,014; en iyisi hâlâ ~2-3,7 kat uzakta.
+- **Dosyalar:** projede kod değişmedi. `_seri/EXP-061/` (`vol61.py`, eğriler, seriler, sahte veri, sonuçlar) ve
+  `_seri/EXP-060/` sonraki deneylerin karşılaştırması için tutuluyor (`vol61.py` katman olarak kullanılacak; eğriler yeniden
+  üretmek ~15 dakikalık indirme istiyor); sahte veriler silindi.
