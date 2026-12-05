@@ -113,6 +113,7 @@ olduğundan iyi görünür.
 | EXP-079 | Turtle'a rotasyon: yer yokken gelen kırılım, en az 10 gündür açık ve kârda olmayan en eski pozisyonun yerini alır (o pozisyon sonraki açılışta kapanır; motora `--rotate-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-080 | Oynaklık katmanının aşağı yönlü sürümü: EXP-061'in haftalık katmanında 30 günlük standart sapma yerine 30 günlük aşağı yarı sapma; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0067 (30 günlük toplam sapmalı katman 0,0071; 0,95 kat), B'de 0,0036 (0,0038; 0,95 kat). B'de 2022'yi eksiye çeviriyor (düşüş %44,3), 2023 ve 2024H1'de önde | Kaldı |
 | EXP-081 | Turtle'a başabaş stopu: pozisyondayken kapanış girişin 2N ötesine geçince (~1R kâr) stop bir kez giriş fiyatına çekilir; giriş, kanal çıkışı, ilk stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-082 | Oynaklık katmanının geniş sınırlı sürümü: EXP-061'in haftalık katmanında kırpma 0,5-2,0 yerine 0,25-4,0; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6863,3 +6864,29 @@ ettikleri için rakamlar değişebilir.
   sha256 24ee16ac28a6).
 - **Yürütme sırası:** EXP-079'un motor çalışmaları bittikten sonra A'nın beş, B'nin beş bloğu, her biri bir kez; elle
   kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
+
+### EXP-082 · Oynaklık katmanının geniş sınırlı sürümü (kırpma 0,25-4,0), turtle A ve B
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-061'in katmanı maruziyeti 0,5-2 arasında kırpıyor; w A'da haftaların %22'sinde alt sınırda, B'de
+  %16'sında üst sınırda (EXP-080'in bilgisi). Yani katman en oynak ve en sakin dönemlerde kendi istediği maruziyete
+  ulaşamıyor. Sınırlar 0,25-4,0'a açılırsa ters oynaklık kuralı daha tam uygulanır: sakin dönemde daha çok, çok oynak
+  dönemde daha az maruziyet. Oran sabit kaldıraçla değişmez; değişiklik oranı yalnız zamanlamayla etkiler.
+  - Bilinen risk: oynaklık düşükken büyüyen maruziyet, oynaklığın sıçradığı haftada büyük kayıp verir (w hafta boyunca
+    sabit, sıçramayı ancak sonraki pazartesi görür).
+  - **Sızıntı:** turtle'ın serileri ve 0,5-2 sınırlı katmanın sonuçları (EXP-061, 065, 078, 080) biliniyor, w'nin
+    sınırlarda geçirdiği hafta oranları da. Geniş sınırlar bu serilerde hiç hesaplanmadı. Pencere, medyan ve maliyet
+    EXP-061'den aynen. Sınırlar tek seçildi (iki yönde 2 kat), başka sınır denenmeyecek.
+  - Beklenti: EXP-061 katmanının 0,9-1,1 katı; geçme olasılığı ~%10.
+  - Uygulanabilirlik: w = 4 brüt pozisyonu turtle'ın ~4 katına çıkarır (vadelide ~4x kaldıraç; A'nın spot döneminde
+    marjin gerekir). EXP-061'in w = 2'si de aynı varsayımla hesaplanmıştı.
+- **Kural:** `_seri/EXP-082/vol82.py` (sha256 7df571fafda6): `vol61.py`'nin (1b7f534b2193) kopyası, tek fark kırpma
+  0,25-4,0. s30, medyan (en az 8 önceki pazartesi) ve pazartesi maliyeti (|Δw| × 0,0024) aynı.
+- **Veri:** EXP-061'in turtle serileri `_seri/EXP-061/seriA.json` (sha256 342551b22920) ve `seriB.json`
+  (23a451fc8d9c).
+- **Karar (önceden):** ölçekli oran A'da ve B'de EXP-061 katmanınınkinin (A 0,0071, B 0,0038) en az 1,2 katıysa
+  **"yeni katman: geniş sınırlı"**; değilse "Kaldı".
+- **Bilgi:** w ortalaması, alt / üst sınırda geçen haftalar; blok blok ölçekli getiri ve düşüş; en büyük blok düşüşü
+  (seri kriterlerindeki %35 sınırına göre).
+- **Yürütme:** iki ölçüm, bir kez.
