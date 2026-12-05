@@ -102,7 +102,7 @@ olduğundan iyi görünür.
 | EXP-068 | Turtle'a zaman stopu: pozisyon 10 gündür açıkken kapanış giriş fiyatının üstünde değilse (short'ta altında değilse) çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0084 (turtle 0,0071; 1,19 kat), B'de 0,0052 (0,0038; 1,37 kat); ölçeksiz A 1,18, B 1,46 kat. Zaman stopuyla kapananlar ort. −0,2R, ama boşalan yerlere girenler iyi (A +0,95R, B +0,65R). A eşiğin hemen altında. Kriterler A 9/10, B 7/10. Elle kontrol birebir | Kaldı (sınırda) |
 | EXP-069 | EXP-067'nin sonradan bulgusunun sınaması: turtle daha az likit vadelilerde mi daha iyi? (a) İkinci kademe ile birinci kademe 2022 → 2024H1'de spot fiyatlarıyla (kaldırılmış kontratlar da veride); (b) B'nin beş bloğunda listenin hacimce üst ve alt yarısı ayrı portföyler; 4h, 10 pozisyon, düz turtle; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 + 2 × 5 blok) | 2026-12-05 | (a) İkinci kademe spot fiyatlarıyla ölçekli 0,0027, birinci kademe 0,0034 (0,79 kat): EXP-067'deki üstünlük fiyat kaynağı değişince kayboluyor, kaldırılmış kontratların katkısı küçük (+69 USDT). (b) B listelerinin alt yarısı üst yarıdan iyi (ölçekli 0,0042'ye 0,0027, 1,56 kat; 5 bloğun 3'ünde; alt yarı ölçeksiz 9/10 kriter). Elle kontrol 15 blokta birebir, birinde bir stopun mumu farklı (sermaye aynı) | Kaldı ((a) kaldı) |
 | EXP-070 | EXP-068'in zaman stopunun kesit dışında tekrarı: zaman stoplu turtle ile turtle, seride hiç zaman stopuyla çalıştırılmamış ikinci kademe vadelilerde (EXP-067'nin listeleri, 2022 → 2024H1), vadeli ve spot fiyatlarıyla; 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Zaman stoplunun ölçekli oranı vadelide 0,0048 (turtle 0,0084; 0,57 kat), spotta 0,0024 (0,0027; 0,89 kat); iki kurulumda da üç bloğun hepsinde turtle'dan kötü. Elle kontrol birebir (spot 2023'te EXP-069'daki stop eşitliği) | Tekrarlanmadı |
-| EXP-071 | Turtle'a az likit öncelik: yer azken aynı mumdaki kırılımlardan son 20 günün hacmi (kapanış × hacim) en düşük olan önce alınır; giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-071 | Turtle'a az likit öncelik: yer azken aynı mumdaki kırılımlardan son 20 günün hacmi (kapanış × hacim) en düşük olan önce alınır; giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0079 (turtle 0,0071; 1,12 kat), B'de 0,0028 (0,0038; 0,76 kat). A'da öncelik daha iyi işlem seçti (eklenenler +0,54R, atılanlar +0,40R), B'de kötü (−0,06R, +0,00R). Kriterler A 9/10, B 6/10. Elle kontrol birebir | Kaldı |
 | EXP-072 | Turtle'a kapanışta tetiklenen stop: 2N stop yalnız 4h mum kapanışı stopun ötesindeyse tetiklenir, çıkış o kapanıştan (motorun `stop_trigger_mode=close` seçeneği); giriş, kanal çıkışı, stop seviyesi, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
@@ -6105,8 +6105,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-071 · Turtle'a az likit öncelik (yer azken hacmi düşük kırılım önce), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli A 1,12, B 0,76 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** EXP-069'da B listelerinin hacimce alt yarısı üst yarıdan iyiydi (ölçekli 1,56 kat; ölçeksiz 2 kat). Az
   likit coinlerin kendi hikâyesi daha büyük, trendleri daha uzun. Turtle'ın yerleri çoğu zaman dolu; aynı mumda yerden
   fazla kırılım gelince bugün sembol adına göre (alfabe) seçiliyor. Hacmi düşük olanı önce almak portföyü listeden
@@ -6142,6 +6142,43 @@ ettikleri için rakamlar değişebilir.
   işlemler (A′ / C′ ile; `_seri/EXP-071/bilgi71.py`, sha256 958ba4f01838).
 - **Yürütme sırası:** A'nın beş bloğu, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
   kriterler, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez.
+
+  | Blok | Turtle (A′ / C′) | Az likit öncelikli |
+  |---|---|---|
+  | 2018H1 | +%10,7 / %10,7 | +%10,7 / %10,7 |
+  | 2018H2 | +%13,3 / %30,6 | +%13,1 / %30,3 |
+  | 2019H1 | +%23,4 / %22,7 | +%29,2 / %21,8 |
+  | 2019H2 | +%11,5 / %17,4 | +%28,1 / %10,2 |
+  | 2020H1 | +%157,0 / %22,7 | +%143,0 / %23,2 |
+  | 2020H2 | +%41,0 / %29,0 | +%51,1 / %29,3 |
+  | 2021 | +%110,5 / %41,1 | +%93,3 / %45,0 |
+  | 2022 | +%4,4 / %31,7 | −%4,0 / %30,7 |
+  | 2023 | +%96,7 / %37,1 | +%76,3 / %36,5 |
+  | 2024H1 | −%8,1 / %26,2 | −%5,2 / %26,7 |
+
+  (getiri / düşüş, rapor). Ölçekli bloklar (günlük): A +%15,9 / %10,6, +%19,3 / %19,4, +%23,9 / %12,0, +%22,8 / %7,3,
+  +%91,7 / %15,4; B +%46,2 / %36,8, +%56,0 / %38,7, −%1,2 / %42,3, +%136,7 / %33,4, +%7,6 / %26,5.
+  - **Oranlar (karar; günlük çözünürlük, model eğrileri, EXP-061 katmanıyla):** A ölçeksiz 0,0062 (turtle 0,0057; 1,10
+    kat), ölçekli **0,0079** (0,0071; **1,12 kat**; günde %0,153, düşüş %19,4). B ölçeksiz 0,0024 (0,0030; 0,82 kat),
+    ölçekli **0,0028** (0,0038; **0,76 kat**; günde %0,121, düşüş %42,3).
+- **Önceden yazılan bilgi:**
+  - İşlemler: A 326 (turtle 326), ort. R +0,64 (+0,60); long / short +0,71 / +0,57 (+0,68 / +0,53). B 761 (752), +0,30
+    (+0,33); +0,49 / +0,03 (+0,52 / +0,06).
+  - Turtle'da olup bunda olmayan / bunda olup turtle'da olmayan: A 86 (+0,40R) / 86 (+0,54R); B 304 (+0,00R) / 313
+    (−0,06R).
+  - Maliyet ×1,5 (rapor): A +%10,6 / +%12,3 / +%28,4 / +%27,4 / +%141,8; B +%49,9 / +%91,2 / −%5,4 / +%73,0 / −%5,9.
+  - Kriterler: A 9/10 (yalnız K10), B 6/10 (K4: 3 blok artı, K5: pencerelerin %46'sı, K9: 2021'de düşüş %45, K10).
+- **Kontrol:** elle kontrol 10 blokta birebir (A 28 / 78 / 72 / 75 / 73, B 89 / 195 / 192 / 181 / 104 işlem).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Bulgunun geldiği B'de öncelik zarar verdi: yer azken az likit olanı almak daha kötü işlemler seçti. EXP-069'da B'nin
+    alt yarısının üstünlüğü bir seçim kuralına dönüşmüyor; listelerin bileşiminden (hangi coinlerin o dönemde var
+    olduğu) gelmiş olmalı.
+  - A'daki iyileşme küçük ve iki blokta (2019H1, 2019H2). EXP-034'teki momentum önceliği de iki dönemde oranı
+    düşürmüştü: yer azken seçim kuralı turtle'ı belirgin değiştirmiyor.
+- **Karar ve gerekçe:** **Kaldı**: ölçekli A 1,12, B 0,76 kat (eşik ikisinde 1,2). Taban kural değişmiyor.
+- **Dosyalar:** strateji `donchian_turtle_liq.py` silindi (95ae543'te duruyor); modeldeki `turtle_liq` kuralı duruyor.
+  `_seri/EXP-071/` silindi.
 
 ### EXP-072 · Turtle'a kapanışta tetiklenen stop, 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
