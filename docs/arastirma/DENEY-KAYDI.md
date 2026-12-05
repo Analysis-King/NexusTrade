@@ -112,6 +112,7 @@ olduğundan iyi görünür.
 | EXP-078 | Oynaklık katmanının yavaş sürümü: EXP-061'in haftalık katmanı 30 yerine 60 günlük sapmayla; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0065 (30 günlük katman 0,0071; 0,93 kat), B'de 0,0043 (0,0038; 1,15 kat). B'deki artışın çoğu 2023'ten (+%170 / +%124); A'da 2019H2 ve 2018H1 zayıfladı | Kaldı |
 | EXP-079 | Turtle'a rotasyon: yer yokken gelen kırılım, en az 10 gündür açık ve kârda olmayan en eski pozisyonun yerini alır (o pozisyon sonraki açılışta kapanır; motora `--rotate-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-080 | Oynaklık katmanının aşağı yönlü sürümü: EXP-061'in haftalık katmanında 30 günlük standart sapma yerine 30 günlük aşağı yarı sapma; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0067 (30 günlük toplam sapmalı katman 0,0071; 0,95 kat), B'de 0,0036 (0,0038; 0,95 kat). B'de 2022'yi eksiye çeviriyor (düşüş %44,3), 2023 ve 2024H1'de önde | Kaldı |
+| EXP-081 | Turtle'a başabaş stopu: pozisyondayken kapanış girişin 2N ötesine geçince (~1R kâr) stop bir kez giriş fiyatına çekilir; giriş, kanal çıkışı, ilk stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6817,3 +6818,48 @@ ettikleri için rakamlar değişebilir.
 - **Karar ve gerekçe:** **Kaldı**: ölçekli A 0,95, B 0,95 kat (eşik ikisinde 1,2). Katman toplam sapmayla kalıyor.
 - **Dosyalar:** `_seri/EXP-080/` (`vol80.py`, sonuçlar) silindi; `vol80.py` = `vol61.py` + aşağı yarı sapma (ön kayıtta
   sha256'sıyla anılıyor, commit 431f3cd).
+
+### EXP-081 · Turtle'a başabaş stopu (1R kârda stop girişe), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Turtle'ın ilk stopu (2N) trend boyunca taşınmıyor; bir işlem ~1R kâra geçip sonra ilk stopa dönerse
+  −1R yazıyor. Bu dönüşler kripto çöküşlerinde birçok pozisyonda aynı anda oluyor (B'de yerler hep dolu, pozisyonların
+  çoğu long). Stop 1R kârda girişe çekilirse bu işlemler ~0R biter: kayıp tarafı kısalır, düşüş azalır. Bedeli: girişe
+  geri dönüp sonra büyük trende dönen işlemler erken kesilir.
+  - Seride stop taşıma yalnız chandelier'le (EXP-063, 22 günün tepesinden 3N, iz süren) denendi: B 1,37, A 0,96 kat.
+    Başabaş tek seferlik ve iz sürmüyor; kazananların kuyruğuna dokunmuyor, sadece "kârdan zarara dönüşü" kesiyor.
+  - **Sızıntı:** turtle'ın R dağılımını (A ort. +0,60R, B +0,33R) ve stop çıkışlarının ~−1R olduğunu biliyorum; kaç
+    işlemin önce 1R'ye çıkıp sonra stop olduğuna bakmadım. Eşik (2N = ilk stop mesafesi) klasik "1R'de başabaş"
+    kuralından, bu verilerde ayarlanmadı.
+  - Beklenti: ölçekli oran turtle'ın 0,9-1,2 katı; geçme olasılığı ~%10.
+- **Strateji:** `python/strategies/donchian_turtle_be.py` (sha256 81d9229f8776), boş `params` (20 / 10 / 20 gün, 2,0,
+  `be_n` 2,0).
+  - `donchian_turtle_ls` 1.0'ın kuralları aynen; tek fark: pozisyondayken kanal çıkışı yoksa ve long'da kapanış ≥ giriş
+    + `be_n` × N (short'ta ≤ giriş − `be_n` × N) ise stop giriş fiyatına çekilir (kapanışta karar, sonraki mumdan
+    geçerli; bir kez). Giriş fiyatı giriş mumunun açılışı (kayma öncesi), N bu mumdaki 20 günlük N. Giriş fiyatını
+    strateji kendisi izler (EXP-068'in zaman stopundaki gibi).
+  - Sınama, test dönemlerinin dışında: 2025-01 → 2025-06, 8 büyük coin, 4 pozisyon, `--no-log` (kayda yazılmadı).
+    Başabaş çıkışları ~0R; elle kontrol modeli raporun 24 işleminin hepsini birebir verdi (fazladan 12 işlemin hepsi
+    raporda gizli holdout'ta kapanıyor).
+  - Komşuluk `entry_days`, `exit_days`, `stop_n`, `be_n` ±%20 (`be_n` 1,6 / 2,4): 8 komşu.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez (ağ hatasıyla rapor yazılmadan duran
+  blok yeniden çalıştırılır), `--show-holdout`, 10 pozisyon, `4h`, pencere 150 mum; A ve B'nin evrenleri ve ayarları
+  EXP-063'teki gibi. `_seri/EXP-081/`: `ayar_A.json` (sha256 4d1434b2ae3a), `ayar_B.json` (c18189b04fd8). Kontrol A′ (EXP-038) ve C′
+  (EXP-037).
+- **Karar (önceden):** EXP-068'deki gibi: elle kontrol modelinin eğrileri → `_seri/EXP-061/vol61.py` (sha256
+  1b7f534b2193) `egri` ve `olc`; günlük çözünürlük, EXP-061 katmanıyla.
+  - Ölçekli oran A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni turtle tabanı"**; değilse
+    "Kaldı".
+  - Serinin kriterleri (`_seri/kriterler.py`, sha256 0247cb56a98d; `kriter.json`, sha256 52950456bde7: `sides` both,
+    `neighborCount` 8), A ve B'de ayrı ayrı: ikisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı
+    değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py`'ye `turtle_be` kuralı eklendi (`BE_N`; EXP-079'un `ROTATE_DAYS` yamasından
+  sonra; sha256 97cc4818da33, EXP-079'un modelleri bitene kadar aynı içerikli kopyadan çalışır): 10 blok (`spot 48 150
+  turtle_be`, `futures 24 150 turtle_be`); işlemler ve bitiş sermayesi birebir olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (turtle A 0,0057, B 0,0030); maliyet ×1,5'te getiri; blok blok
+  getiri ve düşüş; işlem sayısı, ortalama R, long / short, −0,9R altında kapananların sayısı; başabaşla kapananların
+  (stop, R > −0,5) sayısı, ortalama R'si ve turtle'daki karşılıklarınınki (A′ / C′ ile; `_seri/EXP-081/bilgi81.py`,
+  sha256 24ee16ac28a6).
+- **Yürütme sırası:** EXP-079'un motor çalışmaları bittikten sonra A'nın beş, B'nin beş bloğu, her biri bir kez; elle
+  kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
