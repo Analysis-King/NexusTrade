@@ -90,6 +90,7 @@ olduğundan iyi görünür.
 | EXP-056 | Düşük oynaklık / betaya karşı bahis, piyasa yönünden bağımsız, haftalık: her pazartesi son 30 günde oynaklığı en düşük 5 / 10 vadeli long, en yüksek 5 / 10 short; dolar ya da beta dengeli; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4 ayar) | 2026-12-05 | Hiçbir ayar geçmedi: haftalık net ×1,5 −36 ile +65 bps (t −0,30 ile 0,47); 2020H2'de dördü de artı, 2021'de yüksek oynaklıklı coinler öne geçti. Haftalık getiri çok dağınık: bileşik net −%11 ile −%83, düşüş %78-96. Devir haftada ~1 kat. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-057 | Günlük volatilite kırılımı (Larry Williams): gün içinde fiyat açılış + k × dünün aralığını aşınca long (iki yönlü ayarda açılış − k × aralığın altına inince short), gün kapanışında çıkış, stop yok; günde ilk 10 tetik, her biri sermayenin 1/10'u; k 0,5 / 0,8 × yalnız long / iki yön; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 4 ayar) | 2026-12-05 | Hiçbir ayar geçmedi: işlem başına brüt −18 ile +2 bps, günlük net ×1,5 −27 ile −51 bps (t −2,5 ile −4,0), bileşik −%89 ile −%99. Long'ların artısı boğa bloklarında piyasa yönünden (2022'de −70 bps); aşağı kırılımlar gün içinde geri dönüyor (short net ×1,5 işlem başına −100 bps). 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-058 | Aşırı fonlamada ters yönde pozisyon: 4 saatin katındaki fonlama anında 8 saate çevrilmiş oran ≤ −eşik ise long (iki yönlü ayarda ≥ eşik ise short), fonlama normale dönünce (long'da ≥ 0, short'ta ≤ %0,01) ya da en geç 7 günde çıkış; en fazla 10 pozisyon, her biri sermayenin 1/10'u; eşik %0,05 / %0,10 × yalnız long / iki yön; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 4 ayar) | 2026-12-05 | Hiçbir ayar geçmedi: dördü de üç blokta artı ama birleşik t 1,30-2,25 (eşik 2,5). Negatif fonlamada long işlem başına net ×1,5 +165 / +301 bps, her blokta BTC'den iyi; ama seyrek (ortalama 1,6-3,1 pozisyon) ve çöken coinlerde ağır (LUNA −%95, 2022'de düşüş %52-58), oran 0,0026. Pozitif uçta short sıfır civarı. 2. aşama çalışmadı | Kaldı, kapatıldı |
+| EXP-059 | Negatif fonlamada long + çöküş koruması: EXP-058'in yalnız long kuralı (8 saatlik fonlama ≤ −%0,05 / −%0,10, fonlama ≥ 0 olunca ya da en geç 7 günde çıkış), üstüne girişin %20 altında felaket stopu ve stoptan sonra o sembole 7 gün giriş yok; 1. aşama (2020-07 → 2022, kirli) yalnız iki eşik arasında seçim, temiz sınama 2023 → 2024-06; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 2 ayar) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5114,3 +5115,46 @@ ettikleri için rakamlar değişebilir.
   silindi; `indir.py`, `fon.py`, `kontrol58.py`, veri önbelleği ve 1. aşama çıktısı (`asama1.json`) EXP-059'un tasarımına
   kadar duruyor (aynı veriyi kullanırsa); kullanmazsa silinir. Deney raporu aracı kullanılmadı, `CALISTIRMALAR.md`'ye
   satır eklenmedi.
+
+### EXP-059 · Negatif fonlamada long + çöküş koruması (%20 felaket stopu, stoptan sonra 7 gün bekleme): 2020-07 → 2022'de eşik seçimi, temiz sınama 2023 → 2024-06 (4h mum, vadeli, o günün listeleri)
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-058'de negatif fonlamada long işlem başına büyük kenar verdi (maliyet ×1,5'ten sonra +165 / +301 bps,
+  üç blokta artı, her blokta BTC'den iyi), ama düşüşü çöken coinlerden geldi (LUNA −%95, WAVES üç işlemde −%36 ile
+  −%55; 2022'de düşüş %52-58) ve t 2,5'e ulaşmadı. Kalabalık short'un sıkışması birkaç gün içinde beklenir; fiyat
+  girişten %20 daha düşerse tez bozulmuştur (çöküş), çıkılır ve o coine bir süre girilmez. Beklenti: kenarın çoğu
+  kalır, düşüş belirgin azalır.
+  - **Sızıntı (açık):** koruma EXP-058'in 1. aşama sonucunu gördükten sonra tasarlandı; 2020-07 → 2022 onun için temiz
+    değil. Değerler önceden ve yuvarlak seçildi (stop %20; bekleme 7 gün, en uzun tutma süresiyle aynı); ayar aranmadı.
+    Temiz sınama 2023 ve 2024H1: bu kural ailesinin o dönemdeki sonucuna hiç bakılmadı (seride bu bloklar turtle ve
+    diğer kurallarda kullanıldı; fonlama düzeyleri EXP-027'de 2024-06'ya kadar görüldü).
+  - Olasılık: 2. aşamayı geçmesi ~%20. Geçse bile oran hedefe (~0,014) tek başına yetmez; turtle'la birleşim bilgi
+    olarak hesaplanır.
+- **Veri:** EXP-058'in önbelleği (`_seri/EXP-058/veri/`, `indir.py` sha256 39c28d406b6c; 145 sembol, tamlığı EXP-058'de
+  kontrol edildi).
+- **Ölçüm:** `_seri/EXP-059/fon59.py` (sha256 1c8416ea37e8). EXP-058'in `fon.py`'si, yalnız long, iki değişiklikle:
+  - Stop: pozisyonun her 4h mumunda (giriş mumu dahil) düşük ≤ giriş × 0,8 ise çıkış o mumda, fiyat min(açılış, stop)
+    (açılış stopun altındaysa açılıştan). O mumun sonundaki fonlama sayılmaz; çıkış maliyeti o adımda; yer bir sonraki 4h
+    anda boşalır. Aynı anda önce açılıştaki çıkışlar (eksik mum, 7 gün, fonlama ≥ 0), sonra girişler, sonra mum içi stop.
+  - Bekleme: stop olan sembole stop mumunun bitişinden itibaren 7 gün giriş yok (blok içinde; bloklar bağımsız).
+  - Geri kalan her şey EXP-058 ile aynı (giriş, fonlama, maliyet 12 bps / dolum, ×1,5'te 18; 10 yer, 1/10 ağırlık;
+    Newey-West t, 7 gün gecikme). 2 ayar: `e05_stop` (eşik %0,05), `e10_stop` (%0,10).
+- **1. aşama (2020H2, 2021, 2022; kirli, yalnız eşik seçimi):** üç blokta da günlük net ×1,5 ortalaması > 0 olan ayarlardan
+  birleşik t'si büyük olan seçilir. Hiçbiri üç blokta artı değilse "Kaldı, kapatıldı".
+- **2. aşama (2023, 2024H1; temiz; yalnız seçilen ayar çalıştırılır):** her blokta günlük net ×1,5 ortalaması > 0, birleşik
+  t ≥ 2 ve her blokta Σ (işlem neti ×1,5 − aynı aralıkta BTC'nin getirisi) > 0 ise "Ölçüm tuttu": ileriye dönük paper testi
+  ayrıca kaydedilir; oran ve turtle'la ilişki bilgi olarak hesaplanır. Değilse "Kaldı, kapatıldı".
+- **Kontrol:** `_seri/EXP-059/kontrol59.py` (sha256 9680fe46f833).
+  - Kesme: 1. aşama 2022-06-01'de kesilmiş veriyle; 2020H2, 2021 tamamen, 2022'de 2022-05-31'den önceki günler ve
+    kapanan işlemler birebir.
+  - Bağımsız hesap (tohum 58): seçilen ayarın 2. aşamasında (2. aşama yoksa 1. aşamada `e05_stop`) rastgele 5 işlem, 2
+    stoplu işlem ve 5 işlemli gün, ham dosyalardan ayrı kodla (stop, dolum, bekleme dahil).
+  - Script'ler sahte veriyle sınandı (`sahte59.py`, sha256 0e258c8981f5: negatif fonlamadan sonra %90 yükseliş izi, %10 çöküş,
+    stopun altında açılan mumlar, 4 saatlik fonlama, boşluklar, kapanan sembol): iz bulundu (iki aşamada iki ayar da
+    artı); kesme 3 361 / 3 361, bağımsız hesap 12 / 12 ve 12 / 12 birebir; stopların bir kısmı stopun altında
+    açılışta dolduruldu; bekleme içinde giriş yok (blok sınırını aşan 2 giriş beklendiği gibi).
+- **Bilgi (karar değil, önceden yazıldı):** işlem sayısı, brüt, fonlama, net ×1,5, isabet, stop sayısı ve stoplu
+  işlemlerin ortalaması; blok blok günlük net, t, bileşik, düşüş; 1. aşamada aynı eşikteki EXP-058 sonucuyla (stopsuz)
+  yan yana düşüş ve oran.
+- **Yürütme sırası:** 1. aşama; kesme kontrolü; seçim; 2. aşama (seçilen ayar); bağımsız hesap; karar, bilgi.
