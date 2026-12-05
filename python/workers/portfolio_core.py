@@ -26,6 +26,11 @@ ExecutionCore ile ayni sekilde okunur. Burada sadece portfoy katmani var:
   - istege bagli yon siniri (`max_side_positions`, EXP-041): ayni yonde (long ya da short) acik + kabul edilmis
     giris en fazla bu kadar; adaylar puan sirasiyla, siniri dolu yondeki aday atlanir ve siradaki denenir
     (turtle'in yakin iliskili piyasalarda birim siniri). 0 = sinir yok.
+  - istege bagli cokus cikisi (`crash_exit_pct`, `crash_exit_days`, EXP-077; yalniz backtest, paper durumuna
+    yazilmaz): her adimin kapanisindaki mark, son `crash_exit_days` gunun (bu adim dahil) adim marklarinin en
+    yuksegine gore `crash_exit_pct` puan ya da daha cok dusmusse butun acik pozisyonlara sonraki acilista kapanis
+    kuyruklanir (sebep `crash_exit`; ayni adimda kabul edilmis yeni girisler kalir) ve referans sifirlanir (sonraki
+    tetik bu adimin markindan olculur). 0 = kapali.
 
 Backtest (pool_worker `portfolio_backtest`) ve paper (`portfolio_run`) ayni `run` metodunu
 kullanir. Paper her calismada durumu geri yukler ve kaldigi mumdan devam eder; kapali kalinan
@@ -70,6 +75,7 @@ _COUNTERS = (
     'duplicate_signals',
     'short_window_bars',
     'side_capped',
+    'crash_exits',
     'late_bars',
     'margin_capped',
     'hedge_missing',
@@ -128,6 +134,13 @@ class PortfolioCore:
             raise ValueError('drawdown_step_pct ve drawdown_cut_pct ikisi birden 0dan buyuk ya da ikisi birden 0 olmali')
         if self.drawdown_step_pct > 0 and self.rules.position_sizing != 'risk':
             raise ValueError('drawdown_step_pct sadece position_sizing: risk ile')
+        self.crash_exit_pct = float(options.get('crash_exit_pct') or 0.0)
+        self.crash_exit_days = float(options.get('crash_exit_days') or 0.0)
+        if not (math.isfinite(self.crash_exit_pct) and math.isfinite(self.crash_exit_days)) \
+                or not 0 <= self.crash_exit_pct < 100 or self.crash_exit_days < 0 \
+                or (self.crash_exit_pct > 0) != (self.crash_exit_days > 0):
+            raise ValueError('crash_exit_pct (0-100) ve crash_exit_days ikisi birden 0dan buyuk ya da ikisi birden 0 olmali')
+        self._crash_marks = []
         self.max_side_positions = int(options.get('max_side_positions') or 0)
         if self.max_side_positions < 0:
             raise ValueError('max_side_positions 0 ya da pozitif olmali')
@@ -305,6 +318,7 @@ class PortfolioCore:
         self._select(candidates)
         self.clock = close_time
         self._mark(close_time)
+        self._crash_check(close_time)
 
     def _open_bar(self, key, key_info, candle):
         rules = self.rules
@@ -317,7 +331,8 @@ class PortfolioCore:
         if pending is not None:
             signal = pending.get('signal')
             if position is not None and signal == 'close':
-                self._close(key, open_price, int(candle['t']), 'signal', candle=candle)
+                reason = 'crash_exit' if pending.get('crash') else 'signal'
+                self._close(key, open_price, int(candle['t']), reason, candle=candle)
             elif position is not None and (signal == 'buy') == (position['side'] == 'long'):
                 _apply_risk_update(
                     position,
@@ -758,6 +773,24 @@ class PortfolioCore:
             return 0.0
         steps = math.floor((peak - mark) / peak * 100.0 / self.drawdown_step_pct)
         return max(0.0, 1.0 - steps * self.drawdown_cut_pct / 100.0)
+
+    def _crash_check(self, close_time):
+        """Cokus cikisi (EXP-077): mark, son `crash_exit_days` gunun adim marklarinin zirvesinden yeterince dustuyse
+        butun acik pozisyonlar sonraki acilista kapanir."""
+        if not self.crash_exit_pct > 0:
+            return
+        marks = self._crash_marks
+        marks.append((close_time, self.mark_equity))
+        since = close_time - self.crash_exit_days * 86_400_000
+        while marks[0][0] < since:
+            marks.pop(0)
+        top = max(mark for _, mark in marks)
+        if not self.positions or self.mark_equity > top * (1.0 - self.crash_exit_pct / 100.0):
+            return
+        for key in self.positions:
+            self.pending[key] = {'signal': 'close', 'crash': True}
+        self.counters['crash_exits'] += 1
+        self._crash_marks = [(close_time, self.mark_equity)]
 
     def _mark_value(self):
         mark = self.equity

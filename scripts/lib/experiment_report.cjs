@@ -185,6 +185,15 @@ function buildExperimentConfig(input, now = Date.now()) {
     }
   }
 
+  // Çöküş çıkışı (EXP-077): portföyün mark değeri son `crashExitDays` günün en yükseğinden `crashExitPct` puan
+  // düşünce bütün açık pozisyonlar sonraki açılışta kapanır. Sadece çok sembolde.
+  if (given(input.crashExitPct) !== given(input.crashExitDays)) throw new Error('--crash-exit-pct ve --crash-exit-days birlikte verilmeli.');
+  const crashExitPct = given(input.crashExitPct) ? Number(input.crashExitPct) : null;
+  const crashExitDays = given(input.crashExitDays) ? Number(input.crashExitDays) : null;
+  if (crashExitPct !== null && (mode === 'single' || !(crashExitPct > 0 && crashExitPct < 100) || !(crashExitDays > 0))) {
+    throw new Error("Çöküş çıkışı (--crash-exit-pct, --crash-exit-days) sadece çok sembolde; yüzde 0-100 arası, gün 0'dan büyük olmalı.");
+  }
+
   const name = String(input.name || '').trim() || defaultName(strategyFile, mode, input.symbol, listed, symbolCount);
   return {
     name,
@@ -217,6 +226,8 @@ function buildExperimentConfig(input, now = Date.now()) {
     drawdownStepPct,
     drawdownCutPct,
     maxSidePositions,
+    crashExitPct,
+    crashExitDays,
     params,
     startTime: range.startTime,
     endTime: range.endTime,
@@ -957,7 +968,8 @@ function symbolsLine(report) {
     : s.hedge === 'spot' ? 'vadeli short + aynı adette spot long, fiyat vadeli ve spot mumlarından'
       : s.priceSource === 'futures' ? 'vadeli, fiyat vadeli mumlarından' : 'vadeli';
   const side = s.maxSidePositions ? ` (aynı yönde en fazla ${s.maxSidePositions})` : '';
-  return `${list} (${source}) / ${intervals}; en fazla ${s.maxPositions} pozisyon${side}, puan ${s.scoreMode} (${market})`;
+  const crash = s.crashExitPct ? `, çöküş çıkışı (mark son ${s.crashExitDays} günün zirvesinden %${s.crashExitPct} düşünce hepsi kapanır)` : '';
+  return `${list} (${source}) / ${intervals}; en fazla ${s.maxPositions} pozisyon${side}${crash}, puan ${s.scoreMode} (${market})`;
 }
 
 function costLine(s, params, leverage) {
@@ -1146,6 +1158,7 @@ async function executeRun(worker, config, run, context) {
     ...(config.hedge === 'spot' ? { hedge: 'spot', hedge_datasets: Object.fromEntries(Object.keys(datasets).map((key) => [key, context.hedgeDatasets[key]])) } : {}),
     ...(config.drawdownStepPct ? { drawdown_step_pct: config.drawdownStepPct, drawdown_cut_pct: config.drawdownCutPct } : {}),
     ...(config.maxSidePositions ? { max_side_positions: config.maxSidePositions } : {}),
+    ...(config.crashExitPct ? { crash_exit_pct: config.crashExitPct, crash_exit_days: config.crashExitDays } : {}),
   }, context.timeoutMs);
   return { trades: result.closed || [], equity: portfolioEquity(result.equity_curve, result.equity), execution: result.execution || null, counters: result.counters || null };
 }

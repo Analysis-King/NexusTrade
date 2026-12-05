@@ -108,6 +108,7 @@ olduğundan iyi görünür.
 | EXP-074 | Turtle'a hafta sonu filtresi: açılışı cumartesi ya da pazar (UTC) olan mumdaki kırılım alınmaz; çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-075 | Turtle'a short'ta hızlı çıkış: short pozisyon kapanış önceki 5 günün en yükseğini aşınca kapanır (long 10 gün, aynen); giriş, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-076 | Üç hızlı turtle'a oynaklık katmanı: 10/5, 20/10, 55/20 günlük turtle'ın eşit sermayeli birleşimi (EXP-036), EXP-061'in haftalık katmanı birleşik eğriye; 4h, alt portföy başına 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar ölçekli oranla | Backtest (deney raporu, portföy, 2 × 2 × 5 blok + mevcut turtle eğrileri) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-077 | Turtle'a portföy çöküş çıkışı: portföyün mark değeri son 3 günün en yükseğinden %10 düşünce bütün açık pozisyonlar sonraki açılışta kapanır (motora `--crash-exit-pct` / `--crash-exit-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6465,3 +6466,49 @@ ettikleri için rakamlar değişebilir.
   getiri ve düşüş.
 - **Yürütme sırası:** EXP-075'in motor çalışmaları bittikten sonra hızlı A, hızlı B, yavaş A, yavaş B, her blok bir kez;
   elle kontrol (eğriler dahil); birleşim, oranlar ve karar; bilgi.
+
+### EXP-077 · Turtle'a portföy çöküş çıkışı, 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Kriptoda çöküşler bütün coinlerde aynı anda oluyor. Turtle'ın pozisyonları trend boyunca büyük açık kâr
+  biriktiriyor; çöküşte her pozisyon kendi 10 günlük kanalı kırılana kadar kâr geri veriyor ve hepsi birlikte veriyor.
+  Getiri / düşüş oranının paydası bu ilişkili geri vermeden geliyor. Portföyün kendisi kısa sürede sert düşünce
+  hepsini kapatmak ilişkiyi bir kerede keser. Bedeli: tepkiyle devam eden trendlerden erken çıkış (yeniden giriş yeni
+  kırılım ister).
+  - Seride portföy düzeyinde çıkış hiç denenmedi: EXP-040 düşüşte yalnız yeni işlemin riskini küçültüyordu, EXP-041
+    aynı yöndeki pozisyon sayısını sınırlıyordu, EXP-061 haftalık maruziyeti ayarlıyor (açık pozisyonlara dokunmuyor).
+  - Eşik önceden seçildi, bu verilerde ayarlanmadı: 10 pozisyon × %1 risk için 3 günde %10, açık kârın büyük kısmının
+    birlikte geri verildiği bir çöküş. Komşuluk strateji parametrelerinde; eşiğin kendisi değişmiyor.
+  - **Sızıntı:** A ve B serinin taban verisi; dönemin büyük çöküşlerini (2018 başı, 2020-03, 2021-05, 2022) biliyorum.
+    Turtle eğrilerinin düşüşlerinin hızına bakmadım.
+  - Beklenti: ölçekli oran turtle'ın 0,9-1,3 katı; geçme olasılığı ~%15.
+- **Kural:** `python/strategies/donchian_turtle_ls.py` 1.0 (sha256 92ce583abfc7, değişmedi) + yeni motor seçeneği:
+  - `python/workers/portfolio_core.py` (sha256 afffb4bac6b6): `crash_exit_pct`, `crash_exit_days` (yalnız backtest).
+    Her adımın sonunda (seçim ve mark'tan sonra) mark, son 3 günün adım mark'larının (bu adım dahil) en yükseğinin %10
+    ya da daha çok altındaysa bütün açık pozisyonlara sonraki açılışta kapanış (sebep `crash_exit`); aynı adımda kabul
+    edilmiş yeni girişler kalır; referans bu adımın mark'ına sıfırlanır.
+  - Rapor: `scripts/experiment_report.cjs` (sha256 721520cddd98) `--crash-exit-pct`, `--crash-exit-days`;
+    `scripts/lib/experiment_report.cjs` (df0370eb09f0) ayarı çekirdeğe ve rapora yazar; çalıştırma kaydının parmak izine
+    girer. Testler: `tests/experimentReport.test.ts` 45/45 (ayar doğrulaması; gerçek worker'la tetik, `crash_exit`
+    sebebi, rapor = doğrudan `portfolio_backtest`).
+  - Seçenek verilmezse motor eskisiyle aynı (sayaç listesine `crash_exits` eklendi).
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez (ağ hatasıyla rapor yazılmadan duran
+  blok yeniden çalıştırılır), `--show-holdout`, komşuluk `entry_days`, `exit_days`, `stop_n`, 10 pozisyon, `4h`, pencere
+  150 mum; A ve B'nin evrenleri ve ayarları EXP-063'teki gibi, ek olarak `--crash-exit-pct=10 --crash-exit-days=3`.
+  `_seri/EXP-077/`: `ayar_A.json` (sha256 f68da9444338), `ayar_B.json` (766d0be8f683). Kontrol A′ (EXP-038) ve C′
+  (EXP-037).
+- **Karar (önceden):** EXP-068'deki gibi: elle kontrol modelinin eğrileri → `_seri/EXP-061/vol61.py` (sha256
+  1b7f534b2193) `egri` ve `olc`; günlük çözünürlük, EXP-061 katmanıyla.
+  - Ölçekli oran A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni turtle tabanı"**; değilse
+    "Kaldı".
+  - Serinin kriterleri (`_seri/kriterler.py`, sha256 0247cb56a98d; `kriter.json`, sha256 181f9bf8d4b0), A ve B'de ayrı
+    ayrı: ikisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py`'ye `CRASH_PCT` / `CRASH_DAYS` eklenir (ayrı kodla; raporun ayarıyla aynı
+  değilse model durur; EXP-074 / 075 yamalarından sonra sha256 4fe6fd5d9007): 10 blok (`spot 48 150 turtle`,
+  `futures 24 150 turtle`); işlemler ve bitiş sermayesi birebir olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (turtle A 0,0057, B 0,0030); maliyet ×1,5'te getiri; blok blok
+  getiri, düşüş, tetik sayısı; işlem sayısı, ortalama R, long / short; çöküşle kapanan işlemlerin ortalama R'si ve
+  turtle'daki karşılıklarınınki (A′ / C′ ile; `_seri/EXP-077/bilgi77.py`, sha256 ac773cb3b065).
+- **Yürütme sırası:** EXP-076'nın motor çalışmaları bittikten sonra A'nın beş, B'nin beş bloğu, her biri bir kez; elle
+  kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi. Kaldıysa motor seçeneği geri alınır (EXP-066'daki gibi).
