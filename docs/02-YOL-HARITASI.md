@@ -261,9 +261,10 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      - EXP-067, chandelier'li turtle ikinci kademe vadelilerde: **tekrarlanmadı** (turtle'ın 0,36 katı); turtle'ın
        kendisi orada birinci kademeden güçlü göründü (EXP-069'da spot fiyatlarıyla tutmadı).
      - EXP-068, turtle'a zaman stopu: **kaldı, sınırda** (ölçekli A 1,19, B 1,37 kat; iki dönemde de iyileştiren ilk
-       değişiklik ama A eşiğin altında). Paper'a alınması kullanıcının kararı.
+       değişiklik ama A eşiğin altında).
      - EXP-069, turtle daha az likit vadelilerde mi daha iyi: **kaldı** (ikinci kademe spot fiyatlarıyla 0,79 kat; B'nin
        alt yarısı üst yarının 1,56 katı; kanıt karışık).
+     - EXP-070, zaman stopu ikinci kademe vadelilerde: **tekrarlanmadı** (vadeli 0,57, spot 0,89 kat).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

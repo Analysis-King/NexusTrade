@@ -101,7 +101,7 @@ olduğundan iyi görünür.
 | EXP-067 | EXP-063'ün B'deki sonucunun kesit dışında tekrarı: turtle ve chandelier'li turtle, B'nin 2022, 2023, 2024H1 bloklarında seride hiç kullanılmamış ikinci kademe vadelilerde (blok başında önceki ayın vadeli hacmine göre 81-160. sıralar, spot paritesi olanlar); 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Chandelier'in ölçekli oranı 0,0030, turtle'ın 0,0084 (0,36 kat): tekrarlanmadı. Beklenmedik: turtle ikinci kademede birinci kademenin aynı bloklarından çok iyi (ölçekli 0,0084'e 0,0036), ama kâr birkaç işlemde yoğun ve kaldırılmış 11 kontrat veride yok. Elle kontrol birebir | Tekrarlanmadı |
 | EXP-068 | Turtle'a zaman stopu: pozisyon 10 gündür açıkken kapanış giriş fiyatının üstünde değilse (short'ta altında değilse) çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0084 (turtle 0,0071; 1,19 kat), B'de 0,0052 (0,0038; 1,37 kat); ölçeksiz A 1,18, B 1,46 kat. Zaman stopuyla kapananlar ort. −0,2R, ama boşalan yerlere girenler iyi (A +0,95R, B +0,65R). A eşiğin hemen altında. Kriterler A 9/10, B 7/10. Elle kontrol birebir | Kaldı (sınırda) |
 | EXP-069 | EXP-067'nin sonradan bulgusunun sınaması: turtle daha az likit vadelilerde mi daha iyi? (a) İkinci kademe ile birinci kademe 2022 → 2024H1'de spot fiyatlarıyla (kaldırılmış kontratlar da veride); (b) B'nin beş bloğunda listenin hacimce üst ve alt yarısı ayrı portföyler; 4h, 10 pozisyon, düz turtle; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 + 2 × 5 blok) | 2026-12-05 | (a) İkinci kademe spot fiyatlarıyla ölçekli 0,0027, birinci kademe 0,0034 (0,79 kat): EXP-067'deki üstünlük fiyat kaynağı değişince kayboluyor, kaldırılmış kontratların katkısı küçük (+69 USDT). (b) B listelerinin alt yarısı üst yarıdan iyi (ölçekli 0,0042'ye 0,0027, 1,56 kat; 5 bloğun 3'ünde; alt yarı ölçeksiz 9/10 kriter). Elle kontrol 15 blokta birebir, birinde bir stopun mumu farklı (sermaye aynı) | Kaldı ((a) kaldı) |
-| EXP-070 | EXP-068'in zaman stopunun kesit dışında tekrarı: zaman stoplu turtle ile turtle, seride hiç zaman stopuyla çalıştırılmamış ikinci kademe vadelilerde (EXP-067'nin listeleri, 2022 → 2024H1), vadeli ve spot fiyatlarıyla; 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-070 | EXP-068'in zaman stopunun kesit dışında tekrarı: zaman stoplu turtle ile turtle, seride hiç zaman stopuyla çalıştırılmamış ikinci kademe vadelilerde (EXP-067'nin listeleri, 2022 → 2024H1), vadeli ve spot fiyatlarıyla; 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Zaman stoplunun ölçekli oranı vadelide 0,0048 (turtle 0,0084; 0,57 kat), spotta 0,0024 (0,0027; 0,89 kat); iki kurulumda da üç bloğun hepsinde turtle'dan kötü. Elle kontrol birebir (spot 2023'te EXP-069'daki stop eşitliği) | Tekrarlanmadı |
 | EXP-071 | Turtle'a az likit öncelik: yer azken aynı mumdaki kırılımlardan son 20 günün hacmi (kapanış × hacim) en düşük olan önce alınır; giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
@@ -5941,7 +5941,7 @@ ettikleri için rakamlar değişebilir.
 - **Karar ve gerekçe:** **Kaldı (sınırda).** Ölçekli oran A'da 1,19, B'de 1,37 kat; kural iki dönemde de 1,2 kat
   istiyordu. Taban turtle (EXP-061 katmanıyla) kalıyor. Zaman stoplu turtle'ın ileriye dönük paper'a alınması
   kullanıcının kararı; bu iki veri seti onu daha fazla ayıramaz (ayar değiştirip yeniden denemek veri madenciliği olur).
-- **Dosyalar:** strateji `donchian_turtle_ts.py` olası bir paper için duruyor; modeldeki `turtle_ts` kuralı duruyor.
+- **Dosyalar:** strateji `donchian_turtle_ts.py` olası bir paper için duruyordu, EXP-070'ten sonra silindi; modeldeki `turtle_ts` kuralı duruyor.
   `_seri/EXP-068/` silindi.
 
 ### EXP-069 · Turtle daha az likit vadelilerde mi daha iyi? (EXP-067'nin sonradan bulgusu), 2020-07 → 2024-06
@@ -6042,8 +6042,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-070 · Zaman stoplu turtle ikinci kademe vadelilerde (EXP-068'in kesit dışı tekrarı), 2022-01 → 2024-06
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Tekrarlanmadı (vadeli 0,57, spot 0,89 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Soru:** EXP-068'de zaman stopu ölçekli oranı A'da 1,19, B'de 1,37 kat artırdı (eşik 1,2; kaldı, sınırda). Kazanç
   zaman stopuyla boşalan yerlere giren kırılımlardan geliyordu. Bu A ve B'nin coinlerine özgü mü? EXP-067'deki chandelier
   sınamasıyla aynı yol: seride zaman stopuyla hiç çalıştırılmamış coinler, ikinci kademe vadeliler (hacimce 81-160. sıra).
@@ -6071,6 +6071,36 @@ ettikleri için rakamlar değişebilir.
   stopuyla kapanan işlem sayısı ve ortalama R; maliyet ×1,5; kriterler (`kriterler.py`, sha256 0247cb56a98d;
   `kriter_vadeli.json` 9962a0487e3c, `kriter_spot.json` ba512d5b97ec; üç blok).
 - **Yürütme sırası:** vadeli ve spot, her blok bir kez; elle kontrol (eğriler dahil); oranlar ve karar; bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez.
+
+  | Blok | Turtle vadeli (EXP-067) | Zaman stoplu vadeli | Turtle spot (EXP-069) | Zaman stoplu spot |
+  |---|---|---|---|---|
+  | 2022 | +%5,2 / %22,6 | −%17,3 / %32,4 | −%14,9 / %29,2 | −%18,5 / %31,3 |
+  | 2023 | +%205,9 / %37,6 | +%181,0 / %37,7 | +%44,8 / %48,3 | +%28,6 / %44,4 |
+  | 2024H1 | +%59,4 / %31,2 | +%34,2 / %33,2 | +%29,4 / %25,5 | +%19,5 / %32,4 |
+
+  (getiri / düşüş, rapor). Zaman stoplunun ölçekli blokları (günlük): vadeli −%19,0 / %35,9, +%237,9 / %27,3, +%69,8 /
+  %19,5; spot −%19,2 / %34,3, +%68,0 / %32,8, +%56,3 / %23,2.
+  - **Oranlar (karar; günlük çözünürlük, model eğrileri, EXP-061 katmanıyla):** vadeli ölçeksiz 0,0034 (turtle 0,0050;
+    0,69 kat), ölçekli **0,0048** (turtle 0,0084; **0,57 kat**). Spot ölçeksiz 0,0006 (turtle 0,0011; 0,53 kat), ölçekli
+    **0,0024** (turtle 0,0027; **0,89 kat**).
+- **Önceden yazılan bilgi:**
+  - İşlemler: vadeli 575 (turtle 454), ort. R +0,32 (turtle +0,54); long / short +0,41 / +0,20 (+0,70 / +0,32). Spot 590
+    (486), +0,09 (+0,17); −0,00 / +0,21 (+0,12 / +0,24).
+  - Zaman stopuyla kapananlar (model): vadeli 154 (%27), ort. R −0,21; spot 151 (%26), −0,24.
+  - Maliyet ×1,5 (rapor): vadeli −%18,5 / +%174,7 / +%32,9; spot −%19,6 / +%25,6 / +%18,5.
+  - Kriterler (üç blok): vadeli 6/10 (K5, K8: `entry_days` 24 komşusu −18 USDT, K9, K10), spot 2/10.
+- **Kontrol:** elle kontrol birebir: vadeli 211 / 238 / 126 işlem; spot 221 / 247 / 122, 2023'te 246 / 247 (EXP-069'daki
+  API3USDT stop eşitliği, aynı işlem: stop modelde bir mum sonra, net ve bitiş sermayesi aynı).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Zaman stopu ikinci kademede iki fiyat kaynağında da her blokta turtle'dan kötü. A ve B'deki kazanç o coin
+    listelerine özgü görünüyor.
+  - Chandelier (EXP-067) de ikinci kademede tekrarlanmamıştı. B'de iyi görünen iki çıkış değişikliği de başka coinlerde
+    tutmadı: tek bir coin listesinde ölçülen kazanç kırılgan, turtle'ın 10 günlük kanal çıkışı kalıyor.
+- **Karar ve gerekçe:** **"Tekrarlanmadı"**: vadeli 0,57, spot 0,89 kat (ikisinde de eşik 1,2). EXP-068'in paper
+  adaylığı zayıfladı. Taban kural değişmiyor.
+- **Dosyalar:** strateji `donchian_turtle_ts.py` silindi (73d60ca'da duruyor); modeldeki `turtle_ts` kuralı duruyor.
+  `_seri/EXP-067/`, `_seri/EXP-069/` ve `_seri/EXP-070/` silindi.
 
 ### EXP-071 · Turtle'a az likit öncelik (yer azken hacmi düşük kırılım önce), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
