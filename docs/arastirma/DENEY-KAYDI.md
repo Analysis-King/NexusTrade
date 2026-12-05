@@ -97,6 +97,7 @@ olduğundan iyi görünür.
 | EXP-063 | Turtle'a chandelier çıkışı: pozisyondayken kapanış son 22 günün tepesinin 3N altına inerse (short'ta dibin 3N üstüne çıkarsa) çıkış; kanal çıkışı ve 2N stop aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Ölçekli oran A'da 0,0068 (turtle 0,0071; 0,96 kat), B'de 0,0052 (0,0038; 1,37 kat). B'de beş bloğun dördünde getiri artıp düşüş azalıyor (2021: %41 → %27); A'da ölçeksiz küçük kazanç (1,04 kat) oynaklık katmanıyla kayboluyor, 2020H1'in büyük trendinden erken çıkıyor (+%157 → +%104). Kriterler A 9/10, B 8/10. Nötr kontrol ve elle kontrol birebir | Kaldı (B'de güçlü, A'da yok) |
 | EXP-064 | Turtle'a sıkışma filtresi: kırılım ancak sinyal günü hariç son 5 günün N'i son 20 günün N'inden büyük değilse alınır (oynaklık genişlemişken gelen kırılım atlanır); çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Ölçekli oran A'da 0,0075 (turtle 0,0071; 1,06 kat), B'de 0,0038 (0,0038; 1,00 kat). Ölçeksiz A 1,12, B 1,22 kat: filtre işlem kalitesini artırıyor (B'de ort. R +0,33 → +0,41; atılanlar +0,29, yerine girenler +0,42) ama kazanç oynaklık katmanıyla kayboluyor. Kriterler A 9/10, B 8/10. Nötr kontrol ve elle kontrol birebir | Kaldı |
 | EXP-065 | Oynaklık katmanının hızlı sürümü: 30 günlük eşit ağırlıklı sapma yerine RiskMetrics EWMA (λ 0,94); H haftalık (pazartesi), G günlük ve 0,25 bantlı; sınırlar 0,5-2; turtle'ın A ve B serileri (EXP-061'in eğrileri); EXP-061 katmanıyla karşılaştırma | Büyüklük katmanı (mevcut seriler, 2 varyant) | 2026-12-05 | İkisi de EXP-061 katmanından kötü: ölçekli oran H A 0,0059 / B 0,0035, G A 0,0064 / B 0,0037 (EXP-061: 0,0071 / 0,0038; 0,83-0,97 kat). Hızlı tahmin w'yi gürültülü oynatıyor; şoka erken tepki kazancı bunu karşılamıyor | Kaldı |
+| EXP-066 | Turtle'a piyasa rejimi filtresi: long kırılım ancak piyasa endeksi (bloğun coinlerinin eşit ağırlıklı log endeksi) son 20 günde yükseldiyse, short ancak düştüyse alınır; çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5671,3 +5672,51 @@ ettikleri için rakamlar değişebilir.
   yüksek tutuyor. Bu verideki sonuç sahte verideki beklentiyle aynı yönde (EWMA < 30 gün).
 - **Karar ve gerekçe:** **Kaldı.** EXP-061 katmanı varsayılan kalıyor.
 - **Dosyalar:** projede kod değişmedi. `_seri/EXP-065/` (script'ler, sonuçlar) silindi.
+
+### EXP-066 · Turtle'a piyasa rejimi filtresi (kırılım ancak piyasanın 20 günlük yönündeyse), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** kriptoda coinlerin getirisinin büyük kısmı ortak piyasa hareketi. Piyasanın tersine gelen kırılım (piyasa
+  düşerken bir altcoinin yukarı kırılımı ya da yükselirken aşağı kırılımı) çoğunlukla geçici: piyasa yönü kısa sürede
+  coini geri çeker ve kırılım 2N stopla döner. Bu kırılımları atmak ortalama R'yi yükseltir, yer piyasa yönündeki
+  kırılımlara kalır. EXP-041'in gözlemi bu yönle uyumlu: aynı yönde zaten 6 pozisyon varken açılan (kalabalık yöndeki)
+  işlemler ortalamadan iyiydi. EXP-032'den farkı: orada her coinin kendi EMA trendi vardı; burada tek bir piyasa ölçüsü
+  var.
+  - Beklenti: işlem sayısı turtle'ın %65-90'ı; ortalama R biraz yüksek; pozisyonlar daha çok aynı yönde (düşüş artabilir);
+    ölçekli oran turtle'ın 0,85-1,25 katı; geçme olasılığı ~%20. Hedefe yetmesi beklenmiyor.
+  - **Sızıntı:** iki dönemin genel yönü ve turtle'ın sonuçları biliniyor; turtle işlemlerini piyasanın yönüne göre hiç
+    ayırmadım. 20 gün turtle'ın giriş kanalıyla aynı; eşik 0 (yönün işareti); ayar aranmadı.
+- **Araç:** deney raporunun `--market-index` ayarı geri getirildi (402f16f; ed62610'daki hâli, EXP-047'de
+  `xs_momentum` ile geri alınmıştı): her mumda `mkt`, testteki sembollerin eşit ağırlıklı log endeksi (bir adımda, o
+  adımda ve tam bir mum önce mumu olan sembollerin log getirilerinin ortalaması kadar değişir; mumun kapanışında
+  bilinir). Ayar verilmezse araç değişmiyor. Deney raporu testleri 46 / 46 (uçtan uca test bu stratejiyle: rapor doğrudan
+  `portfolio_backtest` ile aynı, filtre işlemleri değiştiriyor, endeks yokken filtre kapalıyla aynı).
+- **Strateji:** `python/strategies/donchian_turtle_mkt.py` (sha256 c7e2dc9d63cd; 402f16f), boş `params` (20 / 10 / 20 / 2,0,
+  `mkt_days` 20, `mkt_filter` 1).
+  - `donchian_turtle_ls` 1.0'ın kuralları aynen; tek fark pozisyon yokken: M = mkt(sinyal mumu) − mkt(`mkt_days` gün
+    önceki mum), o mum tam `mkt_days` gün önce olmalı. Long kırılım ancak M > 0, short kırılım ancak M < 0 ise alınır. M
+    hesaplanamazsa (endeks yok ya da mum aralığı tutmuyor) filtre çekilir.
+  - Sahte mumlarla sınandı (8 seri, rastgele endeks, ara ara endeksi olmayan mumlar): `mkt_filter` 0'da kararlar
+    `donchian_turtle_ls`'le birebir; açıkken pozisyon yokken her karar ayrı kodla birebir (799 kırılım mumu atlandı, 72
+    giriş).
+  - Komşuluk `entry_days`, `exit_days`, `stop_n`, `mkt_days` ±%20 (16 / 24, 8 / 12, 1,6 / 2,4, 16 / 24): 8 komşu.
+- **Çalıştırma:** EXP-063'le aynı kurulum, ek olarak `--market-index` (A ve B'nin evrenleri ve ayarları EXP-063'teki gibi).
+  Ayar dosyaları `_seri/EXP-066/`: `ayar_A.json` (sha256 4b9550ce65f1), `ayar_B.json` (c47800dec204).
+  - **Nötr kontrol (araç kontrolü):** aynı ayar (endeksle), `mkt_filter` 0, komşuluk yalnız `stop_n`; `ayar_A_notr.json`
+    (sha256 0b1ee45d4f58), `ayar_B_notr.json` (67ec65991066). Her blokta işlemler ve bitiş sermayesi A′ ve C′ ile birebir olmalı
+    (`_seri/EXP-063/karsilastir63.py`, sha256 87388603d513).
+- **Karar (önceden):** EXP-063'teki gibi: elle kontrol modelinin eğrileri → `_seri/EXP-061/vol61.py` (sha256
+  1b7f534b2193) `egri` ve `olc`; günlük çözünürlük, EXP-061 katmanıyla.
+  - Ölçekli oran A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni turtle tabanı"**; değilse
+    "Kaldı".
+  - Serinin kriterleri (`_seri/kriterler.py`, sha256 0247cb56a98d; `kriter.json`, sha256 b4c305322ce4: `sides` both,
+    `neighborCount` 8), A ve B'de ayrı ayrı: ikisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 c0e2469605b6; `turtle_mkt` kuralı eklendi: endeks EXP-046'daki gibi,
+  `MKT_DAYS` 20 varsayılan, ayrı kodla; diğer kurallar aynı): 10 blok (`spot 48 150 turtle_mkt`, `futures 24 150
+  turtle_mkt`); işlemler ve bitiş sermayesi birebir olmalı. Çalıştırmadan önce: model `MKT_DAYS=10000`'de (filtre hiç hesaplanamaz, çekilir) A′ 2019H1 raporuyla birebir (73 / 73 işlem, bitiş sermayesi aynı).
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (turtle A 0,0057, B 0,0030); maliyet ×1,5'te getiri; blok blok
+  getiri ve düşüş; işlem sayısı, ortalama R, long / short ortalama R; filtrenin attığı işlemler (turtle'da olup bunda
+  olmayan) ve eklenenler, sayı ve ortalama R (`_seri/EXP-066/bilgi66.py`, sha256 63a6775c883c).
+- **Yürütme sırası:** nötr kontrolün A ve B'deki beş bloğu, filtreli turtle'ın A ve B'deki beş bloğu, her biri bir kez;
+  nötr kontrolün A′ / C′ ile karşılaştırması; elle kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
