@@ -117,6 +117,7 @@ olduğundan iyi görünür.
 | EXP-083 | Turtle 1h mumda: `donchian_turtle_ls` 1.0 aynen (kanallar ve N gün cinsinden: 20 / 10 / 20 gün = 480 / 240 / 480 mum), karar her saat kapanışında; 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-084 | Oynaklık katmanına strateji momentumu: EXP-061'in haftalık katmanı aynen, ek olarak pazartesi turtle'ın önceki 30 günlük (ölçeksiz) bileşik getirisi eksiyse w yarıya iner; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0087 (EXP-061 katmanı 0,0071; 1,23 kat), B'de 0,0045 (0,0038; 1,21 kat); düşüş A %12,9, B %29,7 (B'de her blok %35'in altında). Yarılanan hafta A 48 / 131, B 106 / 207. Uyarılar: aynı serilerde beşinci katman tanımı, B eşiğin hemen üstünde, kural B'nin düşüş aralıkları görüldükten sonra seçildi; kesit dışı tekrarı tutmadı (EXP-085: 0,91 / 0,69 kat) | Geçti, kesit dışı tekrarlanmadı; taban EXP-061 katmanı |
 | EXP-085 | Momentumlu katmanın (EXP-084) kesit dışı tekrarı: ikinci kademe vadelilerde turtle (2022 → 2024H1; EXP-067'nin raporları vadeli fiyatla, EXP-069'unkiler spot fiyatla), aynı eğrilerde EXP-061 ve EXP-084 katmanı karşılaştırılır | Eğri üzerinde hesap (mevcut raporların model eğrileri; yeni motor çalışması yok) | 2026-12-05 | Kat (momentumlu / EXP-061 katmanı): (a) vadeli fiyat 0,91 (0,0076 / 0,0084), (b) spot fiyat 0,69 (0,0019 / 0,0027). Katman düşüşü az azaltıyor, getiriyi çok kesiyor. EXP-084'ün geçişi şansa yazıldı; taban EXP-061 katmanı. Elle kontrol birebir (b'de bilinen tek işlemlik fark) | Tekrarlanmadı |
+| EXP-086 | Turtle'a doruk çıkışı: pozisyon yönünde bir günlük kapanış hareketi 3N'yi geçerse kapanışta çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7195,3 +7196,50 @@ ettikleri için rakamlar değişebilir.
   katmanına döner; EXP-084'ün geçişi şansa yazılır.
 - **Dosyalar:** `_seri/EXP-085/` (`model85.sh`, eğriler, sonuçlar) ve `_seri/EXP-084/` (`vol84.py`) silindi. `_seri/` git'te
   tutulmuyor; ikisinin tanımı ve sha256'ları ön kayıtlarında.
+
+### EXP-086 · Turtle'a doruk çıkışı (bir günde 3N'lik hareket pozisyonu kapatır), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Turtle'ın kârı birkaç büyük trendden geliyor, ama çıkış 10 günlük kanalla: trend dönünce kârın bir kısmı
+  kanal kırılana kadar geri veriliyor. Kriptoda trendler sık sık dikey bir hareketle (tek günde ortalama günlük aralığın
+  birkaç katı) biter. Pozisyon yönünde bir günde 3N'yi aşan kapanış hareketinde çıkmak, dönüşte geri verilecek kârı
+  korur.
+  - Bedeli: dikey hareket trendin başında ve ortasında da olur; orada çıkış kazananı keser. Strateji çıkıştan sonra
+    düzdür ve turtle'ın giriş kuralı aynen işler: kapanış doruk mumunun tepesini de içeren 20 günlük kanalı aşarsa
+    pozisyon yeni 2N stopla geri alınır (trend sürerse kesinti iki işlem maliyetine ve yeni stopa iner).
+  - **Sızıntı:** turtle'ın R dağılımını ve kârın büyük trendlerden geldiğini biliyorum; çıkışlardan önceki günlük
+    hareketlere ve doruk günlerine bakmadım. Eşik (3N, bir gün) tek seçildi, bu verilerde ayarlanmadı; başka eşik
+    denenmeyecek.
+  - Beklenti: ölçekli oran turtle'ın 0,9-1,15 katı; geçme olasılığı ~%8.
+- **Strateji:** `python/strategies/donchian_turtle_cx.py` (sha256 54e71f679746), boş `params` (20 / 10 / 20 gün, 2,0,
+  `cx_n` 3,0).
+  - `donchian_turtle_ls` 1.0'ın kuralları aynen; tek fark: pozisyondayken kanal çıkışı yoksa ve long'da son mumun
+    kapanışı bir gün önceki (4h'de 6 mum önceki) kapanışın en az `cx_n` × N üstündeyse (short'ta altındaysa) kapanışta
+    çıkış kararı, sonraki mumun açılışında çıkış. N o mumdaki 20 günlük N (sondan hizalı günlük gruplar).
+  - Sınama, test dönemlerinin dışında: 2025-01 → 2025-06, 8 büyük vadeli, 4 pozisyon, `--no-log` (kayda yazılmadı).
+    Elle kontrol modeli raporun 22 işleminin hepsini birebir verdi; karşılaştırılan işlemler arasında iki doruk çıkışı
+    var (ADAUSDT, ETHUSDT).
+  - Komşuluk `entry_days`, `exit_days`, `stop_n`, `cx_n` ±%20 (`cx_n` 2,4 / 3,6): 8 komşu.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez (ağ hatası ya da Windows çökme koduyla
+  rapor yazılmadan duran blok yeniden çalıştırılır), `--show-holdout`, 10 pozisyon, `4h`, pencere 150 mum; A ve B'nin
+  evrenleri ve ayarları EXP-063'teki gibi. `_seri/EXP-086/`: `ayar_A.json` (sha256 c802a116a294), `ayar_B.json`
+  (e11091fcde5d). Kontrol A′ (EXP-038) ve C′ (EXP-037).
+- **Karar (önceden):** elle kontrol modelinin eğrileri → `_seri/EXP-061/vol61.py` (sha256 1b7f534b2193) `egri` ve
+  `olc`; günlük çözünürlük, EXP-061 katmanıyla.
+  - Ölçekli oran A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"geçti"**; değilse "Kaldı".
+  - Geçerse taban olmadan önce kesit dışı tekrar (EXP-085'teki gibi): ikinci kademe vadelilerde (EXP-067 / EXP-069'un
+    evrenleri ve dönemi) aynı karşılaştırma, ikisinde de 1,0 katın üstünde olmalı.
+  - Serinin kriterleri (`_seri/kriterler.py`, sha256 0247cb56a98d; `kriter.json`, sha256 b4c305322ce4: `sides` both,
+    `neighborCount` 8), A ve B'de ayrı ayrı: ikisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı
+    değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py`'ye `turtle_cx` kuralı eklendi (`CX_N`; EXP-083'ün 1h girişinden sonra;
+  sha256 567258dd82c2, EXP-083'ün modelleri bitene kadar aynı içerikli kopyadan çalışır): 10 blok (`spot 48 150
+  turtle_cx`, `futures 24 150 turtle_cx`; `_seri/EXP-086/model86.sh`, sha256 4f86b51581f3); işlemler ve bitiş
+  sermayesi birebir olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (turtle A 0,0057, B 0,0030); maliyet ×1,5'te getiri; blok blok
+  getiri ve düşüş; işlem sayısı, ortalama R, long / short, ortalama süre, en iyi 10 işlemin R toplamı; turtle'daki
+  karşılığından (aynı sembol, yön, giriş zamanı) önce `signal` ile kapananların sayısı, ortalama R'si ve
+  karşılıklarınınki (A′ / C′ ile; `_seri/EXP-086/bilgi86.py`, sha256 8f6d1c59e7b3).
+- **Yürütme sırası:** EXP-083'ün motor çalışmaları bittikten sonra A'nın beş, B'nin beş bloğu, her biri bir kez; elle
+  kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
