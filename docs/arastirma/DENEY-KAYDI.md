@@ -104,6 +104,7 @@ olduğundan iyi görünür.
 | EXP-070 | EXP-068'in zaman stopunun kesit dışında tekrarı: zaman stoplu turtle ile turtle, seride hiç zaman stopuyla çalıştırılmamış ikinci kademe vadelilerde (EXP-067'nin listeleri, 2022 → 2024H1), vadeli ve spot fiyatlarıyla; 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Zaman stoplunun ölçekli oranı vadelide 0,0048 (turtle 0,0084; 0,57 kat), spotta 0,0024 (0,0027; 0,89 kat); iki kurulumda da üç bloğun hepsinde turtle'dan kötü. Elle kontrol birebir (spot 2023'te EXP-069'daki stop eşitliği) | Tekrarlanmadı |
 | EXP-071 | Turtle'a az likit öncelik: yer azken aynı mumdaki kırılımlardan son 20 günün hacmi (kapanış × hacim) en düşük olan önce alınır; giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0079 (turtle 0,0071; 1,12 kat), B'de 0,0028 (0,0038; 0,76 kat). A'da öncelik daha iyi işlem seçti (eklenenler +0,54R, atılanlar +0,40R), B'de kötü (−0,06R, +0,00R). Kriterler A 9/10, B 6/10. Elle kontrol birebir | Kaldı |
 | EXP-072 | Turtle'a kapanışta tetiklenen stop: 2N stop yalnız 4h mum kapanışı stopun ötesindeyse tetiklenir, çıkış o kapanıştan (motorun `stop_trigger_mode=close` seçeneği); giriş, kanal çıkışı, stop seviyesi, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-073 | Turtle'a geri çekilmede giriş: kırılım kovalanmaz; kapanış kırılım seviyesinin ±0,5N bandındaysa giriş, uzaktaysa en fazla 3 gün banda dönmesi beklenir; stop seviyenin 1,5N ötesinde; kanal çıkışı ve büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6217,5 +6218,52 @@ ettikleri için rakamlar değişebilir.
   getiri ve düşüş; işlem sayısı, ortalama R, long / short; stop çıkışı sayısı, ortalama ve en kötü R'si, −1,5R'den
   kötüler, likidasyonlar; turtle'da stopla kapanan ortak işlemlerin kapanış stopundaki sonucu (A′ / C′ ile;
   `_seri/EXP-072/bilgi72.py`, sha256 db1ac8ba0ed0).
+- **Yürütme sırası:** A'nın beş bloğu, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
+  kriterler, bilgi.
+
+### EXP-073 · Turtle'a geri çekilmede giriş, 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Turtle kırılım mumunun kapanışında giriyor. Kapanış seviyeden uzaksa (güçlü mum) giriş pahalı: stop
+  kapanıştan 2N, ama seviyeye dönüş sık ve kovalanan hareketin bir kısmı geri veriliyor. Kapanış seviyeye yakınken
+  girmek ve uzaksa seviyeye dönüşü beklemek aynı trendi daha iyi fiyattan, seviyeye göre konmuş stopla alır. Bedeli:
+  geri dönmeden kaçan kırılımlar (trend takibinin en büyük kazançları bunlar olabilir).
+  - Dolaylı kanıt: EXP-034'te yer azken 20 günde en çok gideni seçmek oranı iki dönemde de düşürdü (uzamış hareket
+    kötü); kanıt zayıf.
+  - **Sızıntı:** A ve B serinin taban verisi; turtle'ın sonuçları ve dönemin yönü biliniyor. Seride giriş fiyatı / geri
+    çekilme hiç denenmedi.
+  - Beklenti: ölçekli oran turtle'ın 0,8-1,3 katı; geçme olasılığı ~%10-15.
+- **Strateji:** `python/strategies/donchian_turtle_pb.py` (sha256 05eaa032e7d2), boş `params` (20 / 10 / 20 gün,
+  `stop_n` 2,0, `pb_days` 3, `pb_n` 0,5).
+  - Kırılım (k mumu): kapanış, k'dan önceki 20 günün en yükseğini (long) / en düşüğünü (short) aşar; seviye L o değer,
+    N_k k mumundaki turtle N'i.
+  - Pozisyon yokken son `pb_days` günün mumlarında (sinyal mumu dahil) en son kırılım alınır. Long'da stop
+    S = L − (`stop_n` − `pb_n`) × N_k = L − 1,5 N_k. Giriş: sinyal kapanışı L ± 0,5 N_k bandında ve k'dan sonraki
+    mumların (sinyal dahil) hiçbirinin dibi S'ye dokunmamış. Short'ta tersi.
+  - Kırılım mumu bantta kapandıysa giriş hemen (turtle'la aynı an, stop ≤ 2N); uzakta kapandıysa en fazla 3 gün banda
+    dönüş beklenir, dönmezse işlem yok. Stopa dokunan kırılım bir daha alınmaz.
+  - Çıkış (10 günlük ters kanal) ve büyüklük (girişten stopa göre %1 risk) turtle'la aynı.
+  - Sahte mumlarla sınandı (6 seri × 3 ayar): kararlar ve stoplar ayrı yazılmış kodla birebir (539 giriş, 316'sı
+    kırılım mumunda); 200 ve 260 mumluk pencerede kararlar aynı.
+  - Komşuluk `entry_days`, `exit_days`, `stop_n`, `pb_days`, `pb_n` ±%20 (16 / 24, 8 / 12, 1,6 / 2,4, 2 / 4, 0,4 /
+    0,6): 10 komşu.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez, `--show-holdout`, 10 pozisyon, `4h`; A ve
+  B'nin evrenleri ve ayarları EXP-063'teki gibi. Pencere 200 mum (24 günlük komşu ve 3 günlük bekleme 150'ye
+  sığmıyor; turtle'ın sonucu pencereden bağımsız, yalnız yeni listelenen coinler 50 mum geç başlar). `_seri/EXP-073/`:
+  `ayar_A.json` (sha256 89b47203a397), `ayar_B.json` (43c3bbe2782a). Kontrol A′ (EXP-038) ve C′ (EXP-037).
+- **Karar (önceden):** EXP-068'deki gibi: elle kontrol modelinin eğrileri → `_seri/EXP-061/vol61.py` (sha256
+  1b7f534b2193) `egri` ve `olc`; günlük çözünürlük, EXP-061 katmanıyla.
+  - Ölçekli oran A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni turtle tabanı"**; değilse
+    "Kaldı".
+  - Serinin kriterleri (`_seri/kriterler.py`, sha256 0247cb56a98d; `kriter.json`, sha256 a3ca070987a9: `sides` both,
+    `neighborCount` 10), A ve B'de ayrı ayrı: ikisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı
+    değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py`'ye `turtle_pb` kuralı eklenir (yama sonrası sha256 8ab45cc1b612; diğer
+  kurallar aynı): 10 blok (`spot 48 200 turtle_pb`, `futures 24 200 turtle_pb`); işlemler ve bitiş sermayesi birebir
+  olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (turtle A 0,0057, B 0,0030); maliyet ×1,5'te getiri; blok blok
+  getiri ve düşüş; işlem sayısı, ortalama R, long / short, stop sayısı; turtle'la aynı anda girilenler, sonra girilenler
+  ve turtle'da olup 3 gün içinde karşılığı olmayanlar (A′ / C′ ile; `_seri/EXP-073/bilgi73.py`, sha256 7f4e0e6a1a84).
 - **Yürütme sırası:** A'nın beş bloğu, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
   kriterler, bilgi.
