@@ -265,20 +265,6 @@ describe('ayarlar ve protokol kuralları', () => {
     expect(print({ maxSidePositions: 6 })).not.toBe(print({}));
   });
 
-  test('rotasyon (EXP-079): varsayılan yok; çok sembol, gün > 0, yön sınırı olmadan; verilince parmak izine girer', () => {
-    const multi = { ...base, symbol: undefined, symbols: ['BTCUSDT', 'ETHUSDT'], maxPositions: 10 };
-    expect(lib.buildExperimentConfig(multi, NOW).rotateDays).toBeNull();
-    expect(lib.buildExperimentConfig({ ...multi, rotateDays: 10 }, NOW).rotateDays).toBe(10);
-    for (const days of [0, -1]) {
-      expect(() => lib.buildExperimentConfig({ ...multi, rotateDays: days }, NOW)).toThrow(/Rotasyon/);
-    }
-    expect(() => lib.buildExperimentConfig({ ...multi, rotateDays: 10, maxSidePositions: 6 }, NOW)).toThrow(/yön sınırı olmadan/);
-    expect(() => lib.buildExperimentConfig({ ...base, rotateDays: 10 }, NOW)).toThrow(/çok sembolde/);
-    const print = (extra: Row) => logLib.runDescriptor({ config: lib.buildExperimentConfig({ ...multi, ...extra }, NOW), resolvedParams: {}, leverage: 1, symbols: ['BTCUSDT', 'ETHUSDT'] }).fingerprint;
-    expect(print({ rotateDays: 10 })).not.toBe(print({}));
-    expect(print({ rotateDays: 5 })).not.toBe(print({ rotateDays: 10 }));
-  });
-
   test('fonlama mumlara (EXP-027): `fr` = (açılış, kapanış] aralığındaki oranların toplamı; kapsam dışında null', () => {
     const t0 = Date.UTC(2021, 0, 1);
     const candles = (n: number, step: number) => Array.from({ length: n }, (_, i) => ({ t: t0 + i * step, o: 1, h: 1, l: 1, c: 1, v: 1 } as Row));
@@ -839,39 +825,6 @@ describe('uçtan uca (gerçek worker)', () => {
     expect(direct.counters.side_capped).toBeGreaterThan(0);
     expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
     expect(lib.renderMarkdown(report)).toContain('en fazla 2 pozisyon (aynı yönde en fazla 1)');
-  }, 180_000);
-
-  test('rotasyon (EXP-079): ayar çekirdeğe gider; yer yokken kârda olmayan eski pozisyon sonraki açılışta kapanır, aday girer; rapor doğrudan portfolio_backtest ile aynı', async () => {
-    const input = { ...INPUT, symbol: undefined, symbols: ['ZECUSDT', 'TRXUSDT'], maxPositions: 1, showHoldout: true, rotateDays: 0.5 };
-    const config = lib.buildExperimentConfig(input, NOW);
-    const report = await lib.runExperiment(config, deps());
-    const warmup = config.startTime - 100 * H;
-    const slice = (candles: Candle[]) => candles.filter((candle) => candle.t >= warmup && candle.t <= config.endTime);
-    const request = {
-      strategy_code: ROTATE, params: config.params,
-      datasets: { 'ZECUSDT|1h': slice(ZEC), 'TRXUSDT|1h': slice(TRX) },
-      initial_capital: 1000, fee_bps: 10, slippage_bps: 2, max_positions: 1, leverage: 1,
-      score_mode: 'target_distance', entry_intervals: ['1h'], confirm_intervals: [], confirm_bars: 3,
-      max_history_bars: 100, start_time: config.startTime, require_full_window: true,
-    };
-    const direct = await worker.request<{ closed: Trade[]; counters: Record<string, number> }>('portfolio_backtest', { ...request, rotate_days: 0.5 });
-    const plain = await worker.request<{ closed: Trade[]; counters: Record<string, number> }>('portfolio_backtest', request);
-    expect(direct.counters.rotations).toBeGreaterThan(0);
-    expect(plain.counters.rotations).toBe(0);
-    const rotated = direct.closed.filter((trade) => trade.reason === 'rotation');
-    expect(rotated.length).toBe(direct.counters.rotations);
-    // Kapanan pozisyonun yerine giren aday ayni acilista acilir: rotasyon cikisi zamaninda baska sembolde giris var.
-    for (const trade of rotated) {
-      expect(direct.closed.some((other) => other.symbol !== trade.symbol && other.entryTime === trade.exitTime)).toBe(true);
-      // Karar mumu (cikistan onceki mum) kapanisinda en az 0,5 gundur acik (sinyaller 10 saatte bir: ilk firsat 10 saatte, erken) ve karda degil.
-      const decision = (trade.symbol === 'ZECUSDT' ? ZEC : TRX).find((candle) => candle.t === trade.exitTime - H);
-      const entry = (trade as Trade & { entryPrice: number }).entryPrice;
-      expect(trade.exitTime - trade.entryTime).toBeGreaterThanOrEqual(0.5 * 86_400_000);
-      expect(trade.side === 'long' ? decision!.c <= entry : decision!.c >= entry).toBe(true);
-    }
-    expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
-    expect(direct.closed.map((trade) => trade.netPnl)).not.toEqual(plain.closed.map((trade) => trade.netPnl));
-    expect(lib.renderMarkdown(report)).toContain('rotasyon (yer yokken en az 0.5 gündür açık, kârda olmayan en eski pozisyon yeni adaya yer açar)');
   }, 180_000);
 
   test('veri boşluğu: sembol boşlukta listeden çıkar, açık pozisyon boşluktan önce kapanır; rapor doğrudan portfolio_backtest ile aynı', async () => {

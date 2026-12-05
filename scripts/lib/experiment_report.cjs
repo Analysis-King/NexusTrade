@@ -185,13 +185,6 @@ function buildExperimentConfig(input, now = Date.now()) {
     }
   }
 
-  // Rotasyon (EXP-079): yer kalmadığında aday, en az `rotateDays` gündür açık ve kârda olmayan en eski pozisyonun
-  // yerini alır. Sadece çok sembolde, yön sınırı olmadan.
-  const rotateDays = given(input.rotateDays) ? Number(input.rotateDays) : null;
-  if (rotateDays !== null && (mode === 'single' || !(rotateDays > 0) || maxSidePositions !== null)) {
-    throw new Error("Rotasyon (--rotate-days) sadece çok sembolde ve yön sınırı olmadan; gün 0'dan büyük olmalı.");
-  }
-
   const name = String(input.name || '').trim() || defaultName(strategyFile, mode, input.symbol, listed, symbolCount);
   return {
     name,
@@ -224,7 +217,6 @@ function buildExperimentConfig(input, now = Date.now()) {
     drawdownStepPct,
     drawdownCutPct,
     maxSidePositions,
-    rotateDays,
     params,
     startTime: range.startTime,
     endTime: range.endTime,
@@ -965,8 +957,7 @@ function symbolsLine(report) {
     : s.hedge === 'spot' ? 'vadeli short + aynı adette spot long, fiyat vadeli ve spot mumlarından'
       : s.priceSource === 'futures' ? 'vadeli, fiyat vadeli mumlarından' : 'vadeli';
   const side = s.maxSidePositions ? ` (aynı yönde en fazla ${s.maxSidePositions})` : '';
-  const rotate = s.rotateDays ? `, rotasyon (yer yokken en az ${s.rotateDays} gündür açık, kârda olmayan en eski pozisyon yeni adaya yer açar)` : '';
-  return `${list} (${source}) / ${intervals}; en fazla ${s.maxPositions} pozisyon${side}${rotate}, puan ${s.scoreMode} (${market})`;
+  return `${list} (${source}) / ${intervals}; en fazla ${s.maxPositions} pozisyon${side}, puan ${s.scoreMode} (${market})`;
 }
 
 function costLine(s, params, leverage) {
@@ -1155,7 +1146,6 @@ async function executeRun(worker, config, run, context) {
     ...(config.hedge === 'spot' ? { hedge: 'spot', hedge_datasets: Object.fromEntries(Object.keys(datasets).map((key) => [key, context.hedgeDatasets[key]])) } : {}),
     ...(config.drawdownStepPct ? { drawdown_step_pct: config.drawdownStepPct, drawdown_cut_pct: config.drawdownCutPct } : {}),
     ...(config.maxSidePositions ? { max_side_positions: config.maxSidePositions } : {}),
-    ...(config.rotateDays ? { rotate_days: config.rotateDays } : {}),
   }, context.timeoutMs);
   return { trades: result.closed || [], equity: portfolioEquity(result.equity_curve, result.equity), execution: result.execution || null, counters: result.counters || null };
 }

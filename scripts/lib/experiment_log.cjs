@@ -109,8 +109,6 @@ function fingerprint({ strategy = {}, params = {}, settings = {}, symbols = [], 
     ...(settings.drawdownStepPct ? { drawdownStepPct: Number(settings.drawdownStepPct), drawdownCutPct: Number(settings.drawdownCutPct) } : {}),
     // EXP-041: yön sınırı sadece verildiğinde.
     ...(settings.maxSidePositions ? { maxSidePositions: Number(settings.maxSidePositions) } : {}),
-    // EXP-079: rotasyon sadece verildiğinde.
-    ...(settings.rotateDays ? { rotateDays: Number(settings.rotateDays) } : {}),
   };
   return crypto.createHash('sha256').update(canonical(body)).digest('hex').slice(0, 16);
 }
