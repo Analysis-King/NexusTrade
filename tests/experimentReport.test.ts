@@ -265,21 +265,6 @@ describe('ayarlar ve protokol kuralları', () => {
     expect(print({ maxSidePositions: 6 })).not.toBe(print({}));
   });
 
-  test('çöküş çıkışı (EXP-077): varsayılan yok; ikisi birlikte, çok sembol; verilince parmak izine girer', () => {
-    const multi = { ...base, symbol: undefined, symbols: ['BTCUSDT', 'ETHUSDT'], maxPositions: 10 };
-    expect(lib.buildExperimentConfig(multi, NOW).crashExitPct).toBeNull();
-    const on = lib.buildExperimentConfig({ ...multi, crashExitPct: 10, crashExitDays: 3 }, NOW);
-    expect([on.crashExitPct, on.crashExitDays]).toEqual([10, 3]);
-    expect(() => lib.buildExperimentConfig({ ...multi, crashExitPct: 10 }, NOW)).toThrow(/birlikte/);
-    for (const [pct, days] of [[0, 3], [100, 3], [10, 0]]) {
-      expect(() => lib.buildExperimentConfig({ ...multi, crashExitPct: pct, crashExitDays: days }, NOW)).toThrow(/Çöküş çıkışı/);
-    }
-    expect(() => lib.buildExperimentConfig({ ...base, crashExitPct: 10, crashExitDays: 3 }, NOW)).toThrow(/çok sembolde/);
-    const print = (extra: Row) => logLib.runDescriptor({ config: lib.buildExperimentConfig({ ...multi, ...extra }, NOW), resolvedParams: {}, leverage: 1, symbols: ['BTCUSDT', 'ETHUSDT'] }).fingerprint;
-    expect(print({ crashExitPct: 10, crashExitDays: 3 })).not.toBe(print({}));
-    expect(print({ crashExitPct: 10, crashExitDays: 2 })).not.toBe(print({ crashExitPct: 10, crashExitDays: 3 }));
-  });
-
   test('fonlama mumlara (EXP-027): `fr` = (açılış, kapanış] aralığındaki oranların toplamı; kapsam dışında null', () => {
     const t0 = Date.UTC(2021, 0, 1);
     const candles = (n: number, step: number) => Array.from({ length: n }, (_, i) => ({ t: t0 + i * step, o: 1, h: 1, l: 1, c: 1, v: 1 } as Row));
@@ -840,30 +825,6 @@ describe('uçtan uca (gerçek worker)', () => {
     expect(direct.counters.side_capped).toBeGreaterThan(0);
     expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
     expect(lib.renderMarkdown(report)).toContain('en fazla 2 pozisyon (aynı yönde en fazla 1)');
-  }, 180_000);
-
-  test('çöküş çıkışı (EXP-077): ayar çekirdeğe gider; tetikte bütün pozisyonlar sonraki açılışta kapanır; rapor doğrudan portfolio_backtest ile aynı', async () => {
-    const input = { ...INPUT, symbol: undefined, symbols: ['ZECUSDT', 'TRXUSDT'], maxPositions: 2, showHoldout: true, crashExitPct: 0.5, crashExitDays: 1 };
-    const config = lib.buildExperimentConfig(input, NOW);
-    const report = await lib.runExperiment(config, deps());
-    const warmup = config.startTime - 100 * H;
-    const slice = (candles: Candle[]) => candles.filter((candle) => candle.t >= warmup && candle.t <= config.endTime);
-    const request = {
-      strategy_code: ROTATE, params: config.params,
-      datasets: { 'ZECUSDT|1h': slice(ZEC), 'TRXUSDT|1h': slice(TRX) },
-      initial_capital: 1000, fee_bps: 10, slippage_bps: 2, max_positions: 2, leverage: 1,
-      score_mode: 'target_distance', entry_intervals: ['1h'], confirm_intervals: [], confirm_bars: 3,
-      max_history_bars: 100, start_time: config.startTime, require_full_window: true,
-    };
-    const direct = await worker.request<{ closed: Trade[]; counters: Record<string, number> }>('portfolio_backtest', { ...request, crash_exit_pct: 0.5, crash_exit_days: 1 });
-    const plain = await worker.request<{ closed: Trade[]; counters: Record<string, number> }>('portfolio_backtest', request);
-    expect(direct.counters.crash_exits).toBeGreaterThan(0);
-    expect(plain.counters.crash_exits).toBe(0);
-    const crashed = direct.closed.filter((trade) => trade.reason === 'crash_exit');
-    expect(crashed.length).toBeGreaterThan(0);
-    expect(report.trades.map((trade) => [trade.symbol, ...pick(trade)])).toEqual(direct.closed.map((trade) => [trade.symbol, ...pick(trade)]));
-    expect(direct.closed.map((trade) => trade.netPnl)).not.toEqual(plain.closed.map((trade) => trade.netPnl));
-    expect(lib.renderMarkdown(report)).toContain('çöküş çıkışı (mark son 1 günün zirvesinden %0.5 düşünce hepsi kapanır)');
   }, 180_000);
 
   test('veri boşluğu: sembol boşlukta listeden çıkar, açık pozisyon boşluktan önce kapanır; rapor doğrudan portfolio_backtest ile aynı', async () => {

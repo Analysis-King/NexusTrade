@@ -176,8 +176,6 @@ function inputFromArgs(args) {
     drawdownStepPct: number(args['dd-step-pct']),
     drawdownCutPct: number(args['dd-cut-pct']),
     maxSidePositions: number(args['max-side-positions']),
-    crashExitPct: number(args['crash-exit-pct']),
-    crashExitDays: number(args['crash-exit-days']),
     windowDays: number(args['window-days']),
     neighbors: list(args.neighbors),
     showHoldout: args['show-holdout'] === 'true',
