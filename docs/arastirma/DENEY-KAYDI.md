@@ -110,6 +110,7 @@ olduğundan iyi görünür.
 | EXP-076 | Üç hızlı turtle'a oynaklık katmanı: 10/5, 20/10, 55/20 günlük turtle'ın eşit sermayeli birleşimi (EXP-036), EXP-061'in haftalık katmanı birleşik eğriye; 4h, alt portföy başına 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar ölçekli oranla | Backtest (deney raporu, portföy, 2 × 2 × 5 blok + mevcut turtle eğrileri) | 2026-12-05 | Birleşimin ölçekli oranı A'da 0,0080 (ölçekli turtle 0,0071; 1,13 kat), B'de 0,0050 (0,0038; 1,33 kat); ölçeksiz A 1,20, B 1,11 kat (EXP-036 ile tutarlı). Katman ve çeşitlenme B'de üst üste biniyor, A'da kısmen. Hızlar arası günlük korelasyon A 0,71-0,83, B 0,47-0,74. Elle kontrol birebir | Kaldı |
 | EXP-077 | Turtle'a portföy çöküş çıkışı: portföyün mark değeri son 3 günün en yükseğinden %10 düşünce bütün açık pozisyonlar sonraki açılışta kapanır (motora `--crash-exit-pct` / `--crash-exit-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-078 | Oynaklık katmanının yavaş sürümü: EXP-061'in haftalık katmanı 30 yerine 60 günlük sapmayla; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0065 (30 günlük katman 0,0071; 0,93 kat), B'de 0,0043 (0,0038; 1,15 kat). B'deki artışın çoğu 2023'ten (+%170 / +%124); A'da 2019H2 ve 2018H1 zayıfladı | Kaldı |
+| EXP-079 | Turtle'a rotasyon: yer yokken gelen kırılım, en az 10 gündür açık ve kârda olmayan en eski pozisyonun yerini alır (o pozisyon sonraki açılışta kapanır; motora `--rotate-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6675,3 +6676,50 @@ ettikleri için rakamlar değişebilir.
 - **Karar ve gerekçe:** **Kaldı**: ölçekli A 0,93, B 1,15 kat (eşik ikisinde 1,2). Katman 30 günle kalıyor.
 - **Dosyalar:** `_seri/EXP-078/` (`vol78.py`, sonuçlar) silindi; `vol78.py` bu kaydın ön kayıt commit'inde (582b997)
   sha256'sıyla anılıyor, içeriği `vol61.py` + `PENCERE = 60`.
+
+### EXP-079 · Turtle'a rotasyon (yer yokken bayat pozisyon yeni kırılıma yer açar), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Turtle'da yerler çoğu zaman dolu (B'de adım başına ~9,5 / 10); yer yokken gelen kırılımlar atılıyor.
+  Bu sırada yerlerin bir kısmını hiç ilerlememiş eski pozisyonlar tutuyor. EXP-068'in zaman stopu (10 gün sonra
+  kârda değilse çıkış) bunları koşulsuz kesti: kesilenler ort. −0,2R, boşalan yerlere girenler iyi (A +0,95R, B
+  +0,65R), ölçekli oran A 1,19, B 1,37 kat; ama ikinci kademede tekrarlanmadı (EXP-070). Rotasyon aynı bayat
+  pozisyonu yalnız yerine girecek bir kırılım varken kapatır: kazancın kaynağı yerine gireni almaksa korunur, boş
+  yer bırakmanın bedeli (yeni kırılım yokken kesmek) kalkar.
+  - **Sızıntı:** EXP-068 ve 070'in sonuçlarını biliyorum; 10 gün ve "kârda değil" tanımı oradan aynen alındı (yeni
+    ayar seçilmedi). EXP-074 B'de yerine gelen işlemlerin ~0R olduğunu gösterdi; rotasyonun yerine gireni yer açılan
+    anda gelen kırılım (atılacak olan), filtrede yerine gelen sonraki ilk kırılımdı.
+  - Beklenti: ölçekli oran turtle'ın 0,9-1,2 katı; geçme olasılığı ~%10.
+- **Kural:** `python/strategies/donchian_turtle_ls.py` 1.0 (sha256 92ce583abfc7, değişmedi) + yeni motor seçeneği:
+  - `python/workers/portfolio_core.py` (sha256 e10b06c6d7f9): `rotate_days` (yalnız backtest; yön sınırıyla birlikte
+    verilemez). Seçimde boş yer kalmadığında sıradaki aday için: en az 10 gündür açık (adım kapanışı − giriş mumunun
+    açılışı), son kapanışı giriş fiyatının (dolum) kârlı tarafında olmayan (long: kapanış ≤ giriş, short: kapanış ≥
+    giriş) ve bekleyen emri olmayan en eski pozisyon seçilir; ona sonraki açılışta kapanış kuyruklanır (sebep
+    `rotation`), aday normal kabul edilir (büyüklük her zamanki gibi). O açılışta rotasyon kapanışları girişlerden önce
+    işlenir. Bayat pozisyon yoksa aday atılır (eskisi gibi). Adaylar her zamanki sırayla (turtle'da puan yok: anahtar adı).
+  - Rapor: `scripts/experiment_report.cjs` (sha256 6273547671e3) `--rotate-days`; `scripts/lib/experiment_report.cjs`
+    (f4af31ab81a1) ayarı çekirdeğe ve rapora yazar; çalıştırma kaydının parmak izine girer. Testler:
+    `tests/experimentReport.test.ts` (ayar doğrulaması; gerçek worker'la rotasyon, `rotation` sebebi, yerine girenin
+    aynı açılışta açılması, rapor = doğrudan `portfolio_backtest`).
+  - Seçenek verilmezse motor eskisiyle aynı (sayaç listesine `rotations` eklendi). EXP-077'nin çöküş çıkışı önceden
+    yazıldığı gibi geri alındı; bu seçenek onun yerine değil, ondan sonra eklendi.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez (ağ hatasıyla rapor yazılmadan duran
+  blok yeniden çalıştırılır), `--show-holdout`, komşuluk `entry_days`, `exit_days`, `stop_n`, 10 pozisyon, `4h`, pencere
+  150 mum; A ve B'nin evrenleri ve ayarları EXP-063'teki gibi, ek olarak `--rotate-days=10`. `_seri/EXP-079/`:
+  `ayar_A.json` (sha256 2ab0edf2c7c9), `ayar_B.json` (c50d130fe0c0). Kontrol A′ (EXP-038) ve C′ (EXP-037).
+- **Karar (önceden):** EXP-068'deki gibi: elle kontrol modelinin eğrileri → `_seri/EXP-061/vol61.py` (sha256
+  1b7f534b2193) `egri` ve `olc`; günlük çözünürlük, EXP-061 katmanıyla.
+  - Ölçekli oran A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni turtle tabanı"**; değilse
+    "Kaldı".
+  - Serinin kriterleri (`_seri/kriterler.py`, sha256 0247cb56a98d; `kriter.json`, sha256 181f9bf8d4b0), A ve B'de ayrı
+    ayrı: ikisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py`'ye `ROTATE_DAYS` eklendi (ayrı kodla; raporun ayarıyla aynı değilse model
+  durur; sha256 546ec0464a3d): 10 blok (`spot 48 150 turtle`, `futures 24 150 turtle`); işlemler ve bitiş sermayesi birebir
+  olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (turtle A 0,0057, B 0,0030); maliyet ×1,5'te getiri; blok blok
+  getiri, düşüş, rotasyon sayısı; işlem sayısı, ortalama R, long / short; rotasyonla kapananların ortalama R'si ve
+  turtle'daki karşılıklarınınki; yerine girenlerin ortalama R'si (A′ / C′ ile; `_seri/EXP-079/bilgi79.py`, sha256
+  33b1f3f80bf7).
+- **Yürütme sırası:** A'nın beş, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
+  kriterler, bilgi. Kaldıysa motor seçeneği geri alınır.

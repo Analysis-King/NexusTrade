@@ -26,6 +26,12 @@ ExecutionCore ile ayni sekilde okunur. Burada sadece portfoy katmani var:
   - istege bagli yon siniri (`max_side_positions`, EXP-041): ayni yonde (long ya da short) acik + kabul edilmis
     giris en fazla bu kadar; adaylar puan sirasiyla, siniri dolu yondeki aday atlanir ve siradaki denenir
     (turtle'in yakin iliskili piyasalarda birim siniri). 0 = sinir yok.
+  - istege bagli rotasyon (`rotate_days`, EXP-079; yalniz backtest, paper durumuna yazilmaz; yon siniriyla
+    birlikte verilemez): bos yer kalmadiginda siradaki aday, en az `rotate_days` gundur acik (adim kapanisi - giris
+    mumunun acilisi), son kapanisi giris fiyatinin karli tarafinda olmayan (long: kapanis <= giris, short: kapanis
+    >= giris) ve bekleyen emri olmayan en eski pozisyonun yerini alir: o pozisyona sonraki acilista kapanis
+    kuyruklanir (sebep `rotation`), aday normal kabul edilir. O acilista rotasyon kapanislari girislerden once
+    islenir (serbest kalan marjin girise yetsin). 0 = kapali.
 
 Backtest (pool_worker `portfolio_backtest`) ve paper (`portfolio_run`) ayni `run` metodunu
 kullanir. Paper her calismada durumu geri yukler ve kaldigi mumdan devam eder; kapali kalinan
@@ -70,6 +76,7 @@ _COUNTERS = (
     'duplicate_signals',
     'short_window_bars',
     'side_capped',
+    'rotations',
     'late_bars',
     'margin_capped',
     'hedge_missing',
@@ -131,6 +138,11 @@ class PortfolioCore:
         self.max_side_positions = int(options.get('max_side_positions') or 0)
         if self.max_side_positions < 0:
             raise ValueError('max_side_positions 0 ya da pozitif olmali')
+        self.rotate_days = float(options.get('rotate_days') or 0.0)
+        if not math.isfinite(self.rotate_days) or self.rotate_days < 0:
+            raise ValueError('rotate_days 0 ya da pozitif olmali')
+        if self.rotate_days > 0 and self.max_side_positions > 0:
+            raise ValueError('rotate_days yon siniriyla (max_side_positions) birlikte verilemez')
         funding_rates = options.get('funding_rates')
         if self.rules.funding_mode == 'historical' and not isinstance(funding_rates, dict):
             raise ValueError("Portfoyde funding_rates {sembol: [[zaman, oran], ...]} olmali")
@@ -277,7 +289,11 @@ class PortfolioCore:
 
     def _step(self, close_time, items, datasets, info, strategy):
         late = close_time <= self.clock
-        for key, index in items:
+        opening = items
+        if self.rotate_days > 0:
+            # Rotasyon kapanislari (EXP-079) bu acilistaki girislerden once; strateji sirasi degismez.
+            opening = sorted(items, key=lambda item: not (self.pending.get(item[0]) or {}).get('rotate'))
+        for key, index in opening:
             candle = datasets[key][index]
             self._open_bar(key, info[key], candle)
             self.last_t[key] = int(candle['t'])
@@ -302,7 +318,7 @@ class PortfolioCore:
                 continue
             signal_data = strategy(key, candle, candles[start:index + 1], self._portfolio_view(key))
             self._after_strategy(key, info[key], candle, signal_data or {}, candidates)
-        self._select(candidates)
+        self._select(candidates, close_time)
         self.clock = close_time
         self._mark(close_time)
 
@@ -317,7 +333,8 @@ class PortfolioCore:
         if pending is not None:
             signal = pending.get('signal')
             if position is not None and signal == 'close':
-                self._close(key, open_price, int(candle['t']), 'signal', candle=candle)
+                reason = 'rotation' if pending.get('rotate') else 'signal'
+                self._close(key, open_price, int(candle['t']), reason, candle=candle)
             elif position is not None and (signal == 'buy') == (position['side'] == 'long'):
                 _apply_risk_update(
                     position,
@@ -666,7 +683,7 @@ class PortfolioCore:
             return self.equity / self.max_positions * self.leverage / (1.0 + self.leverage)
         return self.equity / self.max_positions * self.leverage
 
-    def _select(self, candidates):
+    def _select(self, candidates, close_time=None):
         if not candidates:
             return
         reserved = len(self.positions) + sum(1 for item in self.pending.values() if item.get('entry'))
@@ -682,7 +699,12 @@ class PortfolioCore:
         accepted = 0
         for key, entry in candidates:
             if accepted >= slots:
-                break
+                stale = self._stale_position(close_time) if self.rotate_days > 0 and notional > 0 else None
+                if stale is None:
+                    break
+                self.pending[stale] = {'signal': 'close', 'rotate': True}
+                self.counters['rotations'] += 1
+                slots += 1
             if sides is not None:
                 side = 'long' if entry.get('signal') == 'buy' else 'short'
                 if sides[side] >= self.max_side_positions:
@@ -696,6 +718,20 @@ class PortfolioCore:
             self.pending[key] = entry
             accepted += 1
         self.counters['rejected_signals'] += len(candidates) - accepted
+
+    def _stale_position(self, close_time):
+        """Rotasyon (EXP-079): en az `rotate_days` gundur acik, son kapanisi karli tarafta olmayan, bekleyen emri
+        olmayan en eski pozisyonun anahtari (yoksa None)."""
+        limit = int(close_time) - self.rotate_days * 86_400_000
+        stale = []
+        for key, position in self.positions.items():
+            mark = self.last_marks.get(key)
+            if key in self.pending or mark is None or int(position['entry_time']) > limit:
+                continue
+            entry = float(position['entry_price'])
+            if (mark <= entry) if position['side'] == 'long' else (mark >= entry):
+                stale.append((int(position['entry_time']), key))
+        return min(stale)[1] if stale else None
 
     def _side_counts(self):
         """Yon basina acik pozisyon + kabul edilmis (bekleyen) giris sayisi."""
