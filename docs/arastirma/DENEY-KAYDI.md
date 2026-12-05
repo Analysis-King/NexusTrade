@@ -121,6 +121,7 @@ olduğundan iyi görünür.
 | EXP-087 | Turtle ile delta-nötr fonlama taşımasının aynı sermayede yığılması: B'de turtle'ın EXP-061 katmanlı günlük getirisine EXP-027'nin taşıma getirisi eklenir (spot bacak sermayenin yarısı, vadeli bacaklar ve turtle aynı çapraz marjin cüzdanında); 2020-07 → 2024-06 (A'da vadeli yok) | Eğri üzerinde hesap (mevcut seriler ve raporlar; yeni çalıştırma yok) | 2026-12-05 | Oran (k = 1) 0,0044 (EXP-061 B tabanı 0,0038; 1,17 kat): günde %0,162, düşüş %36,8 (taban %0,139 / %37,0). Taşıma tek başına günde %0,023, turtle'la günlük korelasyon 0,04; getiri ekliyor, düşüşü kısmıyor (turtle'ın düşüşleri taşımanın sıfıra yakın olduğu 2022-2023'te ya da az kattığı aylarda). Portföy marjininde (k = 2, bilgi) 1,34 kat. Kontrol k = 0 birebir | Kaldı |
 | EXP-088 | İkili momentum (mutlak + göreli), yalnız long, haftalık: pazartesi piyasa endeksi son 14 günde yükseldiyse piyasaya göre güçlü coinler long (en güçlü 10), stop 3N, hafta sonunda çıkış; 4h, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0021 (turtle 0,0071; 0,30 kat), B'de 0,0012 (0,0038; 0,32 kat); günde %0,03-0,04. Ort. R +0,08 / +0,06, işlem başına kenar maliyetle neredeyse eşit; 2022 ve 2024H1 eksi, A'da 2018H2 ve 2019H2 eksi. Kapı her yükselişte açık, ama haftalık tutuş trendin yalnız başını alıyor; turtle'la günlük korelasyon 0,65-0,69. Kriterler A 5/10, B 6/10 (K6: B'de BTC al-tut'un altında). Elle kontrol birebir | Kaldı |
 | EXP-089 | EXP-086'nın sonradan bulgusunun kesit dışı sınaması: doruk çıkışı (katmansız) ikinci kademe vadelilerde (2022 → 2024H1; (a) vadeli fiyat, (b) spot fiyat) aynı coinlerdeki düz turtle'dan (EXP-067 / 069) iyi mi | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Kat (doruk / turtle, ölçeksiz): (a) vadeli fiyat 0,60 (0,0030 / 0,0050), (b) spot fiyat 0,72 (0,0008 / 0,0012); katmanla 0,46 / 0,59. Doruk çıkışı büyük trendi kesiyor (2023 (a) +%206 → +%99, 2024H1 +%59 → +%24); düşüşü az kısaltıyor. EXP-086'nın B'deki ölçeksiz kazancı şansa yazıldı. Elle kontrol birebir ((b) 2023'te bilinen tek işlemlik fark) | Tekrarlanmadı |
+| EXP-090 | Büyüklük (likidite) faktörü, haftalık, piyasa nötr: pazartesi 30 günlük ortalama işlem hacmi en küçük beşte bir long, en büyük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri (A'nın listeleri küçük); karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7569,3 +7570,44 @@ ettikleri için rakamlar değişebilir.
 - **Dosyalar:** `python/strategies/donchian_turtle_cx.py` yeniden kaldırıldı (734e983 ve 862d07c'de duruyor).
   `_seri/EXP-089/` (evren, ayarlar, `model89.sh`, `olc89.py`, eğriler, sonuçlar) silindi; tanımları ve sha256'ları ön
   kayıtta.
+
+### EXP-090 · Büyüklük (likidite) faktörü, haftalık, piyasa nötr, B: 2020-07 → 2024-06
+
+- **Durum:** Açık. Ölçüm hesaplanmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-06 ("Sonuç"tan önceki kısım hesaplamadan önce yazıldı)
+- **Hipotez:** Kripto getirilerinin kesitinde büyüklük faktörü raporlandı: küçük coinler büyüklerden haftalık
+  ufukta daha çok kazanıyor (Liu, Tsyvinski ve Wu, "Common Risk Factors in Cryptocurrency", Journal of Finance,
+  2022; piyasa, büyüklük ve momentum üç faktör). Mekanizma: küçük coinlerin likidite ve risk primi. Seride büyüklük
+  hiç denenmedi; momentum (EXP-046, 088), geri dönüş (EXP-052), düşük oynaklık (EXP-056) ve fonlama (EXP-047) sembol
+  arası denendi ve kaldı.
+  - Piyasa değeri verisi yok; büyüklük yerine 30 günlük ortalama işlem hacmi (USDT, vadeli) kullanılıyor (likidite
+    ile büyüklük kriptoda çok yüksek ilişkili). Listeler hacimce ilk ~80 vadeli: "küçük" uç burada orta büyüklükteki
+    coinler, literatürün mikro coinleri değil (etki zayıflayabilir).
+  - Piyasa nötr dolar cinsinden (yarı long, yarı short) ama beta nötr değil: küçük coinlerin betası yüksek, sepet
+    yükselişte artı, düşüşte eksi eğilimli.
+  - **Sızıntı:** dönemlerin genel seyrini biliyorum (2021 yükselişi, 2022 düşüşü, altcoinlerin BTC'ye göre seyri
+    genel olarak). Bu kural bu verilerde hiç hesaplanmadı. Ayarlar (30 gün, beşte bir, haftalık, brüt 1) tek seçildi,
+    başka değer denenmeyecek. Sınama (aşağıda) test döneminin dışında yapıldı ve sonucu görüldü.
+  - Beklenti: ölçekli oran turtle'ın çok altında (0,1-0,6 kat); geçme olasılığı ~%3.
+- **Kural** (`_seri/EXP-090/boyut90.py`, sha256 61bd4426e5e6): her pazartesi 00:00 UTC, blok listesinde pazartesi mumu ve
+  önceki 30 günün hepsinde mumu olan semboller 30 günlük ortalama günlük hacme göre sıralanır. En az 10 uygun sembol
+  varsa k = n // 5: en küçük k long (her biri +0,5 / k), en büyük k short (−0,5 / k).
+  - Pazartesi açılışında mevcut pozisyonlar açılış fiyatıyla değerlenir; devir = |hedef − kaymış ağırlık| toplamı;
+    maliyet devir × 12 bps (serinin komisyon 10 + kayma 2) × sermaye. Hafta içinde al-tut.
+  - Fonlama: her fonlama anında −birim × o günün kapanışı × oran (long artı fonlamada öder). Hafta içinde mumu kesilen
+    sembol son kapanıştan kapanır (maliyetle). Blok sonunda hepsi kapanır. Blok başında 1000, ilk pazartesiye kadar
+    nakit.
+- **Veri:** `_seri/EXP-090/indir90.py` (sha256 9684d1a3a0fd): EXP-025'in `universe.json`'ındaki (sha256 e93c64316fba)
+  her blok listesi için Binance USDT vadeli günlük mumları ve fonlama geçmişi (blok başından 40 gün önce → bitişten 8
+  gün sonra), `_seri/EXP-090/veri/`. 28 / 77 / 78 / 75 / 69 sembol.
+- **Sınama** (test dönemlerinin dışında): 2025-01 → 2025-06, 2024 listesinin ilk 25 sembolü. Seçimler elle hacim
+  sıralamasıyla doğrulandı (24 uygun, k = 4); blok sonu sermayesi günlük seriden, gün sonu değerinden ve haftalık
+  defterden birebir aynı. Sonuç görüldü: −%22 (long bacak −%27, short −%0,3).
+- **Ölçüm:** `_seri/EXP-090/olc90.py` (sha256 28baa9402492): günlük seri → `vol61.olc` (sha256 1b7f534b2193; EXP-061
+  katmanı). Kontrol: her blokta seri, gün sonu değeri ve haftalık defter aynı.
+- **Karar (önceden):** ölçekli oran EXP-061 katmanlı turtle B'nin (0,0038) en az 1,2 katıysa **"geçti"** (taban olmadan
+  önce ikinci kademede tekrar ve turtle ile birleşim); değilse "Kaldı". A çalışmıyor (2018-2019 listeleri 5-19 sembol:
+  beşte bir 1-3 coin).
+- **Bilgi (karar değil):** ölçeksiz oran; blok blok getiri ve düşüş; maliyet ×1,5; long ve short bacak ayrı; turtle ile
+  günlük korelasyon (EXP-061 `seriB.json`, sha256 23a451fc8d9c); ortalama haftalık devir.
+- **Yürütme:** veri indirildikten sonra bir kez (maliyet ×1 ve ×1,5).
