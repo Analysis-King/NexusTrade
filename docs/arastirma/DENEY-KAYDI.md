@@ -113,7 +113,7 @@ olduğundan iyi görünür.
 | EXP-079 | Turtle'a rotasyon: yer yokken gelen kırılım, en az 10 gündür açık ve kârda olmayan en eski pozisyonun yerini alır (o pozisyon sonraki açılışta kapanır; motora `--rotate-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0077 (turtle 0,0071; 1,09 kat), B'de 0,0049 (0,0038; 1,30 kat). Rotasyonla kesilenler ort. −0,2R; yerine girenler A +0,97R, B +0,35R. Kesilenlerin turtle'daki karşılığı A'da +0,68R (toparlanıyorlar), B'de −0,37R. Kriterler A 9/10, B 7/10. Elle kontrol birebir; motor seçeneği geri alındı | Kaldı |
 | EXP-080 | Oynaklık katmanının aşağı yönlü sürümü: EXP-061'in haftalık katmanında 30 günlük standart sapma yerine 30 günlük aşağı yarı sapma; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0067 (30 günlük toplam sapmalı katman 0,0071; 0,95 kat), B'de 0,0036 (0,0038; 0,95 kat). B'de 2022'yi eksiye çeviriyor (düşüş %44,3), 2023 ve 2024H1'de önde | Kaldı |
 | EXP-081 | Turtle'a başabaş stopu: pozisyondayken kapanış girişin 2N ötesine geçince (~1R kâr) stop bir kez giriş fiyatına çekilir; giriş, kanal çıkışı, ilk stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
-| EXP-082 | Oynaklık katmanının geniş sınırlı sürümü: EXP-061'in haftalık katmanında kırpma 0,5-2,0 yerine 0,25-4,0; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-082 | Oynaklık katmanının geniş sınırlı sürümü: EXP-061'in haftalık katmanında kırpma 0,5-2,0 yerine 0,25-4,0; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0073 (0,5-2 sınırlı katman 0,0071; 1,03 kat), B'de 0,0029 (0,0038; 0,78 kat). B'nin iki büyük düşüşü (2020-08 → 11 %43,0, 2021-09 → 10) w'nin 2'nin üstüne çıktığı sakin haftalarda: sakin dönem turtle'ın testere dönemi; alt sınırın açılması A'da az kazandırdı | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6912,8 +6912,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-082 · Oynaklık katmanının geniş sınırlı sürümü (kırpma 0,25-4,0), turtle A ve B
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli A 1,03, B 0,78 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** EXP-061'in katmanı maruziyeti 0,5-2 arasında kırpıyor; w A'da haftaların %22'sinde alt sınırda, B'de
   %16'sında üst sınırda (EXP-080'in bilgisi). Yani katman en oynak ve en sakin dönemlerde kendi istediği maruziyete
   ulaşamıyor. Sınırlar 0,25-4,0'a açılırsa ters oynaklık kuralı daha tam uygulanır: sakin dönemde daha çok, çok oynak
@@ -6935,3 +6935,37 @@ ettikleri için rakamlar değişebilir.
 - **Bilgi:** w ortalaması, alt / üst sınırda geçen haftalar; blok blok ölçekli getiri ve düşüş; en büyük blok düşüşü
   (seri kriterlerindeki %35 sınırına göre).
 - **Yürütme:** iki ölçüm, bir kez.
+- **Sonuç:** turtle'ın günlük serileri üzerinde bir kez hesap (ölçeksiz oranlar EXP-061'le aynı: A 0,0057, B 0,0030).
+
+  | Blok | Ölçeksiz | 0,5-2 (EXP-061) | 0,25-4,0 |
+  |---|---|---|---|
+  | 2018H1 | +%10,7 / %10,6 | +%15,9 / %10,6 | +%15,9 / %10,6 |
+  | 2018H2 | +%13,3 / %28,9 | +%19,6 / %19,5 | +%19,2 / %19,1 |
+  | 2019H1 | +%23,4 / %22,7 | +%19,9 / %11,9 | +%24,8 / %11,9 |
+  | 2019H2 | +%11,5 / %17,0 | +%4,9 / %17,0 | +%5,0 / %17,0 |
+  | 2020H1 | +%157,0 / %22,4 | +%101,7 / %13,3 | +%96,5 / %12,7 |
+  | 2020H2 | +%41,0 / %28,8 | +%39,3 / %35,7 | +%23,4 / %43,0 |
+  | 2021 | +%110,5 / %40,0 | +%63,5 / %35,2 | +%56,8 / %40,6 |
+  | 2022 | +%4,4 / %30,6 | +%35,8 / %27,3 | +%33,9 / %32,1 |
+  | 2023 | +%96,7 / %35,5 | +%123,9 / %37,0 | +%121,1 / %37,0 |
+  | 2024H1 | −%8,1 / %23,4 | +%8,7 / %23,7 | +%7,9 / %25,3 |
+
+  (getiri / düşüş, günlük seri).
+  - **Oranlar (karar):** A ölçekli **0,0073** (0,5-2 sınırlı 0,0071; **1,03 kat**; günde %0,139, düşüş %19,1).
+    B ölçekli **0,0029** (0,0038; **0,78 kat**; günde %0,126, düşüş %43,0).
+- **Önceden yazılan bilgi:** w ortalaması A 0,79 (0,5-2 sınırlı 0,81), alt sınırda (0,25) haftaların %2'si, 0,5'in
+  altında %22'si; üst sınırda (4,0) %0, en büyük w 1,60. B 1,32 (1,23), alt sınırda %0, 0,5'in altında %7; üst
+  sınırda %0, 2'nin üstünde %16 (33 hafta), en büyük w 3,80. En büyük blok düşüşü A %19,1, B %43,0; %35'i aşan
+  bloklar B'de 2020H2 %43,0, 2021 %40,6, 2023 %37,0.
+- **Gözlemler (karardan sonra, bilgi):**
+  - B'nin en büyük düşüşü 2020H2'de 2020-08-17 → 11-10 (w o aralıkta 1,0-3,79); 2021'deki 2021-09-06 → 10-31
+    (w'nin 2,25 ve 2,91 olduğu haftaları kapsıyor). İkisi de piyasanın sakin, turtle'ın yatay piyasada art arda küçük stoplar
+    yediği dönem: portföy oynaklığı düşük, kayıp yine de birikiyor. Katman bu haftalarda kaldıracı artırıyor.
+  - Alt yön (0,25-0,5) A'da haftaların %22'sinde devrede ve oranı biraz artırıyor; üst yön (2-4) B'de zararlı.
+    Ters oynaklık kuralının iki yarısı farklı davranıyor: yüksek oynaklıkta azaltmak işe yarıyor, düşük oynaklıkta
+    artırmak turtle'da işe yaramıyor.
+  - Katmanın tanımı (pencere, EWMA, aşağı yönlü, sınırlar) dört kez değişti, hiçbiri EXP-061'i 1,2 kat geçmedi
+    (0,78-1,03 kat). Katman EXP-061'in hâliyle kalıyor.
+- **Karar ve gerekçe:** **Kaldı**: ölçekli A 1,03, B 0,78 kat (eşik ikisinde 1,2).
+- **Dosyalar:** `_seri/EXP-082/` (`vol82.py`, sonuçlar) silindi; `vol82.py` = `vol61.py` + kırpma 0,25-4,0 (ön kayıtta
+  sha256'sıyla anılıyor, commit f93ea54).
