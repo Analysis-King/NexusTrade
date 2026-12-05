@@ -114,6 +114,7 @@ olduğundan iyi görünür.
 | EXP-080 | Oynaklık katmanının aşağı yönlü sürümü: EXP-061'in haftalık katmanında 30 günlük standart sapma yerine 30 günlük aşağı yarı sapma; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0067 (30 günlük toplam sapmalı katman 0,0071; 0,95 kat), B'de 0,0036 (0,0038; 0,95 kat). B'de 2022'yi eksiye çeviriyor (düşüş %44,3), 2023 ve 2024H1'de önde | Kaldı |
 | EXP-081 | Turtle'a başabaş stopu: pozisyondayken kapanış girişin 2N ötesine geçince (~1R kâr) stop bir kez giriş fiyatına çekilir; giriş, kanal çıkışı, ilk stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-082 | Oynaklık katmanının geniş sınırlı sürümü: EXP-061'in haftalık katmanında kırpma 0,5-2,0 yerine 0,25-4,0; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0073 (0,5-2 sınırlı katman 0,0071; 1,03 kat), B'de 0,0029 (0,0038; 0,78 kat). B'nin iki büyük düşüşü (2020-08 → 11 %43,0, 2021-09 → 10) w'nin 2'nin üstüne çıktığı sakin haftalarda: sakin dönem turtle'ın testere dönemi; alt sınırın açılması A'da az kazandırdı | Kaldı |
+| EXP-083 | Turtle 1h mumda: `donchian_turtle_ls` 1.0 aynen (kanallar ve N gün cinsinden: 20 / 10 / 20 gün = 480 / 240 / 480 mum), karar her saat kapanışında; 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6969,3 +6970,45 @@ ettikleri için rakamlar değişebilir.
 - **Karar ve gerekçe:** **Kaldı**: ölçekli A 1,03, B 0,78 kat (eşik ikisinde 1,2).
 - **Dosyalar:** `_seri/EXP-082/` (`vol82.py`, sonuçlar) silindi; `vol82.py` = `vol61.py` + kırpma 0,25-4,0 (ön kayıtta
   sha256'sıyla anılıyor, commit f93ea54).
+
+### EXP-083 · Turtle 1h mumda (karar her saat kapanışında), en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Turtle günlük mumda (EXP-038) 4h'nin A'da 0,62, B'de 1,09 katı oran verdi: karar aralığı inceldikçe en
+  azından A'da kenar artıyor. 1h'de kanallar ve N aynı (gün cinsinden), yalnız kapanış her saat kontrol edilir.
+  Kırılım daha erken, kanal seviyesine daha yakın fiyattan alınır; kanal çıkışı da daha erken yapılır. Stop mesafesi
+  N cinsinden sabit olduğu için daha iyi giriş fiyatı R'yi doğrudan artırır.
+  - Bedeli: saatlik kapanış daha gürültülü. Kanalı bir saatliğine kapanışla geçip geri dönen sahte kırılımlar ve
+    işlem sayısı (maliyet) artar; çıkışta da bir saatlik geri çekilme pozisyonu kapatabilir.
+  - **Sızıntı:** 4h ve 1d turtle'ın sonuçlarını biliyorum; 1h bu dönemlerde hiç çalıştırılmadı. Aralık seçimi
+    EXP-038'in A sonucundan bir çıkarım (1d → 4h iyileşmesi 1h'ye uzar mı). Aralık ve pencere dışında hiçbir ayar
+    değişmiyor; başka aralık denenmeyecek.
+  - Beklenti: ölçekli oran 4h turtle'ın 0,9-1,2 katı; geçme olasılığı ~%15.
+- **Strateji:** `python/strategies/donchian_turtle_ls.py` 1.0 (sha256 92ce583abfc7, değişmedi), boş `params` (20 / 10 /
+  20 gün, 2,0). Gün → mum çevrimi stratejide (1h: 24 mum = 1 gün); N'nin günlük grupları sondan hizalı 24 mum.
+  - Pencere 600 mum: 24 günlük komşu kanal (576 mum) + 1 sığsın.
+  - Sınama, test dönemlerinin dışında: 2025-01 → 2025-06, 8 büyük vadeli, 4 pozisyon, `--no-log` (kayda yazılmadı).
+    Elle kontrol modeli raporun 27 işleminin hepsini birebir verdi (modeldeki fazladan 11 işlem raporda gizli
+    holdout'ta kapanıyor).
+  - Komşuluk `entry_days`, `exit_days`, `stop_n` ±%20: 6 komşu.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez (ağ hatası ya da Windows çökme koduyla
+  rapor yazılmadan duran blok yeniden çalıştırılır), `--show-holdout`, 10 pozisyon, `1h`, pencere 600 mum; A ve B'nin
+  evrenleri ve ayarları EXP-063'teki gibi (aralık ve pencere dışında). `_seri/EXP-083/`: `ayar_A.json` (sha256
+  0b5e9162c17f), `ayar_B.json` (66d7b4b597af). Kontrol A′ (EXP-038) ve C′ (EXP-037), 4h.
+- **Karar (önceden):** elle kontrol modelinin eğrileri → `_seri/EXP-061/vol61.py` (sha256 1b7f534b2193) `egri` ve
+  `olc`; günlük çözünürlük, EXP-061 katmanıyla.
+  - Ölçekli oran A'da ve B'de ölçekli 4h turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni turtle tabanı:
+    1h"**; değilse "Kaldı".
+  - Serinin kriterleri (`_seri/kriterler.py`, sha256 0247cb56a98d; `kriter.json`, sha256 181f9bf8d4b0: `sides` both,
+    `neighborCount` 6), A ve B'de ayrı ayrı: ikisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı
+    değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py`'ye 1h eklendi (yalnız `STEP` ve `PER_DAY` tablolarına bir giriş; sha256
+  41e9a9252787): 10 blok (`spot 48 600 turtle`, `futures 24 600 turtle`; `_seri/EXP-083/model83.sh`, sha256
+  33ae05bf2622); işlemler ve bitiş sermayesi birebir olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (4h turtle A 0,0057, B 0,0030); maliyet ×1,5'te getiri; blok
+  blok getiri ve düşüş; işlem sayısı, ortalama R, long / short, süre, stopla kapanan, −0,9R altında kapanan; aynı
+  sembol ve yönde bir gün içinde açılan 4h karşılıklarla eşleşme, giriş fiyatı farkı (bps, yönle işaretli) ve
+  eşleşen / eşleşmeyen işlemlerin ortalama R'si (`_seri/EXP-083/bilgi83.py`, sha256 21f4e354c9f1).
+- **Yürütme sırası:** A'nın beş, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
+  kriterler, bilgi.
