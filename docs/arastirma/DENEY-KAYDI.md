@@ -96,6 +96,7 @@ olduğundan iyi görünür.
 | EXP-062 | Haftalık zaman serisi momentumu (TSMOM): her pazartesi bloğun bütün uygun coinlerinde son L günün getirisi artıysa long, eksiyse short; büyüklük coinin 30 günlük oynaklığıyla ters orantılı, toplam risk bütçesi turtle'ın 10 pozisyonuna eşit, brüt ≤ 3; L 28 / 84 gün; üstüne EXP-061 katmanı; iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06) | Ölçüm (günlük mum, 2 ayar) | 2026-12-05 | İkisi de turtle'ın çok altında: ölçekli oran A'da 0,0017 / −0,0001 (turtle 0,0071), B'de 0,0023 / 0,0005 (turtle 0,0038). Stopsuz, hep piyasada olan momentum yatay dönemlerde %35-64 düşüyor; turtle'ın kenarı çıkış yapısında | Kaldı |
 | EXP-063 | Turtle'a chandelier çıkışı: pozisyondayken kapanış son 22 günün tepesinin 3N altına inerse (short'ta dibin 3N üstüne çıkarsa) çıkış; kanal çıkışı ve 2N stop aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Ölçekli oran A'da 0,0068 (turtle 0,0071; 0,96 kat), B'de 0,0052 (0,0038; 1,37 kat). B'de beş bloğun dördünde getiri artıp düşüş azalıyor (2021: %41 → %27); A'da ölçeksiz küçük kazanç (1,04 kat) oynaklık katmanıyla kayboluyor, 2020H1'in büyük trendinden erken çıkıyor (+%157 → +%104). Kriterler A 9/10, B 8/10. Nötr kontrol ve elle kontrol birebir | Kaldı (B'de güçlü, A'da yok) |
 | EXP-064 | Turtle'a sıkışma filtresi: kırılım ancak sinyal günü hariç son 5 günün N'i son 20 günün N'inden büyük değilse alınır (oynaklık genişlemişken gelen kırılım atlanır); çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-065 | Oynaklık katmanının hızlı sürümü: 30 günlük eşit ağırlıklı sapma yerine RiskMetrics EWMA (λ 0,94); H haftalık (pazartesi), G günlük ve 0,25 bantlı; sınırlar 0,5-2; turtle'ın A ve B serileri (EXP-061'in eğrileri); EXP-061 katmanıyla karşılaştırma | Büyüklük katmanı (mevcut seriler, 2 varyant) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5564,3 +5565,39 @@ ettikleri için rakamlar değişebilir.
   bunda olmayan sembol + giriş zamanı) ve eklenenler (bunda olup turtle'da olmayanlar), sayı ve ortalama R.
 - **Yürütme sırası:** nötr kontrolün A ve B'deki beş bloğu, filtreli turtle'ın A ve B'deki beş bloğu, her biri bir kez;
   nötr kontrolün A′ / C′ ile karşılaştırması; elle kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
+
+### EXP-065 · Oynaklık katmanının hızlı sürümü (RiskMetrics EWMA), haftalık ve bantlı günlük, iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′)
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-061'in katmanı 30 günlük eşit ağırlıklı sapmayla haftada bir ölçekliyor. Kriptoda oynaklık şokları
+  ani (Mart 2020, Mayıs 2021, LUNA, FTX); 30 günlük pencere yeni şoku geç ve eski şoku uzun süre görüyor. RiskMetrics
+  EWMA (λ 0,94, etkin ~16 gün) şoka daha hızlı tepki verir; günlük sürüm hafta sonunu da beklemez. Harvey vd. (2018, "The
+  impact of volatility targeting") riskli varlıklarda kısa pencereli tahminin daha iyi çalıştığını buluyor.
+  - Beklenti: oran EXP-061 katmanının 0,9-1,1 katı; 1,2 kat eşiğini geçme olasılığı ~%5-10. Sahte veride (13 haftalık
+    rejimler) ikisi de EXP-061'in altında (oran 0,0050 / 0,0043; EXP-061 0,0061).
+  - **Sızıntı:** EXP-061'in sonuçları ve w yolları biliniyor. λ 0,94 RiskMetrics'in standart değeri; G'nin 56 günlük
+    başlangıcı EXP-061'in 8 haftasına eşit; bant 0,25 sınır aralığının (0,5-2) altıda biri, işlem sayısını sınırlamak
+    için; ayar aranmadı.
+- **Veri:** EXP-061'in seri dosyaları (turtle'ın modelden çıkan piyasa değerli eğrilerinden günlük getiriler, maliyet
+  ×1): `_seri/EXP-061/seriA.json` (sha256 342551b22920), `seriB.json` (23a451fc8d9c); bilgi için `seriBirlesim.json`
+  (194ad85b8726; EXP-060 birleşimi).
+- **Ölçüm:** `_seri/EXP-065/vol65.py` (sha256 c3ace7f9ee73).
+  - σ_t: EWMA varyansının karekökü, λ 0,94, t günü için yalnız t − 1'e kadarki getiriler; başlangıç varyansı dönemin
+    ilk 30 gününün r² ortalaması, 31. günden önce σ yok (w = 1). Dönem boyunca sürer (bloklar arasında da).
+  - **H:** her pazartesi (UTC) w = kırp(m / σ, 0,5, 2,0); m = önceki pazartesilerdeki σ'ların medyanı (en az 8, yoksa w
+    = 1); w hafta boyunca sabit. EXP-061'den tek fark σ'nın tahmini.
+  - **G:** her gün hedef w* = kırp(m / σ, 0,5, 2,0); m = önceki günlerdeki σ'ların medyanı (en az 56, yoksa w* = 1);
+    |w* − w| ≥ 0,25 ise w = w*, değilse w aynı.
+  - Maliyet |Δw| × %0,24 (EXP-061 gibi). Blok başında sermaye 1000; oran = blokların bileşiğinin günlüğü / en büyük blok
+    düşüşü, günlük çözünürlük.
+- **Karar (önceden):** bir varyantın ölçekli oranı A'da ve B'de EXP-061 katmanınınkinin (A 0,00706, B 0,00377) en az 1,2
+  katıysa o varyant varsayılan katman olur (ikisi de geçerse iki dönemdeki katlarının küçüğü büyük olan). Değilse
+  "Kaldı": EXP-061 katmanı kalır.
+- **Kontrol:** `_seri/EXP-065/kontrol65.py` (sha256 29215e23eb14): σ kapalı formülle, m ve w yolları ayrı kodla; bu
+  yollarla blok ölçekli getirileri yeniden kurulup `vol65.py`'ninkilerle karşılaştırılır (birebir olmalı); bilgi olarak
+  rastgele 3 pazartesinin ve 3 günün w'si (tohum 65). Sahte veriyle sınandı (iki rejim, 728 gün): H ve G birebir
+  (farklar 1e-15); w oynaklıkla ters, sınırlar içinde, H'de yalnız pazartesi değişiyor.
+- **Bilgi (karar değil, önceden yazıldı):** blok blok getiri ve düşüş; w'nin ortalaması, sınırlarda geçen pay, değişim
+  sayısı; EXP-060 birleşimine aynı varyantlar.
+- **Yürütme sırası:** A, B, birleşim; kontrol; karar, bilgi.
