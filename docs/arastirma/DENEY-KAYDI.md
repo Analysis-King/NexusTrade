@@ -120,7 +120,7 @@ olduğundan iyi görünür.
 | EXP-086 | Turtle'a doruk çıkışı: pozisyon yönünde bir günlük kapanış hareketi 3N'yi geçerse kapanışta çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0056 (turtle 0,0071; 0,80 kat), B'de 0,0043 (0,0038; 1,13 kat). Ölçeksizde ters yönde ayrışıyor: A 0,0045 (turtle 0,0057; 0,79 kat), B 0,0052 (0,0030; 1,74 kat; her blok artı, en büyük düşüş %34,5). Katman B'de oranı düşürüyor (2021 düşüşü %25 → %43). Doruk çıkışı kazananı kesiyor (erken kapananlar ort. A +2,18R / turtle'da +3,35R, B +2,95R / +3,48R); B'deki kazanç boşalan yerlere giren yeni işlemlerden. Kriterler A 9/10, B 8/10. Elle kontrol birebir | Kaldı |
 | EXP-087 | Turtle ile delta-nötr fonlama taşımasının aynı sermayede yığılması: B'de turtle'ın EXP-061 katmanlı günlük getirisine EXP-027'nin taşıma getirisi eklenir (spot bacak sermayenin yarısı, vadeli bacaklar ve turtle aynı çapraz marjin cüzdanında); 2020-07 → 2024-06 (A'da vadeli yok) | Eğri üzerinde hesap (mevcut seriler ve raporlar; yeni çalıştırma yok) | 2026-12-05 | Oran (k = 1) 0,0044 (EXP-061 B tabanı 0,0038; 1,17 kat): günde %0,162, düşüş %36,8 (taban %0,139 / %37,0). Taşıma tek başına günde %0,023, turtle'la günlük korelasyon 0,04; getiri ekliyor, düşüşü kısmıyor (turtle'ın düşüşleri taşımanın sıfıra yakın olduğu 2022-2023'te ya da az kattığı aylarda). Portföy marjininde (k = 2, bilgi) 1,34 kat. Kontrol k = 0 birebir | Kaldı |
 | EXP-088 | İkili momentum (mutlak + göreli), yalnız long, haftalık: pazartesi piyasa endeksi son 14 günde yükseldiyse piyasaya göre güçlü coinler long (en güçlü 10), stop 3N, hafta sonunda çıkış; 4h, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0021 (turtle 0,0071; 0,30 kat), B'de 0,0012 (0,0038; 0,32 kat); günde %0,03-0,04. Ort. R +0,08 / +0,06, işlem başına kenar maliyetle neredeyse eşit; 2022 ve 2024H1 eksi, A'da 2018H2 ve 2019H2 eksi. Kapı her yükselişte açık, ama haftalık tutuş trendin yalnız başını alıyor; turtle'la günlük korelasyon 0,65-0,69. Kriterler A 5/10, B 6/10 (K6: B'de BTC al-tut'un altında). Elle kontrol birebir | Kaldı |
-| EXP-089 | EXP-086'nın sonradan bulgusunun kesit dışı sınaması: doruk çıkışı (katmansız) ikinci kademe vadelilerde (2022 → 2024H1; (a) vadeli fiyat, (b) spot fiyat) aynı coinlerdeki düz turtle'dan (EXP-067 / 069) iyi mi | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-089 | EXP-086'nın sonradan bulgusunun kesit dışı sınaması: doruk çıkışı (katmansız) ikinci kademe vadelilerde (2022 → 2024H1; (a) vadeli fiyat, (b) spot fiyat) aynı coinlerdeki düz turtle'dan (EXP-067 / 069) iyi mi | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Kat (doruk / turtle, ölçeksiz): (a) vadeli fiyat 0,60 (0,0030 / 0,0050), (b) spot fiyat 0,72 (0,0008 / 0,0012); katmanla 0,46 / 0,59. Doruk çıkışı büyük trendi kesiyor (2023 (a) +%206 → +%99, 2024H1 +%59 → +%24); düşüşü az kısaltıyor. EXP-086'nın B'deki ölçeksiz kazancı şansa yazıldı. Elle kontrol birebir ((b) 2023'te bilinen tek işlemlik fark) | Tekrarlanmadı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7501,8 +7501,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-089 · Doruk çıkışının kesit dışı sınaması (katmansız): ikinci kademe vadeliler, 2022 → 2024H1
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Tekrarlanmadı ((a) 0,60, (b) 0,72 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç 2026-12-05, bitiş 2026-12-06 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez (sonradan bulgu, EXP-086):** doruk çıkışı B'de ölçeksiz oranı 0,0030'dan 0,0052'ye çıkardı (1,74 kat; her
   blok artı), A'da düşürdü (0,79 kat); EXP-061 katmanı B'de kazancı geri aldı. Önerilen mekanizma: yerlerin hep dolu
   olduğu vadeli portföyde doruk çıkışı yeri boşaltıyor, yerine taze bir kırılım giriyor (B'de işlem 752 → 919) ve
@@ -7540,3 +7540,32 @@ ettikleri için rakamlar değişebilir.
 - **Bilgi (karar değil):** EXP-061 katmanıyla katlar; blok blok getiri ve düşüş; işlem sayıları.
 - **Yürütme sırası:** EXP-088'in modelleri bittikten sonra (a)'nın ve (b)'nin üçer bloğu, her biri bir kez; 12 model
   çalışması; hesap bir kez.
+- **Sonuç:** maliyet ×1, her blok bir kez ((a) 2022 ilk denemede rapor yazılmadan durdu, ikincide tamamlandı; kayıtta
+  blok başına bir satır). Her hücre blok getirisi / blok içi en büyük düşüş (model eğrisi, günlük).
+
+  | Örnek, blok | Turtle, ölçeksiz | Doruk çıkışı, ölçeksiz | Turtle, katmanla | Doruk çıkışı, katmanla |
+  |---|---|---|---|---|
+  | (a) vadeli 2022 | +%5,2 / %20,9 | −%5,7 / %21,8 | +%17,1 / %27,2 | −%0,1 / %27,6 |
+  | (a) vadeli 2023 | +%205,9 / %36,6 | +%98,9 / %31,4 | +%228,3 / %27,1 | +%99,1 / %29,3 |
+  | (a) vadeli 2024H1 | +%59,4 / %27,7 | +%23,7 / %20,5 | +%103,5 / %16,1 | +%39,3 / %15,6 |
+  | (a) oran | 0,0050 | **0,0030 (0,60 kat)** | 0,0084 | 0,0039 (0,46 kat) |
+  | (b) spot 2022 | −%14,9 / %26,6 | −%17,6 / %28,5 | −%21,3 / %36,4 | −%18,2 / %30,2 |
+  | (b) spot 2023 | +%44,8 / %45,2 | +%48,0 / %39,0 | +%81,4 / %34,7 | +%50,6 / %35,3 |
+  | (b) spot 2024H1 | +%29,4 / %24,4 | +%9,6 / %22,7 | +%71,8 / %21,6 | +%35,4 / %16,6 |
+  | (b) oran | 0,0012 | **0,0008 (0,72 kat)** | 0,0027 | 0,0016 (0,59 kat) |
+
+  - Günlük ölçeksiz: (a) turtle %0,182 / doruk %0,093, (b) %0,052 / %0,032.
+  - Elle kontrol: 12 model çalışmasında işlemler ve bitiş sermayesi birebir, yalnız (b) turtle 2023'te bilinen tek
+    işlemlik yuvarlama farkı (192 / 193; EXP-069'dan beri). İşlem sayısı: (a) turtle 454, doruk 561; (b) 486, 604.
+- **Gözlemler:**
+  - İkinci kademede doruk çıkışı açıkça zararlı: buradaki turtle'ın getirisi birkaç büyük trendden (2023) geliyor ve
+    3N'lik günler bu trendlerin içinde sık; çıkış ve yeniden giriş trendin büyük kısmını kaçırıyor. Düşüş az kısalıyor
+    (%36,6 → %31,4).
+  - EXP-086'da B'deki ölçeksiz artış (1,74 kat) aynı mekanizmayla (boşalan yerlere yeni kırılım) açıklanmıştı; burada
+    işlem sayısı da arttı (454 → 561) ama kazanç gelmedi. B sonucu o blokların trend yapısına özgü ve şansa yazılıyor.
+  - EXP-083'ün (1h) B'deki ölçeksiz artışı (1,52 kat) aynı desende; bu deney ona da şüpheyle bakmayı gerektiriyor.
+- **Karar ve gerekçe:** **Tekrarlanmadı**: (a) 0,60, (b) 0,72 kat; ikisi de 1,0'ın altında. Önceden yazıldığı gibi
+  EXP-086'nın B'deki ölçeksiz kazancı şansa yazılır.
+- **Dosyalar:** `python/strategies/donchian_turtle_cx.py` yeniden kaldırıldı (734e983 ve 862d07c'de duruyor).
+  `_seri/EXP-089/` (evren, ayarlar, `model89.sh`, `olc89.py`, eğriler, sonuçlar) silindi; tanımları ve sha256'ları ön
+  kayıtta.
