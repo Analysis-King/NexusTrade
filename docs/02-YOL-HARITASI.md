@@ -273,6 +273,7 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      - EXP-076, üç hızlı turtle'a oynaklık katmanı: **kaldı** (ölçekli A 1,13, B 1,33 kat).
      - EXP-077, portföy çöküş çıkışı: **kaldı** (ölçekli A 0,97, B 0,33 kat).
      - EXP-078, oynaklık katmanı 60 günlük sapmayla: **kaldı** (A 0,93, B 1,15 kat).
+     - EXP-080, oynaklık katmanı aşağı yarı sapmayla: **kaldı** (A 0,95, B 0,95 kat).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

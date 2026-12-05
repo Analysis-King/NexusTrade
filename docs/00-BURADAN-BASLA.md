@@ -358,7 +358,10 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 57. **Turtle'a portföy çöküş çıkışı (3 günde %10 düşüşte hepsini kapat): kaldı** (EXP-077). Ölçekli oran A'da 0,97, B'de
    0,33 kat. Kalıcı çöküşlerde (2020-03, 2022) koruyor, boğa piyasasının sert düzeltmelerinde (2021) yılın kârını
    siliyor: kapanan pozisyonların trendi çoğunlukla sürüyor. Motor seçeneği geri alındı.
-58. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+58. **Oynaklık katmanı aşağı yarı sapmayla: kaldı** (EXP-080). Ölçekli A 0,95, B 0,95 kat (toplam sapmalı katmana
+   göre); B'de 2022'de geç tepki. Katmanın tanımı değiştikçe (EXP-065, 078, 080) oran 0,83-0,97 kat: EXP-061'in hâli
+   şimdilik en iyisi.
+59. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -511,6 +514,7 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-077: portföy çöküş çıkışı. **Kaldı** (ölçekli A 0,97, B 0,33 kat); motor seçeneği geri alındı. Elle kontrol
     birebir.
   - EXP-078: oynaklık katmanı 60 günlük sapmayla. **Kaldı** (A 0,93, B 1,15 kat; 30 günlük katmana göre).
+  - EXP-080: oynaklık katmanı aşağı yarı sapmayla. **Kaldı** (A 0,95, B 0,95 kat; EXP-061 katmanına göre).
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.

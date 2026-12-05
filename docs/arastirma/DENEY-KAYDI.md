@@ -111,7 +111,7 @@ olduğundan iyi görünür.
 | EXP-077 | Turtle'a portföy çöküş çıkışı: portföyün mark değeri son 3 günün en yükseğinden %10 düşünce bütün açık pozisyonlar sonraki açılışta kapanır (motora `--crash-exit-pct` / `--crash-exit-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0068 (turtle 0,0071; 0,97 kat), B'de 0,0012 (0,0038; 0,33 kat). A'da tetik 5 kez, 2020H1'in düşüşünü kesiyor (%22,7 → %13,2); B'de 17 tetik, 2021'i bozuyor (+%110,5 → +%2,2, düşüş %52,5): çöküşte kapanan kârlı pozisyonların trendi sürüyor (turtle'da +3,4R, çıkışta +2,1R). Kriterler A 9/10, B 6/10. Elle kontrol birebir; motor seçeneği geri alındı | Kaldı |
 | EXP-078 | Oynaklık katmanının yavaş sürümü: EXP-061'in haftalık katmanı 30 yerine 60 günlük sapmayla; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0065 (30 günlük katman 0,0071; 0,93 kat), B'de 0,0043 (0,0038; 1,15 kat). B'deki artışın çoğu 2023'ten (+%170 / +%124); A'da 2019H2 ve 2018H1 zayıfladı | Kaldı |
 | EXP-079 | Turtle'a rotasyon: yer yokken gelen kırılım, en az 10 gündür açık ve kârda olmayan en eski pozisyonun yerini alır (o pozisyon sonraki açılışta kapanır; motora `--rotate-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
-| EXP-080 | Oynaklık katmanının aşağı yönlü sürümü: EXP-061'in haftalık katmanında 30 günlük standart sapma yerine 30 günlük aşağı yarı sapma; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-080 | Oynaklık katmanının aşağı yönlü sürümü: EXP-061'in haftalık katmanında 30 günlük standart sapma yerine 30 günlük aşağı yarı sapma; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0067 (30 günlük toplam sapmalı katman 0,0071; 0,95 kat), B'de 0,0036 (0,0038; 0,95 kat). B'de 2022'yi eksiye çeviriyor (düşüş %44,3), 2023 ve 2024H1'de önde | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6770,8 +6770,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-080 · Oynaklık katmanının aşağı yönlü sürümü (30 günlük aşağı yarı sapma), turtle A ve B
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli A 0,95, B 0,95 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** EXP-061'in katmanı toplam oynaklığa bakıyor: turtle'ın büyük kazançlı haftaları (pozitif çarpıklık)
   oynaklığı artırıp sonraki haftaların maruziyetini düşürüyor; trend sürerken kazancın bir kısmı kesiliyor. Aşağı
   yarı sapma yalnız kayıplı günlere bakar: kayıplar sıklaşınca maruziyet düşer, kazançlı oynaklık cezalandırılmaz.
@@ -6788,3 +6788,32 @@ ettikleri için rakamlar değişebilir.
   katman: aşağı yönlü"**; değilse "Kaldı".
 - **Bilgi:** w ortalaması, alt / üst sınırda geçen haftalar; blok blok ölçekli getiri ve düşüş.
 - **Yürütme:** iki ölçüm, bir kez.
+- **Sonuç:** turtle'ın günlük serileri üzerinde bir kez hesap (ölçeksiz oranlar EXP-061'le aynı: A 0,0057, B 0,0030).
+
+  | Blok | Ölçeksiz | Toplam sapma (EXP-061) | Aşağı sapma |
+  |---|---|---|---|
+  | 2018H1 | +%10,7 / %10,6 | +%15,9 / %10,6 | +%17,7 / %10,6 |
+  | 2018H2 | +%13,3 / %28,9 | +%19,6 / %19,5 | +%15,2 / %20,3 |
+  | 2019H1 | +%23,4 / %22,7 | +%19,9 / %11,9 | +%25,9 / %12,4 |
+  | 2019H2 | +%11,5 / %17,0 | +%4,9 / %17,0 | +%2,1 / %18,7 |
+  | 2020H1 | +%157,0 / %22,4 | +%101,7 / %13,3 | +%97,4 / %16,6 |
+  | 2020H2 | +%41,0 / %28,8 | +%39,3 / %35,7 | +%38,6 / %37,8 |
+  | 2021 | +%110,5 / %40,0 | +%63,5 / %35,2 | +%100,3 / %38,9 |
+  | 2022 | +%4,4 / %30,6 | +%35,8 / %27,3 | −%4,5 / %44,3 |
+  | 2023 | +%96,7 / %35,5 | +%123,9 / %37,0 | +%215,3 / %33,8 |
+  | 2024H1 | −%8,1 / %23,4 | +%8,7 / %23,7 | +%20,1 / %22,2 |
+
+  (getiri / düşüş, günlük seri).
+  - **Oranlar (karar):** A ölçekli **0,0067** (toplam sapmalı 0,0071; **0,95 kat**; günde %0,136, düşüş %20,3). B ölçekli
+    **0,0036** (0,0038; **0,95 kat**; günde %0,159, düşüş %44,3).
+- **Önceden yazılan bilgi:** w ortalaması A 0,83 (toplam sapmalı 0,81), alt sınırda haftaların %19'u (%22), üst
+  sınırda %1 (%0); B 1,28 (1,23), alt sınırda %5 (%7), üst sınırda %14 (%16).
+- **Gözlemler (karardan sonra, bilgi):**
+  - B'de getiri arttı (günde %0,159; toplam sapmalı %0,139) ama 2022'de düşüş büyüdü: yükselişte kayıplı gün azken w
+    yüksek kalıyor, düşüş başlayınca aşağı sapma 30 günlük pencerede geç büyüyor. Kayıplar kümelenmeden önce uyarı yok.
+  - Toplam sapma, büyük kazançlı haftaları da "riskli" sayarak daha erken maruziyet düşürüyor; turtle'da bu, kazancı
+    kesmekten çok bir sonraki düşüşe hazırlık işi görüyor. Katmanın tanımı (pencere 30 / 60, EWMA, aşağı yönlü)
+    değiştikçe oran 0,83-0,97 kat arasında kalıyor: EXP-061'in hâli şimdilik en iyisi.
+- **Karar ve gerekçe:** **Kaldı**: ölçekli A 0,95, B 0,95 kat (eşik ikisinde 1,2). Katman toplam sapmayla kalıyor.
+- **Dosyalar:** `_seri/EXP-080/` (`vol80.py`, sonuçlar) silindi; `vol80.py` = `vol61.py` + aşağı yarı sapma (ön kayıtta
+  sha256'sıyla anılıyor, commit 431f3cd).
