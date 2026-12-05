@@ -372,7 +372,11 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    maruziyet yarıya. Ölçekli oran A 0,0087 (1,23 kat), B 0,0045 (1,21 kat); düşüş A %12,9, B %29,7 (B'de her
    blok %35'in altında). Uyarılar: aynı serilerde beşinci katman tanımı, B eşiğin hemen üstünde, kural B'nin
    düşüş aralıkları görüldükten sonra seçildi. Kesit dışı tekrar EXP-085'te. Hedefe hâlâ uzak (~0,014).
-62. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+62. **Turtle'a başabaş stopu (1R kârda stop girişe): kaldı** (EXP-081). Ölçekli oran A'da 1,08, B'de 1,09 kat.
+   Başabaşla kapananlar ~0R ama turtle'daki karşılıkları A'da +1,07R: kâra geçip girişe dönen pozisyonların çoğu
+   sonra trende devam ediyor. Büyük kayıpların çoğu hiç 1R kâra geçmeden geliyor; stop taşıma (EXP-063, 081) A'da
+   iki kez de 2020H1'in trendini kesti.
+63. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -528,6 +532,7 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-079: rotasyon (yer yokken bayat pozisyon yeni kırılıma yer açar). **Kaldı** (ölçekli A 1,09, B 1,30 kat);
     motor seçeneği geri alındı. Elle kontrol birebir.
   - EXP-080: oynaklık katmanı aşağı yarı sapmayla. **Kaldı** (A 0,95, B 0,95 kat; EXP-061 katmanına göre).
+  - EXP-081: başabaş stopu (1R kârda stop girişe). **Kaldı** (ölçekli A 1,08, B 1,09 kat). Elle kontrol birebir.
   - EXP-082: oynaklık katmanı 0,25-4,0 sınırlarıyla. **Kaldı** (A 1,03, B 0,78 kat; EXP-061 katmanına göre).
   - EXP-084: oynaklık katmanına strateji momentumu (son 30 gün eksideyse w yarıya). **Geçti: yeni katman** (ölçekli
     A 1,23, B 1,21 kat; EXP-061 katmanına göre). Kesit dışı tekrar EXP-085'te.
@@ -596,8 +601,8 @@ dolmadan bırakılmamasını şart koşuyor.
     2027-06-02).
   - Hedef serisi (EXP-028 → 084) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (EXP-081: başabaş stopu, B'nin elle kontrolü sürüyor; EXP-083: turtle 1h mumda, kayıtlı ve
-  çalışıyor; EXP-085: momentumlu katmanın ikinci kademe vadelilerde tekrarı, hazırlanıyor). En iyi oranlar: momentumlu katmanla turtle A 0,0087, B 0,0045 (EXP-084, tekrarı bekleniyor); EXP-061 katmanıyla turtle A 0,0071, B 0,0038; zaman stoplu turtle A 0,0084, B 0,0052 (EXP-068, A'da eşiğin hemen altında, ikinci kademede tekrarlanmadı); ölçekli birleşim B 0,0044; B'de tek başına en iyisi chandelier'li turtle 0,0052 ama A'da tutmadı, ikinci kademe vadelilerde de tekrarlanmadı. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (EXP-083: turtle 1h mumda, kayıtlı ve çalışıyor; EXP-085: momentumlu katmanın ikinci kademe vadelilerde
+  tekrarı, hazırlanıyor). En iyi oranlar: momentumlu katmanla turtle A 0,0087, B 0,0045 (EXP-084, tekrarı bekleniyor); EXP-061 katmanıyla turtle A 0,0071, B 0,0038; zaman stoplu turtle A 0,0084, B 0,0052 (EXP-068, A'da eşiğin hemen altında, ikinci kademede tekrarlanmadı); ölçekli birleşim B 0,0044; B'de tek başına en iyisi chandelier'li turtle 0,0052 ama A'da tutmadı, ikinci kademe vadelilerde de tekrarlanmadı. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski

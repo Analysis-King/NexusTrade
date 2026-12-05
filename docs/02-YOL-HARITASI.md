@@ -275,6 +275,7 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      - EXP-078, oynaklık katmanı 60 günlük sapmayla: **kaldı** (A 0,93, B 1,15 kat).
      - EXP-079, rotasyon: **kaldı** (ölçekli A 1,09, B 1,30 kat).
      - EXP-080, oynaklık katmanı aşağı yarı sapmayla: **kaldı** (A 0,95, B 0,95 kat).
+     - EXP-081, başabaş stopu: **kaldı** (ölçekli A 1,08, B 1,09 kat).
      - EXP-082, oynaklık katmanı 0,25-4,0 sınırlarıyla: **kaldı** (A 1,03, B 0,78 kat).
      - EXP-084, oynaklık katmanına strateji momentumu: **geçti, yeni katman** (A 1,23, B 1,21 kat;
        kesit dışı tekrarı EXP-085'te).
