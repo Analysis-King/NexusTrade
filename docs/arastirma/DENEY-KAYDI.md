@@ -95,7 +95,7 @@ olduğundan iyi görünür.
 | EXP-061 | Turtle'a portföy düzeyinde haftalık oynaklık hedefleme: her pazartesi maruziyet = kırp(son 30 günün oynaklığının genişleyen medyanı / son 30 günün oynaklığı, 0,5, 2); iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′); bilgi olarak EXP-060 birleşimine | Büyüklük katmanı (mevcut seriler) | 2026-12-05 | Oran A'da 0,0057 → 0,0071 (1,25 kat), B'de 0,0030 → 0,0038 (1,27 kat); A'da düşüşü kesiyor (%28,9 → %19,5), B'de 2022 ve 2024H1'i artıya çeviriyor, 2021'i küçültüyor. Birleşimde 1,20 kat (0,0044) | Taban kuralı tuttu: varsayılan büyüklük katmanı |
 | EXP-062 | Haftalık zaman serisi momentumu (TSMOM): her pazartesi bloğun bütün uygun coinlerinde son L günün getirisi artıysa long, eksiyse short; büyüklük coinin 30 günlük oynaklığıyla ters orantılı, toplam risk bütçesi turtle'ın 10 pozisyonuna eşit, brüt ≤ 3; L 28 / 84 gün; üstüne EXP-061 katmanı; iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06) | Ölçüm (günlük mum, 2 ayar) | 2026-12-05 | İkisi de turtle'ın çok altında: ölçekli oran A'da 0,0017 / −0,0001 (turtle 0,0071), B'de 0,0023 / 0,0005 (turtle 0,0038). Stopsuz, hep piyasada olan momentum yatay dönemlerde %35-64 düşüyor; turtle'ın kenarı çıkış yapısında | Kaldı |
 | EXP-063 | Turtle'a chandelier çıkışı: pozisyondayken kapanış son 22 günün tepesinin 3N altına inerse (short'ta dibin 3N üstüne çıkarsa) çıkış; kanal çıkışı ve 2N stop aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Ölçekli oran A'da 0,0068 (turtle 0,0071; 0,96 kat), B'de 0,0052 (0,0038; 1,37 kat). B'de beş bloğun dördünde getiri artıp düşüş azalıyor (2021: %41 → %27); A'da ölçeksiz küçük kazanç (1,04 kat) oynaklık katmanıyla kayboluyor, 2020H1'in büyük trendinden erken çıkıyor (+%157 → +%104). Kriterler A 9/10, B 8/10. Nötr kontrol ve elle kontrol birebir | Kaldı (B'de güçlü, A'da yok) |
-| EXP-064 | Turtle'a sıkışma filtresi: kırılım ancak sinyal günü hariç son 5 günün N'i son 20 günün N'inden büyük değilse alınır (oynaklık genişlemişken gelen kırılım atlanır); çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-064 | Turtle'a sıkışma filtresi: kırılım ancak sinyal günü hariç son 5 günün N'i son 20 günün N'inden büyük değilse alınır (oynaklık genişlemişken gelen kırılım atlanır); çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Ölçekli oran A'da 0,0075 (turtle 0,0071; 1,06 kat), B'de 0,0038 (0,0038; 1,00 kat). Ölçeksiz A 1,12, B 1,22 kat: filtre işlem kalitesini artırıyor (B'de ort. R +0,33 → +0,41; atılanlar +0,29, yerine girenler +0,42) ama kazanç oynaklık katmanıyla kayboluyor. Kriterler A 9/10, B 8/10. Nötr kontrol ve elle kontrol birebir | Kaldı |
 | EXP-065 | Oynaklık katmanının hızlı sürümü: 30 günlük eşit ağırlıklı sapma yerine RiskMetrics EWMA (λ 0,94); H haftalık (pazartesi), G günlük ve 0,25 bantlı; sınırlar 0,5-2; turtle'ın A ve B serileri (EXP-061'in eğrileri); EXP-061 katmanıyla karşılaştırma | Büyüklük katmanı (mevcut seriler, 2 varyant) | 2026-12-05 | İkisi de EXP-061 katmanından kötü: ölçekli oran H A 0,0059 / B 0,0035, G A 0,0064 / B 0,0037 (EXP-061: 0,0071 / 0,0038; 0,83-0,97 kat). Hızlı tahmin w'yi gürültülü oynatıyor; şoka erken tepki kazancı bunu karşılamıyor | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
@@ -5524,8 +5524,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-064 · Turtle'a sıkışma (oynaklık daralması) filtresi, 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli oran A'da 1,06, B'de 1,00 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** oynaklık daralmasından sonra gelen kırılım, oynaklık zaten genişlemişken gelen kırılımdan daha güvenilir
   (Toby Crabel'in daralma-genişleme gözlemi, Bollinger "squeeze", Minervini'nin daralma formasyonu). Genişlemiş
   oynaklıkta gelen 20 günlük kırılım çoğu zaman sert bir hareketin ya da dönüşün içinde: stop (2N) geniş, kırılım
@@ -5565,6 +5565,46 @@ ettikleri için rakamlar değişebilir.
   bunda olmayan sembol + giriş zamanı) ve eklenenler (bunda olup turtle'da olmayanlar), sayı ve ortalama R.
 - **Yürütme sırası:** nötr kontrolün A ve B'deki beş bloğu, filtreli turtle'ın A ve B'deki beş bloğu, her biri bir kez;
   nötr kontrolün A′ / C′ ile karşılaştırması; elle kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez.
+  - **Nötr kontrol:** 10 bloğun hepsinde işlemler ve bitiş sermayesi A′ ve C′ ile birebir (A 326 / 326, B 752 / 752).
+    Model `SQ_MAX=1000`'de A′ 2019H1'de birebir (73 / 73). Kurulum farkı yok.
+
+  | Blok | Turtle: getiri / düşüş (rapor) | Filtreli: getiri / düşüş (rapor) | Filtreli ölçekli (günlük) |
+  |---|---|---|---|
+  | A 2018H1 | +%10,7 / %10,7 | +%10,7 / %11,4 | +%15,7 / %11,3 |
+  | A 2018H2 | +%13,3 / %30,6 | +%12,8 / %26,0 | +%22,0 / %17,9 |
+  | A 2019H1 | +%23,4 / %22,7 | +%24,8 / %17,1 | +%13,7 / %12,4 |
+  | A 2019H2 | +%11,5 / %17,4 | +%14,1 / %16,2 | +%9,2 / %14,1 |
+  | A 2020H1 | +%157,0 / %22,7 | +%144,2 / %21,5 | +%93,3 / %10,9 |
+  | B 2020H2 | +%41,0 / %29,0 | +%37,1 / %30,9 | +%34,1 / %40,1 |
+  | B 2021 | +%110,5 / %41,1 | +%157,9 / %39,9 | +%127,9 / %24,6 |
+  | B 2022 | +%4,4 / %31,7 | +%4,5 / %27,5 | +%19,0 / %38,0 |
+  | B 2023 | +%96,7 / %37,1 | +%100,3 / %36,7 | +%123,0 / %38,3 |
+  | B 2024H1 | −%8,1 / %26,2 | +%0,4 / %25,8 | +%10,2 / %26,5 |
+
+  - **Oranlar (karar; günlük çözünürlük, model eğrileri):** A ölçeksiz 0,0063 (turtle 0,0057; 1,12 kat), ölçekli
+    **0,0075** (turtle 0,0071; **1,06 kat**). B ölçeksiz 0,0036 (turtle 0,0030; 1,22 kat), ölçekli **0,0038** (turtle
+    0,0038; **1,00 kat**; günde %0,151, düşüş %40,1).
+  - **Kriterler:** A 9/10 (K10 kaldı): "sağlam ama hedefin altında". B 8/10 (K9: 2021'de düşüş %39,9 ve 2023'te %36,7 >
+    %35; K10): "Kaldı".
+- **Önceden yazılan bilgi:**
+  - Maliyet ×1,5 (rapor düşüşüyle): A oranı 0,0061 (×1'de 0,0062), B 0,0034 (0,0035).
+  - İşlem sayısı A 288 (turtle 326), B 660 (752). Ortalama R A +0,64 (turtle +0,60), B +0,41 (+0,33). Long / short A
+    +0,91 / +0,43 (turtle +0,68 / +0,53), B +0,69 / +0,08 (+0,52 / +0,06). Ortalama süre A 21,1 gün (20,4), B 19,7 (18,3).
+  - Turtle'ın filtrenin attığı işlemleri: A 136 (ort. R +0,66), B 443 (+0,29). Filtrelide olup turtle'da olmayanlar
+    (açılan yerlere giren): A 98 (+0,79), B 351 (+0,42).
+- **Kontrol:** elle kontrol (`turtle_sq`) 10 blokta işlemler ve bitiş sermayesi birebir (A 26 / 56 / 65 / 78 / 63, B 87 /
+  157 / 163 / 162 / 91 işlem).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Filtre B'de işlem kalitesini belirgin artırıyor (atılanlar ortalamanın altında, yerine girenler üstünde) ve ölçeksiz
+    oran 1,22 kat. Ama oynaklık katmanı eklenince kazanç kayboluyor: filtre de katman da yüksek oynaklık dönemlerinde
+    maruziyeti azaltıyor, ikisi aynı şeyi yapıyor. EXP-063'te A'da da aynı örüntü vardı (ölçeksiz 1,04 → ölçekli 0,96).
+  - Ölçekli B'de 2020H2 ve 2022 düşüşü artıyor (%40 / %38): filtre sakin dönemde girdiği için katman orada maruziyeti
+    büyütüyor.
+- **Karar ve gerekçe:** **Kaldı.** Ölçekli oran A'da 1,06, B'de 1,00 kat (eşik 1,2). Taban turtle (EXP-061 katmanıyla)
+  kalıyor.
+- **Dosyalar:** strateji `donchian_turtle_sq.py` silindi (72a020a'da duruyor); modeldeki `turtle_sq` kuralı duruyor.
+  `_seri/EXP-064/` silindi.
 
 ### EXP-065 · Oynaklık katmanının hızlı sürümü (RiskMetrics EWMA), haftalık ve bantlı günlük, iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′)
 
