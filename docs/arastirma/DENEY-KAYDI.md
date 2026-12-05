@@ -111,6 +111,7 @@ olduğundan iyi görünür.
 | EXP-077 | Turtle'a portföy çöküş çıkışı: portföyün mark değeri son 3 günün en yükseğinden %10 düşünce bütün açık pozisyonlar sonraki açılışta kapanır (motora `--crash-exit-pct` / `--crash-exit-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0068 (turtle 0,0071; 0,97 kat), B'de 0,0012 (0,0038; 0,33 kat). A'da tetik 5 kez, 2020H1'in düşüşünü kesiyor (%22,7 → %13,2); B'de 17 tetik, 2021'i bozuyor (+%110,5 → +%2,2, düşüş %52,5): çöküşte kapanan kârlı pozisyonların trendi sürüyor (turtle'da +3,4R, çıkışta +2,1R). Kriterler A 9/10, B 6/10. Elle kontrol birebir; motor seçeneği geri alındı | Kaldı |
 | EXP-078 | Oynaklık katmanının yavaş sürümü: EXP-061'in haftalık katmanı 30 yerine 60 günlük sapmayla; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0065 (30 günlük katman 0,0071; 0,93 kat), B'de 0,0043 (0,0038; 1,15 kat). B'deki artışın çoğu 2023'ten (+%170 / +%124); A'da 2019H2 ve 2018H1 zayıfladı | Kaldı |
 | EXP-079 | Turtle'a rotasyon: yer yokken gelen kırılım, en az 10 gündür açık ve kârda olmayan en eski pozisyonun yerini alır (o pozisyon sonraki açılışta kapanır; motora `--rotate-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-080 | Oynaklık katmanının aşağı yönlü sürümü: EXP-061'in haftalık katmanında 30 günlük standart sapma yerine 30 günlük aşağı yarı sapma; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6766,3 +6767,24 @@ ettikleri için rakamlar değişebilir.
   33b1f3f80bf7).
 - **Yürütme sırası:** A'nın beş, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
   kriterler, bilgi. Kaldıysa motor seçeneği geri alınır.
+
+### EXP-080 · Oynaklık katmanının aşağı yönlü sürümü (30 günlük aşağı yarı sapma), turtle A ve B
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-061'in katmanı toplam oynaklığa bakıyor: turtle'ın büyük kazançlı haftaları (pozitif çarpıklık)
+  oynaklığı artırıp sonraki haftaların maruziyetini düşürüyor; trend sürerken kazancın bir kısmı kesiliyor. Aşağı
+  yarı sapma yalnız kayıplı günlere bakar: kayıplar sıklaşınca maruziyet düşer, kazançlı oynaklık cezalandırılmaz.
+  Hisse faktörlerinde aşağı yönlü oynaklıkla yönetmenin toplam oynaklıkla yönetmekten iyi olduğu bildirildi (Wang ve
+  Yan 2021, "Downside risk and the performance of volatility-managed portfolios").
+  - **Sızıntı:** turtle'ın serileri ve 30 günlük toplam sapmalı katmanın sonuçları (EXP-061, 065, 078) biliniyor.
+    Aşağı sapma bu serilerde hiç hesaplanmadı; pencere, sınırlar, medyan ve maliyet EXP-061'den aynen.
+  - Beklenti: EXP-061 katmanının 0,95-1,15 katı; geçme olasılığı ~%10.
+- **Kural:** `_seri/EXP-080/vol80.py` (sha256 0289e8165d05): `vol61.py`'nin kopyası, tek fark s30 = √(önceki 30 günün
+  min(r, 0)² ortalaması) (eşik 0, 30'a bölünür). Kırpma 0,5-2, medyan (en az 8 önceki pazartesi), pazartesi maliyeti
+  aynı; aşağı sapma 0 ise w = 1.
+- **Veri:** EXP-061'in turtle serileri `_seri/EXP-061/seriA.json` ve `seriB.json` (A′ ve C′'nün model eğrilerinden).
+- **Karar (önceden):** ölçekli oran A'da ve B'de EXP-061 katmanınınkinin (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni
+  katman: aşağı yönlü"**; değilse "Kaldı".
+- **Bilgi:** w ortalaması, alt / üst sınırda geçen haftalar; blok blok ölçekli getiri ve düşüş.
+- **Yürütme:** iki ölçüm, bir kez.
