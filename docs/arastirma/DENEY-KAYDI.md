@@ -93,7 +93,7 @@ olduğundan iyi görünür.
 | EXP-059 | Negatif fonlamada long + çöküş koruması: EXP-058'in yalnız long kuralı (8 saatlik fonlama ≤ −%0,05 / −%0,10, fonlama ≥ 0 olunca ya da en geç 7 günde çıkış), üstüne girişin %20 altında felaket stopu ve stoptan sonra o sembole 7 gün giriş yok; 1. aşama (2020-07 → 2022, kirli) yalnız iki eşik arasında seçim, temiz sınama 2023 → 2024-06; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 2 ayar) | 2026-12-05 | 1. aşamada ikisi de üç blokta artı (t 2,11 / 2,10), stop düşüşü %58'den %39'a indirdi (oran 0,0026 → 0,0032) ama işlem başına neti de düşürdü (+165 → +113 bps). Seçilen e05_stop temiz dönemde: 2023 günde +18 bps (t 2,03), 2024H1 −7 bps (işlem başına −115); birleşik t 1,57 < 2 | Kaldı, kapatıldı |
 | EXP-060 | Turtle (C′, 4h vadeli, 10 × %1) ile negatif fonlamada long'un (EXP-059 e05_stop) eşit sermayeli birleşimi; trend takibi ile çöküşte alış farklı anlarda kaybediyor mu; 2020-07 → 2024-06, günlük çözünürlük | Birleşim (mevcut seriler) | 2026-12-05 | Oran 0,0030 → 0,0037 (1,24 kat, eşik 1,2): günlük korelasyon 0,03. Ama beklenen koruma yok: birinin en kötü 10 gününde diğeri de eksi (−%1,06 ve −%0,72); kazanç ortalama ilişkisizlikten. Günde %0,124, düşüş %33,7; %0,5 için ~4 kat kaldıraç, düşüş ~%136 | Birleşim değer katıyor (yapı taşı adayı, paper değil) |
 | EXP-061 | Turtle'a portföy düzeyinde haftalık oynaklık hedefleme: her pazartesi maruziyet = kırp(son 30 günün oynaklığının genişleyen medyanı / son 30 günün oynaklığı, 0,5, 2); iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′); bilgi olarak EXP-060 birleşimine | Büyüklük katmanı (mevcut seriler) | 2026-12-05 | Oran A'da 0,0057 → 0,0071 (1,25 kat), B'de 0,0030 → 0,0038 (1,27 kat); A'da düşüşü kesiyor (%28,9 → %19,5), B'de 2022 ve 2024H1'i artıya çeviriyor, 2021'i küçültüyor. Birleşimde 1,20 kat (0,0044) | Taban kuralı tuttu: varsayılan büyüklük katmanı |
-| EXP-062 | Haftalık zaman serisi momentumu (TSMOM): her pazartesi bloğun bütün uygun coinlerinde son L günün getirisi artıysa long, eksiyse short; büyüklük coinin 30 günlük oynaklığıyla ters orantılı, toplam risk bütçesi turtle'ın 10 pozisyonuna eşit, brüt ≤ 3; L 28 / 84 gün; üstüne EXP-061 katmanı; iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06) | Ölçüm (günlük mum, 2 ayar) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-062 | Haftalık zaman serisi momentumu (TSMOM): her pazartesi bloğun bütün uygun coinlerinde son L günün getirisi artıysa long, eksiyse short; büyüklük coinin 30 günlük oynaklığıyla ters orantılı, toplam risk bütçesi turtle'ın 10 pozisyonuna eşit, brüt ≤ 3; L 28 / 84 gün; üstüne EXP-061 katmanı; iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06) | Ölçüm (günlük mum, 2 ayar) | 2026-12-05 | İkisi de turtle'ın çok altında: ölçekli oran A'da 0,0017 / −0,0001 (turtle 0,0071), B'de 0,0023 / 0,0005 (turtle 0,0038). Stopsuz, hep piyasada olan momentum yatay dönemlerde %35-64 düşüyor; turtle'ın kenarı çıkış yapısında | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5335,8 +5335,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-062 · Haftalık zaman serisi momentumu (TSMOM), varlık başına oynaklıkla boyutlanmış, long / short, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (iki ayar da iki dönemde ölçekli turtle'ın çok altında). Ayar çalıştırmadan önce sabitlendi,
+  değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** turtle'ın kenarı trend; aynı kenarı zaman serisi momentumuyla (Moskowitz, Ooi, Pedersen 2012; kriptoda
   1-4 haftalık momentum, Liu ve Tsyvinski 2021) daha verimli almak mümkün. Turtle'dan farkları: (1) bloğun bütün uygun
   coinlerine eşit risk (10 yer için yarışma yok), (2) her zaman piyasada, sinyal yön değiştirince ters döner, (3) haftalık
@@ -5378,3 +5379,39 @@ ettikleri için rakamlar değişebilir.
   short katkısı, fonlama, yıllık devir, ortalama brüt, turtle'la günlük korelasyon, turtle'la eşit sermayeli birleşimin
   ölçekli oranı.
 - **Yürütme sırası:** A ve B; kesme; bağımsız hesap; karar (`analiz62.py`), bilgi.
+- **Sonuç:** maliyet ×1, günlük çözünürlük; blok getirisi / en büyük düşüş (ölçeksiz).
+
+  | Blok | L28 | L84 |
+  |---|---|---|
+  | A 2018H1 | −%1,3 / %41,8 | −%21,0 / %49,7 |
+  | A 2018H2 | −%7,9 / %46,3 | +%86,6 / %30,8 |
+  | A 2019H1 | +%18,7 / %40,9 | +%36,1 / %26,7 |
+  | A 2019H2 | −%12,8 / %38,2 | +%24,9 / %27,4 |
+  | A 2020H1 | +%51,4 / %34,1 | −%62,0 / %64,1 |
+  | **A oran (ölçeksiz / ölçekli)** | **0,0008 / 0,0017** | **−0,0001 / −0,0001** |
+  | B 2020H2 | +%31,3 / %16,0 | +%20,2 / %36,1 |
+  | B 2021 | +%134,4 / %27,2 | +%54,4 / %61,8 |
+  | B 2022 | +%4,7 / %36,4 | −%4,6 / %58,9 |
+  | B 2023 | +%49,8 / %36,5 | −%41,3 / %57,5 |
+  | B 2024H1 | +%37,0 / %19,7 | +%28,6 / %37,3 |
+  | **B oran (ölçeksiz / ölçekli)** | **0,0036 / 0,0023** | **0,0003 / 0,0005** |
+
+  Ölçekli turtle: A 0,0071, B 0,0038. Katlar: L28 A 0,24, B 0,62; L84 A −0,01, B 0,15. Hiçbiri geçmedi.
+- **Önceden yazılan bilgi:**
+  - Maliyet ×1,5'te ölçekli oran: L28 A 0,0016, B 0,0022; L84 A ve B ~0.
+  - Long / short katkısı (basit toplam): A L28 +%39 / +%65, L84 +%9 / +%44; B L28 +%317 / −%10, L84 +%241 / −%86.
+    Fonlama A +%3 / +%9 (sabit oranda short'lar alıyor), B −%30 / −%34.
+  - Yıllık devir 23-33 kat (maliyet yılda ~%3-4); ortalama brüt 1,0-1,1.
+  - Turtle'la günlük korelasyon L28 0,47 / 0,42, L84 0,24 / 0,24. Turtle'la eşit sermayeli birleşimin ölçekli oranı turtle'ın
+    0,54 / 0,94 (L28) ve 0,99 / 0,48 (L84) katı: birleşim de bir şey katmıyor.
+  - B L28'in ölçeksiz oranı (0,0036) turtle'ınkinden (0,0030) yüksek, ama oynaklık katmanı onu düşürüyor (0,0023): TSMOM'un
+    kazancı yüksek oynaklık dönemlerinde (2021).
+- **Kontrol** (`kontrol62.py`): kesme A 846 / 846, B 1 398 / 1 398 birebir; bağımsız hesap A ve B'de 12 / 12 birebir (her
+  ayarda 3 dengeleme günü ağırlıkları ve 3 günün neti).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Aynı trend kenarı stopsuz ve hep piyasada alınınca yatay dönemlerde ağır kaybediyor (blok düşüşleri %27-64). Turtle'ın
+    farkı çıkış yapısı: kaybedeni 2N'de kesip kazananı kanal çıkışına kadar taşıyor (pozitif çarpıklık). Kenarın büyük kısmı
+    yön tahmininde değil, bu asimetride.
+  - L84 2020H1'de (Mart 2020 çöküşü) −%62: yavaş sinyal çöküşte long kaldı.
+- **Karar ve gerekçe:** **Kaldı.** İki ayar da iki dönemde eşiğin (1,2 kat) çok altında.
+- **Dosyalar:** projede kod değişmedi. `_seri/EXP-062/` (script'ler, veri, sahte veri, çıktılar) silindi.

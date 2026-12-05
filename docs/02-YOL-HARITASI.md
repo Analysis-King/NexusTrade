@@ -250,6 +250,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        çöküşte koruma yok). Yapı taşı adayı, hedefe uzak.
      - EXP-061, haftalık oynaklık hedefleme: **taban kuralı tuttu** (oran A 1,245, B 1,268 kat); varsayılan büyüklük
        katmanı. Hedefe yetmiyor.
+     - EXP-062, haftalık zaman serisi momentumu: **kaldı** (stopsuz momentum yatay dönemlerde ağır kaybediyor; turtle'ın
+       kenarı çıkış yapısında).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
