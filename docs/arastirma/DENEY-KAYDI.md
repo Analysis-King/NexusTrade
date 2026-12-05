@@ -118,7 +118,7 @@ olduğundan iyi görünür.
 | EXP-084 | Oynaklık katmanına strateji momentumu: EXP-061'in haftalık katmanı aynen, ek olarak pazartesi turtle'ın önceki 30 günlük (ölçeksiz) bileşik getirisi eksiyse w yarıya iner; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0087 (EXP-061 katmanı 0,0071; 1,23 kat), B'de 0,0045 (0,0038; 1,21 kat); düşüş A %12,9, B %29,7 (B'de her blok %35'in altında). Yarılanan hafta A 48 / 131, B 106 / 207. Uyarılar: aynı serilerde beşinci katman tanımı, B eşiğin hemen üstünde, kural B'nin düşüş aralıkları görüldükten sonra seçildi; kesit dışı tekrarı tutmadı (EXP-085: 0,91 / 0,69 kat) | Geçti, kesit dışı tekrarlanmadı; taban EXP-061 katmanı |
 | EXP-085 | Momentumlu katmanın (EXP-084) kesit dışı tekrarı: ikinci kademe vadelilerde turtle (2022 → 2024H1; EXP-067'nin raporları vadeli fiyatla, EXP-069'unkiler spot fiyatla), aynı eğrilerde EXP-061 ve EXP-084 katmanı karşılaştırılır | Eğri üzerinde hesap (mevcut raporların model eğrileri; yeni motor çalışması yok) | 2026-12-05 | Kat (momentumlu / EXP-061 katmanı): (a) vadeli fiyat 0,91 (0,0076 / 0,0084), (b) spot fiyat 0,69 (0,0019 / 0,0027). Katman düşüşü az azaltıyor, getiriyi çok kesiyor. EXP-084'ün geçişi şansa yazıldı; taban EXP-061 katmanı. Elle kontrol birebir (b'de bilinen tek işlemlik fark) | Tekrarlanmadı |
 | EXP-086 | Turtle'a doruk çıkışı: pozisyon yönünde bir günlük kapanış hareketi 3N'yi geçerse kapanışta çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
-| EXP-087 | Turtle ile delta-nötr fonlama taşımasının aynı sermayede yığılması: B'de turtle'ın EXP-061 katmanlı günlük getirisine EXP-027'nin taşıma getirisi eklenir (spot bacak sermayenin yarısı, vadeli bacaklar ve turtle aynı çapraz marjin cüzdanında); 2020-07 → 2024-06 (A'da vadeli yok) | Eğri üzerinde hesap (mevcut seriler ve raporlar; yeni çalıştırma yok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-087 | Turtle ile delta-nötr fonlama taşımasının aynı sermayede yığılması: B'de turtle'ın EXP-061 katmanlı günlük getirisine EXP-027'nin taşıma getirisi eklenir (spot bacak sermayenin yarısı, vadeli bacaklar ve turtle aynı çapraz marjin cüzdanında); 2020-07 → 2024-06 (A'da vadeli yok) | Eğri üzerinde hesap (mevcut seriler ve raporlar; yeni çalıştırma yok) | 2026-12-05 | Oran (k = 1) 0,0044 (EXP-061 B tabanı 0,0038; 1,17 kat): günde %0,162, düşüş %36,8 (taban %0,139 / %37,0). Taşıma tek başına günde %0,023, turtle'la günlük korelasyon 0,04; getiri ekliyor, düşüşü kısmıyor (turtle'ın düşüşleri taşımanın sıfıra yakın olduğu 2022-2023'te ya da az kattığı aylarda). Portföy marjininde (k = 2, bilgi) 1,34 kat. Kontrol k = 0 birebir | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7247,8 +7247,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-087 · Turtle + delta-nötr fonlama taşıması aynı sermayede (yığma), B: 2020-07 → 2024-06
 
-- **Durum:** Açık. Ölçüm hesaplanmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım hesaplamadan önce yazıldı)
+- **Durum:** Kaldı (k = 1'de 1,17 kat; eşik 1,2). Ölçüm sabitlendiği gibi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım hesaplamadan önce yazıldı)
 - **Hipotez:** Turtle'ın vadeli pozisyonları sermayeyi değil marjini kullanıyor; sermayenin çoğu cüzdanda boş duruyor.
   EXP-027'nin delta-nötr taşıması (vadeli short + aynı adette spot long) 1x'te yılda +%8,6, düşüşü ≤ %0,24: getirisi
   fiyat yönünden değil fonlamadan. İkisi aynı sermayede çalışırsa taşıma, turtle'ın düşüşünü neredeyse büyütmeden
@@ -7283,3 +7283,33 @@ ettikleri için rakamlar değişebilir.
 - **Bilgi (karar değil):** k = 2'nin oranı; blok blok getiri ve düşüş; taşımanın tek başına oranı; turtle ile günlük
   korelasyon.
 - **Yürütme:** bir kez.
+- **Sonuç:** bir kez hesap. Her hücre blok getirisi / blok içi en büyük düşüş.
+
+  | Blok | Turtle, EXP-061 katmanı (k = 0) | + taşıma (k = 1) | + iki kat taşıma (k = 2, bilgi) | Taşıma tek başına |
+  |---|---|---|---|---|
+  | 2020H2 | +%39,3 / %35,7 | +%48,9 / %34,3 | +%59,2 / %33,0 | +%6,9 / %0,01 |
+  | 2021 | +%63,5 / %35,2 | +%98,9 / %31,7 | +%141,8 / %30,8 | +%21,7 / %0,02 |
+  | 2022 | +%35,8 / %27,3 | +%35,7 / %27,3 | +%35,7 / %27,3 | −%0,03 / %0,05 |
+  | 2023 | +%123,9 / %37,0 | +%128,6 / %36,8 | +%133,5 / %36,6 | +%2,1 / %0,06 |
+  | 2024H1 | +%8,7 / %23,7 | +%13,4 / %22,4 | +%18,3 / %21,1 | +%4,3 / %0,00 |
+  | Günlük / en büyük düşüş | %0,139 / %37,0 | %0,162 / %36,8 | %0,184 / %36,6 | %0,023 / %0,06 |
+  | Oran | 0,0038 | 0,0044 (1,17 kat) | 0,0050 (1,34 kat) | 0,37 |
+
+  - Kontrol: k = 0 EXP-061'in B oranını birebir verdi (0,0037668339). Taşıma serisi her blokta raporun işlem
+    toplamına (`netPnl` istatistiği) birebir eşit bitti; blok dışına kâr düşmedi. Raporun bitiş sermayesi, blok sonunda
+    açık çift kalan dört blokta (2020H2 10, 2021 2, 2023 10, 2024H1 6 çift) işlem toplamından 0,22-0,68 USDT yüksek
+    (açık çiftlerin bitiş değerlemesi; işlem satırları çıkış maliyetini içeriyor). Ön kayıt "bitiş sermayesine eşit"
+    diyordu; fark ≤ %0,07. Rapor bitişleri kullanılınca (fark bloğun son gününe) k = 1 1,168 kat: karar değişmiyor.
+  - Taşıma ile turtle'ın günlük korelasyonu 0,04.
+- **Gözlemler:**
+  - Taşımanın getirisinin çoğu 2021'de (+%21,7); 2022 ve 2023'te fonlama tabandaydı ve taşıma neredeyse hiç çift
+    açmadı. Turtle'ın en büyük blok düşüşü 2023'te (%37,0): taşıma orada +%2,1 ekledi, düşüşü ancak 0,2 puan kıstı.
+    Oran düşüşün paydasında kaldığı için kazanç getirideki artışla sınırlı (günde %0,139 → %0,162).
+  - Portföy marjininde iki kat çift (k = 2) 1,34 kat ve günde %0,184 verirdi. Bu, spot bacağın teminat sayılmasına ve
+    hedge modunun likidasyon riskine dayanıyor; hesapta likidasyon yok. Önceden yazıldığı gibi bilgi.
+  - Taşıma hedef yolunda bir kaldıraç değil: k = 2'de bile günde %0,18, hedefin (%0,5) üçte biri.
+- **Karar ve gerekçe:** **Kaldı**: k = 1'de 1,17 kat (eşik 1,2). Taban EXP-061 katmanlı turtle olarak kalıyor. Taşıma
+  ileride canlı bir sistemde aynı sermayeye eklenebilecek düşük riskli bir getiri (B'de günde ~%0,02), ama oranı eşiğe
+  taşımıyor.
+- **Dosyalar:** `_seri/EXP-087/` (`yigma87.py`, `sonuc87.json`) silindi; `_seri/` git'te tutulmuyor, betiğin tanımı ve
+  sha256'sı ön kayıtta (commit b15b392).
