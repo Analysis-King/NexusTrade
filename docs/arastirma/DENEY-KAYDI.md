@@ -110,7 +110,7 @@ olduğundan iyi görünür.
 | EXP-076 | Üç hızlı turtle'a oynaklık katmanı: 10/5, 20/10, 55/20 günlük turtle'ın eşit sermayeli birleşimi (EXP-036), EXP-061'in haftalık katmanı birleşik eğriye; 4h, alt portföy başına 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar ölçekli oranla | Backtest (deney raporu, portföy, 2 × 2 × 5 blok + mevcut turtle eğrileri) | 2026-12-05 | Birleşimin ölçekli oranı A'da 0,0080 (ölçekli turtle 0,0071; 1,13 kat), B'de 0,0050 (0,0038; 1,33 kat); ölçeksiz A 1,20, B 1,11 kat (EXP-036 ile tutarlı). Katman ve çeşitlenme B'de üst üste biniyor, A'da kısmen. Hızlar arası günlük korelasyon A 0,71-0,83, B 0,47-0,74. Elle kontrol birebir | Kaldı |
 | EXP-077 | Turtle'a portföy çöküş çıkışı: portföyün mark değeri son 3 günün en yükseğinden %10 düşünce bütün açık pozisyonlar sonraki açılışta kapanır (motora `--crash-exit-pct` / `--crash-exit-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0068 (turtle 0,0071; 0,97 kat), B'de 0,0012 (0,0038; 0,33 kat). A'da tetik 5 kez, 2020H1'in düşüşünü kesiyor (%22,7 → %13,2); B'de 17 tetik, 2021'i bozuyor (+%110,5 → +%2,2, düşüş %52,5): çöküşte kapanan kârlı pozisyonların trendi sürüyor (turtle'da +3,4R, çıkışta +2,1R). Kriterler A 9/10, B 6/10. Elle kontrol birebir; motor seçeneği geri alındı | Kaldı |
 | EXP-078 | Oynaklık katmanının yavaş sürümü: EXP-061'in haftalık katmanı 30 yerine 60 günlük sapmayla; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0065 (30 günlük katman 0,0071; 0,93 kat), B'de 0,0043 (0,0038; 1,15 kat). B'deki artışın çoğu 2023'ten (+%170 / +%124); A'da 2019H2 ve 2018H1 zayıfladı | Kaldı |
-| EXP-079 | Turtle'a rotasyon: yer yokken gelen kırılım, en az 10 gündür açık ve kârda olmayan en eski pozisyonun yerini alır (o pozisyon sonraki açılışta kapanır; motora `--rotate-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-079 | Turtle'a rotasyon: yer yokken gelen kırılım, en az 10 gündür açık ve kârda olmayan en eski pozisyonun yerini alır (o pozisyon sonraki açılışta kapanır; motora `--rotate-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0077 (turtle 0,0071; 1,09 kat), B'de 0,0049 (0,0038; 1,30 kat). Rotasyonla kesilenler ort. −0,2R; yerine girenler A +0,97R, B +0,35R. Kesilenlerin turtle'daki karşılığı A'da +0,68R (toparlanıyorlar), B'de −0,37R. Kriterler A 9/10, B 7/10. Elle kontrol birebir; motor seçeneği geri alındı | Kaldı |
 | EXP-080 | Oynaklık katmanının aşağı yönlü sürümü: EXP-061'in haftalık katmanında 30 günlük standart sapma yerine 30 günlük aşağı yarı sapma; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0067 (30 günlük toplam sapmalı katman 0,0071; 0,95 kat), B'de 0,0036 (0,0038; 0,95 kat). B'de 2022'yi eksiye çeviriyor (düşüş %44,3), 2023 ve 2024H1'de önde | Kaldı |
 | EXP-081 | Turtle'a başabaş stopu: pozisyondayken kapanış girişin 2N ötesine geçince (~1R kâr) stop bir kez giriş fiyatına çekilir; giriş, kanal çıkışı, ilk stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-082 | Oynaklık katmanının geniş sınırlı sürümü: EXP-061'in haftalık katmanında kırpma 0,5-2,0 yerine 0,25-4,0; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Çalıştırılmadı | Açık |
@@ -6725,8 +6725,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-079 · Turtle'a rotasyon (yer yokken bayat pozisyon yeni kırılıma yer açar), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli A 1,09, B 1,30 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** Turtle'da yerler çoğu zaman dolu (B'de adım başına ~9,5 / 10); yer yokken gelen kırılımlar atılıyor.
   Bu sırada yerlerin bir kısmını hiç ilerlememiş eski pozisyonlar tutuyor. EXP-068'in zaman stopu (10 gün sonra
   kârda değilse çıkış) bunları koşulsuz kesti: kesilenler ort. −0,2R, boşalan yerlere girenler iyi (A +0,95R, B
@@ -6769,6 +6769,51 @@ ettikleri için rakamlar değişebilir.
   33b1f3f80bf7).
 - **Yürütme sırası:** A'nın beş, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
   kriterler, bilgi. Kaldıysa motor seçeneği geri alınır.
+- **Sonuç:** maliyet ×1, her blok bir kez.
+
+  | Blok | Turtle (A′ / C′) | Rotasyonlu | Rotasyon |
+  |---|---|---|---|
+  | 2018H1 | +%10,7 / %10,7 | +%10,7 / %10,7 | 0 |
+  | 2018H2 | +%13,3 / %30,6 | +%14,1 / %30,6 | 1 |
+  | 2019H1 | +%23,4 / %22,7 | +%48,3 / %18,8 | 12 |
+  | 2019H2 | +%11,5 / %17,4 | +%21,1 / %13,7 | 8 |
+  | 2020H1 | +%157,0 / %22,7 | +%117,7 / %20,7 | 17 |
+  | 2020H2 | +%41,0 / %29,0 | +%52,7 / %27,9 | 23 |
+  | 2021 | +%110,5 / %41,1 | +%163,9 / %34,5 | 40 |
+  | 2022 | +%4,4 / %31,7 | +%2,8 / %27,9 | 44 |
+  | 2023 | +%96,7 / %37,1 | +%155,8 / %39,2 | 49 |
+  | 2024H1 | −%8,1 / %26,2 | −%11,9 / %34,7 | 28 |
+
+  (getiri / düşüş, rapor). Ölçekli bloklar (günlük): A +%15,9 / %10,6, +%20,3 / %19,5, +%35,7 / %12,8, +%17,4 / %11,6, +%78,0 / %14,2;
+  B +%47,0 / %32,5, +%132,2 / %32,4, +%14,5 / %37,1, +%277,8 / %38,1, +%0,8 / %35,9.
+  - **Oranlar (karar; günlük çözünürlük, model eğrileri, EXP-061 katmanıyla):** A ölçeksiz 0,0061 (turtle
+    0,0057; 1,07 kat), ölçekli **0,0077** (0,0071; **1,09 kat**; günde %0,151, düşüş
+    %19,5). B ölçeksiz 0,0041 (0,0030; 1,39 kat), ölçekli **0,0049** (0,0038;
+    **1,30 kat**; günde %0,186, düşüş %38,1).
+- **Önceden yazılan bilgi:**
+  - A: 342 işlem (turtle 326), ort. R +0,63 (+0,60); long / short +0,67 / +0,59 (+0,68 / +0,53); ort. süre 19,6 gün
+    (20,4). B: 865 (752), +0,40 (+0,33); +0,61 / +0,08 (+0,52 / +0,06); 15,9 gün (18,3).
+  - Rotasyonla kapananlar: A 38 işlem, ort. −0,22R; 28'inin turtle'daki karşılığı rotasyonda −0,23R, turtle'da
+    **+0,68R**. B 184, −0,24R; 117'si rotasyonda −0,22R, turtle'da **−0,37R**.
+  - Yerine girenler (rotasyon anında açılan): A 44 işlem, ort. +0,97R (turtle'da olmayan 35, +1,16R); B 212, +0,35R
+    (175, +0,37R).
+  - Maliyet ×1,5 (rapor): A +%10,6 / +%13,3 / +%47,4 / +%20,3 / +%116,4; B +%51,3 / +%160,7 / +%1,2 / +%150,0 / −%12,8.
+  - Kriterler: A 9/10 (yalnız K10), B 7/10 (K5: pencerelerin %51'i, K9: 2023'te düşüş %39,2, K10).
+- **Kontrol:** elle kontrol 10 blokta birebir (A 28 / 78 / 73 / 82 / 81, B 104 / 220 / 210 / 205 / 126 işlem); modelin rotasyon sayıları
+  raporla aynı (A 0 / 1 / 12 / 8 / 17, B 23 / 40 / 44 / 49 / 28). B modelinin 2022, 2023 ve 2024H1 blokları ilk seferde ağ
+  kesintisinde çıktı vermeden durdu, yeniden çalıştı (motor raporları etkilenmedi).
+- **Gözlemler (karardan sonra, bilgi):**
+  - Mekanizmanın iki yarısı dönemlere göre ayrılıyor. Yerine giren işlemler iki dönemde de turtle ortalamasının üstünde
+    (A +0,97R, B +0,35R). Kesilen bayat pozisyonlar ise A'da sonradan toparlanıyor (turtle'da +0,68R), B'de kötü
+    bitiyor (−0,37R). A'nın kaybı 2020H1'de (+%157 → +%118).
+  - B'deki kazanç 2021 ve 2023'ten (yükseliş yılları: bayat long'lar yerine yeni kırılım); 2022 ve 2024H1'de (yatay ve
+    düşüş) rotasyon çok ama kazanç yok.
+  - EXP-068'in zaman stopuyla aynı yön: "yer açmak" B'de değer katıyor, A'da sınırda. EXP-070 ikinci kademede zaman
+    stopunu tekrarlayamadı; bu sonuç onu değiştirmiyor.
+- **Karar ve gerekçe:** **Kaldı**: ölçekli A 1,09, B 1,30 kat (eşik ikisinde 1,2). Önceden yazıldığı gibi motor
+  seçeneği geri alındı (89c4fe6); modeldeki `ROTATE_DAYS` duruyor.
+- **Dosyalar:** `_seri/EXP-079/` silindi; ayarlar ve betikler ön kayıt commit'inde (d53ddbc) duruyor. Raporlar
+  `data/experiments/EXP_079_*`.
 
 ### EXP-080 · Oynaklık katmanının aşağı yönlü sürümü (30 günlük aşağı yarı sapma), turtle A ve B
 

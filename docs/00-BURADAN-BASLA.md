@@ -361,7 +361,11 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 58. **Oynaklık katmanı aşağı yarı sapmayla: kaldı** (EXP-080). Ölçekli A 0,95, B 0,95 kat (toplam sapmalı katmana
    göre); B'de 2022'de geç tepki. Katmanın tanımı değiştikçe (EXP-065, 078, 080) oran 0,83-0,97 kat: EXP-061'in hâli
    şimdilik en iyisi.
-59. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+59. **Turtle'a rotasyon (yer yokken bayat pozisyon yeni kırılıma yer açar): kaldı** (EXP-079). Ölçekli oran A'da
+   1,09, B'de 1,30 kat. Yerine girenler iyi (A +0,97R, B +0,35R) ama A'da kesilen bayat pozisyonlar sonradan
+   toparlanıyor (turtle'da +0,68R). Zaman stopu (EXP-068) gibi: B'de değer katıyor, A'da sınırda. Motor seçeneği
+   geri alındı.
+60. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -514,6 +518,8 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-077: portföy çöküş çıkışı. **Kaldı** (ölçekli A 0,97, B 0,33 kat); motor seçeneği geri alındı. Elle kontrol
     birebir.
   - EXP-078: oynaklık katmanı 60 günlük sapmayla. **Kaldı** (A 0,93, B 1,15 kat; 30 günlük katmana göre).
+  - EXP-079: rotasyon (yer yokken bayat pozisyon yeni kırılıma yer açar). **Kaldı** (ölçekli A 1,09, B 1,30 kat);
+    motor seçeneği geri alındı. Elle kontrol birebir.
   - EXP-080: oynaklık katmanı aşağı yarı sapmayla. **Kaldı** (A 0,95, B 0,95 kat; EXP-061 katmanına göre).
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
@@ -578,10 +584,9 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 078) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 080) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (EXP-079: yer yokken bayat pozisyonu yeni kırılımla değiştiren rotasyon, kayıtlı ve
-  çalışıyor). En iyi oranlar: ölçekli turtle A 0,0071, B 0,0038; zaman stoplu turtle A 0,0084, B 0,0052 (EXP-068, A'da eşiğin hemen altında, ikinci kademede tekrarlanmadı); ölçekli birleşim B 0,0044; B'de tek başına en iyisi chandelier'li turtle 0,0052 ama A'da tutmadı, ikinci kademe vadelilerde de tekrarlanmadı. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (EXP-081: 1R kârda stopu girişe çeken başabaş stopu, kayıtlı ve çalışıyor). En iyi oranlar: ölçekli turtle A 0,0071, B 0,0038; zaman stoplu turtle A 0,0084, B 0,0052 (EXP-068, A'da eşiğin hemen altında, ikinci kademede tekrarlanmadı); ölçekli birleşim B 0,0044; B'de tek başına en iyisi chandelier'li turtle 0,0052 ama A'da tutmadı, ikinci kademe vadelilerde de tekrarlanmadı. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
