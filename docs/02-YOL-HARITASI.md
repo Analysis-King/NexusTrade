@@ -257,6 +257,9 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      - EXP-064, turtle'a sıkışma filtresi: **kaldı** (ölçeksiz oranı iyileştiriyor, oynaklık katmanıyla kazanç
        kayboluyor; ölçekli A 1,06, B 1,00 kat).
      - EXP-065, oynaklık katmanının hızlı (EWMA) sürümü: **kaldı** (EXP-061'in 30 günlük katmanından kötü).
+     - EXP-066, turtle'a piyasa rejimi filtresi: **kaldı** (ölçekli A 0,76, B 0,48 kat).
+     - EXP-067, chandelier'li turtle ikinci kademe vadelilerde: **tekrarlanmadı** (turtle'ın 0,36 katı); turtle'ın
+       kendisi orada birinci kademeden güçlü, sonradan bulgu olarak ayrıca sınanacak.
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
