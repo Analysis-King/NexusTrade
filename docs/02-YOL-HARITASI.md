@@ -242,6 +242,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        bağlı, sepet haftada ~%10 oynuyor).
      - EXP-057, günlük volatilite kırılımı (gün içi): **kapandı** (brüt sıfır civarı; long'ların artısı piyasa yönünden,
        aşağı kırılımlar geri dönüyor).
+     - EXP-058, aşırı fonlamada ters yönde pozisyon: **kapandı** (t 1,30-2,25 < 2,5; negatif fonlamada long işlem başına
+       +165 / +301 bps ama seyrek ve çöken coinlerde düşüş %52-58; pozitif uçta short sıfır).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her
