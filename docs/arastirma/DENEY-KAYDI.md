@@ -99,6 +99,7 @@ olduğundan iyi görünür.
 | EXP-065 | Oynaklık katmanının hızlı sürümü: 30 günlük eşit ağırlıklı sapma yerine RiskMetrics EWMA (λ 0,94); H haftalık (pazartesi), G günlük ve 0,25 bantlı; sınırlar 0,5-2; turtle'ın A ve B serileri (EXP-061'in eğrileri); EXP-061 katmanıyla karşılaştırma | Büyüklük katmanı (mevcut seriler, 2 varyant) | 2026-12-05 | İkisi de EXP-061 katmanından kötü: ölçekli oran H A 0,0059 / B 0,0035, G A 0,0064 / B 0,0037 (EXP-061: 0,0071 / 0,0038; 0,83-0,97 kat). Hızlı tahmin w'yi gürültülü oynatıyor; şoka erken tepki kazancı bunu karşılamıyor | Kaldı |
 | EXP-066 | Turtle'a piyasa rejimi filtresi: long kırılım ancak piyasa endeksi (bloğun coinlerinin eşit ağırlıklı log endeksi) son 20 günde yükseldiyse, short ancak düştüyse alınır; çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-067 | EXP-063'ün B'deki sonucunun kesit dışında tekrarı: turtle ve chandelier'li turtle, B'nin 2022, 2023, 2024H1 bloklarında seride hiç kullanılmamış ikinci kademe vadelilerde (blok başında önceki ayın vadeli hacmine göre 81-160. sıralar, spot paritesi olanlar); 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-068 | Turtle'a zaman stopu: pozisyon 10 gündür açıkken kapanış giriş fiyatının üstünde değilse (short'ta altında değilse) çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5762,3 +5763,48 @@ ettikleri için rakamlar değişebilir.
   birinci kademedeki (B'nin aynı üç bloğu) oranlarla yan yana.
 - **Yürütme sırası:** turtle'ın üç bloğu, chandelier'in üç bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar
   ve karar; bilgi.
+
+### EXP-068 · Turtle'a zaman stopu (10 gün sonra kârda değilse çıkış), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** turtle'ın yerleri çoğu zaman dolu (adım başına ortalama 8,5-9 açık pozisyon, en fazla 10). 10 gün sonra hâlâ
+  giriş fiyatının altında (short'ta üstünde) duran bir kırılım ne stopa ne 10 günlük ters kanala değmiş, yatay kalmış:
+  trend başlamamış. Bu işlemler yer tutarken yeni kırılımlar giremiyor. Zaman stopu onları kapatıp yeri yeni kırılımlara
+  açar. EXP-064'te B'de yerine girenler (+0,42R) atılanlardan (+0,29R) iyiydi, yer açmanın değeri var. Giriş filtrelerinin
+  kazancı oynaklık katmanıyla kayboldu (EXP-064, 066); çıkış değişikliği olan chandelier B'de katmandan sonra da kaldı
+  (EXP-063). Zaman stopu bir çıkış değişikliği ve oynak dönemde maruziyeti azaltmıyor (boşalan yer dolar).
+  - Beklenti: işlem sayısı turtle'ın 1,1-1,3 katı; zaman stopuyla kapanan işlemler hepsinin %10-25'i; ölçekli oran
+    turtle'ın 0,9-1,2 katı; geçme olasılığı ~%15. Hedefe yetmesi beklenmiyor.
+  - **Sızıntı:** iki dönemin turtle sonuçları biliniyor; turtle işlemlerini süreye ya da 10. gündeki kâra göre hiç
+    ayırmadım. 10 gün turtle'ın çıkış kanalıyla aynı; eşik 0 (giriş fiyatı); ayar aranmadı.
+- **Strateji:** `python/strategies/donchian_turtle_ts.py` (sha256 239fe99969e1), boş `params` (20 / 10 / 20 / 2,0, `ts_days` 10,
+  `ts_n` 0).
+  - `donchian_turtle_ls` 1.0'ın kuralları aynen; tek fark pozisyondayken ikinci bir çıkış: pozisyon en az `ts_days` gündür
+    açıksa (giriş mumunun açılışından bu mumun kapanışına) ve long'da kapanış ≤ giriş mumunun açılışı + `ts_n` × N (short'ta
+    ≥ açılış − `ts_n` × N) ise kapanışta karar, sonraki açılışta çıkış. Kanal çıkışı önce bakılır, ilk stop aynen.
+  - Motor stratejiye giriş zamanını vermiyor: strateji, önceki çağrıda pozisyon yokken bu çağrıda varsa girişi bu mumun
+    açılışı sayar (portföy testinde her sembolün kendi modül örneği var).
+  - Sahte mumlarla sınandı (8 seri, ara ara eksik mum ve mum içinde kapanan pozisyon): `ts_days` çok büyükken kararlar
+    `donchian_turtle_ls`'le birebir; 10 günde pozisyondayken her karar ayrı kodla birebir (235 giriş, 22 zaman stopu).
+  - Komşuluk `entry_days`, `exit_days`, `stop_n`, `ts_days` ±%20 (16 / 24, 8 / 12, 1,6 / 2,4, 8 / 12): 8 komşu.
+- **Çalıştırma:** EXP-063'le aynı kurulum (A ve B'nin evrenleri ve ayarları aynı, piyasa endeksi yok). Ayar dosyaları
+  `_seri/EXP-068/`: `ayar_A.json` (sha256 c8d091cbb989), `ayar_B.json` (8ab7563edfff).
+  - Nötr kontrol yok: kurulum EXP-063 ve 064'tekiyle aynı, oradaki nötr kontroller 10 blokta birebir tuttu; strateji zaman
+    stopu kapalıyken `donchian_turtle_ls`'le aynı kararı veriyor (sahte mumlar); elle kontrol girişleri kendi
+    simülasyonuyla izliyor.
+- **Karar (önceden):** EXP-063'teki gibi: elle kontrol modelinin eğrileri → `_seri/EXP-061/vol61.py` (sha256
+  1b7f534b2193) `egri` ve `olc`; günlük çözünürlük, EXP-061 katmanıyla.
+  - Ölçekli oran A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni turtle tabanı"**; değilse
+    "Kaldı".
+  - Serinin kriterleri (`_seri/kriterler.py`, sha256 0247cb56a98d; `kriter.json`, sha256 b80e1c509532: `sides` both,
+    `neighborCount` 8), A ve B'de ayrı ayrı: ikisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 92ecaff0019a; `turtle_ts` kuralı eklendi, ayrı kodla; diğer kurallar aynı;
+  giriş mumunun açılışı pozisyonda tutuluyor): 10 blok (`spot 48 150 turtle_ts`, `futures 24 150 turtle_ts`); işlemler ve
+  bitiş sermayesi birebir olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (turtle A 0,0057, B 0,0030); maliyet ×1,5'te getiri; blok blok
+  getiri ve düşüş; işlem sayısı, ortalama R, long / short ortalama R; zaman stopuyla kapanan işlem sayısı ve ortalama R
+  (model); kısalan işlemlerin turtle'daki R'si; turtle'da olup bunda olmayan ve bunda olup turtle'da olmayan işlemler
+  (A′ / C′ ile; `_seri/EXP-068/bilgi68.py`, sha256 bef7a52a403c).
+- **Yürütme sırası:** A'nın beş bloğu, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
+  kriterler, bilgi.
