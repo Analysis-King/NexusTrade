@@ -106,6 +106,7 @@ olduğundan iyi görünür.
 | EXP-072 | Turtle'a kapanışta tetiklenen stop: 2N stop yalnız 4h mum kapanışı stopun ötesindeyse tetiklenir, çıkış o kapanıştan (motorun `stop_trigger_mode=close` seçeneği); giriş, kanal çıkışı, stop seviyesi, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0056 (turtle 0,0071; 0,80 kat), B'de 0,0049 (0,0038; 1,30 kat). B'de stop sayısı 293 → 187, ort. R +0,33 → +0,45; A'da +0,60 → +0,54. Stop çıkışları −1,15R (turtle −1,02R); likidasyon A 2, B 8. Kriterler A 8/10, B 7/10. Elle kontrol birebir | Kaldı |
 | EXP-073 | Turtle'a geri çekilmede giriş: kırılım kovalanmaz; kapanış kırılım seviyesinin ±0,5N bandındaysa giriş, uzaktaysa en fazla 3 gün banda dönmesi beklenir; stop seviyenin 1,5N ötesinde; kanal çıkışı ve büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-074 | Turtle'a hafta sonu filtresi: açılışı cumartesi ya da pazar (UTC) olan mumdaki kırılım alınmaz; çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-075 | Turtle'a short'ta hızlı çıkış: short pozisyon kapanış önceki 5 günün en yükseğini aşınca kapanır (long 10 gün, aynen); giriş, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6345,4 +6346,43 @@ ettikleri için rakamlar değişebilir.
   getiri ve düşüş; işlem sayısı, ortalama R, long / short; turtle'ın hafta sonu ve hafta içi sinyalli işlemlerinin
   ortalama R'si; atılan ve eklenen işlemler (A′ / C′ ile; `_seri/EXP-074/bilgi74.py`, sha256 242bfba63b1d).
 - **Yürütme sırası:** EXP-073'ün motor çalışmaları bittikten sonra A'nın beş, B'nin beş bloğu, her biri bir kez; elle
+  kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
+
+### EXP-075 · Turtle'a short'ta hızlı çıkış (5 günlük kanal), 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** Kriptoda düşüşler yükselişlerden hızlı ve kısa: çöküşü sert tepki yükselişleri izliyor (short
+  pozisyonların kapanması, dipten alım). Turtle short'u 10 günlük kanalın kırılmasıyla kapatıyor; tepki geldiğinde
+  çöküşün kazancının büyük kısmı geri veriliyor. Short'u 5 günlük kanalla kapatmak bu kazancı daha erken kilitler;
+  long'lar (yavaş trendler) aynen kalır.
+  - **Sızıntı:** turtle'ın short'larının B'de neredeyse sıfır (+0,06R; long +0,52R), A'da long'larla aynı (+0,53R)
+    olduğunu biliyorum (EXP-071 / 072 bilgisi); hipotez B'deki zayıflıktan esinlendi, A bu açıdan daha bağımsız.
+  - Beklenti: B'de short'lar iyileşir (ortalama R artar, süre kısalır), A'da short'ların büyük trendleri kısalabilir;
+    ölçekli oran 0,9-1,2 kat; geçme olasılığı ~%10.
+- **Strateji:** `python/strategies/donchian_turtle_sx.py` (sha256 11cae87e3a07), boş `params` (20 / 10 / 20 gün, 2,0,
+  `short_exit_days` 5).
+  - `donchian_turtle_ls` 1.0'ın kuralları aynen; tek fark short pozisyonun çıkışı: kapanış önceki `short_exit_days`
+    günün (sinyal mumu hariç) en yükseğini aşarsa çıkış. Long çıkışı 10 gün.
+  - Sahte mumlarla sınandı (8 seri): aynı durumla short dışındaki 14 928 kararda turtle'la aynı; short'tayken kararlar
+    ayrı kodla birebir (54 mumda turtle'dan önce çıkış).
+  - Komşuluk `entry_days`, `exit_days`, `stop_n`, `short_exit_days` ±%20 (… 4 / 6): 8 komşu.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez (ağ hatasıyla rapor yazılmadan duran
+  blok yeniden çalıştırılır), `--show-holdout`, 10 pozisyon, `4h`, pencere 150 mum; A ve B'nin evrenleri ve ayarları
+  EXP-063'teki gibi. `_seri/EXP-075/`: `ayar_A.json` (sha256 bf540809ef09), `ayar_B.json` (e73e7aeaf977). Kontrol A′
+  (EXP-038) ve C′ (EXP-037).
+- **Karar (önceden):** EXP-068'deki gibi: elle kontrol modelinin eğrileri → `_seri/EXP-061/vol61.py` (sha256
+  1b7f534b2193) `egri` ve `olc`; günlük çözünürlük, EXP-061 katmanıyla.
+  - Ölçekli oran A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni turtle tabanı"**; değilse
+    "Kaldı".
+  - Serinin kriterleri (`_seri/kriterler.py`, sha256 0247cb56a98d; `kriter.json`, sha256 b4c305322ce4: `sides` both,
+    `neighborCount` 8), A ve B'de ayrı ayrı: ikisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı
+    değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py`'ye `turtle_sx` kuralı eklenir (EXP-074'ün `turtle_wk` yamasından sonra;
+  iki yama sonrası sha256 0dd6e60ad1ca; diğer kurallar aynı): 10 blok (`spot 48 150 turtle_sx`, `futures 24 150
+  turtle_sx`); işlemler ve bitiş sermayesi birebir olmalı.
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (turtle A 0,0057, B 0,0030); maliyet ×1,5'te getiri; blok blok
+  getiri ve düşüş; long ve short ayrı: işlem sayısı, ortalama R, ortalama süre, short'ların toplam R'si (A′ / C′ ile;
+  `_seri/EXP-075/bilgi75.py`, sha256 34deb921486f).
+- **Yürütme sırası:** EXP-074'ün motor çalışmaları bittikten sonra A'nın beş, B'nin beş bloğu, her biri bir kez; elle
   kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
