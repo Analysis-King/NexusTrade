@@ -246,6 +246,8 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
        +165 / +301 bps ama seyrek ve çöken coinlerde düşüş %52-58; pozitif uçta short sıfır).
      - EXP-059, negatif fonlamada long + felaket stopu: **kapandı** (temiz dönemde 2024H1 eksi, t 1,57; fonlama ailesi
        kapandı).
+     - EXP-060, turtle + negatif fonlama long'u birleşimi: **değer katıyor** (oran 1,24 kat, 0,0037; korelasyon 0,03 ama
+       çöküşte koruma yok). Yapı taşı adayı, hedefe uzak.
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
 giriş mumunda stop olan işlemleri atıyordu. Düzeltilince 28 Haziran adayı (ve QualityTarget ayarları) her

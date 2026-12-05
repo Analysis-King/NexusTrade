@@ -91,7 +91,7 @@ olduğundan iyi görünür.
 | EXP-057 | Günlük volatilite kırılımı (Larry Williams): gün içinde fiyat açılış + k × dünün aralığını aşınca long (iki yönlü ayarda açılış − k × aralığın altına inince short), gün kapanışında çıkış, stop yok; günde ilk 10 tetik, her biri sermayenin 1/10'u; k 0,5 / 0,8 × yalnız long / iki yön; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 4 ayar) | 2026-12-05 | Hiçbir ayar geçmedi: işlem başına brüt −18 ile +2 bps, günlük net ×1,5 −27 ile −51 bps (t −2,5 ile −4,0), bileşik −%89 ile −%99. Long'ların artısı boğa bloklarında piyasa yönünden (2022'de −70 bps); aşağı kırılımlar gün içinde geri dönüyor (short net ×1,5 işlem başına −100 bps). 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-058 | Aşırı fonlamada ters yönde pozisyon: 4 saatin katındaki fonlama anında 8 saate çevrilmiş oran ≤ −eşik ise long (iki yönlü ayarda ≥ eşik ise short), fonlama normale dönünce (long'da ≥ 0, short'ta ≤ %0,01) ya da en geç 7 günde çıkış; en fazla 10 pozisyon, her biri sermayenin 1/10'u; eşik %0,05 / %0,10 × yalnız long / iki yön; iki aşama: 2020-07 → 2022'de seçim, 2023 → 2024-06'da tekrar; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 4 ayar) | 2026-12-05 | Hiçbir ayar geçmedi: dördü de üç blokta artı ama birleşik t 1,30-2,25 (eşik 2,5). Negatif fonlamada long işlem başına net ×1,5 +165 / +301 bps, her blokta BTC'den iyi; ama seyrek (ortalama 1,6-3,1 pozisyon) ve çöken coinlerde ağır (LUNA −%95, 2022'de düşüş %52-58), oran 0,0026. Pozitif uçta short sıfır civarı. 2. aşama çalışmadı | Kaldı, kapatıldı |
 | EXP-059 | Negatif fonlamada long + çöküş koruması: EXP-058'in yalnız long kuralı (8 saatlik fonlama ≤ −%0,05 / −%0,10, fonlama ≥ 0 olunca ya da en geç 7 günde çıkış), üstüne girişin %20 altında felaket stopu ve stoptan sonra o sembole 7 gün giriş yok; 1. aşama (2020-07 → 2022, kirli) yalnız iki eşik arasında seçim, temiz sınama 2023 → 2024-06; o günün likit vadelileri | Ölçüm (işlem simülasyonu, 4h mum, 2 ayar) | 2026-12-05 | 1. aşamada ikisi de üç blokta artı (t 2,11 / 2,10), stop düşüşü %58'den %39'a indirdi (oran 0,0026 → 0,0032) ama işlem başına neti de düşürdü (+165 → +113 bps). Seçilen e05_stop temiz dönemde: 2023 günde +18 bps (t 2,03), 2024H1 −7 bps (işlem başına −115); birleşik t 1,57 < 2 | Kaldı, kapatıldı |
-| EXP-060 | Turtle (C′, 4h vadeli, 10 × %1) ile negatif fonlamada long'un (EXP-059 e05_stop) eşit sermayeli birleşimi; trend takibi ile çöküşte alış farklı anlarda kaybediyor mu; 2020-07 → 2024-06, günlük çözünürlük | Birleşim (mevcut seriler) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-060 | Turtle (C′, 4h vadeli, 10 × %1) ile negatif fonlamada long'un (EXP-059 e05_stop) eşit sermayeli birleşimi; trend takibi ile çöküşte alış farklı anlarda kaybediyor mu; 2020-07 → 2024-06, günlük çözünürlük | Birleşim (mevcut seriler) | 2026-12-05 | Oran 0,0030 → 0,0037 (1,24 kat, eşik 1,2): günlük korelasyon 0,03. Ama beklenen koruma yok: birinin en kötü 10 gününde diğeri de eksi (−%1,06 ve −%0,72); kazanç ortalama ilişkisizlikten. Günde %0,124, düşüş %33,7; %0,5 için ~4 kat kaldıraç, düşüş ~%136 | Birleşim değer katıyor (yapı taşı adayı, paper değil) |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5197,8 +5197,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-060 · Turtle (C′) + negatif fonlamada long (EXP-059 e05_stop), eşit sermayeli birleşim, 2020-07 → 2024-06
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Birleşim değer katıyor (oran 1,24 kat, eşik 1,2; kıl payı). Fonlama bacağı kendi testinde kaldığı için
+  paper teste değil, yapı taşı adayı notuna gidiyor. Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** turtle ile negatif fonlamada long farklı anlarda kaybediyor. Turtle yatay ve dönen piyasada kaybeder,
   çöküşte short'larıyla kazanır. Fonlama long'u çöküşte kaybeder (LUNA, FTX), sıkışmada kazanır. Eşit sermayeli
   birleşimin getiri / düşüş oranı turtle'ınkinden belirgin yüksek olur.
@@ -5225,3 +5226,33 @@ ettikleri için rakamlar değişebilir.
   ortalaması ve tersi; blok blok getiri ve düşüş; günde %0,5 için gereken kaldıraç ve o kaldıraçta beklenen düşüş
   (oranla).
 - **Yürütme sırası:** turtle eğrileri (model); birleşim; kontroller; karar, bilgi.
+- **Sonuç:** maliyet ×1, günlük çözünürlük; blok getirisi / en büyük düşüş.
+
+  | Blok | Turtle (C′) | Negatif fonlama long'u (e05_stop) | Eşit sermayeli birleşim |
+  |---|---|---|---|
+  | 2020H2 | +%41,0 / %28,8 | +%43,0 / %4,5 | +%42,0 / %13,1 |
+  | 2021 | +%110,5 / %40,0 | +%124,9 / %32,2 | +%117,7 / %33,7 |
+  | 2022 | +%4,4 / %30,6 | +%14,9 / %35,9 | +%9,6 / %21,8 |
+  | 2023 | +%96,7 / %35,5 | +%95,8 / %16,6 | +%96,2 / %19,5 |
+  | 2024H1 | −%8,1 / %23,4 | −%11,2 / %11,4 | −%9,7 / %15,6 |
+  | **Toplam** | **+%460; günde %0,119; %40,0; oran 0,0030** | **+%542; %0,128; %35,9; 0,0036** | **+%501; %0,124; %33,7; 0,0037** |
+
+  Birleşimin oranı turtle'ınkinin 1,237 katı: eşiği (1,2) geçiyor.
+- **Önceden yazılan bilgi:**
+  - Günlük getirilerin korelasyonu 0,03, haftalık 0,14.
+  - Turtle'ın en kötü 10 gününde fonlama long'unun ortalaması −%1,06; fonlama long'unun en kötü 10 gününde turtle'ın
+    ortalaması −%0,72. Kötü günler ortak: hipotezdeki "çöküşte biri kazanır" koruması yok; kazanç ortalama
+    ilişkisizlikten.
+  - Günde %0,5 için birleşimde ~4,0 kat kaldıraç gerekir; o kaldıraçta düşüş ~%136 (oranla). Oran 0,0037, hedef ~0,014.
+- **Kontrol:** model beş blokta da C′ raporunu birebir üretti (91 / 197 / 181 / 176 / 107 işlem, bitiş sermayeleri aynı);
+  turtle'ın eğriden blok getirileri raporlarla 0,001 puan içinde aynı; günlük düşüş raporun 4h düşüşünün altında (beklenen);
+  fonlama blok getirileri ayrı kodla birebir; rastgele 3 günde birleşik değer iki serinin ortalaması.
+- **Gözlemler (karardan sonra, bilgi):**
+  - Birleşimin katkısı en çok 2020H2 ve 2022'de: iki bileşenin düşüşleri farklı zamanlarda (2022'de birleşim %21,8,
+    bileşenler %30,6 ve %35,9).
+  - Fonlama long'u maliyet ×1'de B'de turtle'dan biraz iyi oranda (0,0036), ama ×1,5'te ve 2024H1'de kendi testini geçemedi
+    (EXP-059).
+- **Karar ve gerekçe:** **Birleşim değer katıyor** (önceden yazılan kural: oran ≥ 1,2 kat; 1,237). Paper teste gitmiyor
+  (fonlama bacağı EXP-059'da kaldı); yapı taşı adayı olarak not edildi. Hedefe uzak: oran 0,0037.
+- **Dosyalar:** projede kod değişmedi. `_seri/EXP-060/` (eğriler, `birlesim60.py`, sahte veri, sonuç ve log) EXP-061 için
+  eğriler ve birleşim serisi alındıktan sonra silinecek.
