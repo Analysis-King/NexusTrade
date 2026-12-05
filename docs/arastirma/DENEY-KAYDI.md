@@ -109,7 +109,7 @@ olduğundan iyi görünür.
 | EXP-075 | Turtle'a short'ta hızlı çıkış: short pozisyon kapanış önceki 5 günün en yükseğini aşınca kapanır (long 10 gün, aynen); giriş, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-076 | Üç hızlı turtle'a oynaklık katmanı: 10/5, 20/10, 55/20 günlük turtle'ın eşit sermayeli birleşimi (EXP-036), EXP-061'in haftalık katmanı birleşik eğriye; 4h, alt portföy başına 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar ölçekli oranla | Backtest (deney raporu, portföy, 2 × 2 × 5 blok + mevcut turtle eğrileri) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-077 | Turtle'a portföy çöküş çıkışı: portföyün mark değeri son 3 günün en yükseğinden %10 düşünce bütün açık pozisyonlar sonraki açılışta kapanır (motora `--crash-exit-pct` / `--crash-exit-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
-| EXP-078 | Oynaklık katmanının yavaş sürümü: EXP-061'in haftalık katmanı 30 yerine 60 günlük sapmayla; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-078 | Oynaklık katmanının yavaş sürümü: EXP-061'in haftalık katmanı 30 yerine 60 günlük sapmayla; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0065 (30 günlük katman 0,0071; 0,93 kat), B'de 0,0043 (0,0038; 1,15 kat). B'deki artışın çoğu 2023'ten (+%170 / +%124); A'da 2019H2 ve 2018H1 zayıfladı | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6556,8 +6556,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-078 · Oynaklık katmanının yavaş sürümü (60 günlük sapma), turtle A ve B
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı (ölçekli A 0,93, B 1,15 kat). Ayar çalıştırmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Hipotez:** EXP-061'in katmanı (30 günlük sapma, haftalık) turtle'ın oranını A'da 1,25, B'de 1,27 kat artırdı; hızlı
   sürümleri (EXP-065, EWMA) daha kötüydü (0,83-0,97 kat): hızlı tahmin w'yi gürültüyle oynatıyor. Daha yavaş tahmin
   (60 gün) gürültüyü azaltır ama rejim değişimine geç kalır. Tablonun öbür ucu hiç ölçülmedi.
@@ -6571,3 +6571,31 @@ ettikleri için rakamlar değişebilir.
   katman: 60 gün"**; değilse "Kaldı".
 - **Bilgi:** w ortalaması, alt / üst sınırda geçen haftalar; blok blok ölçekli getiri ve düşüş.
 - **Yürütme:** iki ölçüm, bir kez.
+- **Sonuç:** turtle'ın günlük serileri üzerinde bir kez hesap (A′ / C′ model eğrileri; ölçeksiz oranlar EXP-061'le
+  aynı: A 0,0057, B 0,0030).
+
+  | Blok | Ölçeksiz | 30 gün (EXP-061) | 60 gün |
+  |---|---|---|---|
+  | 2018H1 | +%10,7 / %10,6 | +%15,9 / %10,6 | +%11,3 / %10,6 |
+  | 2018H2 | +%13,3 / %28,9 | +%19,6 / %19,5 | +%19,3 / %21,6 |
+  | 2019H1 | +%23,4 / %22,7 | +%19,9 / %11,9 | +%21,2 / %11,9 |
+  | 2019H2 | +%11,5 / %17,0 | +%4,9 / %17,0 | +%2,3 / %19,2 |
+  | 2020H1 | +%157,0 / %22,4 | +%101,7 / %13,3 | +%120,5 / %13,0 |
+  | 2020H2 | +%41,0 / %28,8 | +%39,3 / %35,7 | +%53,1 / %34,7 |
+  | 2021 | +%110,5 / %40,0 | +%63,5 / %35,2 | +%99,9 / %37,6 |
+  | 2022 | +%4,4 / %30,6 | +%35,8 / %27,3 | +%20,1 / %28,2 |
+  | 2023 | +%96,7 / %35,5 | +%123,9 / %37,0 | +%169,9 / %31,8 |
+  | 2024H1 | −%8,1 / %23,4 | +%8,7 / %23,7 | +%5,5 / %23,4 |
+
+  (getiri / düşüş, günlük seri).
+  - **Oranlar (karar):** A ölçekli **0,0065** (30 günlük 0,0071; **0,93 kat**; günde %0,141, düşüş %21,6). B ölçekli
+    **0,0043** (0,0038; **1,15 kat**; günde %0,162, düşüş %37,6).
+- **Önceden yazılan bilgi:** w ortalaması A 0,80 (30 günlük 0,81), alt sınırda haftaların %20'si (%22), üst sınırda %0
+  (%0); B 1,15 (1,23), alt sınırda %0 (%7), üst sınırda %6 (%16).
+- **Gözlemler (karardan sonra, bilgi):**
+  - A'da yavaş pencere 2018H1 ve 2019H2'de geç kaldı, 2020H1'de kazandı; toplamda biraz geride.
+  - B'deki 1,15 katın çoğu tek yıldan (2023: +%170 / +%124); 2021 ve 2020H2'de de önde, 2022'de geride. Pencerenin
+    iki ucu (EXP-065 hızlı, bu yavaş) 30 günü geçemedi; katmanın değeri pencereye kaba ölçüde duyarsız, 30 gün tutulur.
+- **Karar ve gerekçe:** **Kaldı**: ölçekli A 0,93, B 1,15 kat (eşik ikisinde 1,2). Katman 30 günle kalıyor.
+- **Dosyalar:** `_seri/EXP-078/` (`vol78.py`, sonuçlar) silindi; `vol78.py` bu kaydın ön kayıt commit'inde (582b997)
+  sha256'sıyla anılıyor, içeriği `vol61.py` + `PENCERE = 60`.

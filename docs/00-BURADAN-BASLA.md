@@ -347,7 +347,9 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
 53. **Turtle'a hafta sonu filtresi: kaldı** (EXP-074). Hafta sonu kırılımları gerçekten kötü (B'de 155 işlem, ort.
    −0,02R; hafta içi +0,42R) ama yerler hemen başka ~0R işlemlerle doluyor: ölçekli A 0,91, B 0,77 kat. Yerlerin hep
    dolu olduğu portföyde filtre ancak yerine gelen işlem daha iyiyse işe yarar.
-54. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+54. **Oynaklık katmanı 60 günlük sapmayla: kaldı** (EXP-078). Ölçekli A 0,93, B 1,15 kat (30 günlük katmana göre);
+   hızlı sürüm (EXP-065) de geçememişti. Katman 30 günle kalıyor.
+55. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -495,6 +497,7 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-072: turtle'ın stopu yalnız mum kapanışında. **Kaldı** (ölçekli A 0,80, B 1,30 kat). Elle kontrol birebir.
   - EXP-073: turtle'a geri çekilmede giriş. **Kaldı** (ölçekli A 1,11, B 0,52 kat). Elle kontrol birebir.
   - EXP-074: hafta sonu kırılımlarını atlama. **Kaldı** (ölçekli A 0,91, B 0,77 kat). Elle kontrol birebir.
+  - EXP-078: oynaklık katmanı 60 günlük sapmayla. **Kaldı** (A 0,93, B 1,15 kat; 30 günlük katmana göre).
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
