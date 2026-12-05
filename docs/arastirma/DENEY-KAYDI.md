@@ -100,7 +100,7 @@ olduğundan iyi görünür.
 | EXP-066 | Turtle'a piyasa rejimi filtresi: long kırılım ancak piyasa endeksi (bloğun coinlerinin eşit ağırlıklı log endeksi) son 20 günde yükseldiyse, short ancak düştüyse alınır; çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Ölçekli oran A'da 0,0054 (turtle 0,0071; 0,76 kat), B'de 0,0018 (0,0038; 0,48 kat); ölçeksiz A 0,78, B 0,60 kat. Piyasaya ters kırılımlar kötü değil: A'da atılanlar ort. +1,13R (turtle +0,60), B'de +0,25R (+0,33) ama yerine girenler +0,13R. Kriterler A 9/10, B 6/10. Nötr kontrol ve elle kontrol birebir | Kaldı |
 | EXP-067 | EXP-063'ün B'deki sonucunun kesit dışında tekrarı: turtle ve chandelier'li turtle, B'nin 2022, 2023, 2024H1 bloklarında seride hiç kullanılmamış ikinci kademe vadelilerde (blok başında önceki ayın vadeli hacmine göre 81-160. sıralar, spot paritesi olanlar); 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Chandelier'in ölçekli oranı 0,0030, turtle'ın 0,0084 (0,36 kat): tekrarlanmadı. Beklenmedik: turtle ikinci kademede birinci kademenin aynı bloklarından çok iyi (ölçekli 0,0084'e 0,0036), ama kâr birkaç işlemde yoğun ve kaldırılmış 11 kontrat veride yok. Elle kontrol birebir | Tekrarlanmadı |
 | EXP-068 | Turtle'a zaman stopu: pozisyon 10 gündür açıkken kapanış giriş fiyatının üstünde değilse (short'ta altında değilse) çıkış; giriş, kanal çıkışı, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Ölçekli oran A'da 0,0084 (turtle 0,0071; 1,19 kat), B'de 0,0052 (0,0038; 1,37 kat); ölçeksiz A 1,18, B 1,46 kat. Zaman stopuyla kapananlar ort. −0,2R, ama boşalan yerlere girenler iyi (A +0,95R, B +0,65R). A eşiğin hemen altında. Kriterler A 9/10, B 7/10. Elle kontrol birebir | Kaldı (sınırda) |
-| EXP-069 | EXP-067'nin sonradan bulgusunun sınaması: turtle daha az likit vadelilerde mi daha iyi? (a) İkinci kademe ile birinci kademe 2022 → 2024H1'de spot fiyatlarıyla (kaldırılmış kontratlar da veride); (b) B'nin beş bloğunda listenin hacimce üst ve alt yarısı ayrı portföyler; 4h, 10 pozisyon, düz turtle; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 + 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-069 | EXP-067'nin sonradan bulgusunun sınaması: turtle daha az likit vadelilerde mi daha iyi? (a) İkinci kademe ile birinci kademe 2022 → 2024H1'de spot fiyatlarıyla (kaldırılmış kontratlar da veride); (b) B'nin beş bloğunda listenin hacimce üst ve alt yarısı ayrı portföyler; 4h, 10 pozisyon, düz turtle; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 + 2 × 5 blok) | 2026-12-05 | (a) İkinci kademe spot fiyatlarıyla ölçekli 0,0027, birinci kademe 0,0034 (0,79 kat): EXP-067'deki üstünlük fiyat kaynağı değişince kayboluyor, kaldırılmış kontratların katkısı küçük (+69 USDT). (b) B listelerinin alt yarısı üst yarıdan iyi (ölçekli 0,0042'ye 0,0027, 1,56 kat; 5 bloğun 3'ünde; alt yarı ölçeksiz 9/10 kriter). Elle kontrol 15 blokta birebir, birinde bir stopun mumu farklı (sermaye aynı) | Kaldı ((a) kaldı) |
 | EXP-070 | EXP-068'in zaman stopunun kesit dışında tekrarı: zaman stoplu turtle ile turtle, seride hiç zaman stopuyla çalıştırılmamış ikinci kademe vadelilerde (EXP-067'nin listeleri, 2022 → 2024H1), vadeli ve spot fiyatlarıyla; 4h, 10 pozisyon; karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
@@ -5945,8 +5945,9 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-069 · Turtle daha az likit vadelilerde mi daha iyi? (EXP-067'nin sonradan bulgusu), 2020-07 → 2024-06
 
-- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Durum:** Kaldı: (a) 0,79 kat (eşik 1,2); (b) 1,56 kat, geçti ama tek başına yetmiyor. Ayar çalıştırmadan önce
+  sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
 - **Soru:** EXP-067'de düz turtle, hacimce 81-160. sıradaki vadelilerde (ikinci kademe) 2022 → 2024H1'de birinci
   kademenin aynı bloklarından çok iyiydi: ölçekli oran 0,0084'e 0,0036. Bu sonradan bir bulgu ve iki zayıf yanı var:
   kâr birkaç işlemde yoğun, ve vadeli API'si kaldırılmış 11 kontratın mumlarını vermediği için onlar veride yoktu
@@ -5993,6 +5994,50 @@ ettikleri için rakamlar değişebilir.
   `kriter3.json` 1d13a82ea575 ve `kriter5.json` 863f1ae2396a, `neighborCount` 2).
 - **Yürütme sırası:** (a)'nın iki portföyü, (b)'nin iki portföyü, her blok bir kez; elle kontrol (eğriler dahil);
   oranlar ve karar; bilgi.
+- **Sonuç:** maliyet ×1, her blok bir kez. Hiçbir sembol atlanmadı (a); (b)'de vadeli API'si yüzünden blok başına 0-2.
+
+  | Portföy / blok | Getiri / düşüş (rapor) | Ölçekli (günlük) |
+  |---|---|---|
+  | (a) 1. kademe spot 2022 / 2023 / 2024H1 | −%3,6 / %27,3; +%101,5 / %35,4; +%6,2 / %23,4 | +%5,5 / %25,5; +%108,9 / %29,8; +%12,7 / %21,6 |
+  | (a) 2. kademe spot 2022 / 2023 / 2024H1 | −%14,9 / %29,2; +%44,8 / %48,3; +%29,4 / %25,5 | −%21,3 / %36,4; +%81,4 / %34,7; +%71,8 / %21,6 |
+  | (b) üst yarı 2020H2 / 2021 / 2022 / 2023 / 2024H1 | +%35,3 / %28,5; +%58,2 / %43,8; −%4,3 / %28,4; +%165,4 / %37,8; −%11,5 / %30,3 | +%29,5 / %33,8; +%37,5 / %45,3; +%5,4 / %31,4; +%206,2 / %29,5; +%4,7 / %28,0 |
+  | (b) alt yarı 2020H2 / 2021 / 2022 / 2023 / 2024H1 | +%34,7 / %24,3; +%226,5 / %33,4; +%2,3 / %30,1; +%102,2 / %31,8; +%3,3 / %26,2 | +%18,9 / %27,9; +%146,5 / %27,3; +%23,3 / %41,5; +%236,7 / %36,2; +%3,3 / %27,9 |
+
+  - **Oranlar (karar; günlük çözünürlük, model eğrileri, EXP-061 katmanıyla):**
+    - (a) Birinci kademe spot ölçeksiz 0,0024, ölçekli **0,0034**; ikinci kademe spot ölçeksiz 0,0011, ölçekli **0,0027**:
+      **0,79 kat** (eşik 1,2) → (a) kaldı.
+    - (b) Üst yarı ölçeksiz 0,0025, ölçekli **0,0027**; alt yarı ölçeksiz 0,0051, ölçekli **0,0042**: **1,56 kat**; alt
+      yarının blok getirisi 2021, 2022 ve 2024H1'de yüksek (5'in 3'ü) → (b) geçti.
+- **Önceden yazılan bilgi:**
+  - Kaldırılmış kontratlar (a): EXP-067'de veride olmayan 11 kontrat spot fiyatıyla veride; işlemleri 2022'de 15 (net −32
+    USDT), 2023'te 6 (+53), 2024H1'de 1 (+48). İkinci kademe spot ile EXP-067'nin vadelisi yan yana: 2022 −%14,9 / +%5,2,
+    2023 +%44,8 / +%205,9, 2024H1 +%29,4 / +%59,4. İşlemlerin yalnız %55-60'ı ortak (105 / 172, 103 / 186, 61 / 96); 2023'te
+    ortak işlemlerin ortalama R'si spotta +0,16, vadelide +0,46 (BLZ vadelide +587, spotta +171 USDT; ROSE +313 / +7).
+  - Maliyet ×1,5 (rapor): 1. kademe spot −%4,9 / +%98,2 / +%5,4; 2. kademe spot −%15,9 / +%42,0 / +%28,4; üst yarı +%34,3
+    / +%56,5 / −%5,5 / +%161,2 / −%12,2; alt yarı +%33,9 / +%223,6 / +%1,0 / +%98,8 / +%2,6.
+  - İşlemler: 1. kademe spot 432 (ort. R +0,25; long +0,17, short +0,34), 2. kademe spot 486 (+0,17; +0,12 / +0,24), üst
+    yarı 669 (+0,34; +0,53 / +0,11), alt yarı 682 (+0,51; +0,80 / +0,11).
+  - Yoğunluk: alt yarının 2021 kârının hepsi en iyi 5 işlemden (+2242 / +2265 USDT); 2. kademe spotta en iyi üç sembol
+    (IMX, AR, BLZ) çıkınca toplam −18 USDT.
+  - Kriterler: 1. kademe spot 6/10 (K5, K8: `stop_n` 1,6 komşusu eksi, K9, K10); 2. kademe spot 6/10 (K5, K7, K9: 2023'te
+    %48,3, K10); üst yarı 6/10 (K4, K5, K9, K10); alt yarı **9/10** (yalnız K10): B'de K1-K9'u geçen ilk portföy.
+- **Kontrol:** elle kontrol 16 bloğun 15'inde işlemler ve bitiş sermayesi birebir. İkinci kademe spot 2023'te 192 / 193:
+  API3USDT long'un stopu modelde bir mum sonra (stop fiyatı 08:00 mumunun dibine, 1,181'e eşit; eşitlikte yuvarlama
+  farkı); net kâr ve bitiş sermayesi aynı.
+- **Gözlemler (karardan sonra, bilgi):**
+  - EXP-067'deki ikinci kademe üstünlüğü fiyat kaynağı değişince kayboluyor. Kaldırılmış kontratlar bunu açıklamıyor
+    (toplam +69 USDT); fark yol bağımlılığından: 10 yerlik portföyde farklı işlemler alınıyor ve birkaç büyük işlemin
+    sonucu fiyat kaynağıyla değişiyor. Üç blokluk, birkaç işleme dayanan sonuçlar bu kadar kırılgan.
+  - B listelerinin içinde alt yarı (hacimce ~41-80. sıra) açıkça iyi: ölçeksiz oran 0,0051 (üst yarı 0,0025; tüm liste C′
+    0,0030), K1-K9'un hepsi geçiyor. Ama oynaklık katmanı alt yarının kazancını kısıyor (ölçekli 0,0042; katman çarpanı
+    0,83) ve kâr birkaç işlemde yoğun.
+  - Kanıt karışık: likidite etkisi B'nin yarılarında görünüyor, ikinci kademe spot sınamasında görünmüyor. Kural
+    değişikliği için yetmez.
+- **Karar ve gerekçe:** **Kaldı.** (a) 0,79 kat (eşik 1,2): önceden yazıldığı gibi "EXP-067'deki fark hayatta kalma
+  yanlılığı ya da şans"; bilgiye göre hayatta kalma değil, şans ve fiyat kaynağına duyarlılık. (b) geçti, tek başına
+  karar değiştirmiyor. Taban kural değişmiyor.
+- **Dosyalar:** `_seri/EXP-069/` (listeler, ayarlar, eğriler) EXP-070'in spot kontrolü için duruyor; EXP-070 bitince
+  silinecek.
 
 ### EXP-070 · Zaman stoplu turtle ikinci kademe vadelilerde (EXP-068'in kesit dışı tekrarı), 2022-01 → 2024-06
 
