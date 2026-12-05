@@ -115,6 +115,7 @@ olduğundan iyi görünür.
 | EXP-081 | Turtle'a başabaş stopu: pozisyondayken kapanış girişin 2N ötesine geçince (~1R kâr) stop bir kez giriş fiyatına çekilir; giriş, kanal çıkışı, ilk stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-082 | Oynaklık katmanının geniş sınırlı sürümü: EXP-061'in haftalık katmanında kırpma 0,5-2,0 yerine 0,25-4,0; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Ölçekli oran A'da 0,0073 (0,5-2 sınırlı katman 0,0071; 1,03 kat), B'de 0,0029 (0,0038; 0,78 kat). B'nin iki büyük düşüşü (2020-08 → 11 %43,0, 2021-09 → 10) w'nin 2'nin üstüne çıktığı sakin haftalarda: sakin dönem turtle'ın testere dönemi; alt sınırın açılması A'da az kazandırdı | Kaldı |
 | EXP-083 | Turtle 1h mumda: `donchian_turtle_ls` 1.0 aynen (kanallar ve N gün cinsinden: 20 / 10 / 20 gün = 480 / 240 / 480 mum), karar her saat kapanışında; 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-084 | Oynaklık katmanına strateji momentumu: EXP-061'in haftalık katmanı aynen, ek olarak pazartesi turtle'ın önceki 30 günlük (ölçeksiz) bileşik getirisi eksiyse w yarıya iner; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7012,3 +7013,30 @@ ettikleri için rakamlar değişebilir.
   eşleşen / eşleşmeyen işlemlerin ortalama R'si (`_seri/EXP-083/bilgi83.py`, sha256 21f4e354c9f1).
 - **Yürütme sırası:** A'nın beş, B'nin beş bloğu, her biri bir kez; elle kontrol (eğriler dahil); oranlar ve karar;
   kriterler, bilgi.
+
+### EXP-084 · Oynaklık katmanına strateji momentumu (son 30 gün eksideyse maruziyet yarıya), turtle A ve B
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-082'de B'nin büyük düşüşleri piyasanın sakin, turtle'ın yatay piyasada art arda küçük stoplar
+  yediği haftalarda oluştu: portföy oynaklığı düşük olduğu için oynaklık katmanı bu dönemleri göremiyor. Turtle'ın
+  kendi yakın geçmiş getirisi bu dönemleri doğrudan gösterir. Faktör getirileri bir aylık ufukta pozitif
+  otokorelasyonlu (Gupta ve Kelly 2019, "Factor momentum everywhere"; Ehsani ve Linnainmaa 2022, "Factor
+  momentum and the momentum factor"): kaybeden ay sonrası maruziyeti azaltmak testere dönemlerinin kaybını kısabilir.
+  - Bilinen risk: turtle'ın kârı büyük trendlerden, ve büyük trendler çoğunlukla bir testere döneminin sonunda
+    başlıyor; maruziyet tam o sırada yarıdaysa kazancın bir kısmı kaçar. EXP-040'ın düşüşe bakan kuralı (her %10
+    düşüşte risk %20 azalır) kaldıraç azaltmaya yakın davrandı (1,04 / 0,95 kat).
+  - **Sızıntı:** turtle'ın serileri ve katmanın sonuçları (EXP-061, 065, 078, 080, 082) biliniyor; EXP-082'de B'nin
+    düşüş aralıklarını gördüm (2020-08 → 11, 2021-09 → 10). 30 günlük strateji getirisi bu serilerde hiç
+    hesaplanmadı. Pencere (30 gün) katmanın kendi penceresi, çarpan (0,5) katmanın alt sınırı; ikisi de tek seçildi,
+    başka değer denenmeyecek.
+  - Beklenti: EXP-061 katmanının 0,95-1,15 katı; geçme olasılığı ~%10.
+- **Kural:** `_seri/EXP-084/vol84.py` (sha256 2800ca5908aa): `vol61.py`'nin (1b7f534b2193) kopyası; tek fark, 30 günlük
+  geçmiş varken her pazartesi önceki 30 günün ölçeksiz günlük getirilerinin bileşiği < 1 ise w = 0,5 × w (EXP-061'in
+  w'si; en düşük 0,25). s30, medyan, sınırlar ve pazartesi maliyeti (|Δw| × 0,0024) aynı.
+- **Veri:** EXP-061'in turtle serileri `_seri/EXP-061/seriA.json` (sha256 342551b22920) ve `seriB.json`
+  (23a451fc8d9c).
+- **Karar (önceden):** ölçekli oran A'da ve B'de EXP-061 katmanınınkinin (A 0,0071, B 0,0038) en az 1,2 katıysa
+  **"yeni katman: momentumlu"**; değilse "Kaldı".
+- **Bilgi:** yarılanan hafta sayısı; w ortalaması; blok blok ölçekli getiri ve düşüş; en büyük blok düşüşü.
+- **Yürütme:** iki ölçüm, bir kez.
