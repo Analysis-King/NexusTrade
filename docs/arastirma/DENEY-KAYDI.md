@@ -95,6 +95,7 @@ olduğundan iyi görünür.
 | EXP-061 | Turtle'a portföy düzeyinde haftalık oynaklık hedefleme: her pazartesi maruziyet = kırp(son 30 günün oynaklığının genişleyen medyanı / son 30 günün oynaklığı, 0,5, 2); iki dönem: 2018-01 → 2020-06 spot (A′) ve 2020-07 → 2024-06 vadeli (C′); bilgi olarak EXP-060 birleşimine | Büyüklük katmanı (mevcut seriler) | 2026-12-05 | Oran A'da 0,0057 → 0,0071 (1,25 kat), B'de 0,0030 → 0,0038 (1,27 kat); A'da düşüşü kesiyor (%28,9 → %19,5), B'de 2022 ve 2024H1'i artıya çeviriyor, 2021'i küçültüyor. Birleşimde 1,20 kat (0,0044) | Taban kuralı tuttu: varsayılan büyüklük katmanı |
 | EXP-062 | Haftalık zaman serisi momentumu (TSMOM): her pazartesi bloğun bütün uygun coinlerinde son L günün getirisi artıysa long, eksiyse short; büyüklük coinin 30 günlük oynaklığıyla ters orantılı, toplam risk bütçesi turtle'ın 10 pozisyonuna eşit, brüt ≤ 3; L 28 / 84 gün; üstüne EXP-061 katmanı; iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06) | Ölçüm (günlük mum, 2 ayar) | 2026-12-05 | İkisi de turtle'ın çok altında: ölçekli oran A'da 0,0017 / −0,0001 (turtle 0,0071), B'de 0,0023 / 0,0005 (turtle 0,0038). Stopsuz, hep piyasada olan momentum yatay dönemlerde %35-64 düşüyor; turtle'ın kenarı çıkış yapısında | Kaldı |
 | EXP-063 | Turtle'a chandelier çıkışı: pozisyondayken kapanış son 22 günün tepesinin 3N altına inerse (short'ta dibin 3N üstüne çıkarsa) çıkış; kanal çıkışı ve 2N stop aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Ölçekli oran A'da 0,0068 (turtle 0,0071; 0,96 kat), B'de 0,0052 (0,0038; 1,37 kat). B'de beş bloğun dördünde getiri artıp düşüş azalıyor (2021: %41 → %27); A'da ölçeksiz küçük kazanç (1,04 kat) oynaklık katmanıyla kayboluyor, 2020H1'in büyük trendinden erken çıkıyor (+%157 → +%104). Kriterler A 9/10, B 8/10. Nötr kontrol ve elle kontrol birebir | Kaldı (B'de güçlü, A'da yok) |
+| EXP-064 | Turtle'a sıkışma filtresi: kırılım ancak sinyal günü hariç son 5 günün N'i son 20 günün N'inden büyük değilse alınır (oynaklık genişlemişken gelen kırılım atlanır); çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok + nötr kontrol) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -5519,3 +5520,47 @@ ettikleri için rakamlar değişebilir.
 - **Dosyalar:** strateji `donchian_turtle_ch.py` silindi (f68d612'de duruyor); modeldeki `turtle_ch` kuralı duruyor.
   `_seri/EXP-063/` (ayarlar, eğriler, sonuçlar, `karsilastir63.py`, `bilgi63.py`) EXP-064'ün nötr kontrolü için duruyor;
   EXP-064 bitince silinecek.
+
+### EXP-064 · Turtle'a sıkışma (oynaklık daralması) filtresi, 4h, en fazla 10 pozisyon, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** oynaklık daralmasından sonra gelen kırılım, oynaklık zaten genişlemişken gelen kırılımdan daha güvenilir
+  (Toby Crabel'in daralma-genişleme gözlemi, Bollinger "squeeze", Minervini'nin daralma formasyonu). Genişlemiş
+  oynaklıkta gelen 20 günlük kırılım çoğu zaman sert bir hareketin ya da dönüşün içinde: stop (2N) geniş, kırılım
+  geri dönmeye yatkın. Filtre bu kırılımları atarsa ortalama R yükselir, yer (10 pozisyon) daha iyi kırılımlara kalır.
+  - Beklenti: işlem sayısı turtle'ın %55-80'i; ortalama R biraz yüksek; ölçekli oran turtle'ın 0,85-1,25 katı; geçme
+    olasılığı ~%20. Hedefe yetmesi beklenmiyor. Ters yönde de makul bir argüman var (genişleme momentumun başı); yön
+    önceden belli değil.
+  - **Sızıntı:** iki dönemin turtle sonuçları biliniyor. Turtle işlemlerini girişteki oynaklık oranına göre hiç
+    ayırmadım. 5 / 20 gün ve 1 kat ayar aranmadan seçildi (kısa ve uzun N'in doğal karşılaştırması).
+- **Strateji:** `python/strategies/donchian_turtle_sq.py` (sha256 7e8a967f2caf; yeni), boş `params` (20 / 10 / 20 / 2,0,
+  `sq_short` 5, `sq_long` 20, `sq_max` 1,0).
+  - `donchian_turtle_ls` 1.0'ın kuralları aynen; tek fark pozisyon yokken: kapanış kanalı kırınca, sinyal mumunun günü
+    hariç (gruplar sinyal mumundan bir gün, 4h'te 6 mum önce biter) son `sq_short` günün N'i (günlük eşdeğer
+    aralıkların ortalaması, turtle'ın N'iyle aynı hesap) son `sq_long` günün N'inin `sq_max` katından büyükse kırılım
+    alınmaz. Pencere iki N için yetmezse (4h'te 127 mumdan az) filtre yok; 150 mumluk pencerede hep yetiyor.
+  - Sahte mumlarla sınandı (8 seri): `sq_max` 1000'de kararlar `donchian_turtle_ls`'le birebir; varsayılanda pozisyon
+    yokken her karar ayrı kodla birebir (279 kırılım mumu atlandı, 96 giriş).
+  - Komşuluk `entry_days`, `exit_days`, `stop_n`, `sq_max` ±%20 (16 / 24, 8 / 12, 1,6 / 2,4, 0,8 / 1,2): 8 komşu.
+- **Çalıştırma:** EXP-063'le aynı kurulum (`_seri/run_blocks.py`, sha256 d24f5c483121; her blok bir kez,
+  `--show-holdout`, komşulukla, 10 pozisyon, `4h`, pencere 150 mum; A ve B'nin evrenleri ve ayarları EXP-063'teki gibi).
+  Ayar dosyaları `_seri/EXP-064/`: `ayar_A.json` (sha256 f7f9ffc61c11), `ayar_B.json` (db9dd1440ab9).
+  - **Nötr kontrol (araç kontrolü):** aynı ayar, `sq_max` 1000 (filtre hiç çalışmaz), komşuluk yalnız `stop_n`;
+    `ayar_A_notr.json` (sha256 a2fe5d6e4438), `ayar_B_notr.json` (d53366eeadfd). Her blokta işlemler ve bitiş sermayesi A′ ve C′
+    ile birebir olmalı (`_seri/EXP-063/karsilastir63.py`, sha256 87388603d513).
+- **Karar (önceden):** EXP-063'teki gibi: elle kontrol modelinin eğrileri (`EGRI`, maliyet ×1) → `_seri/EXP-061/vol61.py`
+  (sha256 1b7f534b2193) `egri` ve `olc`; günlük çözünürlük, EXP-061 katmanıyla.
+  - Ölçekli oran A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni turtle tabanı"**; değilse
+    "Kaldı".
+  - Serinin kriterleri (`_seri/kriterler.py`, sha256 0247cb56a98d; `kriter.json`, sha256 b4c305322ce4: `sides` both,
+    `neighborCount` 8), A ve B'de ayrı ayrı: ikisinde de 10/10 → "Hedefe ulaştı" (ileriye dönük paper'a hazır, canlı değil).
+- **Elle kontrol:** `_seri/portfoy_modeli.py` (sha256 3b69e943e27e; `turtle_sq` kuralı eklendi, `SQ_SHORT` 5, `SQ_LONG` 20,
+  `SQ_MAX` 1 varsayılan, ayrı kodla; diğer kurallar aynı): 10 blok (`spot 48 150 turtle_sq`, `futures 24 150 turtle_sq`);
+  işlemler ve bitiş sermayesi birebir olmalı. Çalıştırmadan önce: model `SQ_MAX=1000`'de A′ 2019H1 raporuyla birebir
+  (73 / 73 işlem, bitiş sermayesi aynı).
+- **Bilgi (karar değil, önceden yazıldı):** ölçeksiz oran (turtle A 0,0057, B 0,0030); maliyet ×1,5'te getiri; blok blok
+  getiri ve düşüş; işlem sayısı, ortalama R, long / short ortalama R; turtle'ın filtrenin attığı işlemleri (turtle'da olup
+  bunda olmayan sembol + giriş zamanı) ve eklenenler (bunda olup turtle'da olmayanlar), sayı ve ortalama R.
+- **Yürütme sırası:** nötr kontrolün A ve B'deki beş bloğu, filtreli turtle'ın A ve B'deki beş bloğu, her biri bir kez;
+  nötr kontrolün A′ / C′ ile karşılaştırması; elle kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
