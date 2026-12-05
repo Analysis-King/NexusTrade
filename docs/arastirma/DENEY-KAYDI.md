@@ -107,6 +107,7 @@ olduğundan iyi görünür.
 | EXP-073 | Turtle'a geri çekilmede giriş: kırılım kovalanmaz; kapanış kırılım seviyesinin ±0,5N bandındaysa giriş, uzaktaysa en fazla 3 gün banda dönmesi beklenir; stop seviyenin 1,5N ötesinde; kanal çıkışı ve büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-074 | Turtle'a hafta sonu filtresi: açılışı cumartesi ya da pazar (UTC) olan mumdaki kırılım alınmaz; çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-075 | Turtle'a short'ta hızlı çıkış: short pozisyon kapanış önceki 5 günün en yükseğini aşınca kapanır (long 10 gün, aynen); giriş, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-076 | Üç hızlı turtle'a oynaklık katmanı: 10/5, 20/10, 55/20 günlük turtle'ın eşit sermayeli birleşimi (EXP-036), EXP-061'in haftalık katmanı birleşik eğriye; 4h, alt portföy başına 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar ölçekli oranla | Backtest (deney raporu, portföy, 2 × 2 × 5 blok + mevcut turtle eğrileri) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6386,3 +6387,43 @@ ettikleri için rakamlar değişebilir.
   `_seri/EXP-075/bilgi75.py`, sha256 34deb921486f).
 - **Yürütme sırası:** EXP-074'ün motor çalışmaları bittikten sonra A'nın beş, B'nin beş bloğu, her biri bir kez; elle
   kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi.
+
+### EXP-076 · Üç hızlı turtle'a oynaklık katmanı, 4h, iki dönem: 2018-01 → 2020-06 spot ve 2020-07 → 2024-06 vadeli
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-036'da üç hızın (10/5, 20/10, 55/20) eşit sermayeli birleşimi ölçeksiz oranı A'da 1,21, B'de 1,09
+  kat yaptı; o zaman oynaklık katmanı (EXP-061) yoktu. Katman turtle'ın oranını A'da 1,25, B'de 1,27 kat artırdı ve
+  taban ölçekli turtle oldu. İki kazanç farklı kaynaktan: birleşim farklı işlemlerle çeşitlendiriyor, katman zamanla
+  maruziyeti ayarlıyor. Katman birleşik eğriye uygulanırsa ikisi üst üste biner mi?
+  - **Sızıntı:** EXP-036'nın ölçeksiz sonuçlarını biliyorum (hızlar arası korelasyon, blok sonuçları). Ölçekli
+    birleşim hiç hesaplanmadı. EXP-036'nın raporları rapor aracının blok sonu düzeltmesinden önceydi; hızlı ve yavaş
+    hız bugünkü araçla yeniden çalışır (A′ / C′ ile aynı kurulum).
+  - Beklenti: ölçekli birleşim turtle'ın 1,0-1,25 katı (katman çeşitlenmenin bir kısmını zaten alıyor olabilir); geçme
+    olasılığı ~%15.
+- **Alt portföyler:** `python/strategies/donchian_turtle_ls.py` 1.0 (sha256 92ce583abfc7, değişmedi); her biri 1000
+  sermaye, 10 pozisyon, işlem başına %1 risk.
+  - Hızlı: `entry_days` 10, `exit_days` 5, pencere 150 mum. `_seri/EXP-076/ayar_hA.json` (sha256 c5d4ffd66f7b),
+    `ayar_hB.json` (fd9256bbf66b).
+  - Orta: turtle 20/10; yeni çalışmaz. A′'nün (EXP-038) ve C′'nün (EXP-037) model eğrileri: `_seri/EXP-061/turtleA_*.json`
+    ve `_seri/EXP-060/turtle_*.json` (vol61 ile EXP-061'in taban oranlarını birebir veriyor: A 0,0057 / 0,0071, B 0,0030 /
+    0,0038).
+  - Yavaş: `entry_days` 55, `exit_days` 20, pencere 400 mum (66 günlük komşu sığsın; yeni listelenen coin ~67 gün
+    bekler). `ayar_yA.json` (sha256 ee3610db76c6), `ayar_yB.json` (339be0d8dc4b).
+  - Komşuluk `entry_days`, `exit_days`, `stop_n` ±%20; A ve B'nin evrenleri ve ayarları EXP-063'teki gibi.
+- **Çalıştırma:** `_seri/run_blocks.py` (sha256 d24f5c483121), her blok bir kez (ağ hatasıyla rapor yazılmadan duran
+  blok yeniden çalıştırılır), `--show-holdout`; hızlı A, hızlı B, yavaş A, yavaş B.
+- **Birleşim ve karar (önceden):**
+  - Elle kontrol modeli (`_seri/portfoy_modeli.py`, `turtle` kuralı; `ENTRY_DAYS` / `EXIT_DAYS` ortam değişkenleriyle,
+    `spot 48` / `futures 24`, pencere 150 / 400) hızlı ve yavaşın eğrilerini üretir; işlemler ve bitiş sermayesi
+    raporla birebir olmalı.
+  - `_seri/EXP-076/birlesim76.py` (sha256 ff9eec9ad747): her blokta üç alt eğrinin ortalaması (her blok başında eşit
+    sermaye, EXP-036 ve `kombine.py` gibi). `_seri/EXP-061/vol61.py` (sha256 1b7f534b2193) `egri` ve `olc`: günlük
+    çözünürlük, EXP-061 katmanı birleşik günlük getirilere.
+  - Birleşimin ölçekli oranı A'da ve B'de ölçekli turtle'ın (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni taban: üç
+    hızlı ölçekli turtle"**; değilse "Kaldı".
+- **Bilgi (karar değil, önceden yazıldı):** birleşimin ölçeksiz oranı; hızlı ve yavaşın kendi ölçeksiz / ölçekli
+  oranları; alt portföylerin günlük getiri korelasyonları (`bilgi76.py`, sha256 658adc3e604c); blok blok birleşik
+  getiri ve düşüş.
+- **Yürütme sırası:** EXP-075'in motor çalışmaları bittikten sonra hızlı A, hızlı B, yavaş A, yavaş B, her blok bir kez;
+  elle kontrol (eğriler dahil); birleşim, oranlar ve karar; bilgi.
