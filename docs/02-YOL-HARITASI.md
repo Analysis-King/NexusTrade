@@ -271,6 +271,7 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      - EXP-074, hafta sonu kırılımlarını atlama: **kaldı** (ölçekli A 0,91, B 0,77 kat).
      - EXP-075, short'ta 5 günlük çıkış: **kaldı** (ölçekli A 0,68, B 0,98 kat).
      - EXP-076, üç hızlı turtle'a oynaklık katmanı: **kaldı** (ölçekli A 1,13, B 1,33 kat).
+     - EXP-077, portföy çöküş çıkışı: **kaldı** (ölçekli A 0,97, B 0,33 kat).
      - EXP-078, oynaklık katmanı 60 günlük sapmayla: **kaldı** (A 0,93, B 1,15 kat).
 
 Harmonik Portföy'ün backtest'i ile paper sonucu arasındaki fark 2026-11-27'de açıklandı: portföy replay'i
