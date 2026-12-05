@@ -109,6 +109,7 @@ olduğundan iyi görünür.
 | EXP-075 | Turtle'a short'ta hızlı çıkış: short pozisyon kapanış önceki 5 günün en yükseğini aşınca kapanır (long 10 gün, aynen); giriş, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-076 | Üç hızlı turtle'a oynaklık katmanı: 10/5, 20/10, 55/20 günlük turtle'ın eşit sermayeli birleşimi (EXP-036), EXP-061'in haftalık katmanı birleşik eğriye; 4h, alt portföy başına 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar ölçekli oranla | Backtest (deney raporu, portföy, 2 × 2 × 5 blok + mevcut turtle eğrileri) | 2026-12-05 | Çalıştırılmadı | Açık |
 | EXP-077 | Turtle'a portföy çöküş çıkışı: portföyün mark değeri son 3 günün en yükseğinden %10 düşünce bütün açık pozisyonlar sonraki açılışta kapanır (motora `--crash-exit-pct` / `--crash-exit-days`); giriş, çıkış, stop, büyüklük aynen; 4h, 10 pozisyon, iki dönem (A spot 2018-01 → 2020-06, B vadeli 2020-07 → 2024-06); karar EXP-061 katmanıyla ölçekli oranla | Backtest (deney raporu, portföy, 2 × 5 blok) | 2026-12-05 | Çalıştırılmadı | Açık |
+| EXP-078 | Oynaklık katmanının yavaş sürümü: EXP-061'in haftalık katmanı 30 yerine 60 günlük sapmayla; turtle'ın A ve B günlük serileri (EXP-061) | Eğri üzerinde hesap (yeni çalıştırma yok) | 2026-12-05 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -6552,3 +6553,21 @@ ettikleri için rakamlar değişebilir.
   turtle'daki karşılıklarınınki (A′ / C′ ile; `_seri/EXP-077/bilgi77.py`, sha256 ac773cb3b065).
 - **Yürütme sırası:** EXP-076'nın motor çalışmaları bittikten sonra A'nın beş, B'nin beş bloğu, her biri bir kez; elle
   kontrol (eğriler dahil); oranlar ve karar; kriterler, bilgi. Kaldıysa motor seçeneği geri alınır (EXP-066'daki gibi).
+
+### EXP-078 · Oynaklık katmanının yavaş sürümü (60 günlük sapma), turtle A ve B
+
+- **Durum:** Açık. Ayar çalıştırmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-05 ("Sonuç"tan önceki kısım çalıştırmadan önce yazıldı)
+- **Hipotez:** EXP-061'in katmanı (30 günlük sapma, haftalık) turtle'ın oranını A'da 1,25, B'de 1,27 kat artırdı; hızlı
+  sürümleri (EXP-065, EWMA) daha kötüydü (0,83-0,97 kat): hızlı tahmin w'yi gürültüyle oynatıyor. Daha yavaş tahmin
+  (60 gün) gürültüyü azaltır ama rejim değişimine geç kalır. Tablonun öbür ucu hiç ölçülmedi.
+  - **Sızıntı:** turtle'ın serileri ve 30 günlük katmanın sonucu biliniyor. 60 gün önceden seçildi (30'un iki katı),
+    başka pencere denenmeyecek.
+  - Beklenti: 30 günlüğün 0,9-1,1 katı; geçme olasılığı ~%5. Amaç katmanın pencereye duyarlılığını kayda geçirmek.
+- **Kural:** `_seri/EXP-078/vol78.py` (sha256 90058ee9481d): `vol61.py`'nin kopyası, tek fark sapma penceresi 60 gün
+  (`PENCERE`; 60 günlük geçmiş yoksa w = 1). Kırpma 0,5-2, medyan (en az 8 önceki pazartesi), pazartesi maliyeti aynı.
+- **Veri:** EXP-061'in turtle serileri `_seri/EXP-061/seriA.json` ve `seriB.json` (A′ ve C′'nün model eğrilerinden).
+- **Karar (önceden):** ölçekli oran A'da ve B'de EXP-061 katmanınınkinin (A 0,0071, B 0,0038) en az 1,2 katıysa **"yeni
+  katman: 60 gün"**; değilse "Kaldı".
+- **Bilgi:** w ortalaması, alt / üst sınırda geçen haftalar; blok blok ölçekli getiri ve düşüş.
+- **Yürütme:** iki ölçüm, bir kez.
