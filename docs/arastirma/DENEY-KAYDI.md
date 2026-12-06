@@ -1061,6 +1061,8 @@ ettikleri için rakamlar değişebilir.
   - `node scripts/paper_portfolio.cjs --action=once --state=D:/nexustrade-pro-v2/data/experiments/EXP-023_paper/exp023_turtle_4h_paper_state.json`
   - `python -I D:/nexustrade-pro-v2/data/experiments/EXP-023_paper/kontrol.py D:/nexustrade-pro-v2/data/experiments/EXP-023_paper/exp023_turtle_4h_paper_state.json .`
     (son argüman repo klasörü; strateji dosyasının sha256'sını da kontrol eder)
+  - Aynı kontrolde EXP-093 (bu paper'ın günlük getirilerinde EXP-061 oynaklık katmanı) da ölçülür; komutları
+    EXP-093'te.
 - **Teknik kontrol (açılışta, kayıttan önceki veriyle):** durum dosyasının bir kopyası 2026-10-01'e geri
   tarihlenip 2026-12-02 00:00 mumuna kadar çalıştırıldı. Gerçek paper'a dokunulmadı.
   - 28 sembolün hepsinde kapanan 18 işlem ve açık 22 pozisyon bağımsız modelle birebir aynı (yön, giriş
@@ -7914,4 +7916,16 @@ ettikleri için rakamlar değişebilir.
   - `python -I <K>/vol93.py olc <K>/isinma_egri.json <K>/ileri_egri.json <K>/ileri_sonuc.json`
   - Dosyalar ana klasörde, `data/experiments/EXP-093_vol_paper/` altında (izlenmeyen klasör). `ileri_istek.json`
     büyük; ölçümden sonra silinebilir.
+- **Açılış (kayıttan sonra, 2026-12-06):**
+  - Isınma 2026-06-01 → 12-02 04:00 oynatıldı. 28 sembolün hepsinde mum (500 mumluk pencereyle 2026-03-09'dan) ve
+    fonlama var; indirme hatası yok. 148 kapanan işlem, 22 açık. Günlük getiriler 2026-06-01 → 12-01 (184 gün).
+    Dondurulan eğri `isinma_egri.json`, sha256 7f53c59a8a35. Isınmanın son pazartesisindeki (11-30) w 0,859; ileri
+    dönemin ilk pazartesiye kadarki günleri bununla ölçekleniyor.
+  - İleri ölçüm kayıttaki komutlarla yapıldı; yeniden oynatma "fark yok". 4 tam gün (12-02 → 12-05), arada pazartesi
+    yok. Ölçeksiz +%5,44, ölçekli +%4,68. 4 günün oranı anlamsız; karar EXP-023 bittiğinde.
+  - Bağımsız kontrol: gün sonu değerleri gerçek paper'ın pozisyonlarından ve ayrıca indirilen spot 4h
+    kapanışlarından yeniden hesaplandı (kapanan işlem yokken geçerli; fonlama hariç). En büyük fark 0,21 USDT;
+    fonlamanın toplamı 0,23 USDT. 12-02'nin gün sonu 1000 (ilk giriş 12-03'te).
+  - Klasörde kalanlar: `oynat93.cjs`, `vol93.py`, `isinma_egri.json` (dondurulmuş), `ileri_sonuc.json` (son ölçüm).
+    Ara dosyalar (istekler, durum kopyaları, sınama çıktıları) silindi.
 - **Sonuç:** (EXP-023 bittiğinde doldurulacak)
