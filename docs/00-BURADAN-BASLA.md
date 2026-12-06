@@ -652,7 +652,8 @@ dolmadan bırakılmamasını şart koşuyor.
   momentumlu katman (A 0,0087, B 0,0045), zaman stopu (A 0,0084, B 0,0052), chandelier (B 0,0052). Kripto içinde
   turtle'la ilişkisiz ikinci bir kenar bulunamadı (sembol arası faktörler, taşıma, fonlama); Binance'in kripto dışı
   vadelileri de birleşimin oranını düşürdü (EXP-092). Odak: EXP-023 ileriye dönük paper testi (ilk teknik kontrol
-  2026-12-16'dan sonra, K1 en erken 2027-01-13, K2 2027-06-02). Serinin bütün verisi (2018-01 → 2024-06) en az bir
+  2026-12-16'dan sonra, K1 en erken 2027-01-13, K2 2027-06-02) ve aynı paper'ın günlük getirilerinde EXP-061
+  katmanı (EXP-093; komutlar EXP-023 kontrolleriyle birlikte çalışır, karar EXP-023 bittiğinde). Serinin bütün verisi (2018-01 → 2024-06) en az bir
   kez kullanıldı; yeni bir kural ancak ileriye dönük veriyle sınanmalı. Eski öneriler duruyor (EXP-026'dan çıkan
   listeleme short + eski coin sepeti long adayı, yalnız ileriye dönük paper'la; H11, H10, H3; 19 Haziran yavaş
   trend kuralının ileriye dönük testi); seriye dönmek kullanıcının kararı.

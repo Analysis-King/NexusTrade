@@ -124,6 +124,7 @@ olduğundan iyi görünür.
 | EXP-090 | Büyüklük (likidite) faktörü, haftalık, piyasa nötr: pazartesi 30 günlük ortalama işlem hacmi en küçük beşte bir long, en büyük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri (A'nın listeleri küçük); karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0005 (turtle B 0,0038; 0,13 kat), ölçeksiz 0,0014 (günde %0,035, düşüş %25). Beş bloğun üçü eksi (2020H2 −%14, 2023 −%11, 2024H1 −%3); 2021 +%81, 2022 +%24. Long bacak (küçükler) 2021'de +%273, 2022'de −%45; faktör çoğunlukla beta ve dönem farkı. Turtle'la günlük korelasyon 0,05 ama kendi başına zayıf. Maliyet ×1,5'te 0,10 kat. Kontrol birebir | Kaldı |
 | EXP-091 | Kalıntı (residual) momentum, haftalık, piyasa nötr: pazartesi her coinin son 90 günlük getirisi eşit ağırlıklı piyasa getirisine regresyonla ayrılır, son 28 günün kalıntı toplamı / kalıntı sapması en yüksek beşte bir long, en düşük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri; karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0017 (turtle B 0,0038; 0,46 kat), ölçeksiz 0,0013 (günde %0,030, düşüş %22,9); ölçeksiz dört blok artı. Ham momentum aynı ayarla 0,18 kat: kalıntılaştırma oranı iki kattan fazla artırıyor ama getiri küçük, haftalık devir 0,94 (maliyet ×1,5'te 0,35 kat). Turtle'la korelasyon 0,21. Yürütme: ilk koşu indirme kopunca eksik veriyle çalıştı (kısmi sonuç görüldü, kullanılmadı); SXPUSDT API'den bugün kaldırıldı, 6 sembolün mum geçmişi API'de boş (yeniden listelenmiş); son listeler 28 / 74 / 75 / 73 / 69. Kontrol birebir | Kaldı |
 | EXP-092 | Kripto dışı turtle + kripto turtle birleşimi: turtle kuralı (20 / 10 gün, stop 2N, %1 risk) günlük mumda altın, bakır, SPY, QQQ, EWJ, EWY'de (Binance'in 2025-12 → 2026-05 listelediği TradFi vadelilerinin karşılıkları; veri Yahoo Finance, kullanıcı onayıyla); günlük getirisi kripto turtle'ınkine (EXP-061) eklenir, aynı sermaye; iki dönem, karar EXP-061 katmanıyla A ve B'de ≥ 1,2 kat | Ölçüm (günlük simülasyon + eğri birleşimi) | 2026-12-06 | Birleşim katmanlı oranı A 0,0036 (kripto 0,0071; 0,50 kat), B 0,0018 (0,0038; 0,47 kat). TradFi turtle iki dönemde de eksi (günde −%0,031 / −%0,029; kazanan %31, medyan R ≈ −1); kriptoyla korelasyon 0,09-0,10 ama eksi akış oranı düşürüyor. Fonlama varsayımı zararın büyük kısmı, onsuz da eksi. Kaldıraç 2 ile 0,71 / 0,62, geniş evrenle 0,38 / 0,05 kat. Elle kontrol (sınamada) birebir | Kaldı |
+| EXP-093 | EXP-061 oynaklık katmanı EXP-023 paper'ının günlük getirilerinde (ileriye dönük; paper açılıştan yeniden oynatılarak eğri çıkarılır, 6 aylık ısınma karar dışı); karar EXP-023 bittiğinde: ölçekli oran ≥ ölçeksiz ise Tutarlı | Ölçüm (paper eğrisi + katman) | 2026-12-06 → | Ön kayıt; yeniden oynatma gerçek paper'la birebir (2026-12-06) | İleriye dönük testte |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7842,3 +7843,75 @@ ettikleri için rakamlar değişebilir.
   vadelileriyle turtle'ı çeşitlendirmek oranı artırmıyor, düşürüyor.
 - **Dosyalar:** `_seri/EXP-092/` (`indir92.py`, `tradfi92.py`, `olc92.py`, Yahoo verisi, sonuçlar) silindi; tanımları ve
   sha256'ları ön kayıtta. Depoya dosya eklenmedi.
+
+### EXP-093 · EXP-061 oynaklık katmanı, EXP-023 paper'ının günlük getirilerinde (ileriye dönük, EXP-023'le aynı süre)
+
+- **Durum:** İleriye dönük testte (bu bölüm katman ileri veride hesaplanmadan ve ısınma eğrisi üretilmeden önce
+  yazıldı)
+- **Tarih:** başlangıç 2026-12-06; karar EXP-023 bittiğinde (planlanan 2027-06-02)
+- **Hipotez:** EXP-061'in haftalık oynaklık hedeflemesi (backtest'te oranı A'da 1,245, B'de 1,268 kat artırdı) yeni
+  veride turtle'ın getiri / düşüş oranını düşürmüyor.
+  - Neden: seri durduğunda en iyi sağlam aday "turtle + EXP-061 katmanı" (günde ~%0,14). EXP-023 turtle'ı ileriye
+    dönük sınıyor ama katmansız; canlıya geçilirse katmanla geçilir. Kullanıcının kararıyla (2026-12-06) ikinci
+    ileriye dönük test olarak açıldı.
+  - Ayrı bir paper süreci yok. Katman EXP-061'de de günlük getiri serisine uygulandı (w × r); burada aynı dönüşüm
+    EXP-023 paper'ının piyasa değerli günlük getirilerine uygulanır. Paper'a, strateji dosyasına ve çekirdeğe
+    dokunulmaz.
+  - Güç: 6 ayda ~26 hafta. Backtest'teki ~1,25 katlık etki bu sürede gürültüden ayrılamaz; test yalnız katmanın
+    açıkça zarar ettiği durumu yakalar. "Tutarlı" sonucu etkiyi kanıtlamaz.
+  - **Sızıntı:** paper'ın ilk 4 günü biliniyor (25 short, piyasa değeriyle +%4,3; EXP-023 ara bakışı). Katmanın
+    ileri dönemdeki w'leri ve sonucu hesaplanmadı.
+- **Günlük getiri:** paper durum dosyası sermaye eğrisi tutmuyor. Eğri, paper'ın boş durumdan aynı çekirdekle tek
+  çalışmada yeniden oynatılmasıyla çıkarılır (sonuç çalıştırma sıklığına bağlı değil, F1-7).
+  - `EXP-093_vol_paper/oynat93.cjs` (sha256 75d3779593bf): paper'ın ayarı ve sembolleriyle boş durum kurar,
+    `scripts/lib/paper_portfolio.cjs`'in `runCycle`'ıyla (paper'la aynı mum ve fonlama indirme) açılıştan paper'ın
+    son çalışmasına kadar oynatır; çekirdeğe giden isteği dosyaya yazar.
+  - `EXP-093_vol_paper/vol93.py` (sha256 c0af13a56c09) `egri`: aynı isteği `pool_worker`'ın paper yoluyla yeniden
+    çalıştırır; her mum kapanışında piyasa değerli sermayeyi ve brüt pozisyonu kaydeder (çekirdeğin `_mark`'ına
+    yalnız okuyan bir sarmalayıcı; hesap değişmez).
+  - `karsilastir`: yeniden oynatmanın son durumu gerçek paper'la aynı olmalı (sermaye, piyasa değeri, düşüş,
+    kapanan işlem, son mum; her pozisyonun yönü, giriş zamanı ve fiyatı, adedi, stopları, fonlaması). Farklıysa o
+    kontrolde ölçüm yapılmaz, sebep kayda yazılır.
+  - Sınama (kayıttan önce): 2026-12-06 08:31 UTC'deki paper için "fark yok" (0 kapanan, 25 açık, piyasa değeri
+    1043,03). Bu adım katmanı hesaplamadı.
+  - Gün değeri: günün bitişindeki (ertesi gün 00:00 UTC) ya da ondan önceki son eğri noktası. İlk günün önceki
+    değeri 1000.
+- **Isınma (karar dışı):** s30 ve m'nin geçmişi için aynı ayar, aynı 28 sembol ve aynı kodla geri tarihli bir kopya
+  oynatılır: başlangıç 2026-06-01 00:00 UTC, bitiş paper'ın açılış anı (`oynat93.cjs … isinma 2026-06-01`).
+  - Günlük getirileri 2026-06-01 → 12-01 geçmişe girer. Paper açıldığında ~22 s30 değeri birikmiş olur; katman ilk
+    günden çalışır.
+  - Neden 6 ay: kural en az 8 önceki s30 istiyor; ısınmasız katman ancak 2027-03-01'de çalışırdı (13 hafta). 6 ay
+    medyanı birkaç rejimden alır. Değer aranmadı.
+  - O tarihte listelenmemiş ya da 500 mumluk penceresi dolmamış semboller paper'daki gibi pencere dolana kadar işlem
+    açmaz.
+  - Isınma bu kayıttan sonra bir kez üretilir ve dondurulur (sha256 açılış notuna yazılır). Isınma döneminin ölçekli
+    sonucu hesaplanmaz.
+- **Ölçüm (`vol93.py olc`):** EXP-061'in kuralı aynen. `vol93.py w_kontrol` sınamasında `vol61.py`'nin w'leri ve
+  ölçekli getirileri A, B ve birleşim serilerinde birebir (131 / 207 / 207 hafta).
+  - Her pazartesi 00:00 UTC w = kırp(m / s30, 0,5, 2,0). s30 önceki 30 günün günlük getirilerinin standart sapması;
+    m önceki pazartesi s30'larının medyanı (ısınma dahil, genişleyen).
+  - Ölçekli günlük getiri = w × r. Pazartesi maliyeti |w − w_önceki| × G × %0,12 (komisyon 10 + kayma 2 bps). G o
+    anki brüt pozisyon / piyasa değerli sermaye. EXP-061'de G ~2 sabitti; paper'da pozisyon başına sermaye / 30,
+    yani G ~0-1.
+  - İleri dönem paper'ın açılış gününden başlar; ilk pazartesiye kadar ısınmanın son pazartesisindeki w geçerli.
+  - Oran = günlük geometrik getiri / en büyük düşüş (günlük çözünürlük), ölçekli ve ölçeksiz ayrı.
+- **Karar kuralı (önceden):** EXP-023 bittiğinde (K2, 2027-06-02; ya da K1'de veya düşüş kuralıyla erken bittiği
+  an).
+  - İleri dönem 91 günden (13 hafta) kısaysa "Yarım kaldı (yetersiz örnek)".
+  - Değilse: ölçekli oran ≥ ölçeksiz oran ise **"Tutarlı"** (katman yeni veride oranı düşürmedi); değilse
+    **"Kaldı"**. Oranlar eksi olabilir, karşılaştırma işaretli. Düşüşlerden biri 0 ise günlük getiriler
+    karşılaştırılır.
+  - EXP-093'ün sonucu EXP-023'ün kararını değiştirmez. Canlıya geçiş ayrı bir karar. EXP-023 geçer ve EXP-093
+    "Tutarlı" olursa aday "turtle + katman" olur; w 2'ye kadar çıktığı için 2x kaldıraç gerekir.
+- **Bilgi (karar değil, önceden yazıldı):** her kontrolde ölçeksiz ve ölçekli bileşik, günlük getiri, düşüş ve oran;
+  haftalık w'ler, w ortalaması, sınırlarda geçen hafta payı; G ortalaması.
+- **Kontrol komutları:** EXP-023'ün kontrolleriyle aynı anda; önce EXP-023 paper'ı kayıttaki komutla ilerletilir.
+  `<K>` = `D:/nexustrade-pro-v2/data/experiments/EXP-093_vol_paper`, `<D>` = EXP-023 durum dosyası, `<repo>` =
+  worktree (PR'lar birleşince ana klasör). `python` paper'ın kullandığı yorumlayıcı (3.14).
+  - `node <K>/oynat93.cjs <D> <repo> <K>/ileri paper`
+  - `python -I <K>/vol93.py egri <K>/ileri_istek.json <K>/ileri_egri.json <repo>`
+  - `python -I <K>/vol93.py karsilastir <K>/ileri_egri.json <D>` ("fark yok" olmalı)
+  - `python -I <K>/vol93.py olc <K>/isinma_egri.json <K>/ileri_egri.json <K>/ileri_sonuc.json`
+  - Dosyalar ana klasörde, `data/experiments/EXP-093_vol_paper/` altında (izlenmeyen klasör). `ileri_istek.json`
+    büyük; ölçümden sonra silinebilir.
+- **Sonuç:** (EXP-023 bittiğinde doldurulacak)
