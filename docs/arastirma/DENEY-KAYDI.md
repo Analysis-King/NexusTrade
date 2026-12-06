@@ -123,6 +123,7 @@ olduğundan iyi görünür.
 | EXP-089 | EXP-086'nın sonradan bulgusunun kesit dışı sınaması: doruk çıkışı (katmansız) ikinci kademe vadelilerde (2022 → 2024H1; (a) vadeli fiyat, (b) spot fiyat) aynı coinlerdeki düz turtle'dan (EXP-067 / 069) iyi mi | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Kat (doruk / turtle, ölçeksiz): (a) vadeli fiyat 0,60 (0,0030 / 0,0050), (b) spot fiyat 0,72 (0,0008 / 0,0012); katmanla 0,46 / 0,59. Doruk çıkışı büyük trendi kesiyor (2023 (a) +%206 → +%99, 2024H1 +%59 → +%24); düşüşü az kısaltıyor. EXP-086'nın B'deki ölçeksiz kazancı şansa yazıldı. Elle kontrol birebir ((b) 2023'te bilinen tek işlemlik fark) | Tekrarlanmadı |
 | EXP-090 | Büyüklük (likidite) faktörü, haftalık, piyasa nötr: pazartesi 30 günlük ortalama işlem hacmi en küçük beşte bir long, en büyük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri (A'nın listeleri küçük); karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0005 (turtle B 0,0038; 0,13 kat), ölçeksiz 0,0014 (günde %0,035, düşüş %25). Beş bloğun üçü eksi (2020H2 −%14, 2023 −%11, 2024H1 −%3); 2021 +%81, 2022 +%24. Long bacak (küçükler) 2021'de +%273, 2022'de −%45; faktör çoğunlukla beta ve dönem farkı. Turtle'la günlük korelasyon 0,05 ama kendi başına zayıf. Maliyet ×1,5'te 0,10 kat. Kontrol birebir | Kaldı |
 | EXP-091 | Kalıntı (residual) momentum, haftalık, piyasa nötr: pazartesi her coinin son 90 günlük getirisi eşit ağırlıklı piyasa getirisine regresyonla ayrılır, son 28 günün kalıntı toplamı / kalıntı sapması en yüksek beşte bir long, en düşük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri; karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0017 (turtle B 0,0038; 0,46 kat), ölçeksiz 0,0013 (günde %0,030, düşüş %22,9); ölçeksiz dört blok artı. Ham momentum aynı ayarla 0,18 kat: kalıntılaştırma oranı iki kattan fazla artırıyor ama getiri küçük, haftalık devir 0,94 (maliyet ×1,5'te 0,35 kat). Turtle'la korelasyon 0,21. Yürütme: ilk koşu indirme kopunca eksik veriyle çalıştı (kısmi sonuç görüldü, kullanılmadı); SXPUSDT API'den bugün kaldırıldı, 6 sembolün mum geçmişi API'de boş (yeniden listelenmiş); son listeler 28 / 74 / 75 / 73 / 69. Kontrol birebir | Kaldı |
+| EXP-092 | Kripto dışı turtle + kripto turtle birleşimi: turtle kuralı (20 / 10 gün, stop 2N, %1 risk) günlük mumda altın, bakır, SPY, QQQ, EWJ, EWY'de (Binance'in 2025-12 → 2026-05 listelediği TradFi vadelilerinin karşılıkları; veri Yahoo Finance, kullanıcı onayıyla); günlük getirisi kripto turtle'ınkine (EXP-061) eklenir, aynı sermaye; iki dönem, karar EXP-061 katmanıyla A ve B'de ≥ 1,2 kat | Ölçüm (günlük simülasyon + eğri birleşimi) | 2026-12-06 | Çalıştırılmadı | Açık |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7731,3 +7732,59 @@ ettikleri için rakamlar değişebilir.
   silindi; tanımları ve sha256'ları ön kayıtta ve burada. Depoya dosya eklenmedi.
   - Araç notu: vadeli API'si kaldırılmış ve yeniden listelenmiş sembollerin geçmişini artık vermiyor; eski deneylerin
     verisini yeniden indirmek aynı listeyi vermeyebilir. Veri kontrolü dosya sayısına değil içeriğe bakmalı.
+
+### EXP-092 · Turtle kripto dışı varlıklarda (altın, bakır, SPY, QQQ, EWJ, EWY; günlük) ve kripto turtle ile aynı sermayede birleşim, iki dönem: 2018-01 → 2020-06 (A) ve 2020-07 → 2024-06 (B)
+
+- **Durum:** Açık. Ayar ve ölçüm hesaplanmadan önce sabitlendi.
+- **Tarih:** başlangıç 2026-12-06 ("Sonuç"tan önceki kısım hesaplamadan önce yazıldı)
+- **Hipotez:** Kripto turtle'ın oranını kriptonun ortak düşüşleri sınırlıyor: bütün pozisyonlar aynı piyasa hareketinde
+  birlikte kaybediyor, kripto içinde ilişkisiz ikinci bir kenar bulunamadı (EXP-046 → 091). Trend takibi varlık
+  sınıfları arasında çeşitlendiğinde risk ayarlı getiri belirgin artıyor (Moskowitz, Ooi ve Pedersen, "Time Series
+  Momentum", Journal of Financial Economics, 2012; Hurst, Ooi ve Pedersen, "A Century of Evidence on Trend-Following
+  Investing", 2017). Binance vadelilerinde artık kripto dışı ürünler var: altın (2025-12-11'den beri), gümüş, platin,
+  paladyum, bakır, petrol, doğalgaz, SPY, QQQ (2026-04), EWJ, EWY ve 200'den fazla hisse. 7/24 işlem görüyorlar, hafta
+  sonu hareketi küçük; 30 günlük hacim altında ~2,2 milyar $/gün, QQQ ~460 milyon $. Fonlama küçük, ~%0,01-0,03/gün,
+  doğalgaz hariç. Aynı turtle kuralı bu varlıklarda kriptoyla ilişkisiz bir getiri akışı veriyorsa, Binance'te
+  çalıştırılabilecek çok varlıklı bir sistemin tabanı olur.
+  - **Sızıntı:** 2018-2024'ün makro seyrini genel olarak biliyorum (2020 çöküşü, 2022'de hisse düşüşü ve emtia
+    yükselişi, 2023-2024 altın yükselişi). Kural aynen kripto turtle; seçimler (evren için veri kuralı, kaldıraç tavanı
+    5, fonlama varsayımı) hesaplamadan önce sabitlendi, başka değer denenmeyecek. Sınama test dışında yapıldı ve sonucu
+    görüldü.
+  - Beklenti: TradFi turtle tek başına zayıf (oran 0,001-0,003), kriptoyla günlük korelasyon ~0,1, birleşim 0,9-1,3 kat;
+    geçme olasılığı ~%15. Geçse bile %0,5/gün için yetmez (gereken ~3,5 kat).
+- **Veri:** Yahoo Finance günlük açılış / yüksek / düşük / kapanış (kullanıcı onayı 2026-12-06; Stooq her isteğe
+  JavaScript bot doğrulaması koyuyor, atlatılmadı). `_seri/EXP-092/indir92.py` (sha256 f74a6dede13b): 12 varlık,
+  2016-06 → 2025-12, gün = zaman damgası − 4 saat (New York).
+  - **Veri kuralı** (performans hesaplanmadan, yalnız veri kalitesine bakılarak sabitlendi): 2017-12 → 2024-06'da düz mum
+    (yüksek = düşük) payı %5'i aşan varlık ve vade geçişi sıçraması ya da eksi fiyat taşıyan sürekli vadeli ana evrene
+    girmez. Dışarıda kalanlar: gümüş SI=F (düz %20,0), platin PL=F (%68,6), paladyum PA=F (%79,6); WTI CL=F
+    (2020-04-20/21 eksi fiyat), Brent BZ=F ve doğalgaz NG=F (ay sonu / ay başı açılış boşlukları %3-12, vade geçişi).
+  - **Ana evren:** altın GC=F (düz %3,9), bakır HG=F (%2,4), SPY, QQQ, EWJ, EWY (%0). Altın ve bakır sürekli vadeli;
+    vade geçişi boşlukları küçük, görünmüyor. Hisse fonları temettüsüz fiyat (vadeli de temettü almaz).
+- **Kural** (`_seri/EXP-092/tradfi92.py`, sha256 12df344b3eca): `donchian_turtle_ls` 1.0 günlük mumda (giriş kapanış önceki 20
+  mumun en yükseğini / en düşüğünü aşarsa sonraki açılışta; stop sinyal kapanışı ∓ 2N, N 20 mumun gerçek aralığı;
+  çıkış kapanış önceki 10 mumun ters ucunu aşarsa sonraki açılışta; stop giriş mumundan itibaren mum içinde).
+  - Portföy `portfoy_modeli.py` ile aynı: işlem başına risk gerçekleşmiş sermayenin %1'i (sinyal kapanışında), en fazla
+    10 pozisyon, adaylar ada göre, izole marjin (bakım %1, likidasyon modeldeki gibi), komisyon 10 + kayma 2 bps.
+  - **Kaldıraç tavanı 5** (pozisyon başına tutar ≤ sermaye / 10 × 5). Kripto modelindeki 2, kriptonun oynaklığı için:
+    oynaklığı 3-4 kat düşük bu varlıklarda %1 riskin tutarı çoğu zaman sermayenin %30-50'si, 2'lik tavan pozisyonları
+    yarı riske kırpar. 2 bilgi olarak hesaplanır.
+  - **Fonlama varsayımı:** long her takvim günü sonunda tutar × %0,02 öder (yılda ~%7,3; 2026'da ölçülen ~%0,01-0,03),
+    short ödemez ve almaz. Hafta sonu ve tatilde fiyat değişmez (gerçekte vadeli 7/24 işlem görüyor, hafta sonu
+    hareketi pazartesi açılış boşluğunda).
+  - Bloklar kripto serileriyle aynı tarihler (A: 2018H1 … 2020H1, B: 2020H2 … 2024H1 2024-06-19'da biter); blok başında
+    1000 ve pozisyonsuz, blok sonunda açık pozisyonlar son kapanıştan kapanır.
+- **Sınama** (test dışında): 2024-07 → 2025-12 (2024H2, 2025H1, 2025H2), ana evren: 100 işlem, blok sonu 836,7 / 893,4 /
+  974,9 (−%16,3, −%10,7, −%2,5); her blokta seri, gün sonu değeri ve işlem defteri aynı, likidasyon yok. Ayrı yazılmış
+  tek varlıklı model (durum makinesi) SPY, altın, bakır ve EWJ'de 69 işlemin tarih, yön, çıkış nedeni, giriş fiyatı ve
+  R'sini (fonlama dahil) birebir verdi. Ölçümün birleşim mantığı sıfır getirili sahte kripto serisiyle sınandı.
+- **Ölçüm:** `_seri/EXP-092/olc92.py` (sha256 eaa334a93022): birleşim günlük r = r_kripto + r_TradFi (ikisi kendi %1
+  riskiyle aynı sermayede) → `vol61.olc` (sha256 1b7f534b2193; EXP-061 katmanı). Kripto: EXP-061 `seriA.json` (sha256
+  342551b22920), `seriB.json` (23a451fc8d9c); kripto tabanı ölçümde yeniden hesaplanıp EXP-061'le karşılaştırılır.
+- **Karar (önceden):** birleşimin katmanlı oranı kripto turtle'ın katmanlı oranının (A 0,0071, B 0,0038) A'da ve B'de en
+  az 1,2 katıysa **"geçti"**: Binance'te kripto + TradFi turtle'ın ileriye dönük testi aday olur (başlatmak kullanıcının
+  kararı). Değilse "Kaldı".
+- **Bilgi (karar değil):** TradFi turtle tek başına (ölçeksiz ve katmanlı); %50 / %50 sermaye karışımı; kripto ile günlük
+  korelasyon; varlık başına işlem, net ve ortalama R; kaldıraç tavanı 2 ile birleşim; geniş evren (gümüş, platin,
+  paladyum düz mumlarıyla eklenir) ile birleşim.
+- **Yürütme:** her biri bir kez (ana, kaldıraç 2, geniş evren), A ve B.
