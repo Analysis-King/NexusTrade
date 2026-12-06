@@ -1068,6 +1068,19 @@ ettikleri için rakamlar değişebilir.
     ayda ~28'i sürekli çalışmadan; K1 (30 kapanan işlem) 6 haftadan geç gelebilir. Backtest'in 182 günlük
     pencerelerinde kapanan işlem en az 142.
   - Bu kopya ve karşılaştırma script'i EXP-023 sonucuna girmez.
+- **Ara bakış (2026-12-06, kullanıcının isteğiyle; kararı ve ayarı değiştirmez):**
+  - Strateji sha256 aynı (`92ce583abfc7`, `kontrol.py`).
+  - Ortak çekirdek ve paper betikleri açılıştan sonra hedef serisi için değişti: `portfolio_core.py`'ye 12 commit'te
+    varsayılanı kapalı seçenekler eklendi (spot bacak, ekleme, düşüşte risk azaltma, yön sınırı, giriş zamanı vb.).
+    Eşdeğerlik sınandı: durum dosyasının iki kopyası açılıştaki kodla (db1e900 = 1bc0fd3 + strateji) ve bugünkü
+    kodla (642cfdf) ayrı ayrı ilerletildi. Pozisyonlar, sermaye, sayaçlar ve günlük birebir aynı; tek fark yeni kodun
+    iki yeni sayacı (`side_capped`, `hedge_missing`, ikisi 0). Gerçek paper sonra kayıttaki komutla ilerletildi.
+  - 28 sembolün hepsi vadelide ve spotta işlemde (`exchangeInfo`, 2026-12-06).
+  - Durum (4,16 gün): kapanan işlem 0, açık 25, hepsi short (girişler 12-03 08:00 → 12-05 00:00 UTC). Gerçekleşen
+    −%0,11 (komisyon ve fonlama; fonlama 0,23 USDT), açık işlemler dahil +%4,30, en büyük düşüş %4,53, likidasyon 0.
+  - K1 en erken 2027-01-13 04:35 UTC (30 kapanan işlem gerekiyor), K2 2027-06-02. Bütün pozisyonların aynı yönde
+    olması beklenen bir durum: kural piyasa çapındaki kırılımda çoğu sembolde birlikte giriyor; sonuç büyük ölçüde
+    birkaç büyük hareketin yönüne bağlı (backtest'te de öyle).
 - **Sonuç:** (K1 ve K2'de doldurulacak)
 
 ### EXP-024 · Sert hareketten sonra geri dönüş, iki yönlü, 4h, 58 likit vadeli
