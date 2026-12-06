@@ -221,8 +221,8 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    ≤ %0,24. 2022'de fonlama düşük, kural neredeyse hiç girmedi (−%0,04): 10 kriterden 9'u. Hedefe ana yol
    olamaz. Ayrıntı: [DENEY-KAYDI EXP-027](arastirma/DENEY-KAYDI.md).
 14. **Faz 2 hedef serisi (EXP-028 ve sonrası, 2026-12-03):** kullanıcının isteğiyle hipotezler, günde %0,5'i
-   geçen bir sistem bulunana kadar onay beklemeden arka arkaya deneniyor. Ortak kurallar ve 10 kriter
-   (K10 = günde %0,5) [DENEY-KAYDI "Faz 2 hedef serisi"](arastirma/DENEY-KAYDI.md) bölümünde, çalıştırmalardan
+   geçen bir sistem bulunana kadar onay beklemeden arka arkaya denendi; 2026-12-06'da kullanıcının kararıyla
+   durduruldu (EXP-028 → 092, hiçbiri hedefe ulaşmadı). Ortak kurallar ve 10 kriter (K10 = günde %0,5) [DENEY-KAYDI "Faz 2 hedef serisi"](arastirma/DENEY-KAYDI.md) bölümünde, çalıştırmalardan
    önce yazıldı. Her hipotezin dosyaları iş bitince siliniyor (git'ten geri alınabilir).
 15. **Turtle sağlam ama günde %0,13-0,19'da kalıyor** (EXP-028, 029, 031). Kural hiç ayarlanmadan iki
    dönemde de artı: 2018-01 → 2020-06 spot, aynı anda en fazla 10 pozisyon, %1 risk: beş blok artı, günde %0,16,
@@ -420,7 +420,8 @@ dolmadan bırakılmamasını şart koşuyor.
 ### 2026-12-03
 
 - **Faz:** Faz 2'nin 4. maddesi, hedef serisi: kullanıcının isteğiyle hipotezler günde %0,5'i geçen bir sistem
-  bulunana kadar onay beklemeden deneniyor (EXP-028 → 031 bitti, hiçbiri hedefe ulaşmadı). Önceki yeni
+  bulunana kadar onay beklemeden denendi; 2026-12-06'da kullanıcının kararıyla durduruldu (EXP-028 → 092, hiçbiri
+  hedefe ulaşmadı; odak EXP-023 paper testi). Önceki yeni
   hipotezler: EXP-025 kaldı ve kapatıldı; EXP-026 kaldı (12 kriterden 10'u); EXP-027 kaldı (10 kriterden 9'u).
   EXP-022 kuralı ileriye dönük paper testte (EXP-023).
 - **Bu oturumda yapılanlar:**
@@ -645,16 +646,16 @@ dolmadan bırakılmamasını şart koşuyor.
     2027-06-02).
   - Hedef serisi (EXP-028 → 092) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (hedef serisi: kripto içinde ve Binance'in kripto dışı vadelileriyle ana aileler denendi, hiçbiri hedefe yaklaşmadı (en iyi sağlam sonuç turtle + EXP-061 katmanı, günde ~%0,14). Seriyi sürdürmek ya da durdurup EXP-023 ileriye dönük testine odaklanmak kullanıcının kararı). En iyi oranlar: ölçekli turtle A 0,0071, B 0,0038 (EXP-061 katmanı; momentumlu katman A 0,0087, B 0,0045 verdi ama kesit dışı tekrarlanmadı); zaman stoplu turtle A 0,0084, B 0,0052 (EXP-068, A'da eşiğin hemen altında, ikinci kademede tekrarlanmadı); ölçekli birleşim B 0,0044; B'de tek başına en iyisi chandelier'li turtle 0,0052 ama A'da tutmadı, ikinci kademe vadelilerde de tekrarlanmadı. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
-  iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
-  (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
-  ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski
-  coin sepetini long (piyasa yönünden arındırılmış); bu veriyle sınanamaz, sadece ileriye dönük paper testiyle
-  (ayda 2-8 listeleme; araç işi gerekiyor). Araştırmada sert hareketten sonra geri dönüş ailesi iki yönde de
-  kapandı. EXP-027'nin fonlama taşıması çalışıyor ama küçük; ileriye dönük paper testi kurala göre önerilmiyor
-  (istenirse önce paper aracına spot bacak). Kalan öneriler: H11, H10, H3, 19 Haziran yavaş trend kuralının
-  ileriye dönük testi. 2024-06 öncesi veri, o günün listesiyle, sonradan bulunan kuralları hızlı sınamak için
-  artık kullanılabilir (yön bilindiği için BTC'ye göre kriterle).
+- **Sıradaki adım:** hedef serisi 2026-12-06'da kullanıcının kararıyla durduruldu (EXP-028 → 092, 65 deney); hiçbir
+  kural hedefe yaklaşmadı. En iyi sağlam sonuç turtle + EXP-061 oynaklık katmanı: ölçekli oran A 0,0071, B 0,0038,
+  günde ~%0,14, blok içi düşüş %20-37; hedef ~0,014 istiyor. Kesit dışında tekrarlanmayan en iyi iyileştirmeler:
+  momentumlu katman (A 0,0087, B 0,0045), zaman stopu (A 0,0084, B 0,0052), chandelier (B 0,0052). Kripto içinde
+  turtle'la ilişkisiz ikinci bir kenar bulunamadı (sembol arası faktörler, taşıma, fonlama); Binance'in kripto dışı
+  vadelileri de birleşimin oranını düşürdü (EXP-092). Odak: EXP-023 ileriye dönük paper testi (ilk teknik kontrol
+  2026-12-16'dan sonra, K1 en erken 2027-01-13, K2 2027-06-02). Serinin bütün verisi (2018-01 → 2024-06) en az bir
+  kez kullanıldı; yeni bir kural ancak ileriye dönük veriyle sınanmalı. Eski öneriler duruyor (EXP-026'dan çıkan
+  listeleme short + eski coin sepeti long adayı, yalnız ileriye dönük paper'la; H11, H10, H3; 19 Haziran yavaş
+  trend kuralının ileriye dönük testi); seriye dönmek kullanıcının kararı.
 
 ### 2026-12-02
 

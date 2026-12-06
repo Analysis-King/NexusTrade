@@ -181,8 +181,9 @@ sabitlendi**; o tarihten bugüne 5,5 aylık veri bu adaylar için gerçekten gö
      USDT, fiyat bacakları −6; yıllık +%8,6 (1x), düşüş ≤ %0,24. 2022'de fonlama düşük, kural neredeyse hiç
      girmedi (−%0,04) ([EXP-027](arastirma/DENEY-KAYDI.md)). Taşıma getirisi var ama küçük; hedefe ana yol
      olamaz.
-   - **Hedef serisi (2026-12-03'ten):** kullanıcının isteğiyle hipotezler, günde %0,5'i geçen bir sistem
-     bulunana kadar onay beklemeden arka arkaya deneniyor. Ortak kurallar ve 10 kriter çalıştırmalardan önce
+   - **Hedef serisi (2026-12-03 → 2026-12-06):** kullanıcının isteğiyle hipotezler, günde %0,5'i geçen bir sistem
+     bulunana kadar onay beklemeden arka arkaya denendi; 2026-12-06'da kullanıcının kararıyla durduruldu (EXP-028 →
+     092, hiçbiri hedefe ulaşmadı; en iyi sağlam sonuç turtle + oynaklık katmanı, günde ~%0,14). Ortak kurallar ve 10 kriter çalıştırmalardan önce
      yazıldı ([Faz 2 hedef serisi](arastirma/DENEY-KAYDI.md)); "hedefe ulaştı" çıkan kural önce ileriye dönük
      paper'a gider.
      - EXP-028, turtle 2020-2024 vadeli, her sinyal, 5x: **kaldı** (7/10). Günde %0,22 ama düşüş %40-79.

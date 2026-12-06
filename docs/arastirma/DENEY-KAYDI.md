@@ -1826,6 +1826,8 @@ ettikleri için rakamlar değişebilir.
 - **Neden:** kullanıcı 2026-12-03'te hipotezlerin, günde %0,5'in üstüne çıkabilen bir sistem bulunana kadar,
   onay beklemeden arka arkaya denenmesini istedi. Bu bölüm serinin her deneyinde aynen geçerli; çalıştırmalardan
   önce yazıldı. Bir deney bunlardan farklı bir şey kullanırsa kendi kaydında, çalıştırmadan önce yazılır.
+- **Durum (2026-12-06):** seri kullanıcının kararıyla durduruldu (EXP-028 → 092). Hiçbir kural hedefe yaklaşmadı;
+  en iyi sağlam sonuç turtle + EXP-061 oynaklık katmanı (günde ~%0,14). Odak EXP-023 ileriye dönük paper testi.
 - **Veri:** EXP-025'in beş bloğu ve listeleri (`universe.json`; bloğun başında, önceki ayın vadeli hacmine göre ilk
   80, spot paritesi olanlar, sonradan kapananlar dahil): 2020-07-01 → 12-31, 2021, 2022, 2023, 2024-01-01 →
   06-19 (1450 gün). Fiyat Binance vadeli mumlarından (`--price-source=futures`), fonlama geçmiş,
