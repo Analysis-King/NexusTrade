@@ -1081,6 +1081,13 @@ ettikleri için rakamlar değişebilir.
   - K1 en erken 2027-01-13 04:35 UTC (30 kapanan işlem gerekiyor), K2 2027-06-02. Bütün pozisyonların aynı yönde
     olması beklenen bir durum: kural piyasa çapındaki kırılımda çoğu sembolde birlikte giriyor; sonuç büyük ölçüde
     birkaç büyük hareketin yönüne bağlı (backtest'te de öyle).
+  - Erken teknik kontrol (ek; 2026-12-16 sonrasındaki ilk kontrolün yerine geçmez): gerçek paper'ın açılışından
+    2026-12-06 04:00 mumuna kadar bütün kararları bağımsız modelle (`teknik_kontrol.py`'deki model) Binance spot 4h
+    mumlarından yeniden hesaplandı. 28 sembolün 28'i birebir aynı (25 açık short'un yönü ve giriş zamanı, 3 sembolde
+    pozisyon yok); 25 ilk stop da aynı (göreli fark 0). Betik `EXP-023_paper/canli_kontrol.py` (sha256 1ab8a334a7c6;
+    `teknik_kontrol.py`'nin modeli aynen, başlangıç paper'ın açılışı, bitiş son çalışmadan önce kapanan mum, stoplar
+    da karşılaştırılıyor). Sonraki kontroller: önce paper'ı ilerlet, sonra
+    `python -I D:/nexustrade-pro-v2/data/experiments/EXP-023_paper/canli_kontrol.py compare <durum dosyası>`.
 - **Sonuç:** (K1 ve K2'de doldurulacak)
 
 ### EXP-024 · Sert hareketten sonra geri dönüş, iki yönlü, 4h, 58 likit vadeli
