@@ -400,7 +400,11 @@ node scripts/experiment_report.cjs --name="EXP-019 Donchian ZEC" --strategy=donc
    aynı ayarla 0,18 kat, yani kalıntılaştırma yarıyor ama kenar küçük (günde %0,03, haftalık devir 0,94). Ayrıca:
    Binance vadeli API'si kaldırılmış ve yeniden listelenmiş sembollerin eski mumlarını artık vermiyor (SXP, CVC, CTK,
    TLM, LIT, ANT); eski deney verisi yeniden indirilince listeler eksik çıkabilir.
-70. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
+70. **Turtle kripto dışı varlıklarda (Binance TradFi vadelilerinin karşılıkları) ve kriptoyla birleşim: kaldı** (EXP-092).
+   Altın, bakır, SPY, QQQ, EWJ ve EWY'de günlük turtle iki dönemde de eksi (kazanan %31); kriptoyla ilişkisiz (0,09-0,10)
+   ama birleşim oranı düşürüyor (A 0,50, B 0,47 kat). Binance listesinde trend takibinin ana kaynakları (tahvil, döviz)
+   yok. Veri Yahoo Finance'ten (kullanıcı onayıyla); gümüş, platin, paladyum ve enerji veri kalitesi yüzünden dışarıda.
+71. **Sert yükselişten sonra aynı yönde long: kaldı** (EXP-030). Sadece 2021'in genel yükselişinde artı; BTC'ye göre
    −335 puan. Sert hareket ailesi (EXP-024, 025, 030) üç yönde de kapandı.
 
 Ders: sorun fikir eksikliği değil, **başlanan doğrulamanın bitirilmemesi**. Yol haritası bu
@@ -574,6 +578,8 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-090: büyüklük (likidite) faktörü, haftalık, piyasa nötr, B. **Kaldı** (ölçekli 0,13 kat). Kontrol birebir.
   - EXP-091: kalıntı momentum, haftalık, piyasa nötr, B. **Kaldı** (ölçekli 0,46 kat; ham momentum 0,18). Kontrol
     birebir; eksik veriyle ilk koşu ve API'den kalkan semboller kayıtta.
+  - EXP-092: turtle kripto dışı varlıklarda + kripto turtle birleşimi. **Kaldı** (A 0,50, B 0,47 kat). Sınamada
+    bağımsız modelle elle kontrol birebir.
   - Serinin PR'ı açıldı: #22 (https://github.com/Analysis-King/NexusTrade/pull/22), taban
     `chore/merge-stack-to-main` (PR #21 oraya birleşti).
   - Serinin kriter script'inin hash'i kayıtta yanlış yazılmıştı (`run_blocks.py`'ninki); düzeltildi.
@@ -637,9 +643,9 @@ dolmadan bırakılmamasını şart koşuyor.
     branch'i). #21 oraya birleştirildi; #20 onu da `main`'e taşıyor.
   - EXP-023 paper testi sürüyor (ilk teknik kontrol 2026-12-16'dan sonra, K1 en erken 2027-01-13, K2
     2027-06-02).
-  - Hedef serisi (EXP-028 → 091) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
+  - Hedef serisi (EXP-028 → 092) `feat/faz2-seri` branch'inde, PR #22 (taban `chore/merge-stack-to-main`).
     #20 önce `main`'e birleştirilirse #22'nin hedefi `main` yapılmalı; #22 önce birleştirilirse #20 onu da taşır.
-- **Sıradaki adım:** hedef serisi sürüyor (sıradaki aday: Binance vadelilerindeki kripto dışı ürünlerle (altın, gümüş, petrol, doğalgaz, SPY, QQQ, hisseler; 7/24 işlem, 2025-12 → 2026-05 arası listelendi) turtle kuralının çok varlıklı sürümü, kripto turtle ile birleşim. Binance geçmişi bir yıldan kısa; uzun geçmiş için dış kaynaktan (Stooq) veri indirme izni kullanıcıda). En iyi oranlar: ölçekli turtle A 0,0071, B 0,0038 (EXP-061 katmanı; momentumlu katman A 0,0087, B 0,0045 verdi ama kesit dışı tekrarlanmadı); zaman stoplu turtle A 0,0084, B 0,0052 (EXP-068, A'da eşiğin hemen altında, ikinci kademede tekrarlanmadı); ölçekli birleşim B 0,0044; B'de tek başına en iyisi chandelier'li turtle 0,0052 ama A'da tutmadı, ikinci kademe vadelilerde de tekrarlanmadı. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
+- **Sıradaki adım:** hedef serisi sürüyor (hedef serisi: kripto içinde ve Binance'in kripto dışı vadelileriyle ana aileler denendi, hiçbiri hedefe yaklaşmadı (en iyi sağlam sonuç turtle + EXP-061 katmanı, günde ~%0,14). Seriyi sürdürmek ya da durdurup EXP-023 ileriye dönük testine odaklanmak kullanıcının kararı). En iyi oranlar: ölçekli turtle A 0,0071, B 0,0038 (EXP-061 katmanı; momentumlu katman A 0,0087, B 0,0045 verdi ama kesit dışı tekrarlanmadı); zaman stoplu turtle A 0,0084, B 0,0052 (EXP-068, A'da eşiğin hemen altında, ikinci kademede tekrarlanmadı); ölçekli birleşim B 0,0044; B'de tek başına en iyisi chandelier'li turtle 0,0052 ama A'da tutmadı, ikinci kademe vadelilerde de tekrarlanmadı. Aranan, turtle'la ilişkisi düşük ve kendi başına pozitif ikinci bir kenar. Seri boyunca hiçbir kuralın oranı ~0,003'ü geçmedi; hedef ~0,014 istiyor). Turtle'ın getiri / düşüş oranını ~2,7 kat
   iyileştirecek bir mekanizma ya da turtle'la ilişkisi düşük ikinci bir kenar aranıyor. Serinin bütün verisi
   (2018-01 → 2024-06) artık en az bir kez kullanıldı; seriden "hedefe ulaştı" çıkan kural canlıya değil, önce
   ileriye dönük paper'a gider. EXP-023'ün ilk kontrolü 2026-12-16'dan sonra. EXP-026'dan çıkan aday: yeni listelemeyi short + aynı tutarda eski

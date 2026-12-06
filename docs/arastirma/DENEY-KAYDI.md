@@ -123,7 +123,7 @@ olduğundan iyi görünür.
 | EXP-089 | EXP-086'nın sonradan bulgusunun kesit dışı sınaması: doruk çıkışı (katmansız) ikinci kademe vadelilerde (2022 → 2024H1; (a) vadeli fiyat, (b) spot fiyat) aynı coinlerdeki düz turtle'dan (EXP-067 / 069) iyi mi | Backtest (deney raporu, portföy, 2 × 3 blok) | 2026-12-05 | Kat (doruk / turtle, ölçeksiz): (a) vadeli fiyat 0,60 (0,0030 / 0,0050), (b) spot fiyat 0,72 (0,0008 / 0,0012); katmanla 0,46 / 0,59. Doruk çıkışı büyük trendi kesiyor (2023 (a) +%206 → +%99, 2024H1 +%59 → +%24); düşüşü az kısaltıyor. EXP-086'nın B'deki ölçeksiz kazancı şansa yazıldı. Elle kontrol birebir ((b) 2023'te bilinen tek işlemlik fark) | Tekrarlanmadı |
 | EXP-090 | Büyüklük (likidite) faktörü, haftalık, piyasa nötr: pazartesi 30 günlük ortalama işlem hacmi en küçük beşte bir long, en büyük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri (A'nın listeleri küçük); karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0005 (turtle B 0,0038; 0,13 kat), ölçeksiz 0,0014 (günde %0,035, düşüş %25). Beş bloğun üçü eksi (2020H2 −%14, 2023 −%11, 2024H1 −%3); 2021 +%81, 2022 +%24. Long bacak (küçükler) 2021'de +%273, 2022'de −%45; faktör çoğunlukla beta ve dönem farkı. Turtle'la günlük korelasyon 0,05 ama kendi başına zayıf. Maliyet ×1,5'te 0,10 kat. Kontrol birebir | Kaldı |
 | EXP-091 | Kalıntı (residual) momentum, haftalık, piyasa nötr: pazartesi her coinin son 90 günlük getirisi eşit ağırlıklı piyasa getirisine regresyonla ayrılır, son 28 günün kalıntı toplamı / kalıntı sapması en yüksek beşte bir long, en düşük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri; karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0017 (turtle B 0,0038; 0,46 kat), ölçeksiz 0,0013 (günde %0,030, düşüş %22,9); ölçeksiz dört blok artı. Ham momentum aynı ayarla 0,18 kat: kalıntılaştırma oranı iki kattan fazla artırıyor ama getiri küçük, haftalık devir 0,94 (maliyet ×1,5'te 0,35 kat). Turtle'la korelasyon 0,21. Yürütme: ilk koşu indirme kopunca eksik veriyle çalıştı (kısmi sonuç görüldü, kullanılmadı); SXPUSDT API'den bugün kaldırıldı, 6 sembolün mum geçmişi API'de boş (yeniden listelenmiş); son listeler 28 / 74 / 75 / 73 / 69. Kontrol birebir | Kaldı |
-| EXP-092 | Kripto dışı turtle + kripto turtle birleşimi: turtle kuralı (20 / 10 gün, stop 2N, %1 risk) günlük mumda altın, bakır, SPY, QQQ, EWJ, EWY'de (Binance'in 2025-12 → 2026-05 listelediği TradFi vadelilerinin karşılıkları; veri Yahoo Finance, kullanıcı onayıyla); günlük getirisi kripto turtle'ınkine (EXP-061) eklenir, aynı sermaye; iki dönem, karar EXP-061 katmanıyla A ve B'de ≥ 1,2 kat | Ölçüm (günlük simülasyon + eğri birleşimi) | 2026-12-06 | Çalıştırılmadı | Açık |
+| EXP-092 | Kripto dışı turtle + kripto turtle birleşimi: turtle kuralı (20 / 10 gün, stop 2N, %1 risk) günlük mumda altın, bakır, SPY, QQQ, EWJ, EWY'de (Binance'in 2025-12 → 2026-05 listelediği TradFi vadelilerinin karşılıkları; veri Yahoo Finance, kullanıcı onayıyla); günlük getirisi kripto turtle'ınkine (EXP-061) eklenir, aynı sermaye; iki dönem, karar EXP-061 katmanıyla A ve B'de ≥ 1,2 kat | Ölçüm (günlük simülasyon + eğri birleşimi) | 2026-12-06 | Birleşim katmanlı oranı A 0,0036 (kripto 0,0071; 0,50 kat), B 0,0018 (0,0038; 0,47 kat). TradFi turtle iki dönemde de eksi (günde −%0,031 / −%0,029; kazanan %31, medyan R ≈ −1); kriptoyla korelasyon 0,09-0,10 ama eksi akış oranı düşürüyor. Fonlama varsayımı zararın büyük kısmı, onsuz da eksi. Kaldıraç 2 ile 0,71 / 0,62, geniş evrenle 0,38 / 0,05 kat. Elle kontrol (sınamada) birebir | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -7735,8 +7735,8 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-092 · Turtle kripto dışı varlıklarda (altın, bakır, SPY, QQQ, EWJ, EWY; günlük) ve kripto turtle ile aynı sermayede birleşim, iki dönem: 2018-01 → 2020-06 (A) ve 2020-07 → 2024-06 (B)
 
-- **Durum:** Açık. Ayar ve ölçüm hesaplanmadan önce sabitlendi.
-- **Tarih:** başlangıç 2026-12-06 ("Sonuç"tan önceki kısım hesaplamadan önce yazıldı)
+- **Durum:** Kaldı (birleşim A 0,50, B 0,47 kat). Ayar ve ölçüm hesaplanmadan önce sabitlendi, değişiklik yok.
+- **Tarih:** başlangıç ve bitiş 2026-12-06 ("Sonuç"tan önceki kısım hesaplamadan önce yazıldı)
 - **Hipotez:** Kripto turtle'ın oranını kriptonun ortak düşüşleri sınırlıyor: bütün pozisyonlar aynı piyasa hareketinde
   birlikte kaybediyor, kripto içinde ilişkisiz ikinci bir kenar bulunamadı (EXP-046 → 091). Trend takibi varlık
   sınıfları arasında çeşitlendiğinde risk ayarlı getiri belirgin artıyor (Moskowitz, Ooi ve Pedersen, "Time Series
@@ -7788,3 +7788,35 @@ ettikleri için rakamlar değişebilir.
   korelasyon; varlık başına işlem, net ve ortalama R; kaldıraç tavanı 2 ile birleşim; geniş evren (gümüş, platin,
   paladyum düz mumlarıyla eklenir) ile birleşim.
 - **Yürütme:** her biri bir kez (ana, kaldıraç 2, geniş evren), A ve B.
+- **Sonuç:** her biri bir kez (ana, kaldıraç 2, geniş evren). Bilgi satırlarının B kısmı ilk çağrıda yol biçimi yüzünden
+  basılmadı (Git Bash virgülden sonraki yolu çevirmedi); aynı deterministik ölçüm Windows yollarıyla yeniden çağrıldı,
+  karar satırı iki çağrıda aynı. Kripto tabanı ölçümde EXP-061'le birebir yeniden hesaplandı. Likidasyon yok.
+
+  | Dönem | Kripto turtle (katmanlı) | TradFi turtle (katmanlı) | Birleşim (katmanlı) | Kat | %50 / %50 | Korelasyon |
+  |---|---|---|---|---|---|---|
+  | A | %0,138/gün, düşüş %19,5, oran 0,0071 | −%0,034/gün, %29,9, −0,0012 | %0,100/gün, %28,2, **0,0036** | **0,50** | 0,50 kat | 0,09 |
+  | B | %0,139/gün, düşüş %37,0, oran 0,0038 | −%0,040/gün, %43,4, −0,0009 | %0,092/gün, %52,2, **0,0018** | **0,47** | 0,54 kat | 0,10 |
+
+  - TradFi blokları (ölçeksiz, getiri / düşüş): A 2018H1 −%19,1 / %27,5, 2018H2 −%13,9 / %14,7, 2019H1 −%3,3 / %12,9,
+    2019H2 −%7,5 / %11,4, 2020H1 +%21,5 / %19,8; B 2020H2 +%6,2 / %13,7, 2021 −%34,4 / %36,2, 2022 +%5,3 / %13,4,
+    2023 −%19,5 / %27,9, 2024H1 +%11,7 / %9,2.
+  - İşlemler: A 158, B 232; kazanan %31; medyan R A −1,02, B −0,79. Varlık başına net (A / B): altın −16 / −67, bakır
+    −17 / −90, SPY −65 / −40, QQQ −37 / +68, EWJ −82 / −83, EWY −6 / −95. (Ortalama R, stopa çok yakın açılışlarda
+    riski küçük kalan birkaç işlem yüzünden anlamsız: A'da bakırda bir işlem −249R, neti küçük.)
+  - Fonlama varsayımı (long %0,02/gün) toplamda A 158, B 234 USDT (blok başı 1000); onsuz TradFi neti yine eksi
+    (A −65, B −73).
+  - Bilgi: kaldıraç tavanı 2 ile birleşim A 0,0050 (0,71 kat), B 0,0023 (0,62 kat); geniş evren (gümüş, platin,
+    paladyum düz mumlarıyla) A 0,0027 (0,38 kat), B 0,0002 (0,05 kat).
+- **Gözlemler:**
+  - Çeşitlendirme varsayımının yarısı tuttu: TradFi turtle kriptoyla ilişkisiz (0,09-0,10). Ama akışın kendisi iki
+    dönemde de eksi; eksi getirili ilişkisiz bir akış oranı yükseltmez. Ağırlığı küçüldükçe (kaldıraç 2) birleşim
+    tabana yaklaşıyor ama aşmıyor.
+  - Bu evrende trend takibinin klasik getiri kaynakları yok: CTA'ların 2022 kazancı büyük ölçüde faiz ve döviz
+    vadelilerinden geldi. Binance'in TradFi listesinde tahvil ve döviz yok. Elde kalan dört hisse fonu birbirine
+    yakın hareket ediyor, 20 günlük kırılımlar hisselerde sık geri dönüyor (2018, 2021 ve 2023 blokları eksi).
+  - Altın 2019-2020 ve 2023-2024 yükselişlerine rağmen eksi: kırılımlar trendin içinde sık stopla kesiliyor.
+  - Sınama (2024-07 → 2025-12) da eksiydi (−%16 / −%11 / −%2,5); test dönemleriyle tutarlı.
+- **Karar ve gerekçe:** **Kaldı**: birleşim A 0,50, B 0,47 kat (eşik ikisinde 1,2). Binance'in bugünkü TradFi
+  vadelileriyle turtle'ı çeşitlendirmek oranı artırmıyor, düşürüyor.
+- **Dosyalar:** `_seri/EXP-092/` (`indir92.py`, `tradfi92.py`, `olc92.py`, Yahoo verisi, sonuçlar) silindi; tanımları ve
+  sha256'ları ön kayıtta. Depoya dosya eklenmedi.
