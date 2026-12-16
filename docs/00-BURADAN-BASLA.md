@@ -417,6 +417,21 @@ dolmadan bırakılmamasını şart koşuyor.
 
 > Her oturum sonunda burayı güncelle. En yeni kayıt en üstte.
 
+### 2026-12-16
+
+- **Faz:** Faz 2'nin hedef serisi 2026-12-06'da durduruldu. İleriye dönük iki test sürüyor:
+  - EXP-023: turtle paper testi.
+  - EXP-093: aynı paper'ın günlük getirilerinde EXP-061 oynaklık katmanı; 2026-12-06'da açıldı.
+- **Bu oturumda yapılanlar:**
+  - EXP-023'ün ilk planlı kontrolü yapıldı:
+    - Paper 14,2 günde. Kapanan 6 işlemin hepsi stopla kapandı (ort. R −1,01, −44 USDT).
+    - Açık 23 pozisyon (22 short, 1 long). Gerçekleşen −%4,19, açık işlemler dahil +%2,48; en büyük düşüş %9,19.
+    - Bağımsız model 28 sembolün 28'inde birebir. Hiçbir kural tetiklenmedi.
+  - EXP-093: yeniden oynatma paper'la birebir. 14 günde ölçekli oran ölçeksizin 1,23 katı; bu, karar için anlamsız.
+  - Kod değişmedi. PR #20 ve #22 birleşmediği için komutlar worktree'den çalışıyor.
+- **Sıradaki adım:** EXP-023 ve EXP-093 kontrolleri ayda bir ya da istendiğinde. K1 en erken 2027-01-13; 30 kapanan
+  işlem gerekiyor, şu an 6. K2 2027-06-02.
+
 ### 2026-12-03
 
 - **Faz:** Faz 2'nin 4. maddesi, hedef serisi: kullanıcının isteğiyle hipotezler günde %0,5'i geçen bir sistem

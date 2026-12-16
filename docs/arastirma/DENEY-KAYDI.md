@@ -54,7 +54,7 @@ olduğundan iyi görünür.
 | EXP-020 | Tarayıcı V2 HTF Onay'ın görülmemiş veride testi (380 sembol, Yengeç + 3 Basamak bearish, üst periyot onayı) | Backtest (deney raporu, portföy) | 2026-11-30 | Holdout'ta 100 işlem, ort. R −0,37, PF 0,54; maliyetsiz de negatif | Kaldı; kapatıldı |
 | EXP-021 | Günlük trend, sadece long, 2018 sonunun en likit 10 coini (spot) | Backtest (deney raporu, portföy) | 2026-12-01 | Holdout'ta 110 işlem, ort. R +0,03, PF 0,89; pozitif pencere %47 | Kaldı |
 | EXP-022 | 4h kanal kırılımı (turtle), long ve short, 2026-06-19'un en likit 30 vadelisi | Backtest (deney raporu, portföy) | 2026-12-02 | Holdout'ta 152 işlem, ort. R +0,62, PF 2,11; kârın %77'si veri sonunda açık short'lardan (kapananlarda +0,37R, PF 1,26) | Kaldı |
-| EXP-023 | EXP-022 kuralının ileriye dönük paper testi, ayar değişmeden, 28 vadeli | Paper (çok sembollü paper portföy) | 2026-12-02 → | Paper 2026-12-02 04:35 UTC'de açıldı; ara kontrol en erken 2027-01-13, son karar 2027-06-02 | İleriye dönük testte |
+| EXP-023 | EXP-022 kuralının ileriye dönük paper testi, ayar değişmeden, 28 vadeli | Paper (çok sembollü paper portföy) | 2026-12-02 → | Paper 2026-12-02 04:35 UTC'de açıldı; ara kontrol en erken 2027-01-13, son karar 2027-06-02; 2026-12-16'da 6 kapanan (hepsi stop, −44 USDT), 23 açık, düşüş %9,2, bağımsız model birebir | İleriye dönük testte |
 | EXP-024 | Sert hareketten sonra geri dönüş, iki yönlü, 4h, 58 vadeli | Backtest (deney raporu, portföy) | 2026-12-02 | Holdout'ta 125 işlem, ort. R +0,05, PF 1,01 (HOME çıkarılınca eksi); short'lar üç dönemde de eksi ya da başabaş | Kaldı |
 | EXP-025 | Çöküşten sonra alış (EXP-024'ün long tarafı), 4h, 2020-07 → 2024-06, o günün likit vadelileri | Backtest (deney raporu, portföy, 5 blok) | 2026-12-03 | 1165 işlem, ort. R −0,10, PF 0,84, BTC'ye göre −%1,5; piyasa çapında çöküş günlerinde −0,13R; 2022'de −%16,8 | Kaldı, kapatıldı |
 | EXP-026 | Listeleme sonrası düşüş (short), yeni USDT vadeliler, 1d, 2020-07 → 2023-05 listelemeleri | Backtest (deney raporu, portföy) | 2026-12-03 | 155 işlem, ort. R +0,11, PF 1,26; eski coin sepetine göre +%8,2; düşüş %25,5, pozitif pencere %52; 2023-06 → 2024-05 listelemelerinde (bilgi) −0,06R | Kaldı |
@@ -124,7 +124,7 @@ olduğundan iyi görünür.
 | EXP-090 | Büyüklük (likidite) faktörü, haftalık, piyasa nötr: pazartesi 30 günlük ortalama işlem hacmi en küçük beşte bir long, en büyük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri (A'nın listeleri küçük); karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0005 (turtle B 0,0038; 0,13 kat), ölçeksiz 0,0014 (günde %0,035, düşüş %25). Beş bloğun üçü eksi (2020H2 −%14, 2023 −%11, 2024H1 −%3); 2021 +%81, 2022 +%24. Long bacak (küçükler) 2021'de +%273, 2022'de −%45; faktör çoğunlukla beta ve dönem farkı. Turtle'la günlük korelasyon 0,05 ama kendi başına zayıf. Maliyet ×1,5'te 0,10 kat. Kontrol birebir | Kaldı |
 | EXP-091 | Kalıntı (residual) momentum, haftalık, piyasa nötr: pazartesi her coinin son 90 günlük getirisi eşit ağırlıklı piyasa getirisine regresyonla ayrılır, son 28 günün kalıntı toplamı / kalıntı sapması en yüksek beşte bir long, en düşük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri; karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0017 (turtle B 0,0038; 0,46 kat), ölçeksiz 0,0013 (günde %0,030, düşüş %22,9); ölçeksiz dört blok artı. Ham momentum aynı ayarla 0,18 kat: kalıntılaştırma oranı iki kattan fazla artırıyor ama getiri küçük, haftalık devir 0,94 (maliyet ×1,5'te 0,35 kat). Turtle'la korelasyon 0,21. Yürütme: ilk koşu indirme kopunca eksik veriyle çalıştı (kısmi sonuç görüldü, kullanılmadı); SXPUSDT API'den bugün kaldırıldı, 6 sembolün mum geçmişi API'de boş (yeniden listelenmiş); son listeler 28 / 74 / 75 / 73 / 69. Kontrol birebir | Kaldı |
 | EXP-092 | Kripto dışı turtle + kripto turtle birleşimi: turtle kuralı (20 / 10 gün, stop 2N, %1 risk) günlük mumda altın, bakır, SPY, QQQ, EWJ, EWY'de (Binance'in 2025-12 → 2026-05 listelediği TradFi vadelilerinin karşılıkları; veri Yahoo Finance, kullanıcı onayıyla); günlük getirisi kripto turtle'ınkine (EXP-061) eklenir, aynı sermaye; iki dönem, karar EXP-061 katmanıyla A ve B'de ≥ 1,2 kat | Ölçüm (günlük simülasyon + eğri birleşimi) | 2026-12-06 | Birleşim katmanlı oranı A 0,0036 (kripto 0,0071; 0,50 kat), B 0,0018 (0,0038; 0,47 kat). TradFi turtle iki dönemde de eksi (günde −%0,031 / −%0,029; kazanan %31, medyan R ≈ −1); kriptoyla korelasyon 0,09-0,10 ama eksi akış oranı düşürüyor. Fonlama varsayımı zararın büyük kısmı, onsuz da eksi. Kaldıraç 2 ile 0,71 / 0,62, geniş evrenle 0,38 / 0,05 kat. Elle kontrol (sınamada) birebir | Kaldı |
-| EXP-093 | EXP-061 oynaklık katmanı EXP-023 paper'ının günlük getirilerinde (ileriye dönük; paper açılıştan yeniden oynatılarak eğri çıkarılır, 6 aylık ısınma karar dışı); karar EXP-023 bittiğinde: ölçekli oran ≥ ölçeksiz ise Tutarlı | Ölçüm (paper eğrisi + katman) | 2026-12-06 → | Ön kayıt; yeniden oynatma gerçek paper'la birebir (2026-12-06) | İleriye dönük testte |
+| EXP-093 | EXP-061 oynaklık katmanı EXP-023 paper'ının günlük getirilerinde (ileriye dönük; paper açılıştan yeniden oynatılarak eğri çıkarılır, 6 aylık ısınma karar dışı); karar EXP-023 bittiğinde: ölçekli oran ≥ ölçeksiz ise Tutarlı | Ölçüm (paper eğrisi + katman) | 2026-12-06 → | Ön kayıt; yeniden oynatma gerçek paper'la birebir (2026-12-06, 12-16); 14 günde ölçekli oran ölçeksizin 1,23 katı (karar için anlamsız) | İleriye dönük testte |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -1091,6 +1091,27 @@ ettikleri için rakamlar değişebilir.
     `teknik_kontrol.py`'nin modeli aynen, başlangıç paper'ın açılışı, bitiş son çalışmadan önce kapanan mum, stoplar
     da karşılaştırılıyor). Sonraki kontroller: önce paper'ı ilerlet, sonra
     `python -I D:/nexustrade-pro-v2/data/experiments/EXP-023_paper/canli_kontrol.py compare <durum dosyası>`.
+- **Kontrol (2026-12-16, ilk planlı teknik kontrol; kararı ve ayarı değiştirmez):**
+  - Strateji sha256 aynı (`92ce583abfc7`, `kontrol.py`). Ortak çekirdek ve paper betikleri, 2026-12-06'da eşdeğerliği
+    sınanan koddan (642cfdf) beri değişmedi (`git diff 642cfdf abed469 -- python scripts src` boş). PR'lar
+    birleşmediği için komutlar worktree'den çalıştı.
+  - Paper kayıttaki komutla ilerletildi: 2026-12-16 10:02 UTC, 14,2 gün. Önceki çalışma 12-06 08:31'deydi; aradaki
+    mumlar toplu işlendi.
+  - Kapanan 6 işlemin hepsi stopla kapandı (ort. R −1,01, net −44,07 USDT):
+    - 12-05 00:00'da açılan 5 short (EDEN, ENA, FIDA, ALLO, HOME), 12-07 → 12-09 arasında.
+    - ALLO'nun 12-09 20:00'de açılan long'u, 12-10 08:00'de.
+  - Açık 23 pozisyon: 22 short, 1 long (EDEN). Arada açılanlar: NEAR ve ZEC short, EDEN ve ALLO long.
+  - Gerçekleşen −%4,19, açık işlemler dahil +%2,48. En büyük düşüş (piyasa fiyatıyla) %9,19; likidasyon 0.
+  - Fonlamada net 3,06 USDT alındı; pozitif fonlamada short'lar alıyor.
+  - Düşüş kuralı tetiklenmedi (%9,19 < %35,8). K1 en erken 2027-01-13 04:35 UTC; 24 kapanan işlem daha gerekiyor.
+  - Teknik kontrol (kayıttaki ilk kontrol): `canli_kontrol.py` (sha256 1ab8a334a7c6), açılıştan 2026-12-16 04:00
+    mumuna kadar. 28 sembolün 28'i birebir:
+    - 6 kapanan işlemin yönü, giriş ve çıkış zamanı ve sebebi aynı.
+    - 23 açık pozisyonun yönü ve girişi aynı.
+    - 23 ilk stop aynı (en büyük göreli fark 1,4e-16).
+  - Teknik kontrolde fark çıkmadı; kural değişmez.
+  - Okunuş: 5 stop, en son açılan short'ların (12-05 00:00, düşüşün dibine yakın) tepki yükselişinde kapanması.
+    Backtest'te medyan R −0,61 ve kazanan oranı %28; arka arkaya stop beklenen bir durum.
 - **Sonuç:** (K1 ve K2'de doldurulacak)
 
 ### EXP-024 · Sert hareketten sonra geri dönüş, iki yönlü, 4h, 58 likit vadeli
@@ -7928,4 +7949,20 @@ ettikleri için rakamlar değişebilir.
     fonlamanın toplamı 0,23 USDT. 12-02'nin gün sonu 1000 (ilk giriş 12-03'te).
   - Klasörde kalanlar: `oynat93.cjs`, `vol93.py`, `isinma_egri.json` (dondurulmuş), `ileri_sonuc.json` (son ölçüm).
     Ara dosyalar (istekler, durum kopyaları, sınama çıktıları) silindi.
+- **Kontrol (2026-12-16; karar EXP-023 bittiğinde):**
+  - Komutlar kayıttaki gibi çalıştı. Dosyaların sha256'sı aynı: `oynat93.cjs` 75d3779593bf, `vol93.py`
+    c0af13a56c09, ısınma 7f53c59a8a35.
+  - Yeniden oynatma "fark yok" (6 kapanan, 23 açık, piyasa değeri 1024,78).
+  - İleri dönem 14 gün (12-02 → 12-15):
+
+    | | Getiri | Düşüş | Oran |
+    |---|---|---|---|
+    | Ölçeksiz | +%2,52 | %5,76 | 0,031 |
+    | Ölçekli | +%2,18 | %4,07 | 0,038 |
+
+    Ölçekli oran ölçeksizin 1,23 katı. İki haftalık oran karar için anlamsız.
+  - w: ilk günler 0,859, 12-07'de 0,764, 12-14'te 0,707. G (brüt pozisyon / sermaye) ortalaması 0,58, en çok 0,82.
+  - Günlük çözünürlükteki düşüş (%5,76), paper'ın 4 saatlik mumlarla ölçtüğü düşüşten (%9,19) küçük. EXP-093'ün
+    oranı kayıttaki gibi günlük çözünürlükte.
+  - Ara dosyalar silindi.
 - **Sonuç:** (EXP-023 bittiğinde doldurulacak)
