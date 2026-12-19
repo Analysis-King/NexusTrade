@@ -125,6 +125,7 @@ olduğundan iyi görünür.
 | EXP-091 | Kalıntı (residual) momentum, haftalık, piyasa nötr: pazartesi her coinin son 90 günlük getirisi eşit ağırlıklı piyasa getirisine regresyonla ayrılır, son 28 günün kalıntı toplamı / kalıntı sapması en yüksek beşte bir long, en düşük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri; karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0017 (turtle B 0,0038; 0,46 kat), ölçeksiz 0,0013 (günde %0,030, düşüş %22,9); ölçeksiz dört blok artı. Ham momentum aynı ayarla 0,18 kat: kalıntılaştırma oranı iki kattan fazla artırıyor ama getiri küçük, haftalık devir 0,94 (maliyet ×1,5'te 0,35 kat). Turtle'la korelasyon 0,21. Yürütme: ilk koşu indirme kopunca eksik veriyle çalıştı (kısmi sonuç görüldü, kullanılmadı); SXPUSDT API'den bugün kaldırıldı, 6 sembolün mum geçmişi API'de boş (yeniden listelenmiş); son listeler 28 / 74 / 75 / 73 / 69. Kontrol birebir | Kaldı |
 | EXP-092 | Kripto dışı turtle + kripto turtle birleşimi: turtle kuralı (20 / 10 gün, stop 2N, %1 risk) günlük mumda altın, bakır, SPY, QQQ, EWJ, EWY'de (Binance'in 2025-12 → 2026-05 listelediği TradFi vadelilerinin karşılıkları; veri Yahoo Finance, kullanıcı onayıyla); günlük getirisi kripto turtle'ınkine (EXP-061) eklenir, aynı sermaye; iki dönem, karar EXP-061 katmanıyla A ve B'de ≥ 1,2 kat | Ölçüm (günlük simülasyon + eğri birleşimi) | 2026-12-06 | Birleşim katmanlı oranı A 0,0036 (kripto 0,0071; 0,50 kat), B 0,0018 (0,0038; 0,47 kat). TradFi turtle iki dönemde de eksi (günde −%0,031 / −%0,029; kazanan %31, medyan R ≈ −1); kriptoyla korelasyon 0,09-0,10 ama eksi akış oranı düşürüyor. Fonlama varsayımı zararın büyük kısmı, onsuz da eksi. Kaldıraç 2 ile 0,71 / 0,62, geniş evrenle 0,38 / 0,05 kat. Elle kontrol (sınamada) birebir | Kaldı |
 | EXP-093 | EXP-061 oynaklık katmanı EXP-023 paper'ının günlük getirilerinde (ileriye dönük; paper açılıştan yeniden oynatılarak eğri çıkarılır, 6 aylık ısınma karar dışı); karar EXP-023 bittiğinde: ölçekli oran ≥ ölçeksiz ise Tutarlı | Ölçüm (paper eğrisi + katman) | 2026-12-06 → | Ön kayıt; yeniden oynatma gerçek paper'la birebir (2026-12-06, 12-16); 14 günde ölçekli oran ölçeksizin 1,23 katı (karar için anlamsız) | İleriye dönük testte |
+| EXP-094 | Çok kaynaklı portföy araştırması (trend topluluğu, gün içi saat etkisi, kesitsel model, taşıma, birleşim); geliştirme 2020-07 → 2023-06, seçim 2023-07 → 2024-06, kilitli sınama 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-19 → | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -1870,7 +1871,8 @@ ettikleri için rakamlar değişebilir.
 - **Neden:** kullanıcı 2026-12-03'te hipotezlerin, günde %0,5'in üstüne çıkabilen bir sistem bulunana kadar,
   onay beklemeden arka arkaya denenmesini istedi. Bu bölüm serinin her deneyinde aynen geçerli; çalıştırmalardan
   önce yazıldı. Bir deney bunlardan farklı bir şey kullanırsa kendi kaydında, çalıştırmadan önce yazılır.
-- **Durum (2026-12-06):** seri kullanıcının kararıyla durduruldu (EXP-028 → 092). Hiçbir kural hedefe yaklaşmadı;
+- **Durum (2026-12-06):** seri kullanıcının kararıyla durduruldu (EXP-028 → 092). 2026-12-19'da kullanıcı araştırmanın
+  sürmesini istedi; yeni düzen EXP-094'te. Hiçbir kural hedefe yaklaşmadı;
   en iyi sağlam sonuç turtle + EXP-061 oynaklık katmanı (günde ~%0,14). Odak EXP-023 ileriye dönük paper testi.
 - **Veri:** EXP-025'in beş bloğu ve listeleri (`universe.json`; bloğun başında, önceki ayın vadeli hacmine göre ilk
   80, spot paritesi olanlar, sonradan kapananlar dahil): 2020-07-01 → 12-31, 2021, 2022, 2023, 2024-01-01 →
@@ -7966,3 +7968,48 @@ ettikleri için rakamlar değişebilir.
     oranı kayıttaki gibi günlük çözünürlükte.
   - Ara dosyalar silindi.
 - **Sonuç:** (EXP-023 bittiğinde doldurulacak)
+
+### EXP-094 · Çok kaynaklı portföy araştırması: trend topluluğu, gün içi saat etkisi, kesitsel model, taşıma; geliştirme, seçim ve kilitli sınama
+
+- **Durum:** Sürüyor (bu bölüm veri incelenmeden önce yazıldı)
+- **Tarih:** başlangıç 2026-12-19. Kullanıcı 2026-12-06'da durdurduğu araştırmanın sürmesini istedi: kazanan
+  stratejileri araştır, yaz, hatalarını bul, geliştirilmiş sürümlerini tekrar tekrar dene; hedef yine günde %0,5.
+- **Önceki seriden farkı:**
+  - Önceki seride her deney tek kural ve tek sürümdü. Burada geliştirme döneminde serbestçe yineleme var; bunun bedeli
+    olarak son 29 ay kilitli.
+  - Hedefin istediği Sharpe hesaplandı (kalın kuyruklu günlük getiri, 4 yıl, medyan düşüş %35): günde %0,5 için ~3,5;
+    Sharpe 1,5 ile ~%0,13, Sharpe 2 ile ~%0,21, Sharpe 3 ile ~%0,42. Tek kural yetmez; yol, ilişkisiz kaynakların
+    birleşimi.
+  - Maliyet düzeltildi. Seri vadelide yön başına 12 bps kullandı (10 komisyon + 2 kayma; spot komisyonu). Binance USD-M
+    vadelide normal kullanıcı taker komisyonu 5 bps. Karar maliyeti 7 bps (5 + 2); 12 bps sağlamlık sınaması.
+- **Veri:** `data.binance.vision` USD-M USDT vadeli 1h mumları (alıcı hacmi dahil) ve fonlama, 2020-01 → 2026-11, 935
+  sembol, kaldırılmış kontratlar dahil. Kripto dışı, stabil ve endeks kontratları hariç.
+  - Evren her ay başında yeniden kurulur: son 30 günün hacmine göre ilk N, en az 90 gün listede.
+  - Karar t saatinden önce kapanan mumlarla verilir, t'nin açılışından işlenir. Fonlama gerçek anlarında.
+- **Dönemler:**
+  - Geliştirme: 2020-07-01 → 2023-06-30. Serbest yineleme; her denenen sürüm `denemeler.jsonl`'e yazılır.
+  - Seçim: 2023-07-01 → 2024-06-30. Sürümler arasında seçim ve yinelemeyi durdurma.
+  - Kilitli sınama: 2024-07-01 → 2026-11-30. Motor bu dönemi özel anahtar olmadan açmaz. Yalnız son aday için, bir kez.
+- **Kaynaklar ve neden:**
+  - A. Trend topluluğu: birçok hızda Donchian kanalı, coin başına oynaklıkla büyüklük (Zarattini, Pagani, Barbon 2025:
+    ilk 20 coin, maliyet sonrası Sharpe ~1,57). Projede üç hız denendi (EXP-036 / 076), oran arttı.
+  - B. Gün içi saat etkisi (Padyšák ve Vojtko 2022: BTC 21:00 → 23:00 UTC) ve aynı saatin kendini tekrarlaması. Hiç
+    denenmedi.
+  - C. Kesitsel model: çok sayıda fiyat, hacim, fonlama ve alıcı hacmi özelliğinden ileriye yürüyen (walk-forward) model;
+    piyasa nötr sepet (Cakici vd. 2024; Fieberg vd. 2025, CTREND). Tek tek faktörler zayıf çıktı (EXP-046, 047, 052,
+    056, 090, 091); birleşimleri denenmedi.
+  - D. Taşıma: delta nötr fonlama (EXP-027; küçük ama çok düzenli).
+  - E. Birleşim: kaynaklara eşit risk, portföy oynaklık hedefi.
+- **Büyüklük:** brüt pozisyon en fazla sermayenin 4 katı. Son adayın oynaklık hedefi, geliştirme ve seçimde düşüş ≤ %30
+  kalacak en büyük değer olarak sabitlenir.
+- **Karar kuralı (kilitli dönemde, saatlik eğri, maliyet 7 bps):**
+  - **Hedefe ulaştı:** günlük bileşik ≥ %0,5 ve en büyük düşüş ≤ %35.
+  - **İşe yarar, hedefin altında:** Sharpe ≥ 1, 12 bps maliyetle de günlük getiri > 0 ve oran (günlük / düşüş) aynı
+    motordaki tabanın ≥ 1,2 katı. Taban: tek hızlı Donchian 20 / 10 gün, aynı evren ve büyüklük yöntemi.
+  - Değilse **Kaldı**.
+  - Geçen aday canlıya değil, ileriye dönük paper'a gider.
+- **Sızıntı:** kilitli dönemin yönü ve turtle'ın orada ne yaptığı biliniyor (EXP-022: geliştirme PF 0,95, son beş ay
+  artı). B ve C o dönemde hiç çalıştırılmadı. Geliştirme ve seçim dönemleri önceki seride trend için çok kullanıldı; bu
+  yüzden oradaki rakamlar iyimserdir.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-094_arastirma/` (`indir94.py`, `motor94.py`, sürüm betikleri).
+- **Sonuç:** (doldurulacak)
