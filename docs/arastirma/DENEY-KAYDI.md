@@ -8012,4 +8012,30 @@ ettikleri için rakamlar değişebilir.
   artı). B ve C o dönemde hiç çalıştırılmadı. Geliştirme ve seçim dönemleri önceki seride trend için çok kullanıldı; bu
   yüzden oradaki rakamlar iyimserdir.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-094_arastirma/` (`indir94.py`, `motor94.py`, sürüm betikleri).
+- **Aday (2026-12-19, kilitli dönem açılmadan önce sabitlendi):**
+  - Geliştirme ve seçimde ~190 sürüm, 376 ölçüm (`denemeler.jsonl`). Seçim dönemine birçok kez bakıldı; oradaki
+    rakamlar da artık iyimserdir. Tarafsız tek ölçüm kilitli dönem.
+  - **C bacağı (risk payı %70):** günlük karar (00:00 UTC), hacimde ilk 80 coin, en az 45 gün listede (ön kayıttaki 90
+    günden farklı). 54 özellik + 6 piyasa durumu özelliği, kesitte sıra. Simetrik ağaçlarla gradyan artırma (600 ağaç,
+    derinlik 6, 4 tohum); hedef, oynaklığa bölünmüş kesit fazlası getiri; ufuklar 24, 36, 48, 72 saat ve 48 saat +
+    piyasa durumu, beş modelin ortalaması. 3 ayda bir yeniden eğitim, yalnız o ana kadar sonuçlanmış örneklerle. Long ve
+    short bacak eşit, beta dengeli, ağırlık tahminin 1,5. kuvveti / oynaklık, tahmin yumuşatma 0,4.
+  - **A bacağı (risk payı %30):** 5, 10, 20, 30 günlük Donchian ortalaması, ilk 30 coin, BTC'nin kendi durumuna ters
+    işlemler kapalı, 4 saatte bir karar.
+  - **Büyüklük:** eşit risk yerine 70 / 30 (ön kayıttan ikinci fark). 30 günlük portföy oynaklık hedefi %50; düşüşü ≤
+    %30 tutan en büyük değer. Brüt ≤ 4x, %0,5'ten küçük ağırlık değişimi işlenmez.
+  - B (saat etkisi) elendi: en iyi saat farkı ~2 bps, maliyetin altında. D (taşıma) adaya konmadı: günde ~+%0,05, spot
+    sermayesi ister.
+
+  | Dönem (7 bps) | Günlük bileşik | Sharpe | Düşüş | 12 bps günlük |
+  | --- | ---: | ---: | ---: | ---: |
+  | Geliştirme (2021-01 → 2023-06) | +%0,635 | 4,70 | %29,4 | +%0,551 |
+  | Seçim (2023-07 → 2024-06) | +%0,608 | 4,59 | %27,6 | +%0,519 |
+
+  - Sınamalar: gelecek kesilince ağırlıklar aynı (fark 1e-15); ayrı yazılmış defter aynı sonuç; 1 saat gecikme
+    +%0,575; likiditeye göre maliyet (6 / 8 / 13 bps) +%0,566; 20 bps +%0,405; tahminler karıştırılınca zarar.
+  - Dosya özetleri (sha256, ilk 12): motor94 65f40302a0e1, trend94 5c7f14c0593e, ozellik94 538c8124f604, model94
+    84f9ba3aa5d0, c3_dene 5e85de6866d5, c6_dene 770470705a52, c8_dene a8d6ba1a6d6e, e_dene 9ceaea59c4a1, final94
+    cb28461ffdee, agac.c cda364436592, bagimsiz 66def2682a8c, kilit94 61551c8df719.
+  - Komut: `kilit94.py 2024-07-01 2026-12-01 AC`, bir kez. Karar kuralı yukarıdaki; değişmedi.
 - **Sonuç:** (doldurulacak)
