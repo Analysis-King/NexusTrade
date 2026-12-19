@@ -417,6 +417,20 @@ dolmadan bırakılmamasını şart koşuyor.
 
 > Her oturum sonunda burayı güncelle. En yeni kayıt en üstte.
 
+### 2026-12-19
+
+- **Faz:** Kullanıcı strateji araştırmasını yeniden başlattı (EXP-094). Üç ileriye dönük ölçüm sürüyor: EXP-023, EXP-093,
+  EXP-095.
+- **Bu oturumda yapılanlar:**
+  - EXP-094: 46.677 arşiv dosyasından saatlik panel kuruldu; trend, saat etkisi, taşıma ve kesitsel model denendi.
+    - Aday, hiç görülmemiş 29 ayda günde +%0,249 verdi (Sharpe 1,96, düşüş %44,2). Hedefin yarısı, projedeki en iyi
+      tarafsız sonuç.
+    - Kayıplar küçük coinlerdeki tek günlük hareketlerden. Coin başına oynaklık tavanı (v2) bunu azaltıyor, ama v2 görülmüş
+      veride kuruldu.
+  - EXP-095: v1 ve v2 donduruldu ve ileriye dönük sınama için kaydedildi. Arka planda çalışan bir süreç yok.
+- **Sıradaki adım:** 2027 Ocak başında EXP-095'in ilk aylık okuması (komutlar deney kaydında); EXP-023 / 093 kontrolleri ayda
+  bir. EXP-095 kararı 2027 Temmuz başında.
+
 ### 2026-12-16
 
 - **Faz:** Faz 2'nin hedef serisi 2026-12-06'da durduruldu. İleriye dönük iki test sürüyor:

@@ -125,7 +125,8 @@ olduğundan iyi görünür.
 | EXP-091 | Kalıntı (residual) momentum, haftalık, piyasa nötr: pazartesi her coinin son 90 günlük getirisi eşit ağırlıklı piyasa getirisine regresyonla ayrılır, son 28 günün kalıntı toplamı / kalıntı sapması en yüksek beşte bir long, en düşük beşte bir short (brüt 1); 2020-07 → 2024-06, o günün likit vadelileri; karar EXP-061 katmanıyla ölçekli oranla | Ölçüm (günlük vadeli mumlar ve fonlama, haftalık sepet) | 2026-12-06 | Ölçekli oran 0,0017 (turtle B 0,0038; 0,46 kat), ölçeksiz 0,0013 (günde %0,030, düşüş %22,9); ölçeksiz dört blok artı. Ham momentum aynı ayarla 0,18 kat: kalıntılaştırma oranı iki kattan fazla artırıyor ama getiri küçük, haftalık devir 0,94 (maliyet ×1,5'te 0,35 kat). Turtle'la korelasyon 0,21. Yürütme: ilk koşu indirme kopunca eksik veriyle çalıştı (kısmi sonuç görüldü, kullanılmadı); SXPUSDT API'den bugün kaldırıldı, 6 sembolün mum geçmişi API'de boş (yeniden listelenmiş); son listeler 28 / 74 / 75 / 73 / 69. Kontrol birebir | Kaldı |
 | EXP-092 | Kripto dışı turtle + kripto turtle birleşimi: turtle kuralı (20 / 10 gün, stop 2N, %1 risk) günlük mumda altın, bakır, SPY, QQQ, EWJ, EWY'de (Binance'in 2025-12 → 2026-05 listelediği TradFi vadelilerinin karşılıkları; veri Yahoo Finance, kullanıcı onayıyla); günlük getirisi kripto turtle'ınkine (EXP-061) eklenir, aynı sermaye; iki dönem, karar EXP-061 katmanıyla A ve B'de ≥ 1,2 kat | Ölçüm (günlük simülasyon + eğri birleşimi) | 2026-12-06 | Birleşim katmanlı oranı A 0,0036 (kripto 0,0071; 0,50 kat), B 0,0018 (0,0038; 0,47 kat). TradFi turtle iki dönemde de eksi (günde −%0,031 / −%0,029; kazanan %31, medyan R ≈ −1); kriptoyla korelasyon 0,09-0,10 ama eksi akış oranı düşürüyor. Fonlama varsayımı zararın büyük kısmı, onsuz da eksi. Kaldıraç 2 ile 0,71 / 0,62, geniş evrenle 0,38 / 0,05 kat. Elle kontrol (sınamada) birebir | Kaldı |
 | EXP-093 | EXP-061 oynaklık katmanı EXP-023 paper'ının günlük getirilerinde (ileriye dönük; paper açılıştan yeniden oynatılarak eğri çıkarılır, 6 aylık ısınma karar dışı); karar EXP-023 bittiğinde: ölçekli oran ≥ ölçeksiz ise Tutarlı | Ölçüm (paper eğrisi + katman) | 2026-12-06 → | Ön kayıt; yeniden oynatma gerçek paper'la birebir (2026-12-06, 12-16); 14 günde ölçekli oran ölçeksizin 1,23 katı (karar için anlamsız) | İleriye dönük testte |
-| EXP-094 | Çok kaynaklı portföy araştırması (trend topluluğu, gün içi saat etkisi, kesitsel model, taşıma, birleşim); geliştirme 2020-07 → 2023-06, seçim 2023-07 → 2024-06, kilitli sınama 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-19 → | Ön kayıt | Sürüyor |
+| EXP-094 | Çok kaynaklı portföy araştırması (trend topluluğu, gün içi saat etkisi, kesitsel model, taşıma, birleşim); geliştirme 2020-07 → 2023-06, seçim 2023-07 → 2024-06, kilitli sınama 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-19 | Kilitli 29 ayda (bir kez açıldı, 7 bps) günde +%0,249, Sharpe 1,96, düşüş %44,2; aynı motordaki taban (Donchian 20 / 10) +%0,052. Adayın %70'i ileriye yürüyen ağaç modeli (piyasa nötr), %30'u hızlı trend. Geliştirme ve seçimde Sharpe 4,6 idi. Tahmin gücü azalmadı; kayıp küçük coinlerdeki tek günlük hareketlerden. Coin başına oynaklık tavanı (v2) aynı, artık görülmüş dönemde günde +%0,290 ve düşüş %29,4 veriyor | İşe yarar, hedefin altında |
+| EXP-095 | EXP-094 adayının iki sürümü, dondurulmuş kodla ileriye dönük: v1 (kilitli sınamadaki aday), v2 (coin başına oynaklık tavanı, günlük + 8 saatlik model ortalaması, oynaklık hedefi %35); her ay arşiv verisiyle yeniden oynatılır, süreç kurulmaz | İleriye dönük ölçüm (saatlik panel simülasyonu) | 2026-12-20 → 2027-06-30 | Ön kayıt | İleriye dönük testte |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8052,9 +8053,54 @@ ettikleri için rakamlar değişebilir.
 
   - Hedefe ulaşmadı: günlük getiri hedefin yarısı, düşüş %35 sınırının üstünde. İkinci ölçüt tuttu: Sharpe ≥ 1, 12 bps'te
     artı, oran tabanın 3,5 katı.
-  - Geliştirme ve seçimdeki Sharpe 4,6 görülmemiş veride 2,0'a indi. 29 ayın 17'si artı.
+  - Geliştirme ve seçimdeki Sharpe 4,6 görülmemiş veride 2,0'a indi. 29 ayın 18'i artı.
   - **Nerede hata yaptı:** modelin tahmin gücü azalmadı (48 saatlik sıra korelasyonu 2021'de 0,07-0,085, 2024-2026'da
     0,066-0,093). Kayıp, tek küçük coindeki ani hareketlerden geldi, iki yönde de: JELLYJELLY ve POWER long'da çöktü, LAB,
     DEXE ve TAC short'ta fırladı. Tek coin günde portföyü %4-9 (brüt 1 iken) düşürdü. Coin tavanı (%15) oynaklığı
     hesaba katmıyordu.
-- **v2 ve sonrası (keşif; kilitli dönem artık görülmüş veri, kanıt değil):** (doldurulacak)
+- **v2 ve sonrası (keşif; kilitli dönem artık görülmüş veri, kanıt değil):** 46 sürüm daha denendi.
+
+  | Sürüm (7 bps) | Geliştirme | Seçim | 2024-07 → 2026-11 |
+  | --- | --- | --- | --- |
+  | Aday (v1), hedef %50 | +%0,636 · Sh 4,71 · %29,8 | +%0,612 · 4,57 · %27,5 | +%0,267 · 2,07 · %46,2 |
+  | + coin tavanı oynaklıkla ters (R 0,08) | +%0,653 · 5,17 · %29,1 | +%0,555 · 4,34 · %22,9 | +%0,368 · 2,93 · %43,7 |
+  | + 8 saatlik modelle ortalama, hedef %50 | +%0,647 · 5,24 · %25,7 | +%0,528 · 4,29 · %24,3 | +%0,376 · 3,02 · %39,3 |
+  | **v2:** aynısı, hedef %35 | +%0,477 · 5,10 · %19,4 | +%0,428 · 4,28 · %20,6 | +%0,290 · 3,10 · %29,4 |
+
+  - İlk satır kilitli koşudan biraz farklı (+%0,249): tavan uygulanışı tablo için ortak koda geçirildi.
+  - Tavan R 0,03 ile 0,08 arasında her değerde kilitli dönemin Sharpe'ını 2,8-3,0'a çıkardı; tek ayara bağlı değil. En kötü
+    gün −%17'den −%9'a indi.
+  - İşe yaramayanlar: yalnız short tavanı, gün içi durdurma (%15, %30), portföyde short sınırı. Yalnız short'u sınırlamak
+    yetmedi, çünkü en büyük kayıplar long'lardaydı.
+  - Hedef %50 ile altı yılın tamamı +%0,518 / gün, ama düşüş %39,3 ve dönem görülmüş. Bu bir kanıt değil.
+  - Maliyete duyarlı: v2'nin son dönemi 12 bps'te +%0,224, 4 bps'te +%0,329.
+- **Sonraki adım:** EXP-095 (ileriye dönük).
+- **Temizlik:** klasörde yalnız `denemeler.jsonl` (524 ölçüm) ve `kilit_sonuc.txt` kaldı. Adayın kodu EXP-095'te; v1 ve v2'yi
+  eski kodla birebir üretiyor (2026-09-01 → 11-30: +%28,88 ve +%31,67).
+
+### EXP-095 · EXP-094 adayının ileriye dönük sınaması (v1 ve v2)
+
+- **Durum:** İleriye dönük testte (ön kayıt 2026-12-19, ölçüm başlangıcı 2026-12-20 00:00 UTC)
+- **Neden:** EXP-094'ün tek tarafsız ölçümü v1 içindi. v2, kilitli dönem görüldükten sonra yazıldı; onu ancak yeni veri
+  sınar.
+- **Adaylar:** `aday.py`'de sabit.
+  - v1: EXP-094'ün kilitli adayı, oynaklık hedefi %50.
+  - v2: coin tavanı = en fazla %15 ve 0,08 / yıllık oynaklık (30 gün, 7 gün, 24 saatin en büyüğü); günlük ve 8 saatlik
+    modelin ortalaması; oynaklık hedefi %35 (bütün geçmişte düşüşü ≤ %30 tutan değer).
+- **Yöntem:** kararlar yalnız açık veriden ve sabit koddan çıktığı için süreç çalışmaz. Her ay arşiv dosyaları yayımlanınca
+  dönem yeniden oynatılır; aradaki kararlar sonradan değiştirilemez, çünkü kod özetleri burada. Gerçek emir gönderilmez.
+  - Maliyet 7 bps, 12 bps sağlamlık. Fonlama gerçek. Model 3 ayda bir yeniden eğitilir (kodda sabit takvim).
+  - Ölçmediği şey: gerçek emir defterindeki kayma, kısmi dolum, küçük emir sınırı.
+- **Karar (v2, 2026-12-20 → 2027-06-30, 2027 Temmuz başında okunur, 7 bps, saatlik eğri):**
+  - **Hedefe ulaştı:** günlük bileşik ≥ %0,5 ve düşüş ≤ %35.
+  - **Doğrulandı:** Sharpe ≥ 1, 12 bps'te toplam getiri > 0 ve düşüş ≤ %35.
+  - Değilse **Kaldı**. Düşüş herhangi bir ay sonu okumasında %35'i geçerse erken **Kaldı**.
+  - v1 aynı ölçütlerle bilgi olarak raporlanır. Parametre değişirse yeni deney açılır.
+- **Beklenti:** altı ay, Sharpe'ı 2 olan bir sistemi bile kesin ayırmaz (beklenen t ≈ 1,4). "Doğrulandı" canlıya geçiş izni
+  değil, küçük ve gerçek emirli bir denemeyi konuşma koşuludur.
+- **Komutlar** (ana klasörde, ay bittikten birkaç gün sonra; ör. ilk okuma 2027 Ocak başı):
+  - `py -3.13 data/experiments/EXP-095_ileri/veri95.py 2027-01-01`
+  - `py -3.13 data/experiments/EXP-095_ileri/ileri95.py 2026-12-20 2027-01-01` (~4 dakika, ~10 GB bellek)
+- **Dosya özetleri (sha256, ilk 12):** motor 0497b1c1fe37, trend 04acad9e7070, ozellik 17ae995a0773, model 2e3ec5edab3f, aday
+  cd0d19710e7b, ileri95 8cbf0a614023, veri95 369294dcf37c, agac.c cda364436592, agac.dll 8f581750729e.
+- **Sonuç:** (doldurulacak)

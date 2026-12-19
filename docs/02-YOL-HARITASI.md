@@ -303,7 +303,8 @@ hesaplanmadan kullanılmamalı.
 - En fazla 3 aday aynı anda; yeni çekirdekle, gerçek zamanlı mumlarla.
 - Şu an testte: EXP-023 (EXP-022 kuralı; "hazır" kriterlerini geçmeden, istisna olarak; 2027-06-02'ye
   kadar) ve EXP-093 (EXP-061 oynaklık katmanı EXP-023 paper'ının günlük getirilerinde; ayrı paper süreci yok,
-  karar EXP-023 bittiğinde).
+  karar EXP-023 bittiğinde). 2026-12-20'den beri EXP-095 (EXP-094'ün model + trend adayı, aylık yeniden oynatma;
+  karar 2027 Temmuz başında).
 - Başlarken backtest'ten beklenen dağılım kaydedilir (işlem başına R, aylık işlem sayısı, en kötü düşüş).
 - Haftalık rapor: gerçekleşen sonuç beklentinin neresinde (Y-5).
 - Süre: en az 6-8 hafta **ve** en az 30 kapanan işlem; hangisi daha geç dolarsa.
