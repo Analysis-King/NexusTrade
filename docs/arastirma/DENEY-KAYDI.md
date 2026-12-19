@@ -8029,7 +8029,7 @@ ettikleri için rakamlar değişebilir.
 
   | Dönem (7 bps) | Günlük bileşik | Sharpe | Düşüş | 12 bps günlük |
   | --- | ---: | ---: | ---: | ---: |
-  | Geliştirme (2021-01 → 2023-06) | +%0,635 | 4,70 | %29,4 | +%0,551 |
+  | Geliştirme (2020-12 → 2023-06) | +%0,635 | 4,70 | %29,4 | +%0,551 |
   | Seçim (2023-07 → 2024-06) | +%0,608 | 4,59 | %27,6 | +%0,519 |
 
   - Sınamalar: gelecek kesilince ağırlıklar aynı (fark 1e-15); ayrı yazılmış defter aynı sonuç; 1 saat gecikme
@@ -8038,4 +8038,23 @@ ettikleri için rakamlar değişebilir.
     84f9ba3aa5d0, c3_dene 5e85de6866d5, c6_dene 770470705a52, c8_dene a8d6ba1a6d6e, e_dene 9ceaea59c4a1, final94
     cb28461ffdee, agac.c cda364436592, bagimsiz 66def2682a8c, kilit94 61551c8df719.
   - Komut: `kilit94.py 2024-07-01 2026-12-01 AC`, bir kez. Karar kuralı yukarıdaki; değişmedi.
-- **Sonuç:** (doldurulacak)
+- **Sonuç (kilitli dönem, 2024-07-01 → 2026-11-30, bir kez açıldı, 2026-12-19): İşe yarar, hedefin altında.**
+
+  | Kilitli dönem | Günlük bileşik | Sharpe | Düşüş | Oran |
+  | --- | ---: | ---: | ---: | ---: |
+  | Aday, 7 bps | +%0,249 | 1,96 | %44,2 | 0,0056 |
+  | Aday, 12 bps | +%0,180 | 1,49 | %47,4 | 0,0038 |
+  | Aday, likiditeye göre maliyet | +%0,204 | 1,65 | %46,1 | 0,0044 |
+  | Aday, 1 saat gecikme | +%0,213 | 1,71 | %49,9 | 0,0043 |
+  | Yalnız C (model) | +%0,200 | 1,61 | %48,6 | 0,0041 |
+  | Yalnız A (trend) | +%0,119 | 1,06 | %52,3 | 0,0023 |
+  | Taban (Donchian 20 / 10) | +%0,052 | 0,65 | %32,2 | 0,0016 |
+
+  - Hedefe ulaşmadı: günlük getiri hedefin yarısı, düşüş %35 sınırının üstünde. İkinci ölçüt tuttu: Sharpe ≥ 1, 12 bps'te
+    artı, oran tabanın 3,5 katı.
+  - Geliştirme ve seçimdeki Sharpe 4,6 görülmemiş veride 2,0'a indi. 29 ayın 17'si artı.
+  - **Nerede hata yaptı:** modelin tahmin gücü azalmadı (48 saatlik sıra korelasyonu 2021'de 0,07-0,085, 2024-2026'da
+    0,066-0,093). Kayıp, tek küçük coindeki ani hareketlerden geldi, iki yönde de: JELLYJELLY ve POWER long'da çöktü, LAB,
+    DEXE ve TAC short'ta fırladı. Tek coin günde portföyü %4-9 (brüt 1 iken) düşürdü. Coin tavanı (%15) oynaklığı
+    hesaba katmıyordu.
+- **v2 ve sonrası (keşif; kilitli dönem artık görülmüş veri, kanıt değil):** (doldurulacak)
