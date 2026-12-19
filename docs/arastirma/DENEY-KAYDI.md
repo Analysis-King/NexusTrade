@@ -127,6 +127,7 @@ olduğundan iyi görünür.
 | EXP-093 | EXP-061 oynaklık katmanı EXP-023 paper'ının günlük getirilerinde (ileriye dönük; paper açılıştan yeniden oynatılarak eğri çıkarılır, 6 aylık ısınma karar dışı); karar EXP-023 bittiğinde: ölçekli oran ≥ ölçeksiz ise Tutarlı | Ölçüm (paper eğrisi + katman) | 2026-12-06 → | Ön kayıt; yeniden oynatma gerçek paper'la birebir (2026-12-06, 12-16); 14 günde ölçekli oran ölçeksizin 1,23 katı (karar için anlamsız) | İleriye dönük testte |
 | EXP-094 | Çok kaynaklı portföy araştırması (trend topluluğu, gün içi saat etkisi, kesitsel model, taşıma, birleşim); geliştirme 2020-07 → 2023-06, seçim 2023-07 → 2024-06, kilitli sınama 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-19 | Kilitli 29 ayda (bir kez açıldı, 7 bps) günde +%0,249, Sharpe 1,96, düşüş %44,2; aynı motordaki taban (Donchian 20 / 10) +%0,052. Adayın %70'i ileriye yürüyen ağaç modeli (piyasa nötr), %30'u hızlı trend. Geliştirme ve seçimde Sharpe 4,6 idi. Tahmin gücü azalmadı; kayıp küçük coinlerdeki tek günlük hareketlerden. Coin başına oynaklık tavanı (v2) aynı, artık görülmüş dönemde günde +%0,290 ve düşüş %29,4 veriyor | İşe yarar, hedefin altında |
 | EXP-095 | EXP-094 adayının iki sürümü, dondurulmuş kodla ileriye dönük: v1 (kilitli sınamadaki aday), v2 (coin başına oynaklık tavanı, günlük + 8 saatlik model ortalaması, oynaklık hedefi %35); her ay arşiv verisiyle yeniden oynatılır, süreç kurulmaz | İleriye dönük ölçüm (saatlik panel simülasyonu) | 2026-12-20 → 2027-06-30 | Ön kayıt | İleriye dönük testte |
+| EXP-096 | DEMA 20 / 30 kesişimi (kullanıcının Pine kodu): kesişimden sonra patlama var mı, kesişimden önce girilebilir mi, %2 hedefle satış; olay ölçümü, önceden seçen model, portföy; geliştirme 2020-12 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-20 → | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8103,4 +8104,33 @@ ettikleri için rakamlar değişebilir.
   - `py -3.13 data/experiments/EXP-095_ileri/ileri95.py 2026-12-20 2027-01-01` (~4 dakika, ~10 GB bellek)
 - **Dosya özetleri (sha256, ilk 12):** motor 0497b1c1fe37, trend 04acad9e7070, ozellik 17ae995a0773, model 2e3ec5edab3f, aday
   cd0d19710e7b, ileri95 8cbf0a614023, veri95 369294dcf37c, agac.c cda364436592, agac.dll 8f581750729e.
+- **Sonuç:** (doldurulacak)
+
+### EXP-096 · DEMA 20 / 30 kesişiminden önce giriş ve %2 hedefle satış
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-20, olay ölçümü yapılmadan önce yazıldı)
+- **Kaynak:** kullanıcının Pine kodu ve fikri: "kesişimden sonra ani patlamalar olabiliyor; kesişimden önce girilebilirse %2 kârla
+  satılabilir". Kod, bir sonraki mumda DEMA 20 ile DEMA 30'u eşitleyen kapanış fiyatını (`Decc`) çiziyor.
+- **Bilinenler (sızıntı):** 2026-12-20'de aynı kesişim yılın ilk 50 coininde ölçüldü, 2024-07 sonrası dahil: kapanışta giriş portföyde
+  günde −%0,16 ile +%0,06; çizgiye değince giriş −%0,35 ile +%0,02. Fiyat geri dönünce çizgiden zararsız çıkıldığını varsayan ilk
+  simülasyon +%0,55 göstermişti; bu hataydı. Yani düz kesişimin ayrılmış dönemdeki sonucu biliniyor; kesişim öncesi giriş, %2 hedef
+  ve seçici model orada hiç ölçülmedi.
+- **Sorular:**
+  1. Yukarı (aşağı) kesişimden sonra fiyat, aynı coin evreninin sıradan anlarına göre fazladan yükseliyor (düşüyor) mu? +%2'ye
+     −%2'den önce ulaşma olasılığı farklı mı?
+  2. Kesişim öncesi, yalnız o an bilinen veriyle tanımlanan "yaklaşma" anlarında (DEMA farkı kapanıyor, fiyat çizgiye yakın)
+     aynı soru. Gelecekte kesişeceği bilinen örnekleri seçmek geleceği görmektir; yapılmaz.
+  3. Yaklaşma ve kesişim anlarından patlayacak olanları ileriye yürüyen bir model ayırabiliyor mu?
+  4. %2 hedef, stop ve süre sınırıyla portföy ne veriyor? Long ve simetrik short.
+- **Yöntem:** EXP-095'in saatlik vadeli paneli (kalkmış coinler dahil), aylık hacimle ilk 80 coin, en az 45 gün listede. Periyotlar 1h,
+  2h, 4h, 12h, 1g. Karar mum kapanışında, işlem sonraki saatin açılışında. Aynı saatte hem hedef hem stop görülürse stop sayılır.
+  Maliyet taraf başına 7 bps, sağlamlık 12 bps; gerçek fonlama. Model 3 ayda bir, yalnız sonucu o ana kadar belli örneklerle eğitilir.
+- **Dönemler:** geliştirme 2020-12 → 2023-06, seçim 2023-07 → 2024-06. 2024-07 → 2026-11 ayrılmış: yalnız sabitlenmiş tek aday,
+  bir kez.
+- **Karar kuralı (ayrılmış dönem, saatlik eğri, 7 bps):**
+  - **Hedefe ulaştı:** günlük bileşik ≥ %0,5 ve düşüş ≤ %35.
+  - **İşe yarar:** Sharpe ≥ 1 ve 12 bps'te günlük getiri > 0.
+  - Değilse **Kaldı**.
+  - Geliştirme ve seçimde Sharpe'ı 1'i geçen aday çıkmazsa ayrılmış dönem açılmadan **Kaldı**.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-096_dema/`.
 - **Sonuç:** (doldurulacak)
