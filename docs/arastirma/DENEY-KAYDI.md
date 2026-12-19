@@ -8133,4 +8133,37 @@ ettikleri için rakamlar değişebilir.
   - Değilse **Kaldı**.
   - Geliştirme ve seçimde Sharpe'ı 1'i geçen aday çıkmazsa ayrılmış dönem açılmadan **Kaldı**.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-096_dema/`.
+- **Olay ölçümü (geliştirme + seçim; kontrol aynı evrenin sıradan anları):**
+  - Düz kesişimde patlama yok: 1h long kesişiminden sonra +%2'ye −%2'den önce ulaşma %48,4, kontrolde %47,6. Diğer periyotlarda
+    fark −1,9 ile +1,7 puan. Piyasadan arınmış ortalama getiri çoğu ufukta 15 bp'nin altında; gidiş-dönüş maliyet 14 bp.
+  - Kesişim öncesi "yaklaşma" (fark kapanıyor, çizgi ≤ 0,5 ATR uzakta) de aynı: 1h long %48,2. Yaklaşmaların ~%70'i 3 mum içinde kesiyor,
+    kesmeyen ~%30 kazancı siliyor. Kesişeceği önceden bilinse oran %55-67 olurdu; bu bilgi o anda yok.
+- **Seçici model (olay başına):** mutlak ±%2 hedefiyle en iyi %10'luk dilim +13-18 bp brüt, rastgele anlarda +16-21 bp: DEMA bir şey
+  eklemiyor. Hedef piyasadan arındırılıp oynaklığa bölününce kesişimlerin en iyi %10'u 72 saatte +99 bp (geliştirme) ve +72 bp
+  (seçim), rastgele anlarda +81 ve +43. Ama portföyde seçim dönemi eksi (günde −%0,05 ile −%0,15): kazanç az sayıda toplu harekette.
+- **%2'de sat:** her kuruluşta zararlı. Olay portföyünde günde +%0,179 → −%0,074 (geliştirme); aşağıdaki v3'te +%0,586 → +%0,164.
+  %5, %10 ve %20 hedefleri de v3'ü düşürdü. Stoplar (%5, %10) da iyileştirmedi.
+- **DEMA'yı modele özellik olarak vermek işe yaradı:** EXP-095'in kesitsel modeline beş periyotta DEMA 30/20 farkı, değişimi, çizgiye
+  uzaklık, son kesişimden beri geçen mum ve bunların birleşimi (25 özellik, kesitte sıra) eklendi. Hızlı ayar (3 ufuk, 2 tohum):
+
+  | | 48s IC 2021 | 2022-01 → 2023-06 | seçim | geliştirme portföyü (h %50) | seçim portföyü |
+  | --- | --- | --- | --- | --- | --- |
+  | Eski 54 özellik | 0,070 | 0,059 | 0,058 | +%0,594 · Sh 4,78 · %26 | +%0,508 · 4,06 · %22 |
+  | + DEMA 30/20 | 0,084 | 0,074 | 0,067 | +%0,777 · 6,32 · %17 | +%0,621 · 4,97 · %13 |
+  | + üç çift (30/20, 21/9, 200/50) | 0,083 | 0,077 | 0,069 | +%0,759 · 6,11 · %18 | +%0,623 · 5,05 · %15 |
+  | + 40/25 (komşu) | 0,088 | 0,076 | 0,059 | +%0,759 · 6,08 · %16 | +%0,559 · 4,56 · %16 |
+  | + 25/15 (komşu) | 0,084 | 0,068 | 0,060 | +%0,714 · 5,73 · %20 | +%0,551 · 4,55 · %16 |
+  | Yalnız DEMA | 0,040 | 0,046 | 0,035 | +%0,497 · 3,99 · %24 | +%0,241 · 2,14 · %28 |
+
+  - Günlük IC farkı (eşleştirilmiş): geliştirmede +0,016 (t 5,8), seçimde +0,009 (t 1,8; örtüşmesiz günlerde 0,6). Seçimde tek başına
+    kesin değil.
+  - Modelin ağırlıklarını DEMA durumuyla ayrıca artırıp azaltmak (kesişim yönü, kesişim öncesi; 1h, 4h, 1g) her ayarda düşürdü.
+  - Geleceği görme sınaması: veri 2022-03-01'de kesilince tahminler birebir aynı (en büyük fark 0).
+- **Aday (2026-12-20, ayrılmış dönem açılmadan sabitlendi): v3** = EXP-095 v2'nin kuruluşu (günlük + 8 saatlik model ortalaması, coin
+  tavanı 0,08 / oynaklık, %30 trend) ve modelde DEMA 30/20 özellikleri; EXP-095'in tam ufukları ve tohumları. Portföy oynaklık hedefi
+  %50; %35 bilgi için. Geliştirme ve seçim (hızlı ayar, hedef %50): +%0,779 · 6,35 · %18 ve +%0,604 · 4,96 · %14.
+  - Çekince: v2'nin coin tavanı ayrılmış dönem görüldükten sonra seçilmişti, v3 onu devralıyor. Bu yüzden sonuç tam tarafsız değil;
+    temiz olan kısım aynı kuruluşta DEMA'nın eklediği fark.
+  - Özetler (sha256, ilk 12): olay96 01f4677caa3d, kesit96 428e3a2f7609, kport 7ad9ccf82dc1, kilit96 884a710dc664; motor, model ve agac
+    EXP-095'tekilerle aynı. 48 portföy ölçümü `denemeler.jsonl`'de.
 - **Sonuç:** (doldurulacak)
