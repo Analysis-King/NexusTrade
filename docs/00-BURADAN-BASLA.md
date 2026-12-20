@@ -419,7 +419,7 @@ dolmadan bırakılmamasını şart koşuyor.
 
 ### 2026-12-20
 
-- **Faz:** Strateji araştırması sürüyor. Üç ileriye dönük ölçüm: EXP-023, EXP-093, EXP-095.
+- **Faz:** Strateji araştırması sürüyor. Dört ileriye dönük ölçüm: EXP-023, EXP-093, EXP-095, EXP-098 (EXP-095 kararları, limit emirle).
 - **Bu oturumda yapılanlar:**
   - EXP-096: kullanıcının DEMA 20 / 30 kesişimi fikri (kesişimden önce gir, %2'de sat) denendi. Tek başına kenar yok; %2 hedef her
     kuruluşta zararlı.
@@ -427,7 +427,10 @@ dolmadan bırakılmamasını şart koşuyor.
       t 0,13). Kapatıldı.
   - EXP-097: modele fiyat dışı veri (prim, spot akışı, açık pozisyon, long/short oranları) eklendi. Pozisyon verisi sıralama becerisini
     iki dönemde de artırdı ama portföy getirisini artırmadı. Elemeyi geçen yok; ayrılmış dönem açılmadı. Kapatıldı.
-- **Sıradaki adım:** 2027 Ocak başında EXP-095'in ilk aylık okuması; EXP-023 / 093 kontrolleri ayda bir. 2024-07 → 2026-11 artık
+  - EXP-098: v2'nin emirleri limit emirle (dakikalık veriyle, emir emir) ölçüldü; gerçek işlemlerle doğrulandı. Ayrılmış 29 ayda maliyet 7,7'den
+    3,8 bps'e, günlük getiri %50 hedefle +%0,376'dan +%0,434'e (düşüş %38). %0,5'e ulaşmadı. İleriye dönük ölçüme satır olarak eklendi.
+    Daha hızlı (4 saatlik) model seçimde kaldı.
+- **Sıradaki adım:** 2027 Ocak başında EXP-095 ve EXP-098'in ilk aylık okuması; EXP-023 / 093 kontrolleri ayda bir. 2024-07 → 2026-11 artık
   v1, v2 ve v3 için görülmüş; yeni bir iyileştirmeyi ancak ileri veri doğrular.
 
 ### 2026-12-19

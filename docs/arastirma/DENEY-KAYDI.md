@@ -129,7 +129,7 @@ olduğundan iyi görünür.
 | EXP-095 | EXP-094 adayının iki sürümü, dondurulmuş kodla ileriye dönük: v1 (kilitli sınamadaki aday), v2 (coin başına oynaklık tavanı, günlük + 8 saatlik model ortalaması, oynaklık hedefi %35); her ay arşiv verisiyle yeniden oynatılır, süreç kurulmaz | İleriye dönük ölçüm (saatlik panel simülasyonu) | 2026-12-20 → 2027-06-30 | Ön kayıt | İleriye dönük testte |
 | EXP-096 | DEMA 20 / 30 kesişimi (kullanıcının Pine kodu): kesişimden sonra patlama var mı, kesişimden önce girilebilir mi, %2 hedefle satış; olay ölçümü, önceden seçen model, portföy; geliştirme 2020-12 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-20 | Kesişim, kesişim öncesi giriş ve %2 hedef tek başına işe yaramıyor. DEMA özellikleri modele eklenince (v3) geliştirme ve seçimde kazanç büyüktü, ayrılmış 29 ayda sıfır: v3 günde +%0,293, v2 +%0,290 (oynaklık hedefi %35; fark t 0,13). Hedef %50 ile v3 +%0,378, Sharpe 3,02, düşüş %40 | İşe yarar (kural gereği), ama DEMA'nın katkısı yok; kapatıldı |
 | EXP-097 | Kesitsel modele fiyat dışı veri: prim (vadeli - endeks farkı), spot hacim ve spot alım baskısı, açık pozisyon ve long/short oranları; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 (yeni veri ancak aday elemeyi geçerse indirilir) | Araştırma (saatlik panel simülasyonu) | 2026-12-20 | Pozisyon verisi (açık pozisyon / hacim, tüm hesap oranı) sıralama becerisini belirgin artırdı (48 saat IC geliştirmede +0,020, t 6,1; seçimde +0,015, t 3,1), ama portföy getirisi artmadı (fark −0,06 ile +0,05 puan, hepsi gürültü): yakaladığı coinler çoğunlukla düşüyor, arada patlıyor. Prim ve spot akışı seçimde bir şey eklemedi. Elemeyi geçen yok, ayrılmış dönem açılmadı | Kaldı, kapatıldı |
-| EXP-098 | v2'nin emirlerini limit emirle doldurmak: maliyet dakikalık veriyle emir emir ölçülür, geçerse ucuz maliyetin taşıdığı daha hızlı kuruluş denenir; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | (çalışıyor) | Ön kayıt |
+| EXP-098 | v2'nin emirlerini limit emirle doldurmak: maliyet dakikalık veriyle emir emir ölçülür, geçerse ucuz maliyetin taşıdığı daha hızlı kuruluş denenir; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | Limit emir gerçek maliyeti düşürdü: ayrılmış 29 ayda 7,72'den 3,76 bps'e (fark −3,96, t −3,5), v2'nin günlük getirisi %50 hedefle +%0,376'dan +%0,434'e (düşüş %38), %35 hedefle +%0,290'dan +%0,334'e (düşüş %29). %0,5 hedefine ulaşmadı. Daha hızlı model seçimde kaldı | İşe yarar, hedefin altında; ileriye dönük ölçüme eklendi |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8264,7 +8264,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-098 · Limit emirle dolum: v2'nin gerçek işlem maliyeti ve daha hızlı kuruluş
 
-- **Durum:** Ön kayıt (2026-12-20, hiçbir dolum ölçülmeden yazıldı)
+- **Durum:** İşe yarar, hedefin altında; ileriye dönük ölçüme eklendi (ön kayıt 2026-12-20, hiçbir dolum ölçülmeden yazıldı)
 - **Neden:** v2 günde sermayenin ~2 katı işlem yapıyor; taraf başına her 1 bps günde ~0,02 puan (EXP-097). Kullanıcı 2026-12-20'de limit
   emri denemeyi seçti.
 - **Hipotez:** emirler limit emirle girilip dolmayan kısım piyasa emriyle tamamlanınca gerçek maliyet (komisyon + fiyat kayması + kaçan emrin
@@ -8319,4 +8319,29 @@ ettikleri için rakamlar değişebilir.
   +0,025 (1,4); pay 2 düz 0,7 +0,084 (2,7); pay 2 düz 0,85 +0,029 (1,1). En yüksek olan (pay 2, düz 0,7) seçimde −0,026 (t −0,6): **geçmedi**,
   hızlı aday yok.
 - **Aday (2026-12-20, ayrılmış dönem açılmadan sabitlendi):** v2 (EXP-095, tam ayar) + D240 dolumu. Bir kez, hedef %50 ve %35.
-- **Dosyalar:** ana klasörde `data/experiments/EXP-098_limit/`. EXP-095 dosyaları yalnız okunur.
+- **Sonuç (ayrılmış dönem, 2024-07-01 → 2026-11-30, bir kez açıldı, 2026-12-20):** sabit 7 bps ile v2 bilinen sonucu aynen verdi (denetim).
+
+  | Kuruluş | Maliyet (bps) | P'ye fark (t) | Hedef %50: günlük · Sharpe · düşüş | Hedef %35: günlük · Sharpe · düşüş |
+  | --- | ---: | ---: | --- | --- |
+  | v2, sabit 7 bps (eski varsayım) | 7,00 | | +%0,376 · 3,02 · %39 | +%0,290 · 3,10 · %29 |
+  | v2 + P (gerçekçi piyasa emri) | 7,72 | | +%0,362 · 2,92 · %40 | +%0,280 · 3,00 · %30 |
+  | v2 + S240 (bilgi) | 5,36 | −2,36 (−12,1) | +%0,406 · 3,25 · %39 | +%0,312 · 3,32 · %29 |
+  | **v2 + D240 (aday)** | **3,76** | **−3,96 (−3,5)** | **+%0,434 · 3,39 · %38** | **+%0,334 · 3,49 · %29** |
+
+  - **Hedefe ulaştı:** hayır (+%0,434 < %0,5, düşüş %38 > %35).
+  - **Limit emir işe yarıyor:** evet (fark ≤ −2 bps ve t ≥ 3).
+  - 29 ayın 24'ünde P'den ucuz; en kötü ay +4,8 bps, en iyi ay −11,1 bps. Yıllar: 2024 −3,4, 2025 −3,5, 2026 −5,1.
+  - D240'ın basit limite (S240) göre ek kazancı geliştirmede −3,1 (t −3,6), seçimde −3,6 (t −4,6), ayrılmış dönemde −1,6 (t −1,5): yönü aynı ama
+    ayrılmış dönemde kesin değil. S240 29 ayın 28'inde P'den ucuz; sağlam olan kazanç bu.
+  - Doğrulama (aggTrades, 445 coin-gün, 1.011 emir): D240'ta işlem işlem ile dakikalık ölçümün farkı −0,28 ± 0,73 bps; yarım makas 1,71 bps.
+- **Karar:** **İşe yarar, hedefin altında.** v2'nin coin tavanı bu dönem görülerek seçildiği için getiri düzeyi iyimserdir; maliyet farkı tarafsızdır.
+- **İleriye dönük satır (2026-12-20 → 2027-06-30):** EXP-095'in donmuş v1 ve v2'si aynı kararlarla, dolum P, S240 ve D240 ile. EXP-095'in kendi kararı
+  (7 bps) değişmez. 2027 Temmuz başında: v2'nin D240 maliyeti P'den ≥ 2 bps düşükse **doğrulandı**, düşük değilse **kaldı**, arası **belirsiz**.
+  - Komut, EXP-095'in `veri95.py` adımından sonra: `py -3.13 data/experiments/EXP-098_limit/ileri98.py 2026-12-20 2027-01-01` (~5 dakika, 8 iş
+    parçacığı). Kasım 2026 ile uçtan uca sınandı, ayrı hesapla aynı (+%5,20).
+  - Dosya özetleri (sha256, ilk 12): dolum98 4779e0e0c144, dk98 4283179685d8, ileri98 f1cd8e0f8318, ag db4fd974c490.
+- **Canlı için notlar:** günde ~117 emir, medyan emir sermayenin ~%1'i. Simülasyon yalnız fiyattan geçince dolduruyor; emrin kendi etkisi, kısmi dolum,
+  borsa kesintisi ve en küçük emir tutarı modellenmiyor.
+- **Ders:** model 4-24 saatte daha çok işlem yapınca geliştirmede kazandı, seçimde kazanmadı; ucuz dolum tek başına hızlı işlemi kârlı yapmıyor.
+- **Kalan dosyalar:** `data/experiments/EXP-098_limit/` altında kod, `denemeler.jsonl`, `kilit_sonuc.txt`. Dakikalık veri, panel ve tahminler silindi (yeniden
+  kurma: `panel97.py`, `dk98.py`, `kesit97.py`; ~25 dakika). EXP-095 dosyaları değişmedi.
