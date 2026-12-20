@@ -136,6 +136,9 @@ olduğundan iyi görünür.
 | EXP-102 | BTC / ETH'de delta korumalı opsiyon satışı (straddle, strangle); geliştirme 2024-12 → 2025-11 (Deribit işlemleri) | Araştırma (gerçek opsiyon işlemleriyle saatlik simülasyon) | 2026-12-20 | Satış oynaklığı gerçekleşenin altında kalmış, prim yok; 42 kuruluşun hiçbiri iki coinde birden artı değil. Seçim ve ayrılmış dönem açılmadı | Kaldı, kapatıldı |
 | EXP-103 | Opsiyon piyasasından beş işaretle BTC / ETH yönü ve mevcut sistemin boyu; geliştirme 2024-12 → 2025-11 | Araştırma (günlük) | 2026-12-20 | 10 ölçümün hiçbiri elemeyi geçmedi | Kaldı, kapatıldı |
 | EXP-104 | ETH opsiyon akışının tersine işlem, tek donmuş kural; ayrılmış 2025-12 → 2026-11 bir kez | Araştırma (saatlik) | 2026-12-20 | Geliştirme yılında Sharpe 2,62, ayrılmış yılda −1,21 | Kaldı, kapatıldı |
+| EXP-105 | Emir defteri derinliği (bookDepth, ±%1 - %5) ile coinler arası günlük sıralama; geliştirme 2023-02 → 2023-12 | Araştırma (saatlik panel simülasyonu) | 2026-12-20 | Beş işaretin hiçbiri maliyeti aşmadı; en güçlüsü (defter / hacim, IC +0,089) v2'nin hacim ve oynaklık özelliklerinden arındırılınca +0,013'e iniyor | Kaldı, kapatıldı |
+| EXP-106 | Dip merdivenine emir defteri süzgeci; geliştirme 2023 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | Hipotez ters çıktı: defter boşalmışken dolum daha kârlı (+309 / +118 bps), ama bunu piyasa çapındaki düşüş açıklıyor; dolum atmak her durumda getiri kaybettiriyor | Kaldı, kapatıldı |
+| EXP-107 | Anlık oynaklığa uyan dip merdiveni; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | Geliştirmede aynı oynaklıkta +0,048 (t 3,2), seçimde +0,004, ayrılmış dönemde −0,023 (t −1,6); v2 ile +%0,472, değişmemiş hali +%0,491 | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8719,7 +8722,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-107 · Anlık oynaklığa uyan dip merdiveni
 
-- **Durum:** Ön kayıt (2026-12-20; ön kayıt anında bu kuralın hiçbir dönemde ölçümü yoktu)
+- **Durum:** Kaldı, kapatıldı (ön kayıt 2026-12-20; ön kayıt anında bu kuralın hiçbir dönemde ölçümü yoktu)
 - **Neden:** EXP-106 tanısı: kazancı belirleyen, düşüşün piyasa çapında ve derin olması. Merdivenin basamakları ise son 7 günün oynaklığına göre; çöküş başlayınca anlık oynaklık bunun katlarına çıkıyor,
   basamaklar sığ kalıyor, sermaye sınırı çöküşün başında doluyor.
 - **Hipotez:** basamak aralığı anlık oynaklıkla açılırsa aynı sermaye daha derin noktalarda kullanılır: işlem başı kâr artar, çöküş anındaki kayıp azalır.
@@ -8748,3 +8751,18 @@ ettikleri için rakamlar değişebilir.
   günlük +%0,111. Ön kayıttaki şartlar geçildi.
 - **Ayrılmış dönem açılmadan önceki not:** seçimdeki fark ihmal edilecek kadar küçük ve tek günden geliyor (2024-04-12). Beklenti ±0,01 içinde bir değişim; %0,5 sınırı aşılsa bile t < 2 ise bu
   bir kanıt değil, gürültü sayılacak. Dosya özetleri (sha256, ilk 12): karar107 c38ea40a076d, uyan107 035245871be6, uyan.c c7e442757727, suz106 a605e159ad7f.
+- **Sonuç (ayrılmış dönem, 2024-07-01 → 2026-11-30, bir kez; dosya özetleri değişmedi, EXP-099'un bilinen sonucu aynen çıktı):**
+
+  | Kuruluş | Kaynak tek başına | v2 %42 ile | Düşüş (saatlik) | Aynı oynaklıkta fark (t) |
+  |---|---|---|---|---|
+  | EXP-099 (değişmemiş) | +%0,108 · Sh 2,42 | +%0,491 · Sh 4,02 | %31,7 | - |
+  | Uyan merdiven | +%0,088 · Sh 1,69 | **+%0,472** · Sh 3,84 | %31,8 | **−0,023 (−1,6)** |
+
+  - v2 %50 ile +%0,543 → +%0,524. İşlem başı kâr aynı (+114 / +116 bps), işlem sayısı 1.845 → 1.665.
+  - Farkın çoğu tek gün: 2025-10-10'da uyan merdiven 13 puan daha kötü. O çöküş sakin piyasadan dakikalar içinde geldi; 4 saatlik ölçü yetişemedi, üstelik o günün toparlanan ilk dolumlarını kaçırdı.
+- **Karar:** **Kaldı.** EXP-099 değişmeden ileriye dönük ölçümde kalıyor.
+- **Dersler:**
+  - Geliştirmede t 3,2 olan iyileştirme seçimde sıfıra, ayrılmış dönemde eksiye indi. 22 ayarın en iyisini seçmenin payı bu kadar.
+  - Ani çöküşün riski oynaklığa bakarak azaltılamıyor; çöküşten önce oynaklık yükselmiyor.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-105_derinlik/` (EXP-105, 106 ve 107 ortak; deneme kayıtları, sonuç, `suz106.py`, `uyan107.py`, `uyan.c`, `karar107.py`, `indir105.py`). Panel, dakikalık
+  veri ve derinlik verisi silindi.
