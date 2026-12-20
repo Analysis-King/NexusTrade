@@ -8605,7 +8605,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-104 · ETH opsiyon akışının tersine işlem (tek kural, tek ölçüm)
 
-- **Durum:** Ön kayıt (2026-12-20; ayrılmış yılın opsiyon verisi bu kayıt gönderildikten sonra indirilecek)
+- **Durum:** Kaldı, kapatıldı (ön kayıt 2026-12-20; ayrılmış yılın opsiyon verisi kayıt gönderildikten sonra indirildi)
 - **Neden:** EXP-103'ün tanısı. Olası düzenek: opsiyonu satan piyasa yapıcı korunmak için vadelide aynı yönde işlem yapar, fiyat geçici itilir ve sonraki gün geri gelir. ETH'de opsiyon hacmi
   vadeliye göre büyük olduğundan etki orada görünür, BTC'de görünmez.
 - **Hipotez:** 08:00-09:00 arasında ETH opsiyonu alanların delta ağırlıklı net yönü yüksekse ETH sonraki 24 saatte düşer (düşükse yükselir).
@@ -8617,3 +8617,18 @@ ettikleri için rakamlar değişebilir.
   - **Doğrulandı:** kaynak tek başına artı, Sharpe ≥ 1 ve t ≥ 2.
   - **Hedefe ulaştı:** doğrulandı **ve** 29 aylık dönemin tamamında günlük bileşik ≥ %0,5, saatlik düşüş ≤ %35 (kaynak ilk 17 ayda kapalı sayılır).
   - Değilse **Kaldı**. BTC aynı kuralla yalnız denetim olarak yazılır, karara girmez.
+- **Sonuç (ayrılmış yıl, bir kez; dondurulmuş dosyaların özeti değişmedi):**
+
+  | | Günlük | Sharpe (t) | 29 ay birleşik, v2 %42 | Düşüş |
+  |---|---|---|---|---|
+  | Kaynaksız | - | - | +%0,491 | %31,7 |
+  | ETH (aday) | −%0,043 | −1,21 (−1,1) | +%0,473 | %32,8 |
+  | BTC (denetim) | −%0,024 | −0,70 (−0,6) | +%0,481 | %31,0 |
+
+  - Dört çeyreğin üçü eksi. Son 12 ayda aynı oynaklıkta fark −0,041 (t −1,1).
+- **Karar:** **Kaldı.** Geliştirme yılındaki Sharpe 2,62 şansmış.
+- **Dersler:**
+  - İki coinle bir yıl ölçüm, onlarca bakışta t 2,9 - 3,8 üretebiliyor. "Dört çeyrekte de aynı yön" ve "geçmiş fiyatla açıklanmıyor" da yeterli kanıt değil.
+  - Opsiyon verisi üç yoldan da (prim satmak, yön işareti, sistemin boyu) fayda vermedi. Yeni kaynak aranacaksa iki coin değil bütün coinleri kapsamalı.
+  - Ayrılmış yılda opsiyon satışı (EXP-102) ölçülmedi; o soru için yıl hâlâ görülmemiş sayılır.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-102_opsiyon/` (EXP-102, 103 ve 104 ortak; kod, deneme kayıtları ve sonuç. Ham veri silindi, `indir102.py` ile yeniden iner).
