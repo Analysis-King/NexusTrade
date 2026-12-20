@@ -8641,7 +8641,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-105 · Emir defteri derinliği: coinler arası sıralama, günlük
 
-- **Durum:** Ön kayıt (2026-12-20; ön kayıt anında derinlik verisiyle hiçbir getiri ölçülmedi, yalnız arşivin kapsamı ve dosya biçimi kontrol edildi)
+- **Durum:** Kaldı, kapatıldı (ön kayıt 2026-12-20; ön kayıt anında derinlik verisiyle hiçbir getiri ölçülmemişti, yalnız arşivin kapsamı ve dosya biçimi kontrol edilmişti)
 - **Neden:** opsiyon verisi yalnız iki coini kapsıyordu ve bir yılda gürültüyü aşamadı (EXP-104). Derinlik verisi bütün vadelileri kapsıyor, projede hiç kullanılmadı ve işlem görmüş fiyattan değil
   bekleyen emirlerden geliyor.
 - **Hipotez:** fiyatın %1 - %5 altında ve üstünde bekleyen emirlerin dengesi ya da kalınlığındaki değişim, coinlerin sonraki 24 saatteki göreli getirisini öngörür.
@@ -8664,3 +8664,42 @@ ettikleri için rakamlar değişebilir.
 - **Karar (ayrılmış dönem, bir kez):** v2 (hedef %42) + EXP-099 + bu kaynak (boyu geliştirmede %15 oynaklığa ayarlanır).
   - **Hedefe ulaştı:** kaynak tek başına Sharpe ≥ 1 **ve** günlük bileşik ≥ %0,5, saatlik düşüş ≤ %35.
   - **İşe yarar:** aynı oynaklıkta fark > 0 ve t ≥ 2. Değilse **Kaldı**.
+- **Veri kontrolü:** 2023'te evrenin %97'si dolu, sıfır ya da eksi değer yok, düzeyler tekdüze. Sınama kodu: geleceği bilen işaret Sharpe 48; rastgele işaret yalnız maliyet kadar eksi
+  (brüt 1x'te günde ~10 bps, Sharpe −5 ile −7).
+- **Sonuç (geliştirme 2023-02 → 2023-12, 10 ölçüm iki yönlü + 3 ek kuruluş): elemeyi geçen yok.**
+
+  | İşaret | 24 saat IC (t) | En iyi kuruluş net Sharpe | Maliyetsiz Sharpe | Sisteme eklenince fark, % / gün |
+  |---|---|---|---|---|
+  | Yakın denge | −0,007 (−0,9) | −0,49 | 1,34 | −0,065 |
+  | Geniş denge | +0,006 (0,7) | −0,72 | 0,80 | −0,123 |
+  | Olağandışı denge | +0,020 (3,1) | −1,30 | 0,97 | −0,064 |
+  | Kalınlık değişimi | −0,039 (−4,5) | −0,37 | 0,67 | −0,096 |
+  | İncelik | +0,089 (8,8) | +0,74 | 1,70 | −0,058 |
+
+  - **Tanı:** incelik sıralamayı bilse de bunun çoğu hacim ve oynaklık. v2'nin 12 özelliği çıkarılınca IC 0,089 → 0,013 (t 2,2), kalınlık değişimi −0,039 → −0,003 (t −0,5). Artıklarla kurulan üç
+    portföy net eksi (Sharpe −1,0 ile −3,9).
+- **Karar:** **Kaldı.** Seçim dönemi ölçülmedi, ayrılmış dönemin derinlik verisi indirilmedi.
+- **Ders:** EXP-097 ile aynı örüntü: iyi sıralama becerisi getiri demek değil; yeni veri önce mevcut özelliklerden arındırılıp ölçülmeli.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-105_derinlik/` (EXP-106 ile ortak).
+
+### EXP-106 · Dip merdivenine emir defteri süzgeci
+
+- **Durum:** Ön kayıt (2026-12-20; ön kayıt anında dolum anındaki derinliğin işlem sonucuyla ilişkisi hiçbir dönemde ölçülmedi)
+- **Neden:** v2 + EXP-099 hedefin 0,009 puan altında ve EXP-099'un işlem başı kârı yıldan yıla küçülüyor (265 → 147 → 114 bps). Kötü dolumları önceden ayıklamak hem getiriyi hem çöküş
+  riskini iyileştirir. Derinlik verisi, düşen coinin altında alıcı kalıp kalmadığını doğrudan gösteriyor; fiyat verisinde bu bilgi yok.
+- **Hipotez:** dolumdan hemen önce altta bekleyen alış tutarı olağanın çok altına inmişse düşüş sürer; yerinde duruyorsa fiyat geri döner.
+- **Bilinenler (sızıntı):** EXP-099'un bütün dönemlerdeki sonucu, en kötü günleri (2025-10-10, 2026-06-09, 2026-09-09) biliniyor. Ayrılmış dönem kaynak için görülmüş, süzgeç için görülmemiş.
+- **Beklenti:** işlem sayısı az (yılda ~700), etki küçükse ölçülemez. Başarı olasılığı düşük.
+- **Veri:** dolum olan coin-günlerin tam `bookDepth` dosyaları. Dolum dakikası başlamadan önceki son görüntü kullanılır (emir o ana kadar iptal edilebilir).
+- **Dönemler:** geliştirme 2023-01 → 2023-12 (veri 2023-01'de başlıyor), seçim 2024-01 → 2024-06, ayrılmış 2024-07 → 2026-11.
+- **Ölçüler:**
+  1. Altta kalan: ln(−%5 içindeki alış tutarı / dolumdan 70 - 10 dakika öncesinin ortancası). Beklenen yön: yüksek iyi.
+  2. Denge: (alış − satış) / (alış + satış), ±%5. Yüksek iyi.
+  3. Dayanma: ln(−%5 içindeki alış tutarı / son 15 dakikanın hacmi). Yüksek iyi.
+- **Kural:** EXP-099 donmuş adayı; ölçü eşiğin kötü tarafındaysa o dolum yapılmaz. Eşik: geliştirme dolumlarının en kötü üçte biri. Üç ölçüm; ek kuruluş en çok 2. Ölçü yoksa dolum yapılır.
+- **Eleme:**
+  - Geliştirme: tutulan ile atılan dolumların ortalama farkı beklenen yönde, gün kümeli t ≥ 2,5.
+  - Seçim (tek ölçü, bir kez): fark aynı yönde; süzgeçli kaynak v2 (%42) ile birlikte süzgeçsizden iyi.
+- **Karar (ayrılmış dönem, bir kez):** v2 (hedef %42) + süzgeçli EXP-099.
+  - **Hedefe ulaştı:** günlük bileşik ≥ %0,5, saatlik düşüş ≤ %35 **ve** tutulan - atılan farkı beklenen yönde, t ≥ 1,65 (hedefe uzaklık küçük olduğundan eşik tek başına gürültüyle de aşılabilir).
+  - **İşe yarar:** süzgeçsiz hesaba göre günlük fark > 0 ve t ≥ 2. Değilse **Kaldı**.
