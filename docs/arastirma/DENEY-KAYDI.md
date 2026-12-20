@@ -8632,3 +8632,29 @@ ettikleri için rakamlar değişebilir.
   - Opsiyon verisi üç yoldan da (prim satmak, yön işareti, sistemin boyu) fayda vermedi. Yeni kaynak aranacaksa iki coin değil bütün coinleri kapsamalı.
   - Ayrılmış yılda opsiyon satışı (EXP-102) ölçülmedi; o soru için yıl hâlâ görülmemiş sayılır.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-102_opsiyon/` (EXP-102, 103 ve 104 ortak; kod, deneme kayıtları ve sonuç. Ham veri silindi, `indir102.py` ile yeniden iner).
+
+### EXP-105 · Emir defteri derinliği: coinler arası sıralama, günlük
+
+- **Durum:** Ön kayıt (2026-12-20; ön kayıt anında derinlik verisiyle hiçbir getiri ölçülmedi, yalnız arşivin kapsamı ve dosya biçimi kontrol edildi)
+- **Neden:** opsiyon verisi yalnız iki coini kapsıyordu ve bir yılda gürültüyü aşamadı (EXP-104). Derinlik verisi bütün vadelileri kapsıyor, projede hiç kullanılmadı ve işlem görmüş fiyattan değil
+  bekleyen emirlerden geliyor.
+- **Hipotez:** fiyatın %1 - %5 altında ve üstünde bekleyen emirlerin dengesi ya da kalınlığındaki değişim, coinlerin sonraki 24 saatteki göreli getirisini öngörür.
+- **Bilinenler (sızıntı):** v2 ve EXP-099'un bütün dönemlerdeki sonuçları ve coin getirileri biliniyor. Derinliğin getiriyle ilişkisi hiçbir dönemde ölçülmedi.
+- **Beklenti:** defter dengesi saniye - dakika ufkunda bilgi taşır; 24 saate kalan kısım küçük olabilir. Başarı olasılığı düşük-orta.
+- **Veri:** data.binance.vision `bookDepth` (30 saniyede bir, ±%1 - %5 içindeki birikimli tutar; 2023-01'den beri). Her coin-günün yalnız ilk ~30 dakikası (dosyanın ilk 20 KB'ı). Evren EXP-097'deki
+  gibi: o ayın başında bilinen hacme göre ilk 80, en az 90 günlük.
+- **Dönemler:** geliştirme 2023-02 → 2023-12, seçim 2024-01 → 2024-06, ayrılmış 2024-07 → 2026-11. Ayrılmış dönemin derinlik verisi aday sabitlenmeden indirilmez.
+- **İşaretler (00:00 - ~00:30 ortalamaları):**
+  1. Yakın denge: (alış − satış) / (alış + satış), ±%1.
+  2. Geniş denge: aynısı, ±%5.
+  3. Olağandışı denge: geniş denge − kendi 20 günlük ortalaması.
+  4. Kalınlık değişimi: ln(±%5 toplam / kendi 20 günlük ortalaması).
+  5. İncelik: ln(±%5 toplam / son 24 saatin hacmi).
+- **Portföy:** 01:00'de v2'nin ağırlık kurucusu (`aday.sepet`: oynaklığa bölünmüş, beta nötr, long-short), işaretin yumuşatması 1 (yok) ve 0,4. Toplam 10 ölçüm, her biri iki yönlü (ters yön de aday
+  olabilir). Maliyet 7 bps ve gerçek fonlama. Sonra en çok 4 ek kuruluş.
+- **Eleme:**
+  - Geliştirme: net Sharpe ≥ 1,5 ve t ≥ 3 (on iki-yönlü ölçüm için yükseltilmiş eşik); v2 (%42) + EXP-099'a eklenince aynı oynaklıkta günlük getiri artıyor.
+  - Seçim (tek kuruluş, bir kez): aynı yönde net Sharpe ≥ 1 ve aynı oynaklıkta fark > 0.
+- **Karar (ayrılmış dönem, bir kez):** v2 (hedef %42) + EXP-099 + bu kaynak (boyu geliştirmede %15 oynaklığa ayarlanır).
+  - **Hedefe ulaştı:** kaynak tek başına Sharpe ≥ 1 **ve** günlük bileşik ≥ %0,5, saatlik düşüş ≤ %35.
+  - **İşe yarar:** aynı oynaklıkta fark > 0 ve t ≥ 2. Değilse **Kaldı**.
