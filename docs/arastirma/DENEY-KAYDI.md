@@ -8526,7 +8526,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-102 · Opsiyon satışı: BTC ve ETH'de delta korumalı başabaş straddle
 
-- **Durum:** Ön kayıt (2026-12-20; ön kayıt anında opsiyon verisiyle hiçbir getiri ölçülmedi, yalnız kaynakların var olduğu ve alan adları kontrol edildi)
+- **Durum:** Kaldı, kapatıldı (ön kayıt 2026-12-20; ön kayıt anında opsiyon verisiyle hiçbir getiri ölçülmemişti, yalnız kaynakların var olduğu ve alan adları kontrol edilmişti)
 - **Neden:** fiyat, hacim ve pozisyon verisinden yeni kaynak çıkmıyor (EXP-096, 097, 100, 101). Opsiyon satıcısı fiyatın yönünden değil, beklenen oynaklığın gerçekleşenden pahalı satılmasından
   kazanır; v2 ve EXP-099 ile ilişkisinin düşük olması beklenir.
 - **Hipotez:** her gün satılan ve vadeliyle delta koruması yapılan başabaş straddle, komisyon, alış-satış farkı ve koruma maliyetinden sonra kazandırır.
@@ -8555,3 +8555,37 @@ ettikleri için rakamlar değişebilir.
     Ayrıca kaynak tek başına Sharpe ≥ 1.
   - **İşe yarar:** kaynaksız hesaba göre aynı oynaklıkta günlük fark > 0 ve t ≥ 2.
   - Değilse **Kaldı**. Temel sistem bu dönemde görüldüğünden geçen sonuç da ancak ileriye dönük ölçümle kesinleşir.
+- **Veri kontrolü:** 365 günün hepsi dolu (BTC 346.478, ETH 250.383 işlem). Black-Scholes ile gerçek işlem fiyatı arasında ortanca fark %0 - 2. Benzetim ayrı yazılmış döngüyle aynı
+  (726 işlem, fark 0).
+- **Sonuç (geliştirme, 36 ayar + 6 ek kuruluş): elemeyi geçen yok.** Hiçbir kuruluş iki coinde birden artı değil; ortanca Sharpe −1,4. Eklenince aynı oynaklıkta günlük getiri her kuruluşta azalıyor.
+  - **Prim yok:** satış oynaklığı gerçekleşenin altında kalmış.
+
+    | Vade | BTC satış / gerçekleşen (5 dk) | ETH satış / gerçekleşen (5 dk) |
+    |---|---|---|
+    | 1 gün | %38,9 / %42,5 | %62,2 / %68,4 |
+    | 7 gün | %42,6 / %44,6 | %66,7 / %71,8 |
+    | 30 gün | %44,7 / %45,2 | %66,8 / %73,3 |
+
+  - **Maliyet ağır:** 1 günlük straddle'da saatlik koruma BTC'de primin %13'ünü, ETH'de %8'ini yiyor; 8 saatte bir koruma %5 ve %3.
+  - **Ek kuruluşlar (delta 0,25 ve 0,10 strangle, V 1 / 7 / 30, h 8):** BTC 30 günlükte Sharpe 1,53 ve 2,03; ETH aynı kuruluşlarda −1,77 ve −1,49. 30 günlükte günlük kâr-zarar giriş
+    oynaklığıyla değerlendiğinden bu Sharpe'lar olduğundan yüksek görünür.
+- **Karar:** **Kaldı.** Seçim ve ayrılmış dönem açılmadı. Yalnız BTC'ye geçmek sonucu gördükten sonra kural değiştirmek olurdu; yapılmadı.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-102_opsiyon/`.
+
+### EXP-103 · Opsiyon piyasasındaki bilgiyle BTC / ETH yönü ve sistemin boyu
+
+- **Durum:** Ön kayıt (2026-12-20; ön kayıt anında opsiyon verisinden türetilen hiçbir işaretin getiriyle ilişkisi ölçülmedi)
+- **Neden:** EXP-102 prim bulmadı, ama aynı veri fiyat verisinde olmayan bir şey söylüyor: koruma talebi ve piyasa emriyle opsiyon alanların yönü.
+- **Hipotez:** 08:00-09:00 arasında opsiyon piyasasından okunan işaret, sonraki 24 saatin BTC / ETH getirisini ya da mevcut sistemin (v2 %42 + EXP-099) o günkü getirisini öngörür.
+- **Bilinenler (sızıntı):** geliştirme yılında oynaklık primi yok (EXP-102). BTC, ETH ve mevcut sistemin getirileri biliniyor.
+- **Beklenti:** iki coin ve bir yıl, ölçüm gücü düşük. Başarı olasılığı düşük.
+- **İşaretler (beş tane; her biri önceki 30 günün ortalaması ve sapmasıyla ölçeklenir, ±2'de kesilir):**
+  1. Akış: piyasa emirlerinin delta ağırlıklı net yönü / toplam miktar (beklenen işaret +).
+  2. Çarpıklık: delta 0,25 alım eksi satım opsiyonu oynaklığı, 5-9 gün vadede (+).
+  3. Vade eğimi: en yakın 1 gün oynaklığı / 20-45 gün oynaklığı (−).
+  4. Oynaklık primi: 20-45 gün oynaklığı − gerçekleşen tahmini (+).
+  5. Oynaklık değişimi: 20-45 gün oynaklığının bir günlük değişimi (−).
+- **Kullanım:** (a) 09:00'da coinin vadelisinde işaretle orantılı pozisyon, 24 saat, 5 bps; (b) mevcut sistemin günlük boyu 1 + 0,25 x işaret. Toplam 5 x 2 = 10 ölçüm; ek kuruluş yok.
+- **Eleme (geliştirme 2024-12 → 2025-11):** (a) BTC ve ETH'de aynı ve beklenen yönde, birlikte net Sharpe ≥ 1,5 ve t ≥ 2,5; (b) aynı oynaklıkta günlük fark > 0 ve t ≥ 2,5. On ölçüm olduğundan
+  eşik 2 yerine 2,5.
+- **Karar (ayrılmış 2025-12 → 2026-11, bir kez):** EXP-102'deki iki ölçüt. Elemeyi geçen yoksa **Kaldı** ve ayrılmış yılın opsiyon verisi indirilmez.
