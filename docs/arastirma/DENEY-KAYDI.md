@@ -8444,7 +8444,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-100 · Vadeli fiyatın spot endeksinden kopması: endekse göre derin limit emir, iki yönlü, dakikalık
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-20, endeks verisiyle hiçbir ölçüm yapılmadan yazıldı)
+- **Durum:** Kaldı, kapatıldı (ön kayıt 2026-12-20, endeks verisiyle hiçbir ölçüm yapılmadan yazıldı)
 - **Neden:** EXP-099 hedefin hemen altında kaldı (+%0,491) ve en kötü anları coinin bütün borsalarda birden düştüğü çöküşler. Vadeli fiyatın spot endeksinden
   kopması ise kendiliğinden kapanır (aynı malın iki fiyatı); haberle düşen coinde vadeli ile endeks birlikte iner, emir dolmaz.
 - **Hipotez:** vadeli fiyat, endeks + olağan farkın k oynaklık altına (üstüne) inince bekleyen alış (satış) limiti dakikalar içinde kapanan farktan kazanır. Short taraf da
@@ -8464,3 +8464,33 @@ ettikleri için rakamlar değişebilir.
   - **İşe yarar:** bu kaynak olmadan kurulan hesaba göre aynı oynaklıkta günlük fark > 0 ve t ≥ 2.
   - Değilse **Kaldı**. Elemeyi geçen yoksa 2024-06 sonrası endeks verisi indirilmez.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-100_endeks/`. EXP-099'un donmuş dosyaları yalnız okunur.
+- **Sonuç (geliştirme, 70 ayar + 6 ek kuruluş): elemeyi geçen yok.** Benzetim ayrı yazılmış döngüyle aynı (1.626 işlem).
+  - k ≤ 2 her tutuşta komisyonu karşılamıyor. Long k 4 tek başına çalışıyor (+%0,105 / gün, Sharpe 1,74) ama EXP-099 ile günlük ilişkisi +0,84 - 0,88; v2 + EXP-099'a eklenince aynı
+    oynaklıkta −0,10 (t −3,6). Short taraf dengesiz (k 4: +42 bps ama 2021'in ikinci yarısı −154) ve eklenince fayda yok (−0,010, t −0,9).
+  - **Neden:** bir dakika içinde endeks de vadeliyle birlikte iniyor; önceki dakikanın endeksine bağlı emir, düz fiyat düşüşünü alan emirden ayrışmıyor.
+  - **Endeks, dolumun iyisini kötüsünden ayırmıyor:** EXP-099 dolumlarında dolum dakikasındaki vadeli - endeks farkının beş diliminin hepsinde sonraki 15-60 dakika artı.
+- **Karar:** **Kaldı.** Seçim dönemi ve 2024-06 sonrası endeks verisi açılmadı (indirilmedi).
+- **Ders ve sonraki fikir:** çöküş dakikasının **kapanışından** sonra da toparlanma var (2022-23H1: 15 dakikada +106 - +223 bps, t 2,6 - 10). Giriş için düşen fiyatın önünde beklemek şart değil: EXP-101.
+
+### EXP-101 · Çöküşten sonra giriş: ani düşüş dakikası bitince alış, dakikalık
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-20; bu kuralın hiçbir dönemde ölçümü yok, aşağıdaki sızıntı hariç)
+- **Neden:** EXP-099'un en kötü anı, emirlerin çöküşün başında dolup düşüşü sonuna kadar taşımasıydı (2025-10-10). EXP-100'ün tanısı, düşüş dakikası kapandıktan sonra da toparlanmanın sürdüğünü
+  gösterdi. Ayrıca v2 (oynaklık %44, Sharpe 3,4) ile EXP-099 (oynaklık %17, Sharpe 2,4) arasında en iyi pay için bu kaynağa ~1,8 kat risk düşer; bunu daha çok bekleyen emirle değil, düşüş
+  durduktan sonra girerek vermek kuyruk riskini büyütmez.
+- **Hipotez:** piyasadan bağımsız sert düşen coin, düşüş dakikası kapandıktan sonra piyasa emriyle alınınca 15-60 dakikada maliyetin belirgin üstünde kazandırır; fiyatın dönmeye başladığını
+  beklemek (onay) kötü anları azaltır.
+- **Bilinenler (sızıntı):** EXP-100 tanısı geliştirme döneminde EXP-099 dolumlarından sonraki ortalama getiriyi gösterdi. EXP-099'un bütün dönemlerdeki sonucu ve 2025-10-10'un dakika dakika
+  seyri biliniyor. Seçim ve ayrılmış dönem EXP-099 için görülmüştür; burada tam tarafsız değil, kural için ilk bakıştır.
+- **Kural:** sapma d = coinin (piyasadan arındırılmış ya da ham) dakikalık getirisinin üstel ortalaması, τ 15 dk (EXP-099'daki). t dakikası d ≤ −k σ ile kapanınca, t + 1'in kapanışında piyasa
+  emriyle alış (7 bps; bir dakika gecikme payı). H dakika sonra piyasa emriyle satış (7 bps). Coin başına tek pozisyon; çıkıştan sonra H dakika yeni giriş yok.
+  - Onay: yok ya da t dakikası önceki kapanışın üstünde kapanmış.
+- **Denenecekler (geliştirme, hepsi kayda):** arındırma var / yok; k 3, 4, 6, 8; onay var / yok; H 15, 30, 60, 240. Sonra en çok 6 ek kuruluş.
+- **Portföy:** EXP-099'un ağırlık kuralı, kesin sınır, aynı dakikada karamsar sıra (bir dakika sonra en zararda olan önce). Bu kaynağın brütü en çok 1x, EXP-099'unkine ek.
+- **Eleme (geliştirmede seçilen tek kuruluş; seçimde bir kez):** iki dönemde de tek başına Sharpe ≥ 1,5; çıkışta 30 bps ek kaymayla ve bir dakika daha geç girişle ortalama işlem > 0;
+  v2 (hedef %42, D240) + EXP-099'a eklenince ham günlük getiri artıyor ve aynı oynaklıkta azalmıyor; gerçek işlemlerle (≥ 200 giriş) ortalama işlem benzetimin en az yarısı.
+- **Karar (ayrılmış dönem 2024-07-01 → 2026-11-30, bir kez):** v2 (hedef %42) + EXP-099 + bu kaynak.
+  - **Hedefe ulaştı:** günlük bileşik ≥ %0,5, düşüş (saatlik) ≤ %35 **ve** dakikalık kapanışla düşüş ≤ %40. EXP-099'un dersi: saatlik eğri tek başına yetmez.
+  - **İşe yarar:** bu kaynak olmadan kurulan hesaba göre aynı oynaklıkta günlük fark > 0 ve t ≥ 2.
+  - Değilse **Kaldı**. Dönem EXP-099 için görüldüğünden, geçen sonuç da ancak ileriye dönük ölçümle kesinleşir.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-101_sonra/`.
