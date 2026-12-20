@@ -8441,3 +8441,26 @@ ettikleri için rakamlar değişebilir.
 - **Canlı için notlar:** emirler yalnız fiyat limite yaklaşınca konmalı (80 coin x 4 kademe her dakika taşınırsa emir sınırı dolar) ve dolan toplam 1x'i bulunca kalanlar iptal edilmeli;
   benzetim bunun gecikmesiz yapıldığını varsayıyor. Çöküşte borsa kesintisi, ADL ve teminat kuralları modellenmiyor.
 - **Ders:** yeni bilgi (aynı model) yerine yeni ufuk ve yeni dolum biçimi işe yaradı; kazanç, çöküşte kaçanların acelesinden geliyor, riski de aynı yerde.
+
+### EXP-100 · Vadeli fiyatın spot endeksinden kopması: endekse göre derin limit emir, iki yönlü, dakikalık
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-20, endeks verisiyle hiçbir ölçüm yapılmadan yazıldı)
+- **Neden:** EXP-099 hedefin hemen altında kaldı (+%0,491) ve en kötü anları coinin bütün borsalarda birden düştüğü çöküşler. Vadeli fiyatın spot endeksinden
+  kopması ise kendiliğinden kapanır (aynı malın iki fiyatı); haberle düşen coinde vadeli ile endeks birlikte iner, emir dolmaz.
+- **Hipotez:** vadeli fiyat, endeks + olağan farkın k oynaklık altına (üstüne) inince bekleyen alış (satış) limiti dakikalar içinde kapanan farktan kazanır. Short taraf da
+  çalışabilir: EXP-099'da sıçramada satış kaybettirdi, çünkü orada ölçü piyasanın ortancasıydı; burada ölçü coinin kendi spot fiyatı.
+- **Bilinenler (sızıntı):** EXP-099'un bütün dönemlerdeki sonucu ve 2025-10-10 günü. Endeks fiyatıyla vadeli fiyatın dakikalık farkı hiçbir dönemde ölçülmedi; 2024-06 sonrası endeks
+  verisi hiç indirilmedi.
+- **Beklenti:** fark çoğunlukla komisyonun altında; büyük kopmalar seyrek ve EXP-099'un dolumlarıyla kısmen aynı anlarda. Başarı olasılığı düşük-orta.
+- **Veri:** data.binance.vision `indexPriceKlines` 1 dk (kapanış), EXP-099'un coin-ayları.
+- **Kural:** olağan fark b = ln(vadeli / endeks)'in üstel ortalaması (yarı ömür τ). Adil fiyat F = endeks x e^b, önceki dakikanın verisiyle. Alış limiti F x (1 − k σ), satış F x (1 + k σ).
+  Dolum, çıkış, komisyon ve kesin sınır EXP-099 ile aynı (1 bps geçme payı, hedef limitle, süre sonunda piyasa emri; karamsar dolum sırası).
+- **Denenecekler (geliştirme, hepsi kayda):** τ 60, 480 dk; k 0,5, 0,75, 1, 1,5, 2, 3, 4; H 15, 60, 240; hedef %50, 100; iki yön ayrı. Sonra en çok 6 ek kuruluş.
+- **Portföy:** EXP-099'un ağırlık kuralı; bu kaynağın toplam brütü en çok 1x (yönler eşit paylaşır), EXP-099'unkine ek.
+- **Eleme (geliştirmede seçilen tek kuruluş; seçimde bir kez):** iki dönemde de tek başına Sharpe ≥ 1,5; 1 dk gecikmeyle ortalama işlem > 0; v2 (hedef %42, D240) + EXP-099'a eklenince aynı
+  oynaklıkta günlük getiri artıyor; gerçek işlemlerle (≥ 200 dolum) ortalama işlem benzetimin en az yarısı.
+- **Karar (ayrılmış dönem 2024-07-01 → 2026-11-30, bir kez):** v2 (hedef %42) + EXP-099 + bu kaynak.
+  - **Hedefe ulaştı:** günlük bileşik ≥ %0,5 ve düşüş (saatlik) ≤ %35; dakikalık düşüş ayrıca yazılır.
+  - **İşe yarar:** bu kaynak olmadan kurulan hesaba göre aynı oynaklıkta günlük fark > 0 ve t ≥ 2.
+  - Değilse **Kaldı**. Elemeyi geçen yoksa 2024-06 sonrası endeks verisi indirilmez.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-100_endeks/`. EXP-099'un donmuş dosyaları yalnız okunur.
