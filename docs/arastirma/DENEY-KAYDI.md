@@ -8348,7 +8348,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-099 · Derin limit emirle ani sarkma ve sıçramaları toplamak (likidite sağlama), dakikalık
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-20, hiçbir ölçüm yapılmadan yazıldı)
+- **Durum:** İşe yarar, hedefin hemen altında (+%0,491); ileriye dönük ölçüme eklendi (ön kayıt 2026-12-20, hiçbir ölçüm yapılmadan yazıldı)
 - **Neden:** kullanıcı 2026-12-20'de fonlamayı istemedi, strateji aramaya devam dedi. v2 + limit dolum ayrılmış dönemde +%0,434, Sharpe 3,39, düşüş
   %38. Hedef için gereken hesap: aynı oynaklıkta %0,5 için Sharpe ~3,9; yani v2'den bağımsız, Sharpe'ı ~2 olan ikinci bir kaynak yeter.
   Aynı fiyat özelliklerinden yeni model (EXP-096, 097, EXP-098 3. aşama) bunu vermedi; kaynak başka bir ufuktan gelmeli.
@@ -8412,3 +8412,32 @@ ettikleri için rakamlar değişebilir.
   için seçildi (hedef %50'de %38, %35'te %29); bu yüzden toplam getiri düzeyi tarafsız değildir, kaynağın katkısı tarafsızdır. %50 ve %35 bilgi olarak raporlanır.
   Bilinen bir risk: 2025-10-10 çöküşü; 1x sınır bunu düşünerek 2x yerine seçildi.
   - Dosya özetleri (sha256, ilk 12): derin f3e032e7bb43, derin99 24d46374680f, port99 ddccba36008b, bir99 022ee56ae2f3, sec99 2729c4369f98, v2seri f0491b3cbb4e, kilit99 3a35e5271ad8, cokus99 11632d1a2393.
+- **Sonuç (ayrılmış dönem, 2024-07-01 → 2026-11-30, bir kez açıldı, 2026-12-20): İşe yarar; hedefi kıl payı kaçırdı.** v2 bilinen sonucunu aynen verdi (denetim).
+
+  | | v2 + D240 | + kaynak | Aynı oynaklıkta fark (t) |
+  | --- | --- | --- | ---: |
+  | **Birincil: hedef %42** | +%0,383 · Sh 3,42 · düşüş %33,4 | **+%0,491 · Sh 4,02 · düşüş %31,7** | **+0,073 (2,6)** |
+  | Hedef %50 (bilgi) | +%0,434 · 3,39 · %38,2 | +%0,543 · 3,95 · %35,1 | +0,077 (2,7) |
+  | Hedef %35 (bilgi) | +%0,334 · 3,49 · %28,7 | +%0,442 · 4,14 · %27,6 | +0,066 (2,4) |
+
+  - **Hedefe ulaştı:** hayır. +%0,491 < %0,5. %50 hedefte getiri tutuyor ama düşüş sınırın 0,1 puan üstünde. İkisini birden tutturan bir ara değer seçmek, sonucu görüp ayar
+    yapmak olur; yapılmadı.
+  - **İşe yarar:** evet (aynı oynaklıkta fark > 0, t 2,6). Kaynağın katkısı tarafsız; toplam düzey değil (%42 ve v2'nin coin tavanı bu dönem bilinerek seçildi).
+  - Kaynak tek başına: +%0,108 / gün, Sharpe 2,42, düşüş %11 (saatlik), 1.845 işlem, ortalama +114 bps, kazanma 0,65, 29 ayın 23'ü artı, v2 ile ilişki +0,03; 883 günün 441'inde dolum.
+  - Dayanıklılık (birincil, birleşik): 1 dk gecikme +%0,475 (aynı oynaklıkta t 1,5); 30 bps çıkış kayması +%0,465 (t 1,7); rastgele dolum sırası +%0,503; yarım boy +%0,446.
+  - Gerçek işlemler (240 dolum, üç parça): benzetim +171 / +38 / +135, gerçek +172 / +31 / +124 bps; dolanların oranı 0,96 - 1,00.
+  - İşlem başına kazanç yıllar içinde küçülüyor: 265 (geliştirme), 147 (seçim), 114 bps (ayrılmış).
+- **En büyük risk: 2025-10-10 çöküşü.** Dip bacağı 21:20'de sermayenin %48'ini eksiye götürdü, gün sonunda −%7,6'ya döndü. Birleşik hesap (hedef %42) 21:21'de günün başına göre −%40
+  (dakika dibiyle), gün sonu −%1,7. Saatlik eğri bunu göstermiyor: **dakikalık ölçümde en büyük düşüş %34 (kapanış), %40 (dip).** Hesabı ayakta tutan v2'nin short kârıydı; borsa o anda
+  short'ları zorla kapatsaydı (ADL) ya da short kârı sayılmasa kayıp −%95 olurdu. İlk yazılan çöküş denetimi tek dakikanın hareketine göre sıraladığı için bunu kaçırdı; düzeltildi
+  (`cokus99.py`, gün boyunca birikimli).
+- **Karar:** **İşe yarar, hedefin hemen altında.** Projede ayrılmış dönemde v2'ye anlamlı katkı veren ilk bağımsız kaynak.
+- **İleriye dönük satır (2026-12-20 → 2027-06-30, 2027 Temmuz başında okunur):** donmuş v2 (hedef %42, D240) + donmuş kaynak. Parametre değişmez, gerçek emir gönderilmez.
+  - **Hedefe ulaştı:** birleşik günlük bileşik ≥ %0,5 ve düşüş (saatlik) ≤ %35.
+  - **Kaynak doğrulandı:** kaynağın toplam getirisi > 0, Sharpe ≥ 1 ve 30 bps çıkış kaymasıyla da > 0. Toplamı ≤ 0 ise **kaldı**, arası **belirsiz**.
+  - Komut, EXP-095'in `veri95.py` adımından sonra: `py -3.13 data/experiments/EXP-099_derin/ileri99.py 2026-12-20 2027-01-01` (~5 dakika, 8 iş parçacığı). Kasım 2026 ile uçtan uca
+    sınandı, ana hesapla aynı (kaynak −%0,7).
+  - Dosya özetleri (sha256, ilk 12): ileri99.py 3ca9dd0f7010, derin.c f3e032e7bb43, derin.dll 7291efa93357, derin99.py 24d46374680f, port99.py ddccba36008b, bir99.py 022ee56ae2f3, sec99.py 2729c4369f98, cokus99.py baab0f799f82.
+- **Canlı için notlar:** emirler yalnız fiyat limite yaklaşınca konmalı (80 coin x 4 kademe her dakika taşınırsa emir sınırı dolar) ve dolan toplam 1x'i bulunca kalanlar iptal edilmeli;
+  benzetim bunun gecikmesiz yapıldığını varsayıyor. Çöküşte borsa kesintisi, ADL ve teminat kuralları modellenmiyor.
+- **Ders:** yeni bilgi (aynı model) yerine yeni ufuk ve yeni dolum biçimi işe yaradı; kazanç, çöküşte kaçanların acelesinden geliyor, riski de aynı yerde.

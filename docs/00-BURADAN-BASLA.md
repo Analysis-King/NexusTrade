@@ -419,7 +419,8 @@ dolmadan bırakılmamasını şart koşuyor.
 
 ### 2026-12-20
 
-- **Faz:** Strateji araştırması sürüyor. Dört ileriye dönük ölçüm: EXP-023, EXP-093, EXP-095, EXP-098 (EXP-095 kararları, limit emirle).
+- **Faz:** Strateji araştırması sürüyor. Beş ileriye dönük ölçüm: EXP-023, EXP-093, EXP-095, EXP-098 (EXP-095 kararları, limit emirle),
+  EXP-099 (v2 + dip merdiveni).
 - **Bu oturumda yapılanlar:**
   - EXP-096: kullanıcının DEMA 20 / 30 kesişimi fikri (kesişimden önce gir, %2'de sat) denendi. Tek başına kenar yok; %2 hedef her
     kuruluşta zararlı.
@@ -430,7 +431,10 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-098: v2'nin emirleri limit emirle (dakikalık veriyle, emir emir) ölçüldü; gerçek işlemlerle doğrulandı. Ayrılmış 29 ayda maliyet 7,7'den
     3,8 bps'e, günlük getiri %50 hedefle +%0,376'dan +%0,434'e (düşüş %38). %0,5'e ulaşmadı. İleriye dönük ölçüme satır olarak eklendi.
     Daha hızlı (4 saatlik) model seçimde kaldı.
-- **Sıradaki adım:** 2027 Ocak başında EXP-095 ve EXP-098'in ilk aylık okuması; EXP-023 / 093 kontrolleri ayda bir. 2024-07 → 2026-11 artık
+  - EXP-099: coin piyasadan bağımsız sert düşünce önceden bekleyen derin limit emirle alış, 30 dakika içinde çıkış. v2'den bağımsız ilk kaynak: ayrılmış 29
+    ayda tek başına +%0,108 / gün, v2 ile birlikte (hedef %42) **+%0,491 / gün, düşüş %32** (dakikalık ölçümde %34-40; en büyük risk 2025-10-10 gibi çöküş).
+    Hedef (%0,5) kıl payı tutmadı. İleriye dönük ölçüme eklendi.
+- **Sıradaki adım:** 2027 Ocak başında EXP-095, EXP-098 ve EXP-099'un ilk aylık okuması; EXP-023 / 093 kontrolleri ayda bir. 2024-07 → 2026-11 artık
   v1, v2 ve v3 için görülmüş; yeni bir iyileştirmeyi ancak ileri veri doğrular.
 
 ### 2026-12-19
