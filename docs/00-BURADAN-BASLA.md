@@ -434,8 +434,12 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-099: coin piyasadan bağımsız sert düşünce önceden bekleyen derin limit emirle alış, 30 dakika içinde çıkış. v2'den bağımsız ilk kaynak: ayrılmış 29
     ayda tek başına +%0,108 / gün, v2 ile birlikte (hedef %42) **+%0,491 / gün, düşüş %32** (dakikalık ölçümde %34-40; en büyük risk 2025-10-10 gibi çöküş).
     Hedef (%0,5) kıl payı tutmadı. İleriye dönük ölçüme eklendi.
+  - EXP-100: vadeli fiyatın spot endeksinden kopması. EXP-099'la aynı anlarda doluyor (ilişki +0,85), üstüne fayda eklemiyor. Elemede kaldı.
+  - EXP-101: çöküş dakikası bittikten sonra alış. Geliştirme ve seçimde Sharpe > 2, gerçek işlemlerle doğrulandı, ama ayrılmış 29 ayda **sıfır** (−%0,005 / gün) ve
+    2025-10-10'da dakikalık düşüşü %33'ten %68'e çıkardı. Kapatıldı. EXP-099 için uyarı: aynı olgunun getirisi yıllar içinde küçülüyor.
 - **Sıradaki adım:** 2027 Ocak başında EXP-095, EXP-098 ve EXP-099'un ilk aylık okuması; EXP-023 / 093 kontrolleri ayda bir. 2024-07 → 2026-11 artık
-  v1, v2 ve v3 için görülmüş; yeni bir iyileştirmeyi ancak ileri veri doğrular.
+  v1, v2, v3, EXP-099 ve EXP-101 için görülmüş; yeni bir iyileştirmeyi ancak ileri veri doğrular. Eldeki fiyat, hacim ve pozisyon verisinden bariz bir yol kalmadı
+  (geniş evren, hızlı model, risk modeli, çöküş kuralları denendi); yeni kaynak için yeni tür veri gerekiyor.
 
 ### 2026-12-19
 

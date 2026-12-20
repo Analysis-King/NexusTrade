@@ -8441,6 +8441,9 @@ ettikleri için rakamlar değişebilir.
 - **Canlı için notlar:** emirler yalnız fiyat limite yaklaşınca konmalı (80 coin x 4 kademe her dakika taşınırsa emir sınırı dolar) ve dolan toplam 1x'i bulunca kalanlar iptal edilmeli;
   benzetim bunun gecikmesiz yapıldığını varsayıyor. Çöküşte borsa kesintisi, ADL ve teminat kuralları modellenmiyor.
 - **Ders:** yeni bilgi (aynı model) yerine yeni ufuk ve yeni dolum biçimi işe yaradı; kazanç, çöküşte kaçanların acelesinden geliyor, riski de aynı yerde.
+- **Kalan dosyalar:** `data/experiments/EXP-099_derin/` altında kod, `denemeler.jsonl`, `kilit_sonuc.txt` ve `taban.npz` (v2'nin %35, %42, %50 hedefli ve dip kaynağının saatlik
+  getirileri, üç dönem; yeni bir kaynağın katkısı bununla dakikalık veri kurulmadan ölçülür). Dakikalık veri, panel ve tahminler silindi; yeniden kurmak için motor EXP-095'ten,
+  `dk98.py` ve `ag.py` EXP-098'den, panel EXP-097'den alınır.
 
 ### EXP-100 · Vadeli fiyatın spot endeksinden kopması: endekse göre derin limit emir, iki yönlü, dakikalık
 
@@ -8463,7 +8466,7 @@ ettikleri için rakamlar değişebilir.
   - **Hedefe ulaştı:** günlük bileşik ≥ %0,5 ve düşüş (saatlik) ≤ %35; dakikalık düşüş ayrıca yazılır.
   - **İşe yarar:** bu kaynak olmadan kurulan hesaba göre aynı oynaklıkta günlük fark > 0 ve t ≥ 2.
   - Değilse **Kaldı**. Elemeyi geçen yoksa 2024-06 sonrası endeks verisi indirilmez.
-- **Dosyalar:** ana klasörde `data/experiments/EXP-100_endeks/`. EXP-099'un donmuş dosyaları yalnız okunur.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-100_endeks/` (yalnız `denemeler.jsonl`; kod ve endeks verisi silindi). EXP-099'un donmuş dosyaları değişmedi.
 - **Sonuç (geliştirme, 70 ayar + 6 ek kuruluş): elemeyi geçen yok.** Benzetim ayrı yazılmış döngüyle aynı (1.626 işlem).
   - k ≤ 2 her tutuşta komisyonu karşılamıyor. Long k 4 tek başına çalışıyor (+%0,105 / gün, Sharpe 1,74) ama EXP-099 ile günlük ilişkisi +0,84 - 0,88; v2 + EXP-099'a eklenince aynı
     oynaklıkta −0,10 (t −3,6). Short taraf dengesiz (k 4: +42 bps ama 2021'in ikinci yarısı −154) ve eklenince fayda yok (−0,010, t −0,9).
@@ -8474,7 +8477,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-101 · Çöküşten sonra giriş: ani düşüş dakikası bitince alış, dakikalık
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-20; bu kuralın hiçbir dönemde ölçümü yok, aşağıdaki sızıntı hariç)
+- **Durum:** Kaldı, kapatıldı (ön kayıt 2026-12-20; ön kayıt anında kuralın hiçbir dönemde ölçümü yoktu, aşağıdaki sızıntı hariç)
 - **Neden:** EXP-099'un en kötü anı, emirlerin çöküşün başında dolup düşüşü sonuna kadar taşımasıydı (2025-10-10). EXP-100'ün tanısı, düşüş dakikası kapandıktan sonra da toparlanmanın sürdüğünü
   gösterdi. Ayrıca v2 (oynaklık %44, Sharpe 3,4) ile EXP-099 (oynaklık %17, Sharpe 2,4) arasında en iyi pay için bu kaynağa ~1,8 kat risk düşer; bunu daha çok bekleyen emirle değil, düşüş
   durduktan sonra girerek vermek kuyruk riskini büyütmez.
@@ -8501,4 +8504,22 @@ ettikleri için rakamlar değişebilir.
   - Bir dakika daha geç giriş: +108 / +142 bps. Çıkışta 30 bps ek kayma: +102 / +143 bps.
   - **Gerçek işlemler (241 giriş):** benzetim +108 / +147 / +155, gerçek +105 / +144 / +156 bps; fark en çok 3 bps. Eleme geçildi.
   - **Bilinen zayıflık:** aynı oynaklıktaki katkı iki dönemde de istatistik olarak sıfırdan ayrılmıyor. Dakikalık kapanışla düşüş seçimde %25,0 → %30,8 (2024-06-07).
-- **Dosyalar:** ana klasörde `data/experiments/EXP-101_sonra/`.
+- **Sonuç (ayrılmış dönem, bir kez; kurulum ayrı yazılmış döngülerle aynı):**
+
+  | Kuruluş | Günlük bileşik | Sharpe | Düşüş (saatlik) | Düşüş (dakikalık kapanış / dip) |
+  |---|---|---|---|---|
+  | v2 (%42) + EXP-099 | +%0,491 | 4,02 | %31,7 | %32,5 / %36,5 |
+  | + EXP-101 adayı | +%0,484 | 3,73 | %34,4 | **%67,8 / %70,6** |
+  | Aday tek başına | −%0,005 | −0,08 | %17,9 | - |
+
+  - 1.714 işlem, −3 bps, kazanma 0,44, 9/29 ay artı. Aynı oynaklıkta katkı −0,038 (t −1,9). Çıkışta 30 bps ek kaymayla −0,067 (t −3,3).
+  - Bir dakika geç girişli denetim kolu birleşik hesapta +%0,502 gösterdi (düşüş %35,0, aynı oynaklıkta katkı −0,006). Aday o değildi ve fark sıfır; **sonuç sayılmadı.**
+- **Neden:**
+  - **Kenar kaybolmuş:** 10 Ekim 2025 dışarıda bırakılınca bile işlem başı +132 → +173 → +13 bps. İşlemlerin çoğunu oluşturan 4 - 5 σ'lık düşüşlerde +113 → +88 → 0 bps; yalnız 7 σ üstü artı (+146).
+  - **Kuyruk riski azalmadı, büyüdü:** 2025-10-10'da düşüş tek dakikada bitmedi; kural ilk dakikadan sonra girip devamını taşıdı (o gün −%14,4). EXP-099'un pozisyonlarıyla aynı anda dolu.
+- **Karar:** **Kaldı.** Ayar değiştirilip yeniden ölçülmeyecek.
+- **Dersler:**
+  - Geliştirme ve seçimde Sharpe > 2, gerçek işlem doğrulaması 3 bps içinde olan bir kaynak ayrılmış dönemde sıfır çıkabildi. Benzetimin doğru olması kenarın sürdüğü anlamına gelmiyor.
+  - EXP-099 için uyarı: aynı olgudan besleniyor ve onun da işlem başı kârı küçülüyor (265 → 147 → 114 bps). İleri ölçümde kaynağın ayrıca izlenmesi doğru.
+  - Ayrılmış dönem artık çok kez görüldü; burada hedefi geçen yeni bir kuruluş bile ileriye dönük ölçülmeden kanıt sayılmaz.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-101_sonra/` (deneme kaydı ve sonuç; kod silindi).
