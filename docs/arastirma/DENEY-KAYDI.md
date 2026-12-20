@@ -8293,4 +8293,30 @@ ettikleri için rakamlar değişebilir.
   - **Hızlı kuruluş işe yarıyor:** v2'ye (aynı dolumla) göre günlük fark > 0 ve t ≥ 2.
   - Değilse **Kaldı**.
 - **Sınırlar:** emrin kendi piyasa etkisi, kısmi dolum ve borsa kesintisi modellenmiyor; küçük hesap varsayılıyor.
+- **Aşama 1 sonucu (v2, hızlı ayar, hedef %50; 159.637 emir, tutarın %98,9'unda dakikalık veri var):** tutar ağırlıklı maliyet (bps), P'ye göre fark (t).
+
+  | Yöntem | Geliştirme | Fark (t) | Seçim | Fark (t) | Portföy günlük, geliştirme / seçim |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | P hemen piyasa | 8,04 | | 7,84 | | +%0,582 / +%0,501 |
+  | S5 | 6,12 | −1,92 (−17,8) | 5,42 | −2,42 (−20,0) | +%0,619 / +%0,549 |
+  | S15 | 5,91 | −2,13 (−16,0) | 5,25 | −2,59 (−17,6) | +%0,624 / +%0,552 |
+  | S60 | 5,94 | −2,10 (−11,6) | 5,20 | −2,64 (−13,0) | +%0,623 / +%0,553 |
+  | S240 | 5,80 | −2,25 (−11,2) | 5,13 | −2,71 (−8,7) | +%0,626 / +%0,555 |
+  | T15 ve T60 | 6,08 | −1,96 (−23,2) | 5,49 | −2,35 (−25,7) | +%0,620 / +%0,548 |
+  | D60 | 3,25 | −4,79 (−6,7) | 2,98 | −4,86 (−7,5) | +%0,675 / +%0,597 |
+  | **D240** | **2,73** | **−5,32 (−5,7)** | **1,52** | **−6,32 (−6,9)** | **+%0,685 / +%0,625** |
+  | B240 (kalan emir yapılmaz) | 3,17 | | 2,91 | | +%0,627 / +%0,556 |
+
+  - Sabit 7 bps ile motor eski sonucu aynen verdi (+%0,602 / +%0,518). B240'ın maliyeti yapılmayan emirleri saymaz, kıyaslanamaz; portföyü D240'ın altında.
+  - **Seçilen yöntem D240** (geliştirmede en ucuz): alış limiti ilk dakikanın kapanışından saatlik oynaklığın dörtte biri kadar aşağıda, 4 saat
+    bekler, dolmayan piyasa emriyle tamamlanır. Emirlerin %89'u limitten doluyor. Dört yılın hepsinde (−3,3 ile −7,3 bps) ve dört oynaklık
+    diliminde ucuz. 2.000 emir ayrı yazılmış döngüyle aynı çıktı.
+  - **Doğrulama (aggTrades, 791 coin-gün, 1.785 emir):** piyasa emri 6,99 bps (dakikalık 7,07), D240 4,14 (dakikalık 4,09); iki ölçümün D240 farkı
+    +0,06 ± 0,76 bps. D240'ın kazancı bu örnekte −2,85 ± 3,50 (dakikalık aynı örnekte −2,99): örnek tek başına kazancı kanıtlamaya küçük, ama
+    dakikalık kuralın iyimser olmadığını gösteriyor. Ortalama yarım makas 1,99 bps; varsayılan 2 bps kayma doğru.
+- **Aşama 2:** %35 hedefle D240, geliştirme +%0,517 · Sharpe 5,48 · düşüş %15; seçim +%0,504 · 4,96 · %21 (sabit 7 bps: +%0,462 / +%0,420).
+- **Aşama 3 (4 saatte bir model, ufuk 4, 8, 12, 24; tek tohum; D240):** geliştirmede dört kuruluşun farkı: pay 1 düz 0,7 +0,069 (t 3,4); pay 1 düz 0,85
+  +0,025 (1,4); pay 2 düz 0,7 +0,084 (2,7); pay 2 düz 0,85 +0,029 (1,1). En yüksek olan (pay 2, düz 0,7) seçimde −0,026 (t −0,6): **geçmedi**,
+  hızlı aday yok.
+- **Aday (2026-12-20, ayrılmış dönem açılmadan sabitlendi):** v2 (EXP-095, tam ayar) + D240 dolumu. Bir kez, hedef %50 ve %35.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-098_limit/`. EXP-095 dosyaları yalnız okunur.
