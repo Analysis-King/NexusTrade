@@ -8736,3 +8736,15 @@ ettikleri için rakamlar değişebilir.
 - **Karar (ayrılmış dönem, bir kez):** v2 (hedef %42) + uyan merdiven.
   - **Hedefe ulaştı:** günlük bileşik ≥ %0,5, saatlik düşüş ≤ %35, dakikalık kapanışla düşüş ≤ %35 **ve** EXP-099'un değişmemiş halinden fark > 0.
   - **İşe yarar:** değişmemiş hale göre aynı oynaklıkta fark > 0 ve t ≥ 2. Değilse **Kaldı**.
+- **Denetim:** uyum kapalıyken (c 0) benzetim EXP-099'unkiyle birebir aynı (10 karşılaştırma); uyum açıkken ayrı yazılmış Python döngüsüyle aynı (55 işlem, fark 0). EXP-099'un bilinen geliştirme ve
+  seçim sonuçları (+%0,766, +%0,700) aynen çıktı.
+- **Geliştirme (18 ayar + 4 ek kuruluş):** hipotezin yarısı yanlış.
+  - Basamakları açmak işlem başı kârı artırmıyor, azaltıyor (265 → 14 - 198 bps) ve dolumları seyrekleştiriyor; 18 ayarın hepsinde ham günlük getiri düşüyor (+%0,766 → en iyi +%0,703).
+  - Risk ise daha hızlı düşüyor: c 0,5 ile aynı oynaklıkta fark altı ayarın altısında da artı (+0,015 ile +0,076; en yüksek t 1,9). c 2 her ayarda yararsız.
+  - Ek kuruluşlar: piyasa h 60 c 0,25 +0,018 (t 2,6); h 60 c 0,5 iki kat boy +0,080 (t 2,0, dakikalık en kötü an −%8,0 → −%10,2, elendi); **piyasa h 240 c 0,5 +0,048 (t 3,2)**;
+    değişmemiş merdiven iki kat boy −0,043.
+- **Aday (2026-12-20, seçim ve ayrılmış dönem ölçülmeden önce sabitlendi):** kaynak **piyasa**, h 240 dk, c 0,5. Geliştirmede v2 ile +%0,756 (değişmemiş +%0,766), Sharpe 5,54 → 5,88; en kötü an aynı (−%8,0).
+- **Seçim (bir kez):** kaynak +%0,132 → +%0,136; v2 ile +%0,700 → +%0,704, düşüş %21,7 → %21,4; aynı oynaklıkta fark **+0,004 (t 0,5)**. Bir dakika gecikmeyle işlem başı +136, çıkışta 30 bps ek kaymayla
+  günlük +%0,111. Ön kayıttaki şartlar geçildi.
+- **Ayrılmış dönem açılmadan önceki not:** seçimdeki fark ihmal edilecek kadar küçük ve tek günden geliyor (2024-04-12). Beklenti ±0,01 içinde bir değişim; %0,5 sınırı aşılsa bile t < 2 ise bu
+  bir kanıt değil, gürültü sayılacak. Dosya özetleri (sha256, ilk 12): karar107 c38ea40a076d, uyan107 035245871be6, uyan.c c7e442757727, suz106 a605e159ad7f.
