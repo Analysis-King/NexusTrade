@@ -128,6 +128,7 @@ olduğundan iyi görünür.
 | EXP-094 | Çok kaynaklı portföy araştırması (trend topluluğu, gün içi saat etkisi, kesitsel model, taşıma, birleşim); geliştirme 2020-07 → 2023-06, seçim 2023-07 → 2024-06, kilitli sınama 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-19 | Kilitli 29 ayda (bir kez açıldı, 7 bps) günde +%0,249, Sharpe 1,96, düşüş %44,2; aynı motordaki taban (Donchian 20 / 10) +%0,052. Adayın %70'i ileriye yürüyen ağaç modeli (piyasa nötr), %30'u hızlı trend. Geliştirme ve seçimde Sharpe 4,6 idi. Tahmin gücü azalmadı; kayıp küçük coinlerdeki tek günlük hareketlerden. Coin başına oynaklık tavanı (v2) aynı, artık görülmüş dönemde günde +%0,290 ve düşüş %29,4 veriyor | İşe yarar, hedefin altında |
 | EXP-095 | EXP-094 adayının iki sürümü, dondurulmuş kodla ileriye dönük: v1 (kilitli sınamadaki aday), v2 (coin başına oynaklık tavanı, günlük + 8 saatlik model ortalaması, oynaklık hedefi %35); her ay arşiv verisiyle yeniden oynatılır, süreç kurulmaz | İleriye dönük ölçüm (saatlik panel simülasyonu) | 2026-12-20 → 2027-06-30 | Ön kayıt | İleriye dönük testte |
 | EXP-096 | DEMA 20 / 30 kesişimi (kullanıcının Pine kodu): kesişimden sonra patlama var mı, kesişimden önce girilebilir mi, %2 hedefle satış; olay ölçümü, önceden seçen model, portföy; geliştirme 2020-12 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-20 | Kesişim, kesişim öncesi giriş ve %2 hedef tek başına işe yaramıyor. DEMA özellikleri modele eklenince (v3) geliştirme ve seçimde kazanç büyüktü, ayrılmış 29 ayda sıfır: v3 günde +%0,293, v2 +%0,290 (oynaklık hedefi %35; fark t 0,13). Hedef %50 ile v3 +%0,378, Sharpe 3,02, düşüş %40 | İşe yarar (kural gereği), ama DEMA'nın katkısı yok; kapatıldı |
+| EXP-097 | Kesitsel modele fiyat dışı veri: prim (vadeli - endeks farkı), spot hacim ve spot alım baskısı, açık pozisyon ve long/short oranları; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 (yeni veri ancak aday elemeyi geçerse indirilir) | Araştırma (saatlik panel simülasyonu) | 2026-12-20 → | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8187,3 +8188,43 @@ ettikleri için rakamlar değişebilir.
     (8 iş parçacığı, düşük öncelik, ufuklar tek tek) çalıştı; küçük örnekte tahminler birebir aynı.
 - **Kalan dosyalar:** `data/experiments/EXP-096_dema/` altında v3'ü üreten kod, `v2_gunluk.json`, `denemeler.jsonl`, `kilit_sonuc.txt`. Panel ve ara
   tahminler silindi.
+
+### EXP-097 · Kesitsel modele fiyat dışı veri: prim, spot akışı, açık pozisyon ve long/short oranları
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-20, yeni verinin getiriyle ilişkisine bakılmadan yazıldı)
+- **Neden:** EXP-096'da DEMA özellikleri geliştirmede v2'yi belirgin geçti, ayrılmış dönemde hiçbir şey eklemedi; fiyattan türeyen
+  bilgi modelde zaten var. Kullanıcı 2026-12-20'de fiyat dışı veriyle denemeyi seçti.
+- **Hipotez:** vadeli işlemcilerin konumu ve spot ile vadeli akışının farkı, fiyat ve hacimden çıkarılamayan bilgi taşır; modele
+  eklenince kesitsel sıralama iyileşir.
+- **Bilinenler (sızıntı):** EXP-044 ve EXP-045 aynı pozisyon verisini tek başına sinyal olarak ölçtü: 2022'de açık pozisyon, tüm
+  hesap oranı ve taker oranı tutarsız; 2023-H1'de büyük hesapların hesap oranı yüksek olanlar 3 günde evrenin ~0,5 puan üstünde,
+  düşük olanlar ~0,5 puan altında. 2024-06 sonrası hiç ölçülmedi. Prim ve spot akışı bu projede kesitsel modelde denenmedi. Bütün
+  dönemlerin fiyat seyri ve v1 ile v2'nin ayrılmış dönem sonucu biliniyor.
+- **Beklenti:** küçük bir iyileşme ya da hiç; %0,5 hedefi için gereken artış (v2 %50 hedefte +%0,376) büyük.
+- **Veri:** data.binance.vision arşivi, yalnız evrendeki coinlerin evrende olduğu aylar ve öncesindeki 2 ay.
+  - Prim: `premiumIndexKlines` 1h, 2020'den. Spot: aynı coinin spot 1h mumları (USDT hacmi, alıcı hacmi), 2020'den; spotta olmayan
+    coin "yok" sayılır. Pozisyon: `metrics` 5 dk, 2021-12'den; büyük hesap sütunları 2022'nin çoğunda boş.
+  - H saatindeki karar prim ve spotta H'den önce kapanan mumu, pozisyon verisinde en geç H − 10 dakikadaki satırı görür.
+  - **Ayrılmış dönemin yeni verisi indirilmedi.** Yalnız aday elemeyi geçerse iner.
+- **Özellikler (önceden sabit; kesitte sıra, eksik = orta):**
+  - Prim (8): son saat, 8, 24, 72, 168, 720 saat ortalaması; 24 − 720 farkı; 168 saat standart sapması.
+  - Spot (11): ln(spot / vadeli hacim) 24, 168, 720 saat ve 24 − 720 farkı; spot alıcı payı 24, 168, 720; spot − vadeli alıcı payı
+    24, 168; spot hacim artışı (24 saat / 30 gün ortalaması); spotta var mı.
+  - Pozisyon (18): tüm hesap, büyük hesap ve büyük pozisyon oranları (ln) için düzey, 24 saat değişim, son 20 güne göre z; büyük
+    pozisyon − tüm hesap farkı; açık pozisyon (kontrat) değişimi 4, 24, 72, 168 saat; açık pozisyon / günlük hacim; açık pozisyon
+    değişimi x fiyat yönü (24 saat); taker oranı 24, 168 saat.
+- **Yöntem:** EXP-095'in v2 kuruluşu (aynı ağaç, ufuk, eğitim takvimi, sepet, trend bacağı, maliyet). Ölçümler hızlı ayarla (3 ufuk,
+  2 tohum), taban da aynı ayarla. Denenecekler: (0) taban, (1) + prim, (2) + spot, (3) + pozisyon, (4) + hepsi, (5) yalnız yeni veri,
+  (6) taban ile (5)'in ortalaması. Geliştirme sonucuna bakarak en çok 4 ek kuruluş; seçim dönemine göre ayar yapılmaz.
+- **Eleme (geliştirme 2021-01 → 2023-06, pozisyon için ayrıca 2022-07 → 2023-06; seçim 2023-07 → 2024-06):** aday tabana göre
+  - günlük 48 saat IC farkında **her iki dönemde** t ≥ 2 (Newey-West, 3 gecikme) ve
+  - portföyde (oynaklık hedefi %50) günlük getiri farkı iki dönemde de > 0, 7 ve 12 bps'te
+
+  olmalı. DEMA seçimde 1,8 (örtüşmeli) ile bunu geçemezdi. Birden çok kuruluş geçerse geliştirme IC'si en yüksek olan aday olur.
+  Geçen yoksa ayrılmış dönem açılmaz: **Kaldı**.
+- **Karar (ayrılmış dönem, 2024-07-01 → 2026-11-30, bir kez, tam ayar, 7 bps, saatlik eğri):**
+  - **Hedefe ulaştı:** oynaklık hedefi %50 ile günlük bileşik ≥ %0,5 ve düşüş ≤ %35.
+  - **Yeni veri işe yarıyor:** oynaklık hedefi %35 ile v2'ye göre günlük fark > 0 ve t ≥ 2. İleriye dönük sınamaya ayrı kayıtla eklenir.
+  - Değilse **Kaldı**. v2'nin coin tavanı bu dönem görülerek seçildiği için düzey değil, v2'ye göre fark tarafsızdır.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-097_veri/`. EXP-095 dosyaları yalnız okunur.
+- **Sonuç:** (doldurulacak)
