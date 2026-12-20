@@ -437,9 +437,13 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-100: vadeli fiyatın spot endeksinden kopması. EXP-099'la aynı anlarda doluyor (ilişki +0,85), üstüne fayda eklemiyor. Elemede kaldı.
   - EXP-101: çöküş dakikası bittikten sonra alış. Geliştirme ve seçimde Sharpe > 2, gerçek işlemlerle doğrulandı, ama ayrılmış 29 ayda **sıfır** (−%0,005 / gün) ve
     2025-10-10'da dakikalık düşüşü %33'ten %68'e çıkardı. Kapatıldı. EXP-099 için uyarı: aynı olgunun getirisi yıllar içinde küçülüyor.
+  - EXP-102, 103, 104: BTC / ETH opsiyon verisi (Deribit, son 24 ay) üç yoldan denendi: prim satmak, yön işareti, ETH akışının tersine işlem. Prim yok; tek umut veren kural ayrılmış yılda
+    eksi çıktı (Sharpe 2,62 → −1,21). Hepsi kapatıldı.
+  - EXP-105, 106: Binance emir defteri derinliği. Coinleri sıralıyor ama bilginin çoğu v2'nin hacim ve oynaklık özelliklerinde zaten var; dip merdivenine süzgeç olarak da yaramadı. Kapatıldı.
+  - EXP-107: dip merdiveninin aralığını anlık oynaklığa uydurmak. Geliştirmede t 3,2, ayrılmış dönemde daha kötü (+%0,472, değişmemiş hali +%0,491). Kapatıldı.
 - **Sıradaki adım:** 2027 Ocak başında EXP-095, EXP-098 ve EXP-099'un ilk aylık okuması; EXP-023 / 093 kontrolleri ayda bir. 2024-07 → 2026-11 artık
-  v1, v2, v3, EXP-099 ve EXP-101 için görülmüş; yeni bir iyileştirmeyi ancak ileri veri doğrular. Eldeki fiyat, hacim ve pozisyon verisinden bariz bir yol kalmadı
-  (geniş evren, hızlı model, risk modeli, çöküş kuralları denendi); yeni kaynak için yeni tür veri gerekiyor.
+  v1, v2, v3, EXP-099, EXP-101 ve EXP-107 için görülmüş; yeni bir iyileştirmeyi ancak ileri veri doğrular. Fiyat, hacim, pozisyon, opsiyon ve emir defteri verisinden bariz bir yol kalmadı.
+  Denenmemiş fikir: işlem maliyetini USDC teminatlı vadelilerle düşürmek (ilk 80 coinin 27'sinde var; limit emirde komisyonsuz kampanya 2026-02'ye kadar duyurulmuştu, bugünkü oran doğrulanmadı).
 
 ### 2026-12-19
 
