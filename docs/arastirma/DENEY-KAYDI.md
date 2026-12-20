@@ -8345,3 +8345,39 @@ ettikleri için rakamlar değişebilir.
 - **Ders:** model 4-24 saatte daha çok işlem yapınca geliştirmede kazandı, seçimde kazanmadı; ucuz dolum tek başına hızlı işlemi kârlı yapmıyor.
 - **Kalan dosyalar:** `data/experiments/EXP-098_limit/` altında kod, `denemeler.jsonl`, `kilit_sonuc.txt`. Dakikalık veri, panel ve tahminler silindi (yeniden
   kurma: `panel97.py`, `dk98.py`, `kesit97.py`; ~25 dakika). EXP-095 dosyaları değişmedi.
+
+### EXP-099 · Derin limit emirle ani sarkma ve sıçramaları toplamak (likidite sağlama), dakikalık
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-20, hiçbir ölçüm yapılmadan yazıldı)
+- **Neden:** kullanıcı 2026-12-20'de fonlamayı istemedi, strateji aramaya devam dedi. v2 + limit dolum ayrılmış dönemde +%0,434, Sharpe 3,39, düşüş
+  %38. Hedef için gereken hesap: aynı oynaklıkta %0,5 için Sharpe ~3,9; yani v2'den bağımsız, Sharpe'ı ~2 olan ikinci bir kaynak yeter.
+  Aynı fiyat özelliklerinden yeni model (EXP-096, 097, EXP-098 3. aşama) bunu vermedi; kaynak başka bir ufuktan gelmeli.
+- **Hipotez:** likidasyon ve aceleci piyasa emirleri bir coini piyasadan bağımsız olarak kısa süre "adil" fiyatından koparır. O fiyatın k oynaklık
+  ötesinde bekleyen limit emir, bu likiditeyi sağladığı için dakikalar ile saatler içinde geri dönüşten kazanır. Tutuş kısa, long ve short karışık
+  olduğu için v2 ile ilişkisi düşük olur.
+- **Önceki denemelerden farkı:** EXP-024, 025, 043 ve 052 mum kapandıktan sonra piyasa fiyatından giriyordu (4 saat / gün). Burada giriş hareketin
+  içinde, önceden bekleyen limitten; komisyon 2 bps, kayma yok. EXP-098'de coin-ay dakikalık verisi ve doğrulanmış dolum kuralı hazır.
+- **Bilinenler (sızıntı):** EXP-098'de çeyrek oynaklık uzağa konan limitin ucuz dolduğu görüldü (bütün dönemlerde); derin limitler (≥ 1 oynaklık) ve
+  çıkışları hiç ölçülmedi. 2025-10-10 çöküşünün varlığı biliniyor; ayrılmış dönemde.
+- **Beklenti:** dolan emrin arkasından ortalama geri dönüş var, ama ters seçim (haberle düşen coin geri gelmez) bunun çoğunu yer. Başarı olasılığı düşük-orta.
+- **Veri:** evrendeki (o ayın ilk 80'i) coin-ayların 1 dakikalık vadeli mumları, 2021-01 → 2024-06. Ayrılmış dönem yalnız aday elemeyi geçerse iner.
+- **Kural:**
+  - Adil fiyat F: coinin piyasadan arındırılmış dakikalık getirisinin üstel ortalaması (yarı ömür τ); piyasa = evrenin ortanca getirisi ya da hiç.
+  - Her dakika, o dakikadan önce kapanan veriyle: alış limiti F x (1 − k σ), satış limiti F x (1 + k σ); σ = son 7 günün saatlik oynaklığı.
+  - Alış ancak dakikanın dibi limitin **1 bps altına** inerse limitten dolar (adım yuvarlamasına pay); satış simetrik. Coin başına aynı anda tek pozisyon.
+  - Çıkış, dolum dakikasından **sonraki** dakikadan başlar: kâr hedefi limit emirle (2 bps), aynı geçme kuralıyla; H dakika sonunda piyasa emriyle
+    (7 bps); varsa zarar durdur piyasa emriyle (7 bps, dakikanın en kötü fiyatı ile stop arasındaki kapanış).
+  - Komisyon: giriş 2 bps. Fonlama: tutuş fonlama saatini kapsıyorsa gerçek fonlama.
+- **Denenecekler (geliştirmede serbest yineleme, hepsi `denemeler.jsonl`'e):** τ 15, 60, 240 dk; k 1, 1,5, 2, 3, 4, 6; H 15, 60, 240 dk; hedef = yolun
+  %25, 50, 100'ü; piyasadan arındırma var / yok. Sonra hata incelemesinden çıkan en çok 10 ek kuruluş.
+- **Portföy:** işlem başına ağırlık ∝ 1 / σ, toplam brüt sınırı 2x; saatlik sermaye eğrisi.
+- **Eleme (geliştirme 2021-01 → 2023-06 ile seçilen tek kuruluş; seçim 2023-07 → 2024-06'da bir kez):** iki dönemde de
+  - tek başına Sharpe ≥ 1,5 (net) ve ortalama işlem > 0;
+  - emir bir dakika daha geç taşınsa da (gecikme sınaması) ortalama işlem > 0;
+  - v2 + D240 ile birleşince günlük getiri, aynı oynaklıkta v2 + D240'tan yüksek.
+  - Ayrıca gerçek işlemlerle (aggTrades, en az 300 dolum) ölçülen ortalama işlem dakikalık ölçümün en az yarısı.
+- **Karar (ayrılmış dönem 2024-07-01 → 2026-11-30, bir kez):**
+  - **Hedefe ulaştı:** v2 + D240 + bu kaynak, günlük bileşik ≥ %0,5 ve düşüş ≤ %35.
+  - **İşe yarar:** v2 + D240'a göre günlük fark > 0 ve t ≥ 2 (aynı oynaklıkta). İleriye dönük ölçüme eklenir.
+  - Değilse **Kaldı**. Elemeyi geçen yoksa ayrılmış dönem açılmaz.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-099_derin/`. EXP-095 ve EXP-098 dosyaları yalnız okunur.
