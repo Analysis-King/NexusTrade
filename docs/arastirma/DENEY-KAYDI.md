@@ -8493,4 +8493,12 @@ ettikleri için rakamlar değişebilir.
   - **Hedefe ulaştı:** günlük bileşik ≥ %0,5, düşüş (saatlik) ≤ %35 **ve** dakikalık kapanışla düşüş ≤ %40. EXP-099'un dersi: saatlik eğri tek başına yetmez.
   - **İşe yarar:** bu kaynak olmadan kurulan hesaba göre aynı oynaklıkta günlük fark > 0 ve t ≥ 2.
   - Değilse **Kaldı**. Dönem EXP-099 için görüldüğünden, geçen sonuç da ancak ileriye dönük ölçümle kesinleşir.
+- **Aday (2026-12-20, ayrılmış dönem açılmadan önce sabitlendi):** piyasadan arındırılmış sapma, k 4, onaysız, H 15 dakika, ağırlık ve sınırlar EXP-099'daki gibi (tek kademe, brüt ≤ 1x).
+  - **Tarama (64 ayar + 6 ek kuruluş):** arındırılmış sapmada 32 ayarın hepsi ortalamada artı. Arındırılmamış sapma belirgin zayıf. Onay işlem başı kârı artırıyor, işlem sayısını yarılıyor,
+    toplamda yararsız. Uzun tutuş (60 dk) EXP-099 ile ilişkiyi +0,85'e çıkarıyor; 15 dakika +0,23'te bırakıyor, seçim bu yüzden.
+  - **Geliştirme:** +%0,055 / gün, Sharpe 2,52, düşüş %4; 757 işlem, +132 bps, 27/30 ay artı. v2 + EXP-099 +0,766 → +0,819; aynı oynaklıkta +0,016 (t 1,2).
+  - **Seçim (bir kez):** +%0,089 / gün, Sharpe 2,18, düşüş %2,5; 338 işlem, +173 bps, 7/12 ay artı. v2 + EXP-099 +0,700 → +0,790; aynı oynaklıkta +0,035 (t 0,9).
+  - Bir dakika daha geç giriş: +108 / +142 bps. Çıkışta 30 bps ek kayma: +102 / +143 bps.
+  - **Gerçek işlemler (241 giriş):** benzetim +108 / +147 / +155, gerçek +105 / +144 / +156 bps; fark en çok 3 bps. Eleme geçildi.
+  - **Bilinen zayıflık:** aynı oynaklıktaki katkı iki dönemde de istatistik olarak sıfırdan ayrılmıyor. Dakikalık kapanışla düşüş seçimde %25,0 → %30,8 (2024-06-07).
 - **Dosyalar:** ana klasörde `data/experiments/EXP-101_sonra/`.
