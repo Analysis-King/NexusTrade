@@ -129,6 +129,7 @@ olduğundan iyi görünür.
 | EXP-095 | EXP-094 adayının iki sürümü, dondurulmuş kodla ileriye dönük: v1 (kilitli sınamadaki aday), v2 (coin başına oynaklık tavanı, günlük + 8 saatlik model ortalaması, oynaklık hedefi %35); her ay arşiv verisiyle yeniden oynatılır, süreç kurulmaz | İleriye dönük ölçüm (saatlik panel simülasyonu) | 2026-12-20 → 2027-06-30 | Ön kayıt | İleriye dönük testte |
 | EXP-096 | DEMA 20 / 30 kesişimi (kullanıcının Pine kodu): kesişimden sonra patlama var mı, kesişimden önce girilebilir mi, %2 hedefle satış; olay ölçümü, önceden seçen model, portföy; geliştirme 2020-12 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-20 | Kesişim, kesişim öncesi giriş ve %2 hedef tek başına işe yaramıyor. DEMA özellikleri modele eklenince (v3) geliştirme ve seçimde kazanç büyüktü, ayrılmış 29 ayda sıfır: v3 günde +%0,293, v2 +%0,290 (oynaklık hedefi %35; fark t 0,13). Hedef %50 ile v3 +%0,378, Sharpe 3,02, düşüş %40 | İşe yarar (kural gereği), ama DEMA'nın katkısı yok; kapatıldı |
 | EXP-097 | Kesitsel modele fiyat dışı veri: prim (vadeli - endeks farkı), spot hacim ve spot alım baskısı, açık pozisyon ve long/short oranları; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 (yeni veri ancak aday elemeyi geçerse indirilir) | Araştırma (saatlik panel simülasyonu) | 2026-12-20 | Pozisyon verisi (açık pozisyon / hacim, tüm hesap oranı) sıralama becerisini belirgin artırdı (48 saat IC geliştirmede +0,020, t 6,1; seçimde +0,015, t 3,1), ama portföy getirisi artmadı (fark −0,06 ile +0,05 puan, hepsi gürültü): yakaladığı coinler çoğunlukla düşüyor, arada patlıyor. Prim ve spot akışı seçimde bir şey eklemedi. Elemeyi geçen yok, ayrılmış dönem açılmadı | Kaldı, kapatıldı |
+| EXP-098 | v2'nin emirlerini limit emirle doldurmak: maliyet dakikalık veriyle emir emir ölçülür, geçerse ucuz maliyetin taşıdığı daha hızlı kuruluş denenir; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | (çalışıyor) | Ön kayıt |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8260,3 +8261,36 @@ ettikleri için rakamlar değişebilir.
   +%0,661 / +%0,577; 7 bps +%0,602 / +%0,518. Devir günde sermayenin ~2 katı; taraf başına her 1 bps günde ~0,02 puan.
 - **Kalan dosyalar:** `data/experiments/EXP-097_veri/` altında kod ve `denemeler.jsonl`. Panel, indirilen veri ve tahminler silindi
   (`panel97.py` ve `indir97.py` ~20 dakikada yeniden kurar).
+
+### EXP-098 · Limit emirle dolum: v2'nin gerçek işlem maliyeti ve daha hızlı kuruluş
+
+- **Durum:** Ön kayıt (2026-12-20, hiçbir dolum ölçülmeden yazıldı)
+- **Neden:** v2 günde sermayenin ~2 katı işlem yapıyor; taraf başına her 1 bps günde ~0,02 puan (EXP-097). Kullanıcı 2026-12-20'de limit
+  emri denemeyi seçti.
+- **Hipotez:** emirler limit emirle girilip dolmayan kısım piyasa emriyle tamamlanınca gerçek maliyet (komisyon + fiyat kayması + kaçan emrin
+  bedeli) 7 bps'ten belirgin düşer. Maliyet düşünce, 7 bps'te kâr etmeyen daha hızlı bir kuruluş da taşınabilir olur.
+- **Bilinenler (sızıntı):** v1, v2 ve v3'ün bütün dönemlerdeki getirisi ve maliyet duyarlılığı biliniyor. Dakikalık fiyat ve dolum hiç ölçülmedi.
+- **Beklenti:** gerçek maliyet 3-4 bps; v2 ayrılmış dönemde %50 hedefle +%0,376'dan +%0,44-0,46'ya. Tek başına %0,5'e yetmesi beklenmiyor.
+- **Veri:** vadeli 1 dakikalık mumlar (arşiv, evrendeki coin-aylar); doğrulama için rastgele seçilen coin-günlerin tek tek işlemleri (aggTrades).
+- **Dolum kuralı (dakikalık):** karar t'de; emir ilk dakikanın kapanışında (t + 1 dk) gider. Alış limiti L ancak sonraki bir dakikanın dibi L'nin
+  **altına** inerse L'den dolar (değmek yetmez); satış simetrik. Maliyet, portföyün kullandığı t fiyatına göre ölçülür: yön x (dolum / fiyat − 1)
+  + komisyon. Komisyon limit 2 bps, piyasa 5 bps; piyasa emrine ayrıca 2 bps kayma (bugünkü 7 bps). Verisi olmayan emir 12 bps.
+- **Denenecek yöntemler (önceden sabit):** P: hemen piyasa emri (t + 1 dk). S5, S15, S60, S240: limit yerinde bekler, süre sonunda kalan piyasa
+  emriyle tamamlanır. T15, T60: limit her dakika son fiyata taşınır, kalan piyasa emriyle. D60, D240: limit saatlik oynaklığın dörtte biri kadar
+  daha iyi fiyata, kalan piyasa emriyle. B240: S240, ama kalan emir tamamlanmaz, sonraki karara bırakılır.
+- **Aşama 1 (maliyet):** v2 kuruluşunun (hızlı ayar, oynaklık hedefi %50) gerçek emirleri, tutar ağırlıklı ortalama maliyet. Yöntem geliştirmede
+  seçilir. **Geçer:** P'ye göre fark iki dönemde de ≤ −2 bps ve |t| ≥ 3 (karar anına göre kümelenmiş, Newey-West). **Doğrulama:** aynı emirler
+  gerçek alış-satış fiyatlarıyla (aggTrades, limit = en iyi alış; ancak o fiyatın altında işlem olunca dolar) en az 400 coin-günde yeniden ölçülür;
+  seçilen yöntemin kazancı orada da ≥ 2 bps olmalı. Farklıysa küçük olan kullanılır.
+- **Aşama 2 (portföy):** portföy her emrin kendi dolum fiyatıyla yeniden hesaplanır (v2; hedef %50 ve %35).
+- **Aşama 3 (daha hızlı kuruluş, yalnız 1. aşama geçerse):** 4 saatte bir karar veren, ufukları 4, 8, 12 ve 24 saat olan model v2'ye eklenir; en çok 4
+  kuruluş (karışım payı, düzleştirme). Aynı dolum yöntemi, emir emir. **Geçer:** v2'ye göre günlük fark geliştirmede ve seçimde > 0 ve ikisinde de
+  t ≥ 2. Seçim dönemine göre ayar yapılmaz.
+- **Karar (ayrılmış dönem 2024-07-01 → 2026-11-30, bir kez, tam ayar):** 1. aşamayı geçen yöntemle v2 ve (varsa) 3. aşamanın adayı.
+  - **Hedefe ulaştı:** oynaklık hedefi %50 ile günlük bileşik ≥ %0,5 ve düşüş ≤ %35.
+  - **Limit emir işe yarıyor:** ayrılmış dönemde de P'ye göre maliyet farkı ≤ −2 bps ve t ≥ 3. Bu bir dolum ölçümü; getiri düzeyi değil, fark
+    tarafsızdır. İleriye dönük sınamaya ayrı bir satır olarak eklenir (EXP-095'in dosyaları değişmez).
+  - **Hızlı kuruluş işe yarıyor:** v2'ye (aynı dolumla) göre günlük fark > 0 ve t ≥ 2.
+  - Değilse **Kaldı**.
+- **Sınırlar:** emrin kendi piyasa etkisi, kısmi dolum ve borsa kesintisi modellenmiyor; küçük hesap varsayılıyor.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-098_limit/`. EXP-095 dosyaları yalnız okunur.
