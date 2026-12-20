@@ -425,6 +425,8 @@ dolmadan bırakılmamasını şart koşuyor.
     kuruluşta zararlı.
     - DEMA'yı modele özellik olarak eklemek geliştirmede büyük kazanç gösterdi, ayrılmış 29 ayda v2'ye hiçbir şey eklemedi (fark
       t 0,13). Kapatıldı.
+  - EXP-097: modele fiyat dışı veri (prim, spot akışı, açık pozisyon, long/short oranları) eklendi. Pozisyon verisi sıralama becerisini
+    iki dönemde de artırdı ama portföy getirisini artırmadı. Elemeyi geçen yok; ayrılmış dönem açılmadı. Kapatıldı.
 - **Sıradaki adım:** 2027 Ocak başında EXP-095'in ilk aylık okuması; EXP-023 / 093 kontrolleri ayda bir. 2024-07 → 2026-11 artık
   v1, v2 ve v3 için görülmüş; yeni bir iyileştirmeyi ancak ileri veri doğrular.
 

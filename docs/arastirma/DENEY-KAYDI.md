@@ -128,7 +128,7 @@ olduğundan iyi görünür.
 | EXP-094 | Çok kaynaklı portföy araştırması (trend topluluğu, gün içi saat etkisi, kesitsel model, taşıma, birleşim); geliştirme 2020-07 → 2023-06, seçim 2023-07 → 2024-06, kilitli sınama 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-19 | Kilitli 29 ayda (bir kez açıldı, 7 bps) günde +%0,249, Sharpe 1,96, düşüş %44,2; aynı motordaki taban (Donchian 20 / 10) +%0,052. Adayın %70'i ileriye yürüyen ağaç modeli (piyasa nötr), %30'u hızlı trend. Geliştirme ve seçimde Sharpe 4,6 idi. Tahmin gücü azalmadı; kayıp küçük coinlerdeki tek günlük hareketlerden. Coin başına oynaklık tavanı (v2) aynı, artık görülmüş dönemde günde +%0,290 ve düşüş %29,4 veriyor | İşe yarar, hedefin altında |
 | EXP-095 | EXP-094 adayının iki sürümü, dondurulmuş kodla ileriye dönük: v1 (kilitli sınamadaki aday), v2 (coin başına oynaklık tavanı, günlük + 8 saatlik model ortalaması, oynaklık hedefi %35); her ay arşiv verisiyle yeniden oynatılır, süreç kurulmaz | İleriye dönük ölçüm (saatlik panel simülasyonu) | 2026-12-20 → 2027-06-30 | Ön kayıt | İleriye dönük testte |
 | EXP-096 | DEMA 20 / 30 kesişimi (kullanıcının Pine kodu): kesişimden sonra patlama var mı, kesişimden önce girilebilir mi, %2 hedefle satış; olay ölçümü, önceden seçen model, portföy; geliştirme 2020-12 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-20 | Kesişim, kesişim öncesi giriş ve %2 hedef tek başına işe yaramıyor. DEMA özellikleri modele eklenince (v3) geliştirme ve seçimde kazanç büyüktü, ayrılmış 29 ayda sıfır: v3 günde +%0,293, v2 +%0,290 (oynaklık hedefi %35; fark t 0,13). Hedef %50 ile v3 +%0,378, Sharpe 3,02, düşüş %40 | İşe yarar (kural gereği), ama DEMA'nın katkısı yok; kapatıldı |
-| EXP-097 | Kesitsel modele fiyat dışı veri: prim (vadeli - endeks farkı), spot hacim ve spot alım baskısı, açık pozisyon ve long/short oranları; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 (yeni veri ancak aday elemeyi geçerse indirilir) | Araştırma (saatlik panel simülasyonu) | 2026-12-20 → | Ön kayıt | Sürüyor |
+| EXP-097 | Kesitsel modele fiyat dışı veri: prim (vadeli - endeks farkı), spot hacim ve spot alım baskısı, açık pozisyon ve long/short oranları; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 (yeni veri ancak aday elemeyi geçerse indirilir) | Araştırma (saatlik panel simülasyonu) | 2026-12-20 | Pozisyon verisi (açık pozisyon / hacim, tüm hesap oranı) sıralama becerisini belirgin artırdı (48 saat IC geliştirmede +0,020, t 6,1; seçimde +0,015, t 3,1), ama portföy getirisi artmadı (fark −0,06 ile +0,05 puan, hepsi gürültü): yakaladığı coinler çoğunlukla düşüyor, arada patlıyor. Prim ve spot akışı seçimde bir şey eklemedi. Elemeyi geçen yok, ayrılmış dönem açılmadı | Kaldı, kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8191,7 +8191,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-097 · Kesitsel modele fiyat dışı veri: prim, spot akışı, açık pozisyon ve long/short oranları
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-20, yeni verinin getiriyle ilişkisine bakılmadan yazıldı)
+- **Durum:** Kaldı, kapatıldı (ön kayıt 2026-12-20, yeni verinin getiriyle ilişkisine bakılmadan yazıldı)
 - **Neden:** EXP-096'da DEMA özellikleri geliştirmede v2'yi belirgin geçti, ayrılmış dönemde hiçbir şey eklemedi; fiyattan türeyen
   bilgi modelde zaten var. Kullanıcı 2026-12-20'de fiyat dışı veriyle denemeyi seçti.
 - **Hipotez:** vadeli işlemcilerin konumu ve spot ile vadeli akışının farkı, fiyat ve hacimden çıkarılamayan bilgi taşır; modele
@@ -8227,4 +8227,36 @@ ettikleri için rakamlar değişebilir.
   - **Yeni veri işe yarıyor:** oynaklık hedefi %35 ile v2'ye göre günlük fark > 0 ve t ≥ 2. İleriye dönük sınamaya ayrı kayıtla eklenir.
   - Değilse **Kaldı**. v2'nin coin tavanı bu dönem görülerek seçildiği için düzey değil, v2'ye göre fark tarafsızdır.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-097_veri/`. EXP-095 dosyaları yalnız okunur.
-- **Sonuç:** (doldurulacak)
+- **Veri denetimi:** 264 coin, 98.370 gün dosyası (pozisyon), 4.875 ve 4.894 ay dosyası (prim, spot). Geleceği görme sınaması 0 fark;
+  elle hesapla aynı. Açık pozisyonun içindeki fiyat vadeli fiyatla her ay 0 saat kaymada örtüşüyor. Büyük hesap sütunları 2022'nin çoğunda boş.
+- **Sonuç (hızlı ayar; IC farkı günlük modelde, portföy oynaklık hedefi %50, 7 bps):** taban IC 0,063 / 0,058, portföy +%0,602 / +%0,518.
+
+  | Kuruluş | IC farkı geliştirme (t) | IC farkı seçim (t) | Portföy farkı geliştirme / seçim (puan) | Eleme |
+  | --- | ---: | ---: | ---: | --- |
+  | 1 + prim | +0,007 (3,5) | −0,001 (−0,3) | | Hayır |
+  | 2 + spot | +0,003 (1,5) | −0,001 (−0,2) | | Hayır |
+  | 3 + pozisyon | +0,017 (5,1) | +0,016 (3,0) | −0,014 / +0,030 | Hayır |
+  | 4 + hepsi | +0,021 (5,4) | +0,006 (0,9) | | Hayır |
+  | 5 yalnız yeni veri | −0,006 (−0,9) | −0,007 (−0,6) | | Hayır |
+  | 6 taban ile 5'in ortalaması | +0,013 (3,4) | +0,008 (1,4) | | Hayır |
+  | 7 ek: yalnız kesintisiz pozisyon sütunları | +0,020 (6,1) | +0,015 (3,1) | −0,028 / +0,008 | Hayır |
+  | 8 ek: 7 + prim | +0,023 (6,5) | +0,012 (2,2) | +0,048 / −0,004 | Hayır |
+  | 9 ek: 8 + ters hareket riskine göre büyüklük | (8 ile aynı) | | +0,040 / −0,033 | Hayır |
+  | 10 ek: 8, ham getiriyle eğitim | +0,029 (7,3) | +0,020 (3,3) | +0,015 / −0,059 | Hayır |
+
+  - Portföy farklarının hiçbirinde |t| 1,1'i geçmiyor. Kontroller: risk büyüklüğü eski veriyle −0,021 / −0,058, ham getiri eğitimi eski
+    veriyle −0,028 / −0,016. Ön kayıtta olmayan bir karışım da (7'nin günlüğü, 8'in 8 saatliği) ölçüldü: +0,025 / +0,002; aday sayılmadı.
+  - **Beceri artışı gerçek:** pozisyon verisi 24 saat geciktirilince kazancın çoğu kalıyor, coinler arasında karıştırılınca sıfırlanıyor; 2021'de
+    (veri yokken) fark gürültü düzeyinde. En güçlü tek özellik açık pozisyon / günlük hacim.
+  - **Neden paraya dönüşmüyor (geliştirme, 7. kuruluş):** sıra becerisi +0,032 (t 6,5) artarken ham getiriyle korelasyon +0,005 (t 1,0) artıyor.
+    Hacmi pozisyonuna göre şişmiş coinler çoğunlukla düşüyor, arada çok yükseliyor; short'ta küçük kazançlar patlamada geri veriliyor.
+  - Risk modeli ters hareketi 30 günlük oynaklıktan iyi tahmin ediyor (yukarı 0,13'e karşı 0,08; aşağı 0,26'ya karşı 0,17), ama büyüklüğü buna
+    bağlamak portföyü iyileştirmedi.
+- **Karar:** **Kaldı.** Eleme koşulunu (IC ve portföy farkı, iki dönemde de) geçen kuruluş yok. Ayrılmış dönemin yeni verisi indirilmedi, bakılmadı;
+  ileride temiz bir sınama için duruyor. EXP-095 değişmeden sürüyor.
+- **Ders:** sıralama becerisi (IC) tek başına hedef ölçü olmamalı; EXP-096'da beceri ve geliştirme portföyü birlikte artmıştı ama kalıcı olmadı,
+  burada beceri kalıcı ama getiriye dönüşmüyor.
+- **Bilgi: maliyet duyarlılığı (taban, oynaklık hedefi %50, geliştirme / seçim):** 0 bps +%0,741 / +%0,656; 2 bps +%0,701 / +%0,617; 4 bps
+  +%0,661 / +%0,577; 7 bps +%0,602 / +%0,518. Devir günde sermayenin ~2 katı; taraf başına her 1 bps günde ~0,02 puan.
+- **Kalan dosyalar:** `data/experiments/EXP-097_veri/` altında kod ve `denemeler.jsonl`. Panel, indirilen veri ve tahminler silindi
+  (`panel97.py` ve `indir97.py` ~20 dakikada yeniden kurar).
