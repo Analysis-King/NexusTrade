@@ -8574,7 +8574,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-103 · Opsiyon piyasasındaki bilgiyle BTC / ETH yönü ve sistemin boyu
 
-- **Durum:** Ön kayıt (2026-12-20; ön kayıt anında opsiyon verisinden türetilen hiçbir işaretin getiriyle ilişkisi ölçülmedi)
+- **Durum:** Kaldı, kapatıldı (ön kayıt 2026-12-20; ön kayıt anında opsiyon verisinden türetilen hiçbir işaretin getiriyle ilişkisi ölçülmemişti)
 - **Neden:** EXP-102 prim bulmadı, ama aynı veri fiyat verisinde olmayan bir şey söylüyor: koruma talebi ve piyasa emriyle opsiyon alanların yönü.
 - **Hipotez:** 08:00-09:00 arasında opsiyon piyasasından okunan işaret, sonraki 24 saatin BTC / ETH getirisini ya da mevcut sistemin (v2 %42 + EXP-099) o günkü getirisini öngörür.
 - **Bilinenler (sızıntı):** geliştirme yılında oynaklık primi yok (EXP-102). BTC, ETH ve mevcut sistemin getirileri biliniyor.
@@ -8589,3 +8589,31 @@ ettikleri için rakamlar değişebilir.
 - **Eleme (geliştirme 2024-12 → 2025-11):** (a) BTC ve ETH'de aynı ve beklenen yönde, birlikte net Sharpe ≥ 1,5 ve t ≥ 2,5; (b) aynı oynaklıkta günlük fark > 0 ve t ≥ 2,5. On ölçüm olduğundan
   eşik 2 yerine 2,5.
 - **Karar (ayrılmış 2025-12 → 2026-11, bir kez):** EXP-102'deki iki ölçüt. Elemeyi geçen yoksa **Kaldı** ve ayrılmış yılın opsiyon verisi indirilmez.
+- **Sonuç (geliştirme, 10 ölçüm): elemeyi geçen yok.**
+
+  | İşaret | Sharpe BTC / ETH | Birlikte Sharpe (t) | Sistemin boyunda kullanınca fark, % / gün (t) |
+  |---|---|---|---|
+  | Akış | −1,28 / −3,27 | −3,01 (−2,9) | −0,027 (−1,2) |
+  | Çarpıklık | +0,94 / +0,67 | +0,89 (0,9) | −0,005 (−0,2) |
+  | Vade eğimi | −0,21 / −1,28 | −0,95 (−1,0) | +0,005 (0,2) |
+  | Oynaklık primi | +0,12 / −0,29 | −0,12 (−0,1) | +0,013 (0,5) |
+  | Oynaklık değişimi | −0,46 / −0,12 | −0,28 (−0,4) | −0,008 (−0,3) |
+
+- **Karar:** **Kaldı.** Akış işareti beklenenin tersine çalışıyor; ters yön sonradan görüldüğü için burada geçmiş sayılmaz, ayrı deneyde tek kuralla sınanacak (EXP-104).
+- **Tanı (akış):** ETH'de bir sapmalık akıştan sonra 8 saatte −44 bps, 24 saatte −60 bps (t −2,8), dört çeyrekte de aynı yönde, son 1 ve 24 saatin fiyat hareketi hesaba katılınca da sürüyor (t −2,9).
+  Vadesi 3 günden uzun opsiyonlarda daha güçlü (t −3,8). BTC'de ilişki yok (t −0,8).
+
+### EXP-104 · ETH opsiyon akışının tersine işlem (tek kural, tek ölçüm)
+
+- **Durum:** Ön kayıt (2026-12-20; ayrılmış yılın opsiyon verisi bu kayıt gönderildikten sonra indirilecek)
+- **Neden:** EXP-103'ün tanısı. Olası düzenek: opsiyonu satan piyasa yapıcı korunmak için vadelide aynı yönde işlem yapar, fiyat geçici itilir ve sonraki gün geri gelir. ETH'de opsiyon hacmi
+  vadeliye göre büyük olduğundan etki orada görünür, BTC'de görünmez.
+- **Hipotez:** 08:00-09:00 arasında ETH opsiyonu alanların delta ağırlıklı net yönü yüksekse ETH sonraki 24 saatte düşer (düşükse yükselir).
+- **Uyarı:** kural, geliştirme yılında yirmiye yakın bakıştan sonra seçildi. O yılın sonucu (Sharpe 2,62, t 2,6) kanıt değildir; beklenti bunun yarısı ya da sıfır.
+- **Kural (donduruldu):** işaret EXP-103'ün 1 numarası, değiştirilmeden (bütün vadeler; vade süzgeci eklenmedi). 09:05'te ETHUSDT vadelisinde −işaret kadar pozisyon, her gün yenilenir; 5 bps ve
+  gerçek fonlama maliyeti. Boy: geliştirme yılındaki oynaklık %15 olacak çarpan (0,2246; ortalama brüt 0,17x).
+  Kod: `karar104.py` (sha256 95a57ee3518a798a…), `ops102.py` (4eb633d314263579…).
+- **Karar (2025-12-01 → 2026-11-30, bir kez):** v2 (hedef %42) + EXP-099 + bu kaynak.
+  - **Doğrulandı:** kaynak tek başına artı, Sharpe ≥ 1 ve t ≥ 2.
+  - **Hedefe ulaştı:** doğrulandı **ve** 29 aylık dönemin tamamında günlük bileşik ≥ %0,5, saatlik düşüş ≤ %35 (kaynak ilk 17 ayda kapalı sayılır).
+  - Değilse **Kaldı**. BTC aynı kuralla yalnız denetim olarak yazılır, karara girmez.
