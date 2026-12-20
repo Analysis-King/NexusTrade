@@ -8523,3 +8523,35 @@ ettikleri için rakamlar değişebilir.
   - EXP-099 için uyarı: aynı olgudan besleniyor ve onun da işlem başı kârı küçülüyor (265 → 147 → 114 bps). İleri ölçümde kaynağın ayrıca izlenmesi doğru.
   - Ayrılmış dönem artık çok kez görüldü; burada hedefi geçen yeni bir kuruluş bile ileriye dönük ölçülmeden kanıt sayılmaz.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-101_sonra/` (deneme kaydı ve sonuç; kod silindi).
+
+### EXP-102 · Opsiyon satışı: BTC ve ETH'de delta korumalı başabaş straddle
+
+- **Durum:** Ön kayıt (2026-12-20; ön kayıt anında opsiyon verisiyle hiçbir getiri ölçülmedi, yalnız kaynakların var olduğu ve alan adları kontrol edildi)
+- **Neden:** fiyat, hacim ve pozisyon verisinden yeni kaynak çıkmıyor (EXP-096, 097, 100, 101). Opsiyon satıcısı fiyatın yönünden değil, beklenen oynaklığın gerçekleşenden pahalı satılmasından
+  kazanır; v2 ve EXP-099 ile ilişkisinin düşük olması beklenir.
+- **Hipotez:** her gün satılan ve vadeliyle delta koruması yapılan başabaş straddle, komisyon, alış-satış farkı ve koruma maliyetinden sonra kazandırır.
+- **Bilinenler (sızıntı):** BTC ve ETH'nin fiyat seyri ve 2025-10-10 biliniyor. Yayınlarda BTC oynaklık primi artı; hakemsiz bir sayfa 2024-2026'da yatay ya da eksi olduğunu yazıyor.
+- **Beklenti:** prim küçülmüş olabilir; çöküş günlerinde kayıp EXP-099 ile aynı ana denk gelir. Başarı olasılığı düşük-orta.
+- **Veri:**
+  - Deribit açık işlem arşivi (`history.deribit.com`), her gün 08:00-09:00 UTC. Arşiv yalnız 2024-12'den başlıyor.
+  - Binance `EOHSummary` (saatlik opsiyon alış / satış kotasyonu), 2023-05-18 → 2023-10-23.
+  - Koruma için BTCUSDT ve ETHUSDT vadeli 1 dk mumları ve fonlama (yalnız maliyet olarak).
+  - Tardis'in ayın ilk günü örnekleri kullanılmadı: boyut kontrolü sırasında aktarım sınırına takıldı.
+- **Dönemler:** geliştirme 2024-12-01 → 2025-11-30 (Deribit, 12 ay); seçim 2023-05-18 → 2023-10-23 (Binance, başka borsa ve başka yıl); ayrılmış 2025-12-01 → 2026-11-30 (Deribit, 12 ay).
+  Ayrılmış dönemin opsiyon verisi aday sabitlenmeden indirilmez.
+- **Kural:** her gün 09:00'da, vadesi V gün olan seride fiyata en yakın kullanım fiyatından bir alım ve bir satım opsiyonu satılır; vadeye kadar taşınır.
+  - **Satış fiyatı:** 08:00-09:00 arasında o seride, başabaşa yakın (|ln(K/F)| ≤ 0,5 σ√T) **satıcının piyasa emriyle** gerçekleşen işlemlerin ortanca oynaklığı (yani alış kotasyonu) ile
+    Black-Scholes. Böyle işlem yoksa o gün satış yok.
+  - **Boy:** her gün özkaynağın sabit yüzdesi kadar prim, V güne bölünerek; BTC ve ETH eşit. Yüzde, geliştirmede kaynağın oynaklığı %15 olacak biçimde bir kez ayarlanır.
+  - **Koruma:** toplam delta, giriş oynaklığıyla, vadeli kapanış fiyatından h saatte bir sıfırlanır. Vade sonu fiyatı 07:30-08:00 ortalaması.
+  - **Maliyet:** opsiyon başına dayanağın %0,03'ü (primin en çok %12,5'i), haftalık ve uzun vadede vade sonunda %0,015 (aynı üst sınır), korumada 5 bps ve gerçek fonlama.
+- **Denenecekler (geliştirme, hepsi kayda):** V 1, 7, 30; h 1, 8; süzgeç yok / satış oynaklığı > tahmin / > 1,15 x tahmin (tahmin: son 1, 7 ve 30 günün 5 dakikalık gerçekleşen oynaklıklarının ortalaması);
+  kanat yok / delta 0,10 alım ve satım opsiyonu alıcının piyasa emri oynaklığıyla satın alınarak kayıp sınırlı. Toplam 36. Sonra en çok 6 ek kuruluş.
+- **Eleme (geliştirmede seçilen tek kuruluş; seçimde bir kez):**
+  - Geliştirmede (2025-10-10 dahil) tek başına Sharpe ≥ 1,5; BTC ve ETH ayrı ayrı artı; v2 (hedef %42) + EXP-099'a eklenince aynı oynaklıkta günlük getiri artıyor.
+  - Seçimde, Binance alış kotasyonuyla, net getiri artı.
+- **Karar (ayrılmış 12 ay, bir kez):** v2 (hedef %42) + EXP-099 + bu kaynak.
+  - **Hedefe ulaştı:** 29 aylık ayrılmış dönemin tamamında günlük bileşik ≥ %0,5 ve saatlik düşüş ≤ %35; kaynak ilk 17 ayda kapalı sayılır (o ayların bir kısmı geliştirmede kullanıldı).
+    Ayrıca kaynak tek başına Sharpe ≥ 1.
+  - **İşe yarar:** kaynaksız hesaba göre aynı oynaklıkta günlük fark > 0 ve t ≥ 2.
+  - Değilse **Kaldı**. Temel sistem bu dönemde görüldüğünden geçen sonuç da ancak ileriye dönük ölçümle kesinleşir.
