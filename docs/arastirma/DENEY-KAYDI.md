@@ -8684,7 +8684,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-106 · Dip merdivenine emir defteri süzgeci
 
-- **Durum:** Ön kayıt (2026-12-20; ön kayıt anında dolum anındaki derinliğin işlem sonucuyla ilişkisi hiçbir dönemde ölçülmedi)
+- **Durum:** Kaldı, kapatıldı (ön kayıt 2026-12-20; ön kayıt anında dolum anındaki derinliğin işlem sonucuyla ilişkisi hiçbir dönemde ölçülmemişti)
 - **Neden:** v2 + EXP-099 hedefin 0,009 puan altında ve EXP-099'un işlem başı kârı yıldan yıla küçülüyor (265 → 147 → 114 bps). Kötü dolumları önceden ayıklamak hem getiriyi hem çöküş
   riskini iyileştirir. Derinlik verisi, düşen coinin altında alıcı kalıp kalmadığını doğrudan gösteriyor; fiyat verisinde bu bilgi yok.
 - **Hipotez:** dolumdan hemen önce altta bekleyen alış tutarı olağanın çok altına inmişse düşüş sürer; yerinde duruyorsa fiyat geri döner.
@@ -8703,3 +8703,36 @@ ettikleri için rakamlar değişebilir.
 - **Karar (ayrılmış dönem, bir kez):** v2 (hedef %42) + süzgeçli EXP-099.
   - **Hedefe ulaştı:** günlük bileşik ≥ %0,5, saatlik düşüş ≤ %35 **ve** tutulan - atılan farkı beklenen yönde, t ≥ 1,65 (hedefe uzaklık küçük olduğundan eşik tek başına gürültüyle de aşılabilir).
   - **İşe yarar:** süzgeçsiz hesaba göre günlük fark > 0 ve t ≥ 2. Değilse **Kaldı**.
+- **Veri kontrolü:** dört kademenin bütün dolum olayları (sermaye sınırından önce) kullanıldı: 2023'te 2.011 olay, 122 gün, %99'unda ölçü var. Beş olayda ölçüler ham dosyadan ayrı yolla aynı;
+  dolum dakikası ve sonrası bozulunca ölçü değişmiyor.
+- **Sonuç (geliştirme 2023): hipotez ters çıktı, elemeyi geçen yok.**
+
+  | Ölçü | Tutulan (yüksek) | Atılan (düşük üçte bir) | t | v2 %42 + kaynak (süzgeçsiz +%0,672) |
+  |---|---|---|---|---|
+  | Altta kalan | +118 bps | +309 bps | −3,5 | +%0,638 |
+  | Denge | +175 | +174 | 0,0 | +%0,645 |
+  | Dayanma | +121 | +320 | −3,9 | +%0,649 |
+
+- **Tanı:** defter boşalmışken gelen dolum daha çok kazandırıyor, ama bunun çoğu defterden değil piyasadan: son 15 dakikadaki piyasa düşüşü tek başına t −6,8. Piyasa düşüşü, coin düşüşü, kademe,
+  σ ve hacim birlikte konunca "altta kalan" t −1,7'ye, "dayanma" t 0,4'e iniyor. Bütün dilimler artıda olduğundan dolum atmak her durumda getiri kaybettiriyor.
+- **Karar:** **Kaldı.** Seçim ve ayrılmış dönem ölçülmedi. Ters yön ayrı deney yapılmadı, çünkü bilgi fiyat verisinde zaten var.
+
+### EXP-107 · Anlık oynaklığa uyan dip merdiveni
+
+- **Durum:** Ön kayıt (2026-12-20; ön kayıt anında bu kuralın hiçbir dönemde ölçümü yoktu)
+- **Neden:** EXP-106 tanısı: kazancı belirleyen, düşüşün piyasa çapında ve derin olması. Merdivenin basamakları ise son 7 günün oynaklığına göre; çöküş başlayınca anlık oynaklık bunun katlarına çıkıyor,
+  basamaklar sığ kalıyor, sermaye sınırı çöküşün başında doluyor.
+- **Hipotez:** basamak aralığı anlık oynaklıkla açılırsa aynı sermaye daha derin noktalarda kullanılır: işlem başı kâr artar, çöküş anındaki kayıp azalır.
+- **Bilinenler (sızıntı):** EXP-099'un bütün dönemlerdeki sonucu ve 2025-10-10'da emirlerin çöküşün başında dolduğu biliniyor; fikir kısmen buradan. Bu yüzden ayrılmış dönem burada tam tarafsız değil;
+  geçen sonuç ancak ileriye dönük ölçümle kesinleşir.
+- **Beklenti:** daha az ama daha kârlı dolum. Getiri artışı belirsiz, çöküş riskinin azalması daha olası. Başarı olasılığı orta-düşük.
+- **Kural:** EXP-099 donmuş adayı; tek değişiklik σ yerine σ* = en büyük(σ, c x anlık). Anlık = dakikalık getirilerin karesinin üstel ortalamasının kökü x √60, yalnız önceki dakikalarla.
+  - Kaynak: coinin kendi getirisi ya da piyasanın (evrenin ortanca) getirisi. Yarı ömür h 5, 15, 60 dk. c 0,5, 1, 2. Toplam 18 ayar; sonra en çok 4 ek kuruluş.
+  - Ağırlık formülü, sınırlar, hedef, süre ve maliyetler aynı (ağırlık eski σ ile; böylece tek fark emirlerin yeri).
+- **Dönemler:** geliştirme 2021-01 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış 2024-07 → 2026-11 (EXP-099 ile aynı).
+- **Eleme:**
+  - Geliştirme: v2 (%42) ile birlikte, aynı oynaklıkta EXP-099'un değişmemiş halinden günlük fark > 0 ve t ≥ 2; kaynağın dakikalık en kötü anı daha kötü değil; komşu ayarların çoğu aynı yönde.
+  - Seçim (tek ayar, bir kez): aynı oynaklıkta fark > 0; bir dakika gecikme ve 30 bps çıkış kaymasıyla ortalama işlem > 0.
+- **Karar (ayrılmış dönem, bir kez):** v2 (hedef %42) + uyan merdiven.
+  - **Hedefe ulaştı:** günlük bileşik ≥ %0,5, saatlik düşüş ≤ %35, dakikalık kapanışla düşüş ≤ %35 **ve** EXP-099'un değişmemiş halinden fark > 0.
+  - **İşe yarar:** değişmemiş hale göre aynı oynaklıkta fark > 0 ve t ≥ 2. Değilse **Kaldı**.
