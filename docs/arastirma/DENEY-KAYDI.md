@@ -8381,3 +8381,34 @@ ettikleri için rakamlar değişebilir.
   - **İşe yarar:** v2 + D240'a göre günlük fark > 0 ve t ≥ 2 (aynı oynaklıkta). İleriye dönük ölçüme eklenir.
   - Değilse **Kaldı**. Elemeyi geçen yoksa ayrılmış dönem açılmaz.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-099_derin/`. EXP-095 ve EXP-098 dosyaları yalnız okunur.
+- **Geliştirme bulguları (2021-01 → 2023-06, 120 ayarlık tarama + 10 ek kuruluş):**
+  - **Sarkmada alış çalışıyor:** coin piyasadan bağımsız olarak sert düşünce (τ 15 dk) derin alış emri beş yarıyılın beşinde de artı; derinlik arttıkça işlem
+    başına net artıyor (H 60, hedef %100: k 2 +14, k 3 +46, k 4 +101, k 6 +231 bps). **Sıçramada satış çalışmıyor** (her derinlikte ~0 ya da eksi): aday yalnız long.
+  - Piyasa hareketi çıkarılmadan (toplam düşüşe göre) kurulan hali çok daha zayıf. k 1 komisyonu karşılamıyor.
+  - Geri dönüş kalıcı: k 6'da piyasadan arındırılmış getiri 2022-23H1'de 15 dakikada +92 bps (t 4,9), 24 saatte +131 (t 4,2); kazancın çoğu ilk 15-30 dakikada.
+  - Kâr işlemlere ve coinlere yayılmış (en iyi 10 işlem %2-4, 150+ coin), günlere yığılmış (911 günün 170'inde dolum; en iyi 10 gün %54-70): kaynak, toplu çöküşler.
+  - Evreni 81-250. coinlere genişletmek Sharpe'ı artırmadı (2,25 → 1,97): dolumlar aynı anlarda geliyor. τ 5 ve 30, H 60 ve 240 benzer sonuç verdi.
+  - **Düzeltilen hata:** ilk portföy hesabında aynı dakikada dolan emirler brüt sınırını aşıyordu (2x yerine 8,9x). Sınır kesinleştirildi: sığmayan emir yapılmaz,
+    aynı dakikadaki dolumlarda dakika sonunda en zararda olan önce alınır (karamsar).
+- **Aday (2026-12-20, geliştirme ile seçildi):** yalnız long; τ 15 dk; dört kademe k 6, 8, 10, 12; hedef adil fiyat; H 30 dk; stop yok; emir başına ağırlık
+  min(0,05 x %1 / σ, 0,1); toplam brüt en çok 1x, kademe başına 0,25x. H 30, 10 ek kuruluş içinde kayma ve gecikme sınamalarıyla birlikte en yüksek Sharpe'ı verdiği için.
+- **Eleme sonucu (v2 hızlı ayar + D240):**
+
+  | | Geliştirme | Seçim (bir kez) |
+  | --- | --- | --- |
+  | Kaynak tek başına | +%0,159 · Sh 2,22 · düşüş %8 · 30 ayın 27'si artı | +%0,132 · Sh 2,93 · düşüş %10 · 12 ayın 10'u artı |
+  | Ortalama işlem (net) | +265 bps, kazanma 0,77 | +147 bps, 0,73 |
+  | + 1 dk gecikme / + 30 bps çıkış kayması | +%0,155 / +%0,144 | +%0,140 / +%0,107 |
+  | v2 hedef %50 → kaynakla | +%0,685 (düşüş %20) → +%0,845 (%20) | +%0,625 (%25) → **+%0,760 (%22)** |
+  | v2 hedef %35 → kaynakla | +%0,517 (%15) → +%0,677 (%14) | +%0,504 (%21) → +%0,638 (%19) |
+  | Aynı oynaklıkta fark (v2 %50) | +0,014 (t 0,3) | +0,112 (t 2,2) |
+  | v2 ile günlük ilişki | +0,06 | −0,09 |
+
+  - Gerçek işlemler (350 dolum): 2021 benzetim +671, gerçek +546 bps (−125 ± 106); 2022-23H1 +120 / +108; seçim +107 / +109. Dolanların oranı 0,95 - 1,00. Geçti.
+  - Benzetim ayrı yazılmış Python döngüsüyle olay olay aynı (1.838 işlem).
+  - Birleşik hesabın dakika içi en kötü anı −%19 (2021-09-07, bütün coinler aynı anda dipte).
+  - Dört koşul da geçti; geliştirmedeki aynı oynaklık farkı küçük ve kesin değil, v2 %35 ile hafif eksi (−0,004).
+- **Ayrılmış dönem için sabitlenen (açılmadan önce):** v2 tam ayar + D240 + aday. **Birincil: v2 oynaklık hedefi %42.** Bu sayı, v2'nin ayrılmış dönemdeki düşüşü bilindiği
+  için seçildi (hedef %50'de %38, %35'te %29); bu yüzden toplam getiri düzeyi tarafsız değildir, kaynağın katkısı tarafsızdır. %50 ve %35 bilgi olarak raporlanır.
+  Bilinen bir risk: 2025-10-10 çöküşü; 1x sınır bunu düşünerek 2x yerine seçildi.
+  - Dosya özetleri (sha256, ilk 12): derin f3e032e7bb43, derin99 24d46374680f, port99 ddccba36008b, bir99 022ee56ae2f3, sec99 2729c4369f98, v2seri f0491b3cbb4e, kilit99 3a35e5271ad8, cokus99 11632d1a2393.
