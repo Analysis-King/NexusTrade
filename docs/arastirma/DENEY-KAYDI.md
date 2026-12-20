@@ -127,7 +127,7 @@ olduğundan iyi görünür.
 | EXP-093 | EXP-061 oynaklık katmanı EXP-023 paper'ının günlük getirilerinde (ileriye dönük; paper açılıştan yeniden oynatılarak eğri çıkarılır, 6 aylık ısınma karar dışı); karar EXP-023 bittiğinde: ölçekli oran ≥ ölçeksiz ise Tutarlı | Ölçüm (paper eğrisi + katman) | 2026-12-06 → | Ön kayıt; yeniden oynatma gerçek paper'la birebir (2026-12-06, 12-16); 14 günde ölçekli oran ölçeksizin 1,23 katı (karar için anlamsız) | İleriye dönük testte |
 | EXP-094 | Çok kaynaklı portföy araştırması (trend topluluğu, gün içi saat etkisi, kesitsel model, taşıma, birleşim); geliştirme 2020-07 → 2023-06, seçim 2023-07 → 2024-06, kilitli sınama 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-19 | Kilitli 29 ayda (bir kez açıldı, 7 bps) günde +%0,249, Sharpe 1,96, düşüş %44,2; aynı motordaki taban (Donchian 20 / 10) +%0,052. Adayın %70'i ileriye yürüyen ağaç modeli (piyasa nötr), %30'u hızlı trend. Geliştirme ve seçimde Sharpe 4,6 idi. Tahmin gücü azalmadı; kayıp küçük coinlerdeki tek günlük hareketlerden. Coin başına oynaklık tavanı (v2) aynı, artık görülmüş dönemde günde +%0,290 ve düşüş %29,4 veriyor | İşe yarar, hedefin altında |
 | EXP-095 | EXP-094 adayının iki sürümü, dondurulmuş kodla ileriye dönük: v1 (kilitli sınamadaki aday), v2 (coin başına oynaklık tavanı, günlük + 8 saatlik model ortalaması, oynaklık hedefi %35); her ay arşiv verisiyle yeniden oynatılır, süreç kurulmaz | İleriye dönük ölçüm (saatlik panel simülasyonu) | 2026-12-20 → 2027-06-30 | Ön kayıt | İleriye dönük testte |
-| EXP-096 | DEMA 20 / 30 kesişimi (kullanıcının Pine kodu): kesişimden sonra patlama var mı, kesişimden önce girilebilir mi, %2 hedefle satış; olay ölçümü, önceden seçen model, portföy; geliştirme 2020-12 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-20 → | Ön kayıt | Sürüyor |
+| EXP-096 | DEMA 20 / 30 kesişimi (kullanıcının Pine kodu): kesişimden sonra patlama var mı, kesişimden önce girilebilir mi, %2 hedefle satış; olay ölçümü, önceden seçen model, portföy; geliştirme 2020-12 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik panel simülasyonu) | 2026-12-20 | Kesişim, kesişim öncesi giriş ve %2 hedef tek başına işe yaramıyor. DEMA özellikleri modele eklenince (v3) geliştirme ve seçimde kazanç büyüktü, ayrılmış 29 ayda sıfır: v3 günde +%0,293, v2 +%0,290 (oynaklık hedefi %35; fark t 0,13). Hedef %50 ile v3 +%0,378, Sharpe 3,02, düşüş %40 | İşe yarar (kural gereği), ama DEMA'nın katkısı yok; kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8108,7 +8108,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-096 · DEMA 20 / 30 kesişiminden önce giriş ve %2 hedefle satış
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-20, olay ölçümü yapılmadan önce yazıldı)
+- **Durum:** İşe yarar (kural gereği), DEMA'nın katkısı yok; kapatıldı (ön kayıt 2026-12-20, olay ölçümü yapılmadan önce yazıldı)
 - **Kaynak:** kullanıcının Pine kodu ve fikri: "kesişimden sonra ani patlamalar olabiliyor; kesişimden önce girilebilirse %2 kârla
   satılabilir". Kod, bir sonraki mumda DEMA 20 ile DEMA 30'u eşitleyen kapanış fiyatını (`Decc`) çiziyor.
 - **Bilinenler (sızıntı):** 2026-12-20'de aynı kesişim yılın ilk 50 coininde ölçüldü, 2024-07 sonrası dahil: kapanışta giriş portföyde
@@ -8166,4 +8166,24 @@ ettikleri için rakamlar değişebilir.
     temiz olan kısım aynı kuruluşta DEMA'nın eklediği fark.
   - Özetler (sha256, ilk 12): olay96 01f4677caa3d, kesit96 428e3a2f7609, kport 7ad9ccf82dc1, kilit96 884a710dc664; motor, model ve agac
     EXP-095'tekilerle aynı. 48 portföy ölçümü `denemeler.jsonl`'de.
-- **Sonuç:** (doldurulacak)
+- **Sonuç (ayrılmış dönem, 2024-07-01 → 2026-11-30, bir kez açıldı, 2026-12-20): İşe yarar; hedefe ulaşmadı ve DEMA bir şey eklemedi.**
+
+  | Ayrılmış dönem | Günlük bileşik | Sharpe | Düşüş | 12 bps günlük |
+  | --- | ---: | ---: | ---: | ---: |
+  | **v3, hedef %50 (aday)** | +%0,378 | 3,02 | %40 | +%0,281 |
+  | v3, hedef %35 | +%0,293 | 3,08 | %30 | +%0,224 |
+  | v3 yalnız model, hedef %50 | +%0,356 | 2,87 | %42 | +%0,256 |
+  | v2, hedef %35 (EXP-095 kodu) | +%0,290 | 3,10 | %29 | +%0,224 |
+  | v2, hedef %50 (EXP-094 keşfi) | +%0,376 | 3,02 | %39 | |
+
+  - v3 ile v2'nin günlük farkı (ikisi de %35) +0,004 puan, t 0,13. Geliştirme ve seçimde aynı fark +0,127 ve +0,061 puandı.
+  - Karar kuralının "İşe yarar" koşulu (Sharpe ≥ 1, 12 bps > 0) tutuyor, ama bu v2'nin zaten verdiği sonuç; üstelik v2'nin coin
+    tavanı bu dönem görülerek seçilmişti.
+  - 29 ayın 21'i artı, 12'si günde %0,5'in üstünde (hedef %50). Yıllara göre +%0,530 (2024'ün ikinci yarısı), +%0,433, +%0,234.
+  - **Ders:** DEMA da fiyattan türetilen bir bilgi; modeldeki getiri, oynaklık ve kanal özellikleri onu büyük ölçüde içeriyor.
+    Geliştirmede kazancın büyük, seçimdeki eşleştirilmiş sınamanın zayıf (t 1,8) olması bunun ilk işaretiydi.
+  - İleriye dönük sınamaya eklenmedi: v2'den ayırt edilemiyor. EXP-095 değişmeden sürüyor.
+  - Eğitim ikinci denemede bitti; ilki bilgisayarı kilitlediği için durduruldu ve hiçbir çıktı yazmadı. İkincisi `calis96.py` ile
+    (8 iş parçacığı, düşük öncelik, ufuklar tek tek) çalıştı; küçük örnekte tahminler birebir aynı.
+- **Kalan dosyalar:** `data/experiments/EXP-096_dema/` altında v3'ü üreten kod, `v2_gunluk.json`, `denemeler.jsonl`, `kilit_sonuc.txt`. Panel ve ara
+  tahminler silindi.

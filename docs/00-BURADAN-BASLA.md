@@ -417,6 +417,17 @@ dolmadan bırakılmamasını şart koşuyor.
 
 > Her oturum sonunda burayı güncelle. En yeni kayıt en üstte.
 
+### 2026-12-20
+
+- **Faz:** Strateji araştırması sürüyor. Üç ileriye dönük ölçüm: EXP-023, EXP-093, EXP-095.
+- **Bu oturumda yapılanlar:**
+  - EXP-096: kullanıcının DEMA 20 / 30 kesişimi fikri (kesişimden önce gir, %2'de sat) denendi. Tek başına kenar yok; %2 hedef her
+    kuruluşta zararlı.
+    - DEMA'yı modele özellik olarak eklemek geliştirmede büyük kazanç gösterdi, ayrılmış 29 ayda v2'ye hiçbir şey eklemedi (fark
+      t 0,13). Kapatıldı.
+- **Sıradaki adım:** 2027 Ocak başında EXP-095'in ilk aylık okuması; EXP-023 / 093 kontrolleri ayda bir. 2024-07 → 2026-11 artık
+  v1, v2 ve v3 için görülmüş; yeni bir iyileştirmeyi ancak ileri veri doğrular.
+
 ### 2026-12-19
 
 - **Faz:** Kullanıcı strateji araştırmasını yeniden başlattı (EXP-094). Üç ileriye dönük ölçüm sürüyor: EXP-023, EXP-093,
