@@ -417,6 +417,18 @@ dolmadan bırakılmamasını şart koşuyor.
 
 > Her oturum sonunda burayı güncelle. En yeni kayıt en üstte.
 
+### 2026-12-21
+
+- **Faz:** Strateji araştırması sürüyor. Altı ileriye dönük ölçüm: EXP-023, EXP-093, EXP-095, EXP-098, EXP-099 (v2 + dip merdiveni), EXP-108 (kilit short).
+- **Bu oturumda yapılanlar:**
+  - EXP-108: yeni tür veri, DefiLlama'nın token kilit açılımı takvimi (kullanıcının izniyle indirildi). Ekibe ve yatırımcılara büyük açılım (≥ 1 günlük işlem hacmi) yaklaşan coin 7 gün önceden
+    short, 10 gün sonra kapanır; piyasa endeksiyle korunur. Ayrılmış 29 ayda 77 pozisyonda coin endeksin %5,1 gerisinde kaldı (t −2,6). v2 + dip merdiveniyle birlikte **+%0,539 / gün,
+    düşüş %33,9**: ön kayıtlı hedef şartlarını geçen ilk sonuç.
+  - Kesin değil: takvim bugünkü hali (o günkü değil), en kârlı üç coin çıkınca t 1,5, düşüş sınıra yakın. İleriye dönük ölçüme alındı; takvim her ay yeniden indirilir, böylece ileride
+    yalnız o gün bilinen açılımlar kullanılır.
+- **Sıradaki adım:** 2027 Ocak başında EXP-095, 098, 099 ve 108'in ilk aylık okuması (komutlar deney kaydında; EXP-108 için önce `ileri108.py indir`). EXP-023 / 093 kontrolleri ayda bir.
+  Kararlar 2027-07 başında.
+
 ### 2026-12-20
 
 - **Faz:** Strateji araştırması sürüyor. Beş ileriye dönük ölçüm: EXP-023, EXP-093, EXP-095, EXP-098 (EXP-095 kararları, limit emirle),

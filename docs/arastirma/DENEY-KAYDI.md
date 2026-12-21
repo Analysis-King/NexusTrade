@@ -139,6 +139,7 @@ olduğundan iyi görünür.
 | EXP-105 | Emir defteri derinliği (bookDepth, ±%1 - %5) ile coinler arası günlük sıralama; geliştirme 2023-02 → 2023-12 | Araştırma (saatlik panel simülasyonu) | 2026-12-20 | Beş işaretin hiçbiri maliyeti aşmadı; en güçlüsü (defter / hacim, IC +0,089) v2'nin hacim ve oynaklık özelliklerinden arındırılınca +0,013'e iniyor | Kaldı, kapatıldı |
 | EXP-106 | Dip merdivenine emir defteri süzgeci; geliştirme 2023 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | Hipotez ters çıktı: defter boşalmışken dolum daha kârlı (+309 / +118 bps), ama bunu piyasa çapındaki düşüş açıklıyor; dolum atmak her durumda getiri kaybettiriyor | Kaldı, kapatıldı |
 | EXP-107 | Anlık oynaklığa uyan dip merdiveni; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | Geliştirmede aynı oynaklıkta +0,048 (t 3,2), seçimde +0,004, ayrılmış dönemde −0,023 (t −1,6); v2 ile +%0,472, değişmemiş hali +%0,491 | Kaldı, kapatıldı |
+| EXP-108 | Token kilit açılımından (ekip, yatırımcı) 7 gün önce short, 10 gün sonra çıkış, endekse karşı korumalı (DefiLlama takvimi); geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik benzetim) | 2026-12-21 | Ayrılmış dönemde v2 + dip ile +%0,539 / gün, düşüş %33,9, aynı oynaklıkta fark +0,042 (t 2,1); takvim o günkü değil, birkaç coin taşıyor | Hedefe ulaştı; ileriye dönük ölçümde |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8769,7 +8770,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-108 · Token kilit açılımından önce short, piyasaya karşı korumalı (DefiLlama takvimi)
 
-- **Durum:** Ön kayıt (2026-12-21; ön kayıt anında bu kuralın hiçbir dönemde getiri ölçümü yoktu)
+- **Durum:** Ayrılmış dönemde hedefe ulaştı; ileriye dönük ölçümde (ön kayıt 2026-12-21; ön kayıt anında bu kuralın hiçbir dönemde getiri ölçümü yoktu)
 - **Neden:** EXP-094 - 107 fiyat, hacim, pozisyon, opsiyon ve emir defteri verisini tüketti; yeni tür veri gerekiyor. Kilit açılımı takvimi önceden ilan ediliyor ve v2'nin hiçbir özelliğinde yok.
 - **Hipotez:** ekibe ve yatırımcılara (insiders, privateSale) büyük açılım yaklaşan coin, açılımdan önceki haftalarda piyasadan kötü gider (önden satış, korunma, satış baskısı). Keyrock (16.000+ olay)
   ve The Tie bunu bildiriyor; yöntemleri ve tam rakamları görülmedi.
@@ -8811,3 +8812,30 @@ ettikleri için rakamlar değişebilir.
 - **Seçim (bir kez, 2023-07 → 2024-06):** 17 pozisyon, 8 coin (ENS, APT, IMX, ARB, STRK, SUI, PYTH, MAV); göreli ortalama −%4,6 (t −1,0), medyan −%6,0, %76'sı eksi. Kaynak +%0,021 / gün
   (maliyet iki katıyla +%0,019); birlikte +%0,700 → +%0,721, düşüş %21,7 → %21,0; aynı oynaklıkta fark **+0,014 (t 0,8)**. Ön kayıttaki şartlar geçildi.
 - **Ayrılmış dönem açılmadan önceki not:** ayrılmış dönemde büyük olay 4 - 5 kat daha sık, kaynak daha büyük olacak. Beklenti küçük bir artı; %0,5 sınırı aşılsa bile t < 2 ise kanıt sayılmayacak.
+- **Sonuç (ayrılmış dönem, 2024-07-01 → 2026-11-30, bir kez; dosya özetleri değişmedi, tabanın bilinen sonucu aynen çıktı):**
+
+  | Kuruluş | Kaynak tek başına | Birlikte (v2 %42 + dip) | Düşüş (saatlik) | Aynı oynaklıkta fark (t) |
+  |---|---|---|---|---|
+  | v2 %42 + dip merdiveni | - | +%0,491 · Sh 4,02 | %31,7 | - |
+  | + kilit short | +%0,047 · Sh 1,61 | **+%0,539** · Sh 4,34 | **%33,9** | **+0,042 (2,1)** |
+  | + kilit short, maliyet iki kat | +%0,044 | +%0,536 | %34,0 | +0,039 (2,0) |
+  | v2 %50 + dip + kilit short | +%0,047 | +%0,590 | %37,2 | +0,043 (2,2) |
+
+  - 77 pozisyon, 36 coin; göreli ortalama −%5,1 (t −2,6), medyan −%6,8, %71'i eksi. Kaynak v2 + dip ile ilişkisiz (kor −0,07); brüt ortalama 0,15, en çok 0,73.
+  - Alt dönemler (aritmetik, günlük kaynak katkısı): 2024-07 → 11 +0,025, 2024-12 → 2025-11 +0,028, 2025-12 → 2026-11 +0,080.
+  - Yoğunlaşma: en kârlı üç coin (H, ME, STRK) çıkarılınca birlikte +%0,521, fark +0,027 (t 1,5). En iyi 10 olay çıkarılınca göreli −%1,2. En çok kaybettiren ZRO, PUMP, JUP.
+  - En büyük düşüş tabanınkiyle aynı yerde (zirve 2026-06-08, dip 2026-07-25); kaynak bu dönemde kaybetti, düşüş %31,7 → %33,9.
+- **Karar:** ön kayıtlı şartlarla **hedefe ulaştı** (günlük bileşik +%0,539 ≥ %0,5; saatlik düşüş %33,9 ≤ %35; fark +0,042 > 0; ayrıca t 2,1 ile "işe yarar"). Serinin ilk hedefi geçen sonucu.
+  Kesin değil:
+  - Takvim bugünkü son hali; ertelenen ya da sonradan eklenen açılımlar geçmişe yansımış olabilir.
+  - Ayrılmış dönemin genel seyri biliniyordu (fikir oradan gelmedi, ama tam kör değil).
+  - Sonuç birkaç coinden güç alıyor (üçü çıkınca t 1,5); düşüş sınıra yakın.
+  - Dakikalık ölçümle düşüş ölçülmedi; v2 + dip'in dakikalık düşüşü zaten %34 - 40 (2025-10-10).
+- **İleriye dönük ölçüm (2026-12-21'de eklendi):** `ileri108.py`, donmuş `sim108.kos` ile. Olay ancak girişinden önceki bir günde indirilmiş en son takvimde varsa alınır: ilk takvim bugün
+  indirilen dosya, bu yüzden ilk pozisyonlar 2026-12-22'den. Ayrılmış dönemde takvim kuralı kapalıyken karar108 ile aynı 77 pozisyon (bir fark: veri bitişinden sonraki WET açılımı).
+  - Komutlar, EXP-099'un `ileri99.py` adımından sonra: `py -3.13 data/experiments/EXP-108_kilit/ileri108.py indir` (DefiLlama takvimini o günün adıyla indirir, ~24 MB), ardından
+    `py -3.13 data/experiments/EXP-108_kilit/ileri108.py 2026-12-20 2027-01-01` (EXP-099'un sonuç dosyasıyla birleşik de yazar; birkaç saniye).
+  - Karar 2027-07 başında, EXP-095 / 098 / 099 ile birlikte: ileri altı ayda birleşik günlük ≥ %0,5 ve kaynağın göreli ortalaması eksi.
+  - Donmuş dosyalar (sha256, ilk 12): ileri108 f554763b4db4, sim108 12be90d2b8b4, hazir108 e2be7343c399, olay108.json d118778e0172, hazir108.npz faf91d129967, emissionsIndex.json 4ed4975e7f69.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-108_kilit/` (`kapsam108.py`, `hazir108.py`, `sim108.py`, `karar108.py`, `ileri108.py`, `olay108.json`, `hazir108.npz`, `ham/` takvim,
+  deneme kaydı, ayrılmış dönem çıktısı).
