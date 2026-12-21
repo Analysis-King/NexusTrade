@@ -417,6 +417,13 @@ dolmadan bırakılmamasını şart koşuyor.
 
 > Her oturum sonunda burayı güncelle. En yeni kayıt en üstte.
 
+### 2026-12-22
+
+- **Faz:** Strateji araştırması sürüyor. İleriye dönük ölçümler değişmedi (EXP-023, 093, 095, 098, 099, 108).
+- **Bu oturumda yapılanlar:** EXP-109 (sürekli emisyon baskısı: küçük ve doğrusal açılımı hacmine göre yüksek coinleri haftalık short) geliştirmede kaldı; 12 ayarın hepsinde katkı eksi.
+  Açılım etkisi yalnız büyük, tek seferlik cliff'lerde.
+- **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi).
+
 ### 2026-12-21
 
 - **Faz:** Strateji araştırması sürüyor. Altı ileriye dönük ölçüm: EXP-023, EXP-093, EXP-095, EXP-098, EXP-099 (v2 + dip merdiveni), EXP-108 (kilit short).

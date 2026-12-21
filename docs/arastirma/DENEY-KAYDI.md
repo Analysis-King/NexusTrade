@@ -140,6 +140,7 @@ olduğundan iyi görünür.
 | EXP-106 | Dip merdivenine emir defteri süzgeci; geliştirme 2023 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | Hipotez ters çıktı: defter boşalmışken dolum daha kârlı (+309 / +118 bps), ama bunu piyasa çapındaki düşüş açıklıyor; dolum atmak her durumda getiri kaybettiriyor | Kaldı, kapatıldı |
 | EXP-107 | Anlık oynaklığa uyan dip merdiveni; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | Geliştirmede aynı oynaklıkta +0,048 (t 3,2), seçimde +0,004, ayrılmış dönemde −0,023 (t −1,6); v2 ile +%0,472, değişmemiş hali +%0,491 | Kaldı, kapatıldı |
 | EXP-108 | Token kilit açılımından (ekip, yatırımcı) 7 gün önce short, 10 gün sonra çıkış, endekse karşı korumalı (DefiLlama takvimi); geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik benzetim) | 2026-12-21 | Ayrılmış dönemde v2 + dip ile +%0,539 / gün, düşüş %33,9, fark +0,042 (t 2,1); arşivdeki o günkü takvimle +%0,520, düşüş %34,1, fark +0,023 (t 1,4); birkaç coin taşıyor | Hedefe ulaştı; ileriye dönük ölçümde |
+| EXP-109 | Sürekli emisyon baskısı: önümüzdeki 30 günün açılımı / hacim en yüksek N coin haftalık short, endekse karşı (DefiLlama takvimi, küçük cliff + doğrusal) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın hepsinde tabana (v2 + dip + kilit) katkı eksi (fark −0,035 ile −0,131); göreli getiri ~0 | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8874,7 +8875,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-109 · Sürekli emisyon baskısı: önümüzdeki 30 günde açılacak token hacmine göre yüksekse haftalık short (DefiLlama takvimi)
 
-- **Durum:** Ön kayıt (2026-12-22; bu sinyalle hiçbir dönemde getiri ölçülmedi)
+- **Durum:** Kaldı (geliştirmede hiçbir ayar geçmedi; ön kayıt 2026-12-22, bu sinyalle o ana kadar hiçbir dönemde getiri ölçülmemişti)
 - **Neden:** EXP-108'de büyük tek seferlik açılımdan önce coin endeksin ~%5 gerisinde kaldı; etki o günkü takvimle de duruyor. Aynı takvimin geri kalanı (küçük aylık açılımlar ve doğrusal
   vesting) hiç denenmedi. Kilit short olay başına çalışıyor ve az pozisyon açıyor; sürekli bir sıralama daha çok coine yayılır.
 - **Hipotez:** önümüzdeki 30 günde açılacak ekip / yatırımcı tokenının değeri günlük işlem hacmine göre yüksek olan coin, sonraki hafta piyasanın gerisinde kalır (sürekli satış baskısı).
@@ -8895,3 +8896,18 @@ ettikleri için rakamlar değişebilir.
 - **Karar (ayrılmış dönem, bir kez):** **İşe yarar:** tabana eklenince aynı oynaklıkta fark > 0 ve t ≥ 2, saatlik düşüş ≤ %35. Değilse **Kaldı**.
 - **Zayıflıklar:** takvim bugünkü hâli (EXP-108'deki arşiv sınaması yalnız cliff'lere bakabildi); büyük cliff'ler kilit short'la çakışır, bu yüzden "yalnız doğrusal" ayarları ayrı.
 - **Beklenti:** düşük-orta. Doğrusal açılım piyasaca biliniyor ve fiyata sinmiş olabilir.
+- **Geliştirme, ilk benzetim (geçersiz):** EXP-108'in motoru gibi adet girişte sabitti ve yeniden seçilen coinin pozisyonu uzuyordu. Bazı coinler aylarca seçili kaldı
+  (SOL short'u 2021-01 → 2022-02, göreli +%3.849; AXS, NEAR benzer): birlikte düşüş %38 - 100, bütün ayarlarda fark eksi (t −2,1 ile −6,7). Uzun tutulan sabit adetli short gerçekçi
+  bir risk yönetimi değil; ön kayıttaki ağırlık formülünün niyeti haftalık yenilemeydi.
+- **Geliştirme, düzeltilmiş benzetim (ağırlık her pazartesi formüle göre yenilenir, maliyet yalnız ağırlık değişimine):** 12 ayarın hepsinde aynı oynaklıkta fark eksi.
+
+  | Ayar | Coin-hafta | Göreli ort (t) | Kaynak gün | Birlikte (taban +%0,782) | Fark (t) |
+  |---|---|---|---|---|---|
+  | ekip + yatırımcı, cliff + doğrusal, N 5 / 10 / 20 | 650 / 1300 / 2081 | +%0,0 / +0,2 / +0,3 | −0,015 / −0,037 / −0,050 | +0,766 / +0,743 / +0,731 | −0,070 (−2,4) / −0,112 / −0,123 |
+  | ekip + yatırımcı, yalnız doğrusal, N 5 / 10 / 20 | 650 / 1295 / 1826 | −%0,2 / +0,4 / +0,4 | −0,006 / −0,040 / −0,057 | +0,775 / +0,741 / +0,723 | −0,058 (−2,0) / −0,113 / −0,131 |
+  | bütün türler, cliff + doğrusal, N 5 / 10 / 20 | 650 / 1300 / 2556 | −%0,8 (−1,5) / −0,1 / +0,3 | +0,029 / −0,002 / −0,042 | +0,810 / +0,779 / +0,739 | −0,035 (−1,2) / −0,080 / −0,113 |
+  | bütün türler, yalnız doğrusal, N 5 / 10 / 20 | 650 / 1300 / 2506 | −%0,2 / −0,1 / +0,3 | +0,003 / +0,012 / −0,038 | +0,785 / +0,794 / +0,743 | −0,054 (−1,8) / −0,069 / −0,111 |
+
+- **Karar:** **Kaldı**, seçim ve ayrılmış dönem açılmadı. Ek kuruluş denenmedi: göreli getiri bütün ayarlarda sıfır civarında, kurtaracak bir yön yok.
+- **Ders:** açılım etkisi büyük ve tek seferlik cliff'lerde (EXP-108); sürekli ve küçük açılımlar fiyata sinmiş. Emisyonu yüksek genç coinler 2021'de en çok yükselenlerdi (SOL, AXS, NEAR).
+- **Dosyalar:** ana klasörde `data/experiments/EXP-109_emisyon/` (`hazir109.py`, `sim109.py`, deneme kaydı); büyük dizi dosyası silindi.
