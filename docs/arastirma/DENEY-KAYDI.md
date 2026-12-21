@@ -8808,3 +8808,6 @@ ettikleri için rakamlar değişebilir.
   - Komşu ayarların 3'te 2'si aynı yönde; şart kıl payı geçildi. Beklenti: seçimde olay çok az (~6 - 9), sonuç büyük ölçüde gürültü.
   - Dosya özetleri (sha256, ilk 12): karar108 ad613096cf39, sim108 12be90d2b8b4, hazir108 e2be7343c399, kapsam108 dfbdf398d632, olay108.json d118778e0172, hazir108.npz faf91d129967,
     emissionsIndex.json 4ed4975e7f69.
+- **Seçim (bir kez, 2023-07 → 2024-06):** 17 pozisyon, 8 coin (ENS, APT, IMX, ARB, STRK, SUI, PYTH, MAV); göreli ortalama −%4,6 (t −1,0), medyan −%6,0, %76'sı eksi. Kaynak +%0,021 / gün
+  (maliyet iki katıyla +%0,019); birlikte +%0,700 → +%0,721, düşüş %21,7 → %21,0; aynı oynaklıkta fark **+0,014 (t 0,8)**. Ön kayıttaki şartlar geçildi.
+- **Ayrılmış dönem açılmadan önceki not:** ayrılmış dönemde büyük olay 4 - 5 kat daha sık, kaynak daha büyük olacak. Beklenti küçük bir artı; %0,5 sınırı aşılsa bile t < 2 ise kanıt sayılmayacak.
