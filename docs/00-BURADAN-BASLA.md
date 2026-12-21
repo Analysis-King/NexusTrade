@@ -426,6 +426,8 @@ dolmadan bırakılmamasını şart koşuyor.
     düşüş %33,9**: ön kayıtlı hedef şartlarını geçen ilk sonuç.
   - Kesin değil: takvim bugünkü hali (o günkü değil), en kârlı üç coin çıkınca t 1,5, düşüş sınıra yakın. İleriye dönük ölçüme alındı; takvim her ay yeniden indirilir, böylece ileride
     yalnız o gün bilinen açılımlar kullanılır.
+  - EXP-108 arşiv sınaması (kullanıcının izniyle web.archive.org'dan 45 takvim kopyası): o gün DefiLlama'da bilinmeyen açılımlar çıkarılınca 77 → 47 pozisyon, birlikte **+%0,520,
+    düşüş %34,1**, fark t 2,1 → 1,4. Ön kayıtlı şartla sonuç bozulmuyor, ama kanıt zayıfladı; olay başına etki (~%5) aynı kaldı.
 - **Sıradaki adım:** 2027 Ocak başında EXP-095, 098, 099 ve 108'in ilk aylık okuması (komutlar deney kaydında; EXP-108 için önce `ileri108.py indir`). EXP-023 / 093 kontrolleri ayda bir.
   Kararlar 2027-07 başında.
 

@@ -139,7 +139,7 @@ olduğundan iyi görünür.
 | EXP-105 | Emir defteri derinliği (bookDepth, ±%1 - %5) ile coinler arası günlük sıralama; geliştirme 2023-02 → 2023-12 | Araştırma (saatlik panel simülasyonu) | 2026-12-20 | Beş işaretin hiçbiri maliyeti aşmadı; en güçlüsü (defter / hacim, IC +0,089) v2'nin hacim ve oynaklık özelliklerinden arındırılınca +0,013'e iniyor | Kaldı, kapatıldı |
 | EXP-106 | Dip merdivenine emir defteri süzgeci; geliştirme 2023 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | Hipotez ters çıktı: defter boşalmışken dolum daha kârlı (+309 / +118 bps), ama bunu piyasa çapındaki düşüş açıklıyor; dolum atmak her durumda getiri kaybettiriyor | Kaldı, kapatıldı |
 | EXP-107 | Anlık oynaklığa uyan dip merdiveni; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | Geliştirmede aynı oynaklıkta +0,048 (t 3,2), seçimde +0,004, ayrılmış dönemde −0,023 (t −1,6); v2 ile +%0,472, değişmemiş hali +%0,491 | Kaldı, kapatıldı |
-| EXP-108 | Token kilit açılımından (ekip, yatırımcı) 7 gün önce short, 10 gün sonra çıkış, endekse karşı korumalı (DefiLlama takvimi); geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik benzetim) | 2026-12-21 | Ayrılmış dönemde v2 + dip ile +%0,539 / gün, düşüş %33,9, aynı oynaklıkta fark +0,042 (t 2,1); takvim o günkü değil, birkaç coin taşıyor | Hedefe ulaştı; ileriye dönük ölçümde |
+| EXP-108 | Token kilit açılımından (ekip, yatırımcı) 7 gün önce short, 10 gün sonra çıkış, endekse karşı korumalı (DefiLlama takvimi); geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik benzetim) | 2026-12-21 | Ayrılmış dönemde v2 + dip ile +%0,539 / gün, düşüş %33,9, fark +0,042 (t 2,1); arşivdeki o günkü takvimle +%0,520, düşüş %34,1, fark +0,023 (t 1,4); birkaç coin taşıyor | Hedefe ulaştı; ileriye dönük ölçümde |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8848,5 +8848,26 @@ ettikleri için rakamlar değişebilir.
   - Ek kaynak: kuralı tetikleyen olayların %25'inden fazlası belirsiz çıkarsa, belirsizler için `defillama.com/unlocks/<proje>` sayfalarının girişten önceki arşiv kopyalarına da bakılır.
   - Karar: A ön kayıtlı hedef şartlarını (birleşik ≥ %0,5, düşüş ≤ %35, aynı oynaklıkta fark > 0) geçerse **takvim sorunu sonucu bozmuyor**; geçmezse ayrılmış dönem sonucu takvimin
     bugünkü hâline dayanıyor sayılır ve EXP-108 kararı **belirsiz**e iner (ileriye dönük ölçüm sürer). B bilgi için.
+- **Arşiv sınaması sonucu (2026-12-21; donmuş dosyaların özetleri değişmedi, karar108 sonucu aynen çıktı):** 45 kopya indirildi (69,8 MB sıkıştırılmış; ham kopyalar okunduktan sonra silindi).
+  2024 kopyalarının çoğu tam çıktı; kesik olan 5 kopya. Ayrılmış dönemin 960 olayı: vardı 461, yoktu 216, takipte değildi 108, belirsiz 175.
+  - **Okuma düzeltmesi (ilk sonuç görüldükten sonra):** 2025'ten itibaren kopyaların olay listesi geçmiş olaylar ve sıradaki açılımla sınırlı, ayrıca `upcomingEvent` alanında duruyor.
+    İlk okuma bu alanı okumadı ve listede olmayan her gelecek olayı "yoktu" saydı (ZRO 2025-09: kopyada sıradaki açılım 2025-08-20 idi). Düzeltmede kopyanın bildiği en son gün (ufuk) hesaplanıyor;
+    olay günü ufkun ötesindeyse belirsiz, kopya hiç yaklaşan açılım göstermiyorsa yoktu. İki okumanın sonucu aşağıda; aynı yöne varıyor.
+  - 77 pozisyonu açan olay: vardı 36 (göreli ort −%6,2), yoktu 19 (−%7,0), belirsiz 12 (−%4,1), takipte değildi 10 (+%1,1). Takipte olmayanlar MemeCore (6 olay), Grass, Lista, CARV:
+    DefiLlama'ya 2026-02 ile 05 arasında eklendiler. Yoktu örnekleri: STRK'nın 2024 - 25 aylık açılımları arşivde ayın 29'unda ve dörtte bir miktarla; ME 2025-12 doğrusal görünüyordu;
+    ENA 2026-10 (1,5 milyar adet) 2026-09-21 kopyasında yaklaşan açılım olarak yoktu.
+
+  | Olay listesi (W 7 P 10 e 1, donmuş kural) | Pozisyon | Göreli ort (t) | Kaynak | Birlikte | Düşüş | Aynı oynaklıkta fark (t) |
+  |---|---|---|---|---|---|---|
+  | Bugünkü takvim (karar108) | 77 | −%5,1 (−2,6) | +%0,047 | +%0,539 | %33,9 | +0,042 (2,1) |
+  | **A: o gün bilinmeyenler çıkarıldı** | 47 | −%5,3 (−2,0) | +%0,028 | **+%0,520** | **%34,1** | **+0,023 (1,4)** |
+  | A, maliyet iki kat | 47 | −%5,3 | +%0,025 | +%0,517 | %34,2 | +0,020 (1,2) |
+  | B: yalnız o gün bilinenler | 35 | −%5,8 (−1,8) | +%0,022 | +%0,514 | %34,0 | +0,018 (1,2) |
+  | A, ilk okuma (düzeltmeden önce) | 35 | −%6,4 (−2,0) | +%0,026 | +%0,518 | %34,0 | +0,022 (1,6) |
+
+  - **Karar (ön kayıtlı kural):** A hedef şartlarını geçiyor (+%0,520 ≥ %0,5; düşüş %34,1 ≤ %35; fark +0,023 > 0): **takvim sorunu sonucu bozmuyor**. EXP-108 kararı aynı kalıyor.
+  - Ama kanıt zayıfladı: olay başına etki aynı (coin endeksin ~%5 gerisinde), fakat o gün bilinen olay daha az, kaynak yarıya iniyor ve fark t 1,4 ("işe yarar" eşiğinin altında).
+    Birleşik getiri hedefin hemen üstünde, düşüş sınırın hemen altında. Asıl sınav ileriye dönük ölçüm; o da ayda bir indirilen takvimle çalıştığı için A'ya benziyor.
+  - Dosyalar: `arsiv108.py` (indirme, kopya listesi), `ayikla108.py` (-I ile okur), `sina108.py`, `arsiv108_ayik.json` (kopyaların özeti), `arsiv108_sonuc.txt`.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-108_kilit/` (`kapsam108.py`, `hazir108.py`, `sim108.py`, `karar108.py`, `ileri108.py`, `olay108.json`, `hazir108.npz`, `ham/` takvim,
   deneme kaydı, ayrılmış dönem çıktısı).
