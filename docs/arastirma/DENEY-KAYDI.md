@@ -8766,3 +8766,33 @@ ettikleri için rakamlar değişebilir.
   - Ani çöküşün riski oynaklığa bakarak azaltılamıyor; çöküşten önce oynaklık yükselmiyor.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-105_derinlik/` (EXP-105, 106 ve 107 ortak; deneme kayıtları, sonuç, `suz106.py`, `uyan107.py`, `uyan.c`, `karar107.py`, `indir105.py`). Panel, dakikalık
   veri ve derinlik verisi silindi.
+
+### EXP-108 · Token kilit açılımından önce short, piyasaya karşı korumalı (DefiLlama takvimi)
+
+- **Durum:** Ön kayıt (2026-12-21; ön kayıt anında bu kuralın hiçbir dönemde getiri ölçümü yoktu)
+- **Neden:** EXP-094 - 107 fiyat, hacim, pozisyon, opsiyon ve emir defteri verisini tüketti; yeni tür veri gerekiyor. Kilit açılımı takvimi önceden ilan ediliyor ve v2'nin hiçbir özelliğinde yok.
+- **Hipotez:** ekibe ve yatırımcılara (insiders, privateSale) büyük açılım yaklaşan coin, açılımdan önceki haftalarda piyasadan kötü gider (önden satış, korunma, satış baskısı). Keyrock (16.000+ olay)
+  ve The Tie bunu bildiriyor; yöntemleri ve tam rakamları görülmedi.
+- **Bilinenler (sızıntı):** literatürün yönü biliniyor. Bu veriyle hiçbir dönemde getiri ölçülmedi; veri incelemesinde yalnız olay sayıları ve 10 bilinen olayın tarih / miktarı kontrol edildi.
+  Ayrılmış dönemin genel piyasa seyri biliniyor.
+- **Veri:** DefiLlama `emissionsIndex` (2026-12-21 indirildi, 23,6 MB, 364 proje, 54.729 olay). Binance vadelileriyle sembol ve bugünkü fiyat tutarlılığıyla eşleşen 182 proje; fiyatı tutmayan 15 proje
+  (FTM, TRU, GLMR gibi taşınmış ya da kalkmış coinler) dışarıda. Yalnız takvimli ("scheduled") cliff olayları.
+  - Denetim: OP 2023-05-31 386 M, ARB 2024-03-16 1,11 B, BLUR 2023-06-15, STRK 2024-04-15, SUI 2024-05, TIA 2024-10-30 tarih ve miktarı doğru. dYdX ve WLD yok; APT'nin aylık açılımı eksik.
+  - Zayıflıklar: takvim bugünkü son hali (ertelemeler geçmişe yansımış olabilir). Takvimden hesaplanan arz oranı erken olaylarda şişkin (SOL 2021-01 %493), bu yüzden boyut ölçüsü hacim.
+  - Fiyat: EXP-095'in saatlik vadeli mumları ve fonlaması.
+- **Kural:**
+  - Olay: coin-gün başına insiders + privateSale cliff toplamı. Boyut = açılan adet x giriş fiyatı / girişten önceki 30 günün ortalama günlük vadeli işlem hacmi (USDT).
+  - Giriş: açılım gününden W gün önce 00:00 UTC'de short; aynı tutarda eşit ağırlıklı piyasa endeksi long (o ayın ilk 80'i, önceki 30 günün hacmiyle). Çıkış: açılım gününden P gün sonra 00:00 UTC.
+  - Coin başına tek pozisyon; açıkken gelen yeni olay çıkışı uzatır. Giriş şartı: en az 35 günlük geçmiş, 30 günlük ortalama günlük hacim ≥ 2 milyon $.
+  - Ağırlık: en küçük(%0,5 / coinin 30 günlük günlük oynaklığı, 0,2); toplam short ≤ 1 (aşılırsa orantılı küçültülür). Adet girişte sabitlenir.
+  - Maliyet: her bacakta her yönde 10 bps (komisyon + kayma); fonlama gerçek anlarında (short alır ya da öder, endeks bacağı ortalamayı öder).
+  - Ayarlar: W 7, 14, 28 gün; P 0, 3, 10 gün; boyut eşiği 0,25, 0,5, 1 günlük hacim. 27 ayar; sonra en çok 4 ek kuruluş.
+- **Dönemler:** geliştirme 2021-01 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış 2024-07 → 2026-11 (EXP-099 ile aynı).
+- **Eleme:**
+  - Geliştirme: kaynak tek başına maliyet ve fonlamadan sonra artı; olay başına ortalama göreli getiri (coin − endeks, giriş → çıkış) eksi; v2 (%42) + dip merdiveniyle birlikte aynı oynaklıkta fark > 0
+    ve t ≥ 2; komşu ayarların çoğu aynı yönde.
+  - Seçim (tek ayar, bir kez): aynı oynaklıkta fark > 0; maliyet iki katıyla (20 bps) kaynak artı.
+- **Karar (ayrılmış dönem, bir kez):** v2 (%42) + dip merdiveni + kilit short.
+  - **Hedefe ulaştı:** günlük bileşik ≥ %0,5, saatlik düşüş ≤ %35 **ve** aynı oynaklıkta fark > 0.
+  - **İşe yarar:** aynı oynaklıkta fark > 0 ve t ≥ 2. Değilse **Kaldı**.
+- **Beklenti:** geliştirmede olay az (boyut ≥ 1 günlük hacim: ~30 coin-gün), ölçüm gücü düşük; olaylar 2024'ten sonra çoğalıyor. Başarı olasılığı düşük-orta.
