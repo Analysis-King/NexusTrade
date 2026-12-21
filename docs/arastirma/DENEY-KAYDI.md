@@ -8871,3 +8871,27 @@ ettikleri için rakamlar değişebilir.
   - Dosyalar: `arsiv108.py` (indirme, kopya listesi), `ayikla108.py` (-I ile okur), `sina108.py`, `arsiv108_ayik.json` (kopyaların özeti), `arsiv108_sonuc.txt`.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-108_kilit/` (`kapsam108.py`, `hazir108.py`, `sim108.py`, `karar108.py`, `ileri108.py`, `olay108.json`, `hazir108.npz`, `ham/` takvim,
   deneme kaydı, ayrılmış dönem çıktısı).
+
+### EXP-109 · Sürekli emisyon baskısı: önümüzdeki 30 günde açılacak token hacmine göre yüksekse haftalık short (DefiLlama takvimi)
+
+- **Durum:** Ön kayıt (2026-12-22; bu sinyalle hiçbir dönemde getiri ölçülmedi)
+- **Neden:** EXP-108'de büyük tek seferlik açılımdan önce coin endeksin ~%5 gerisinde kaldı; etki o günkü takvimle de duruyor. Aynı takvimin geri kalanı (küçük aylık açılımlar ve doğrusal
+  vesting) hiç denenmedi. Kilit short olay başına çalışıyor ve az pozisyon açıyor; sürekli bir sıralama daha çok coine yayılır.
+- **Hipotez:** önümüzdeki 30 günde açılacak ekip / yatırımcı tokenının değeri günlük işlem hacmine göre yüksek olan coin, sonraki hafta piyasanın gerisinde kalır (sürekli satış baskısı).
+- **Bilinenler (sızıntı):** EXP-108'in sonucu (büyük cliff'lerde etki var) ve ayrılmış dönemin genel seyri biliniyor. Küçük ve doğrusal açılımlarla getiri hiç ölçülmedi. Ön kayıttan önce
+  yalnız kapsam ve sinyalin dağılımına bakıldı (geliştirmede haftada ortalama 17 uygun coin, medyan 30 günlük emisyon 0,29 günlük hacim).
+- **Veri:** EXP-108'in donmuş takvimi (`ham/emissionsIndex.json`, 2026-12-21) ve eşlemesi (181 sembol; fiyatı tutmayan 14 proje dışarıda). Doğrusal açılım: haftalık oran değişimlerinin
+  toplamı, pencere içinde integral. Cliff: yalnız takvimli ("scheduled"). Fiyat ve fonlama EXP-095'ten.
+- **Kural:**
+  - Her pazartesi 00:00 UTC: sinyal = önümüzdeki 30 günün açılım adedi x son fiyat / son 30 günün ortalama günlük vadeli hacmi. Uygun: en az 35 günlük geçmiş, 30 günlük hacim ≥ 2 milyon $, sinyal > 0.
+  - Sinyali en yüksek N coin 7 gün short; aynı tutarda eşit ağırlıklı endeks long (EXP-108'in endeksi). Ertesi hafta yine seçilen coinin pozisyonu uzar (yeniden giriş maliyeti yok).
+  - Ağırlık, maliyet, fonlama ve toplam short sınırı EXP-108 ile aynı (en küçük(%0,5 / 30 günlük günlük oynaklık, 0,2); her bacakta her yönde 10 bps; toplam ≤ 1).
+  - Ayarlar: tür {ekip + yatırımcı, bütün türler} x açılım {cliff + doğrusal, yalnız doğrusal} x N {5, 10, 20}: 12 ayar; sonra en çok 4 ek kuruluş.
+- **Dönemler:** geliştirme 2021-01 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış 2024-07 → 2026-11.
+- **Taban:** v2 (%42) + dip merdiveni + kilit short (EXP-108'in donmuş kuralı). Bilgi için kilitsiz taban da yazılır.
+- **Eleme:**
+  - Geliştirme: kaynak maliyet ve fonlamadan sonra artı; pozisyon başına göreli getiri (coin − endeks) eksi; tabana eklenince aynı oynaklıkta fark > 0 ve t ≥ 2; komşu ayarların çoğu aynı yönde.
+  - Seçim (tek ayar, bir kez): aynı oynaklıkta fark > 0; maliyet iki katıyla kaynak artı.
+- **Karar (ayrılmış dönem, bir kez):** **İşe yarar:** tabana eklenince aynı oynaklıkta fark > 0 ve t ≥ 2, saatlik düşüş ≤ %35. Değilse **Kaldı**.
+- **Zayıflıklar:** takvim bugünkü hâli (EXP-108'deki arşiv sınaması yalnız cliff'lere bakabildi); büyük cliff'ler kilit short'la çakışır, bu yüzden "yalnız doğrusal" ayarları ayrı.
+- **Beklenti:** düşük-orta. Doğrusal açılım piyasaca biliniyor ve fiyata sinmiş olabilir.
