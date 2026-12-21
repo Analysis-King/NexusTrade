@@ -8796,3 +8796,15 @@ ettikleri için rakamlar değişebilir.
   - **Hedefe ulaştı:** günlük bileşik ≥ %0,5, saatlik düşüş ≤ %35 **ve** aynı oynaklıkta fark > 0.
   - **İşe yarar:** aynı oynaklıkta fark > 0 ve t ≥ 2. Değilse **Kaldı**.
 - **Beklenti:** geliştirmede olay az (boyut ≥ 1 günlük hacim: ~30 coin-gün), ölçüm gücü düşük; olaylar 2024'ten sonra çoğalıyor. Başarı olasılığı düşük-orta.
+- **Denetim:** taban (v2 %42 + dip merdiveni) bilinen sonuçları aynen verdi (geliştirme +%0,766, seçim +%0,700, ayrılmış +%0,491). Tek pozisyonun (OP 2023-05) saatlik toplamı doğrudan hesapla aynı
+  (fark 1e-17). Endeks saat başına ortalama 79,8 coin.
+- **Geliştirme (27 ayar + 4 ek kuruluş):** yön doğru, ölçüm zayıf.
+  - En büyük olaylarda (≥ 1 günlük hacim) coin endeksin gerisinde: W 7 P 10 −%7,1 (t −3,7), W 28 P 10 −%9,1 (t −2,3). Küçük olaylarda belirgin değil.
+  - Kaynak küçük (ortalama brüt 0,02 - 0,33) ve v2 ile ilişkisiz (kor −0,02 ile +0,06). Aynı oynaklıkta fark yalnız W 7 P 10 e 1'de eşiği geçiyor (+0,013, t 2,1).
+  - Kararsızlık: W 14'ün bütün ayarları eksi (göreli +%0,2 ile +%2,0); W 7 P 21 göreli +%9,8. 22 olayın 15'i iki coin (HBAR 10, AVAX 5), toplam 8 coin.
+  - Ek kuruluşlar (W 7 P 10 e 1 üstünde): iki kat boy +0,022 (t 1,8); bütün açılım türleri +0,021 (t 3,0); W 7 P 21 −0,027; W 10 P 10 +0,007 (t 0,8).
+- **Aday (2026-12-21, seçim ve ayrılmış dönem ölçülmeden önce sabitlendi):** insiders + privateSale, **W 7, P 10, boyut ≥ 1 günlük hacim**. En yüksek t bütün türlerdeydi; ön kayıtlı hipotez
+  ekip / yatırımcı açılımı olduğu için o seçilmedi. Geliştirmede birlikte +%0,766 → +%0,782, Sharpe 5,54 → 5,64.
+  - Komşu ayarların 3'te 2'si aynı yönde; şart kıl payı geçildi. Beklenti: seçimde olay çok az (~6 - 9), sonuç büyük ölçüde gürültü.
+  - Dosya özetleri (sha256, ilk 12): karar108 ad613096cf39, sim108 12be90d2b8b4, hazir108 e2be7343c399, kapsam108 dfbdf398d632, olay108.json d118778e0172, hazir108.npz faf91d129967,
+    emissionsIndex.json 4ed4975e7f69.
