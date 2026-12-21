@@ -8837,5 +8837,16 @@ ettikleri için rakamlar değişebilir.
     `py -3.13 data/experiments/EXP-108_kilit/ileri108.py 2026-12-20 2027-01-01` (EXP-099'un sonuç dosyasıyla birleşik de yazar; birkaç saniye).
   - Karar 2027-07 başında, EXP-095 / 098 / 099 ile birlikte: ileri altı ayda birleşik günlük ≥ %0,5 ve kaynağın göreli ortalaması eksi.
   - Donmuş dosyalar (sha256, ilk 12): ileri108 f554763b4db4, sim108 12be90d2b8b4, hazir108 e2be7343c399, olay108.json d118778e0172, hazir108.npz faf91d129967, emissionsIndex.json 4ed4975e7f69.
+- **Arşiv sınaması (ön kayıt 2026-12-21, ayrılmış dönemin olayları arşivle karşılaştırılmadan önce):** takvimin o günkü hâli olmaması sonucu taşıyor mu?
+  - Veri: web.archive.org'daki `defillama.com/unlocks` kopyaları, 2024-05 → 2026-06 hepsi, 2026-07 → 11 haftada bir (45 kopya). Yapıya yalnız bir 2023 kopyasında ve üç örnekte alan adlarıyla bakıldı.
+    2024 - 2025 başı kopyaları 1 MB'ta kesik (yalnız baştaki projeler görünür); 2025-05 → 2026-06 kopyalarında bütün olaylar; 2026 ortasından sonra yalnız her projenin sıradaki açılımı.
+  - Eşleme: kapsam108 ile aynı (sembol ya da 1000+sembol, fiyat tutarlılığı). Kopya: girişten (açılım − 7 gün) önceki bir günde alınmış, projenin göründüğü en son kopya (en çok 120 gün geriye).
+  - Ölçü: açılım günü ± 1 gün içindeki cliff adetlerinin toplamı (bütün türler, kopyada tür yoksa bütün olaylar). Oran r = kopyadaki toplam / bugünkü takvimdeki toplam.
+  - Durum: **vardı** (r ≥ 0,5); **yoktu** (proje görünüyor, olay yok ya da r < 0,5; yalnız sıradakini gösteren kopyada sıradaki açılım daha sonraysa); **takipte değildi** (tam kopyada proje yok);
+    **belirsiz** (uygun kopya yok, kesik kopyada görünmüyor ya da sıradaki açılım daha önce).
+  - Yeniden koşu (donmuş `sim108.kos`, W 7 P 10 e 1, değişmeden): **A** yoktu + takipte değildi olayları çıkar, vardı olaylarının adedi en çok(1, r) ile küçülür; **B** yalnız vardı olayları.
+  - Ek kaynak: kuralı tetikleyen olayların %25'inden fazlası belirsiz çıkarsa, belirsizler için `defillama.com/unlocks/<proje>` sayfalarının girişten önceki arşiv kopyalarına da bakılır.
+  - Karar: A ön kayıtlı hedef şartlarını (birleşik ≥ %0,5, düşüş ≤ %35, aynı oynaklıkta fark > 0) geçerse **takvim sorunu sonucu bozmuyor**; geçmezse ayrılmış dönem sonucu takvimin
+    bugünkü hâline dayanıyor sayılır ve EXP-108 kararı **belirsiz**e iner (ileriye dönük ölçüm sürer). B bilgi için.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-108_kilit/` (`kapsam108.py`, `hazir108.py`, `sim108.py`, `karar108.py`, `ileri108.py`, `olay108.json`, `hazir108.npz`, `ham/` takvim,
   deneme kaydı, ayrılmış dönem çıktısı).
