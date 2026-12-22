@@ -9099,7 +9099,7 @@ ettikleri için rakamlar değişebilir.
   - Düşüş v2'den geliyor. Geliştirme: taban %16,1 (2022-06-22 → 07-07; aynı aralıkta v2 −%18,6, dip %0, kilit +%1,4). Seçim: %21,0 (2024-05-21 → 06-11; v2 −%26,7, dip +%3,0,
     kilit +%0,8). Ayrılmış dönem: v2 %42 tek başına %33,4, dip merdiveniyle birlikte %31,7.
   - Parçalar tek başına (geliştirme / seçim): v2 Sh 5,47 / 4,93, DD %17,8 / 23,9; dip Sh 2,22 / 2,93, DD %8,4 / 10,1; kilit Sh 1,48 / 1,18, DD %3,6 / 6,7.
-  - v2'nin süreklilik göstermiyor: önceki 7 / 14 / 30 gün eksiyken sonraki hafta ortalaması +%5,1 / +5,5 / +4,3, artıyken +%4,2 / 4,2 / 4,4. Blok özilişkisi −0,04 ile +0,25
+  - v2'nin kayıpları süreklilik göstermiyor: önceki 7 / 14 / 30 gün eksiyken sonraki hafta ortalaması +%5,1 / +5,5 / +4,3, artıyken +%4,2 / 4,2 / 4,4. Blok özilişkisi −0,04 ile +0,25
     (30 günlük blokta n 42). Kendi geçmişine göre kısan bir düşüş freni (EXP-040, EXP-084 tipi) getiriyi azaltır.
   - v2 piyasaya nötr: günlük beta −0,01, kayan 60 günlük beta %5 - 95 aralığı −0,27 ile +0,17, sonraki 30 güne kalıcılığı −0,07. İki büyük düşüşten birinde beta −0,2 (endeks
     +%3), öbüründe +0,33 (endeks −%9). Beta dengesi düşüşü azaltmaz.
