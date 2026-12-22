@@ -143,7 +143,7 @@ olduğundan iyi görünür.
 | EXP-109 | Sürekli emisyon baskısı: önümüzdeki 30 günün açılımı / hacim en yüksek N coin haftalık short, endekse karşı (DefiLlama takvimi, küçük cliff + doğrusal) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın hepsinde tabana (v2 + dip + kilit) katkı eksi (fark −0,035 ile −0,131); göreli getiri ~0 | Kaldı |
 | EXP-110 | Protokol geliri: gelir / hacim ya da gelir büyümesi en yüksek coinler haftalık long, endekse karşı (DefiLlama ücret / gelir) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın ve 4 ek kuruluşun hiçbiri t ≥ 2 vermedi (en iyisi fark +0,018, t 0,6); gelirli coinler topluca endeksi geçiyor (göreli +%0,68 / hafta, t 2,6) ama tabana katkısı ~0 | Kaldı |
 | EXP-111 | Stablecoin arzı: toplam arz büyümesine göre piyasa zamanlaması ve stablecoin arzı hızla artan zincirin tokenı haftalık long (DefiLlama stablecoin) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 20 ayarın ve 4 ek kuruluşun hiçbiri t ≥ 2 vermedi (en iyisi: zamanlamada endeks long fark +0,048, t 1,7; kesitte arzı en hızlı büyüyen 3 zincir +0,031, t 1,1; ikisinin sonradan birleşimi +0,076, t 1,9) | Kaldı |
-| EXP-112 | EXP-061'in haftalık oynaklık katmanı (donmuş kural) tabanın üstünde: bütün taban ya da yalnız v2 + kilit short ölçeklenir | Araştırma (saatlik benzetim) | 2026-12-22 | Ön kayıt | Sürüyor |
+| EXP-112 | EXP-061'in haftalık oynaklık katmanı (donmuş kural) tabanın üstünde: bütün taban ya da yalnız v2 + kilit short ölçeklenir | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede iki ayar da sıfır: bütün taban fark +0,003 (t 0,2), yalnız v2 + kilit −0,003 (t −0,3); w ortalaması 1,02 - 1,03, sınırda hafta %0 - 3 | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9059,7 +9059,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-112 · EXP-061'in oynaklık katmanı tabanın üstünde (v2 + dip merdiveni + kilit short)
 
-- **Durum:** Ön kayıt (2026-12-22). Bu katmanla taban üzerinde hiçbir dönemde getiri ölçülmedi.
+- **Durum:** Kaldı (geliştirmede iki ayar da geçmedi; ön kayıt 2026-12-22, o ana kadar bu katmanla taban üzerinde getiri ölçülmemişti)
 - **Neden:** EXP-109, 110 ve 111 gösterdi ki alfa Sharpe'ı 1 - 2 olan ek kaynaklar Sharpe'ı 5,6 olan tabana anlamlı katkı veremiyor. Sıradaki yol tabanın kendisini iyileştirmek.
   Oynaklık katmanı turtle'da oranı 1,25 kat artırdı (EXP-061) ama bu tabanda hiç denenmedi. v2'nin kendi oynaklık hedefi var (%35), dip merdiveni ve kilit short'un yok; birleşik
   portföyün oynaklığı dönemden döneme değişiyor.
@@ -9078,3 +9078,14 @@ ettikleri için rakamlar değişebilir.
 - **Zayıflıklar:** dip merdiveni çöküşlerden sonra kazanıyor; bütün taban ölçeklenirse katman tam kazanç anında küçülebilir. v2 zaten oynaklık hedefli olduğu için katmanın
   ekleyeceği az olabilir. Maliyet brüt ~2 kat varsayımıyla kaba.
 - **Beklenti:** düşük-orta.
+- **Geliştirme (2021-01 → 2023-06, taban +%0,782 / gün, Sh 5,64, DD %16,1):**
+
+  | Ayar | w ort (sınırda hafta) | Katmanlı taban gün (Sh, DD) | Fark (t) |
+  |---|---|---|---|
+  | k 1: bütün taban | 1,02 (%3) | +0,787 (5,66, %17,2) | +0,003 (0,2) |
+  | k 2: yalnız v2 + kilit, dip aynen | 1,03 (%0) | +0,795 (5,61, %16,5) | −0,003 (−0,3) |
+
+- **Karar:** **Kaldı**, seçim ve ayrılmış dönem açılmadı.
+- **Ders:** tabanın oynaklığı katmanın yakalayacağı kadar dalgalanmıyor (w neredeyse hep 1 civarında): v2 zaten %35 oynaklık hedefli ve tabanın büyük kısmı. Turtle'da (EXP-061) işe
+  yarayan katman burada nötr.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-112_oyn/` (`vol112.py`, deneme kaydı, `sonuc112.txt`).

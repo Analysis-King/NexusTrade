@@ -427,6 +427,7 @@ dolmadan bırakılmamasını şart koşuyor.
     Gelirli coinler topluca endeksi geçiyor, ama bu tabana katkı vermiyor ve gelire göre sıralama üstüne çok az şey ekliyor.
   - EXP-111 (stablecoin arzı: DefiLlama stablecoin verisi kullanıcının izniyle indirildi; toplam arz büyümesine göre zamanlama ve arzı hızla artan zincirin tokenı haftalık long)
     geliştirmede kaldı. En iyi ayarlar t 1,1 - 1,9. EXP-109/110/111'in ortak dersi: alfa Sharpe'ı 1 - 2 olan ek kaynak, Sharpe'ı 5,6 olan tabana anlamlı katkı vermiyor.
+  - EXP-112 (EXP-061'in oynaklık katmanı tabanın üstünde) geliştirmede kaldı: fark ±0,003. v2 zaten oynaklık hedefli, katmanın ekleyeceği bir şey yok.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi).
 
 ### 2026-12-21
