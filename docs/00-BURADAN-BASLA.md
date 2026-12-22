@@ -432,6 +432,8 @@ dolmadan bırakılmamasını şart koşuyor.
     veriyle getiriyi kesmeden düşüşü azaltacak kural görünmüyor; dip merdiveninin riski dakika ölçeğinde (2025-10-10), sınamak dakikalık veriyi yeniden indirmeyi gerektiriyor.
   - EXP-114 (dip merdivenine çöküş freni, dakikalık veri yeniden kuruldu, donmuş dip birebir üretildi) geliştirmede kaldı: fren dakikalık kuyruğu üçte bir küçültüyor ama dip
     getirisinin en az %28'ini götürüyor (şart en çok %25). Eşzamanlılık freni tabanı aynı oynaklıkta iyileştiriyor (t 1,4 - 2,1); şart sonradan değiştirilmedi.
+  - EXP-115 (EXP-114'ün N 15 freni, kullanıcının onayıyla değiştirilmiş şartla) seçimde kaldı: fren neredeyse hiç devreye girmedi, tabanda fark −0,008 (t −1,7). Dip
+    merdiveninin kuyruk riski tek bir kuralla kesilemiyor; dakikalık veri silindi.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi).
 
 ### 2026-12-21

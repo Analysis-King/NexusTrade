@@ -146,7 +146,7 @@ olduğundan iyi görünür.
 | EXP-112 | EXP-061'in haftalık oynaklık katmanı (donmuş kural) tabanın üstünde: bütün taban ya da yalnız v2 + kilit short ölçeklenir | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede iki ayar da sıfır: bütün taban fark +0,003 (t 0,2), yalnız v2 + kilit −0,003 (t −0,3); w ortalaması 1,02 - 1,03, sınırda hafta %0 - 3 | Kaldı |
 | EXP-113 | Tanı: tabanın düşüşü nereden geliyor, öngörülebilir mi (v2 + dip merdiveni + kilit short; yalnız geliştirme ve seçim dönemleri incelendi) | Tanı (saatlik seri, kural yok) | 2026-12-22 | Düşüş üç dönemde de v2'den: geliştirmede taban %16,1 (aynı aralıkta v2 −%18,6, dip %0), seçimde %21,0 (v2 −%26,7, dip +%3); ayrılmış dönemde v2 tek başına %33,4 (EXP-099). v2'nin kayıp haftalarından sonraki hafta daha iyi (+%5,1'e +%4,2), betası ~0 ve kalıcı değil: zamanlama ya da beta dengesiyle düşüş azaltılamaz | Bilgi |
 | EXP-114 | Dip merdivenine çöküş freni: piyasa topluca düşerken ya da çok sayıda coin aynı anda merdiveni tetiklerken yeni dolum yok (dakikalık) | Araştırma (dakikalık benzetim) | 2026-12-22 | Geliştirmede 8 ayarın hiçbiri üç şartı birlikte sağlamadı: frenler dakikalık kuyruğu üçte bir küçültüyor (W60 −%21,1 → −%14,1) ama dip getirisinin %28 - 84'ünü götürüyor; en yakını eşzamanlılık freni N 15 (W60 oranı 0,67, gün oranı 0,72 < 0,75, tabanda aynı oynaklıkta fark +0,054, t 2,0) | Kaldı |
-| EXP-115 | EXP-114'ün eşzamanlılık freni (N 15) değiştirilmiş şartla seçim ve ayrılmış dönemde: dip getirisi şartı yerine tabanda aynı oynaklıkta fark (şart geliştirme sonuçlarından sonra değişti) | Araştırma (dakikalık benzetim) | 2026-12-22 | Ön kayıt | Sürüyor |
+| EXP-115 | EXP-114'ün eşzamanlılık freni (N 15) değiştirilmiş şartla seçim ve ayrılmış dönemde: dip getirisi şartı yerine tabanda aynı oynaklıkta fark (şart geliştirme sonuçlarından sonra değişti) | Araştırma (dakikalık benzetim) | 2026-12-22 | Seçimde kaldı: fren neredeyse hiç devreye girmedi (539 işlemden 11'i atıldı), W60 −%23,4 → −%22,2 (2024-01-03 çöküşünde 15 coin aynı anda tetiklenmedi), tabanda aynı oynaklıkta fark −0,008 (t −1,7) | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9169,12 +9169,12 @@ ettikleri için rakamlar değişebilir.
   - W60 −%14,1'in altına inmiyor: 2023-06-10 (SEC'in bazı altcoinleri menkul kıymet saydığı gün) piyasa geneline yayılmayan, birkaç coinde derin bir düşüş; iki fren de onu yakalamıyor.
   - Buna karşın eşzamanlılık freni tabanı aynı oynaklıkta iyileştiriyor (Sh 5,64 → 6,0; fark +0,05, t 1,4 - 2,1): çöküş günü kazançları tabana ortalamadan çok dalgalanma katıyor.
     Ön kayıttaki "dip getirisinin %75'i kalsın" şartı bu takası dışarıda bıraktı; şart sonuçlardan sonra değiştirilmedi.
-- **Dosyalar:** ana klasörde `data/experiments/EXP-114_fren/` (`kur114.py`, `fren114.py`, deneme kaydı, `sonuc114.txt`). Panel (1,6 GB) ve dakikalık veri (2,2 GB) kullanıcının
-  kararına kadar duruyor; `kur114.py panel` ve `kur114.py dk 2021-01 2024-07` ile ~15 dakikada yeniden kurulur.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-114_fren/` (`kur114.py`, `fren114.py`, deneme kaydı, `sonuc114.txt`). Panel (1,6 GB) ve dakikalık veri (2,2 GB) EXP-115 için
+  tutuldu, sonra silindi; `kur114.py panel` ve `kur114.py dk 2021-01 2024-07` ile ~15 dakikada yeniden kurulur.
 
 ### EXP-115 · EXP-114'ün eşzamanlılık freni (N 15), değiştirilmiş şartla seçim ve ayrılmış dönemde
 
-- **Durum:** Ön kayıt (2026-12-22). Frenle seçim ve ayrılmış dönemde hiçbir ölçüm yapılmadı.
+- **Durum:** Kaldı (seçimde fark eksi; ön kayıt 2026-12-22, o ana kadar frenle seçim ve ayrılmış dönemde ölçüm yapılmamıştı)
 - **Neden:** EXP-114'te eşzamanlılık freni dakikalık kuyruğu üçte bir küçülttü ve tabanı aynı oynaklıkta iyileştirdi (N 15: Sh 5,64 → 6,01, fark +0,054, t 2,0), ama "dip getirisinin
   %75'i kalsın" şartını geçemedi (%72). Amaç düşüşü azaltmak olduğundan doğru ölçü dip'in kendi getirisi değil, tabanın aynı oynaklıktaki getirisi. Kullanıcı 2026-12-22'de bu
   değişiklikle sınamayı onayladı.
@@ -9187,3 +9187,8 @@ ettikleri için rakamlar değişebilir.
 - **Karar (ayrılmış dönem 2024-07 → 2026-11, bir kez; dakikalık veri o zaman indirilir, önce donmuş dip birebir üretilmeli):** **İşe yarar:** W60 oranı ≤ 0,67, tabanda aynı
   oynaklıkta fark > 0, saatlik düşüş ≤ %35. O zaman frenli dip ayrı bir ileriye dönük satır olarak eklenir (donmuş dosyalar değişmez). Değilse **Kaldı**.
 - **Bilgi (karar değil):** dip kaynağının gün oranı, fark t, en iyi ve en kötü gün, W60'ın anı.
+- **Seçim (2023-07 → 2024-06; donmuş dip 539 işlem, gün +%0,132, Sh 2,93, W60 −%23,4 2024-01-03 12:10; taban +%0,721, Sh 5,95, DD %21,0):** frenli dip 528 işlem, gün +%0,124
+  (oran 0,94), Sh 2,79, W60 −%22,2 (oran 0,95, aynı an), en kötü gün −%6,9, en iyi +%7,5. Taban +%0,713, Sh 5,88, DD %20,8; aynı oynaklıkta fark −0,008 (t −1,7).
+- **Karar:** **Kaldı**, ayrılmış dönem açılmadı (dakikalık verisi indirilmedi).
+- **Ders:** 15 coinlik eşik seçim döneminde neredeyse hiç dolmadı; 2024-01-03 çöküşü dar bir coin grubunda yaşandı. Geliştirmedeki kazanç 2021 - 2022'nin piyasa geneline yayılan
+  çöküşlerinden geliyordu. Eşzamanlılığa bakan fren o tür çöküşü yakalıyor, dar çöküşü yakalamıyor; dip merdiveninin kuyruk riski tek bir kuralla kesilemiyor.
