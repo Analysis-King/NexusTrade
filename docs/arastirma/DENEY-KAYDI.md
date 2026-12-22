@@ -141,6 +141,7 @@ olduğundan iyi görünür.
 | EXP-107 | Anlık oynaklığa uyan dip merdiveni; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | Geliştirmede aynı oynaklıkta +0,048 (t 3,2), seçimde +0,004, ayrılmış dönemde −0,023 (t −1,6); v2 ile +%0,472, değişmemiş hali +%0,491 | Kaldı, kapatıldı |
 | EXP-108 | Token kilit açılımından (ekip, yatırımcı) 7 gün önce short, 10 gün sonra çıkış, endekse karşı korumalı (DefiLlama takvimi); geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik benzetim) | 2026-12-21 | Ayrılmış dönemde v2 + dip ile +%0,539 / gün, düşüş %33,9, fark +0,042 (t 2,1); arşivdeki o günkü takvimle +%0,520, düşüş %34,1, fark +0,023 (t 1,4); birkaç coin taşıyor | Hedefe ulaştı; ileriye dönük ölçümde |
 | EXP-109 | Sürekli emisyon baskısı: önümüzdeki 30 günün açılımı / hacim en yüksek N coin haftalık short, endekse karşı (DefiLlama takvimi, küçük cliff + doğrusal) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın hepsinde tabana (v2 + dip + kilit) katkı eksi (fark −0,035 ile −0,131); göreli getiri ~0 | Kaldı |
+| EXP-110 | Protokol geliri: gelir / hacim ya da gelir büyümesi en yüksek coinler haftalık long, endekse karşı (DefiLlama ücret / gelir) | Araştırma (saatlik benzetim) | 2026-12-22 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8911,3 +8912,43 @@ ettikleri için rakamlar değişebilir.
 - **Karar:** **Kaldı**, seçim ve ayrılmış dönem açılmadı. Ek kuruluş denenmedi: göreli getiri bütün ayarlarda sıfır civarında, kurtaracak bir yön yok.
 - **Ders:** açılım etkisi büyük ve tek seferlik cliff'lerde (EXP-108); sürekli ve küçük açılımlar fiyata sinmiş. Emisyonu yüksek genç coinler 2021'de en çok yükselenlerdi (SOL, AXS, NEAR).
 - **Dosyalar:** ana klasörde `data/experiments/EXP-109_emisyon/` (`hazir109.py`, `sim109.py`, deneme kaydı); büyük dizi dosyası silindi.
+
+### EXP-110 · Protokol geliri: gelirine göre ucuz ya da geliri hızla artan coin haftalık long, endekse karşı (DefiLlama ücret / gelir)
+
+- **Durum:** Ön kayıt (2026-12-22). Bu sinyalle hiçbir dönemde getiri ölçülmedi.
+- **Neden:** Şimdiye kadar geçen ek kaynaklar short (kilit short) ya da çöküş sonrası alım (dip merdiveni). Talep tarafına bakan bağımsız bir long kaynağı yok. DeFi protokolleri ve
+  zincirler gelirlerinin bir kısmını token sahiplerine aktarıyor (geri alım, yakım, stake ödülü). Hisse senetlerindeki değer ve kâr büyümesi etkilerinin karşılığı: gelirine göre ucuz
+  kalan ya da geliri hızla artan token piyasayı geçebilir.
+- **Hipotez:** son 30 günlük protokol geliri, tokenın 30 günlük vadeli işlem hacmine göre yüksek olan ya da önceki 90 güne göre hızla artan coin, sonraki hafta endeksi geçer.
+- **Bilinenler (sızıntı):** ayrılmış dönemin genel seyri ve bazı gelirli tokenların (HYPE, PUMP, CAKE, AAVE) son yıllardaki seyri biliniyor. Gelir verisiyle getiri hiç ölçülmedi.
+  Ön kayıttan önce yalnız eşleme ve kapsam sayıldı: haftada uygun coin (gelir / sahiplere gelir) geliştirmede ortalama 17,4 / 7,1 (en az 4 / 0), seçimde 36,8 / 19,5, ayrılmış
+  dönemde 68,7 / 36,2. Geliştirmede gelirli 30 farklı coin var (AXS, COMP, TRX, YFI, SUSHI, NEAR, CRV, AAVE, FTM, SOL, ETH ...).
+- **Veri:** DefiLlama ücretsiz API, 2026-12-22, toplam 682 istek, 33 MB: `/overview/fees` (3 liste), tüm zaman geliri > 3 M$ ya da sahiplere geliri > 0,5 M$ olan 445 ana
+  protokolün günlük gelir geçmişi (`/summary/fees/<slug>`, 423'ü geldi), eşleşen 117 protokolün sahiplere gelir ve ücret geçmişi.
+  - Eşleme: ana protokolün sembolü = Binance vadeli sembolü (ya da 1000+sembol). Elle denetlendi; yanlış ya da belirsiz 10 eşleşme atıldı (Binance Alpha → BNB, edgeX ve
+    Definitive → EDGE, Metronome → MET, SideShift → XAI, Sport.fun → FUN, Heaven → LIGHT, Lighter → LIT (sembol Litentry'den devralındı), Tree News → TREE,
+    Berachain Incentive Buys → BERA). Zincirlerin sembolü boş; 29 zincir gecko kimliğine göre elle eşlendi (Ethereum → ETH, Tron → TRX, BSC → BNB, Polygon → MATIC ve POL ...).
+    Aynı coine düşen protokoller toplanır. Sonuç: 111 coin. Fiyat ve fonlama EXP-095'ten.
+- **Kural:**
+  - Her pazartesi 00:00 UTC. Gelir verisi pazartesiden 2 gün önce biter (gün kapanışı ve raporlama gecikmesi).
+  - Uygun: en az 35 gün fiyat, 30 günlük ortalama vadeli hacim ≥ 2 M$/gün, en az 122 gün gelir serisi, son 30 günde gelir > 0.
+  - Sinyaller: verim = 30 günlük gelir / 30 günlük vadeli hacim; büyüme = log(30 günlük gelir / önceki 90 günün aylık ortalaması), önceki ortalama ≥ 30 bin $ ise;
+    birleşik = iki sinyalin yüzdelik sırasının ortalaması.
+  - Sinyali en yüksek N coin 7 gün long, aynı tutarda eşit ağırlıklı endeks short (EXP-108'in endeksi). Ağırlık her pazartesi yenilenir (EXP-109'un düzeltilmiş motorunun long
+    hâli): en küçük(%0,5 / 30 günlük günlük oynaklık, 0,2), toplam ≤ 1; maliyet ağırlık değişimine her bacakta 10 bps; fonlama dahil.
+  - Ayarlar: gelir {protokol geliri, sahiplere gelir} x sinyal {verim, büyüme, birleşik} x N {5, sıralanan coinlerin üçte biri}: 12 ayar; sonra en çok 4 ek kuruluş.
+    Bilgi için: uygun coinlerin hepsi long (gelirli coinler topluca endeksi geçiyor mu).
+- **Dönemler:** geliştirme 2021-01 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış 2024-07 → 2026-11.
+- **Taban:** v2 (%42) + dip merdiveni + kilit short (EXP-108'in donmuş kuralı).
+- **Eleme:**
+  - Geliştirme: kaynak maliyet ve fonlamadan sonra artı; pozisyon başına göreli getiri (coin − endeks) artı; tabana eklenince aynı oynaklıkta fark > 0 ve t ≥ 2; komşu ayarların çoğu aynı yönde.
+  - Seçim (tek ayar, bir kez): aynı oynaklıkta fark > 0; maliyet iki katıyla kaynak artı.
+- **Karar (ayrılmış dönem, bir kez):** **İşe yarar:** tabana eklenince aynı oynaklıkta fark > 0 ve t ≥ 2, saatlik düşüş ≤ %35. Değilse **Kaldı**.
+- **Zayıflıklar:**
+  - DefiLlama geçmişi sonradan doldurulur: adaptörler ve "sahiplere gelir" tanımları geriye dönük uygulanır. Ölçüm zincir üstü veriden geldiği için tutarlar büyük ölçüde nesnel, ama
+    o gün bilinen sayı bu olmayabilir.
+  - Protokol listesi bugünkü tüm zaman toplamlarıyla seçildi; DefiLlama'dan kalkmış ölü protokoller eksik olabilir (hayatta kalan yanlılığı long tarafına iyimser).
+  - Hacim, piyasa değerinin kaba bir vekili.
+  - Geliştirme döneminde evren dar (sahiplere gelirde haftada 0 - 16 coin); bu dönemin gücü düşük.
+- **Beklenti:** düşük-orta.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-110_gelir/` (`indir110.py`, `ayikla110.py`, `hazir110.py`, `sim110.py`, `kapsam110.py`).
