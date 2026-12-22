@@ -142,6 +142,7 @@ olduğundan iyi görünür.
 | EXP-108 | Token kilit açılımından (ekip, yatırımcı) 7 gün önce short, 10 gün sonra çıkış, endekse karşı korumalı (DefiLlama takvimi); geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik benzetim) | 2026-12-21 | Ayrılmış dönemde v2 + dip ile +%0,539 / gün, düşüş %33,9, fark +0,042 (t 2,1); arşivdeki o günkü takvimle +%0,520, düşüş %34,1, fark +0,023 (t 1,4); birkaç coin taşıyor | Hedefe ulaştı; ileriye dönük ölçümde |
 | EXP-109 | Sürekli emisyon baskısı: önümüzdeki 30 günün açılımı / hacim en yüksek N coin haftalık short, endekse karşı (DefiLlama takvimi, küçük cliff + doğrusal) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın hepsinde tabana (v2 + dip + kilit) katkı eksi (fark −0,035 ile −0,131); göreli getiri ~0 | Kaldı |
 | EXP-110 | Protokol geliri: gelir / hacim ya da gelir büyümesi en yüksek coinler haftalık long, endekse karşı (DefiLlama ücret / gelir) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın ve 4 ek kuruluşun hiçbiri t ≥ 2 vermedi (en iyisi fark +0,018, t 0,6); gelirli coinler topluca endeksi geçiyor (göreli +%0,68 / hafta, t 2,6) ama tabana katkısı ~0 | Kaldı |
+| EXP-111 | Stablecoin arzı: toplam arz büyümesine göre piyasa zamanlaması ve stablecoin arzı hızla artan zincirin tokenı haftalık long (DefiLlama stablecoin) | Araştırma (saatlik benzetim) | 2026-12-22 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8973,3 +8974,52 @@ ettikleri için rakamlar değişebilir.
   tabana göre artık getirisinin (alfa) Sharpe'ı ~1 olduğundan 2,5 yılda t ≥ 2 vermesi ağırlık ne olursa olsun zor. Ücret (kullanıcının ödediği) gelirden (protokolün aldığı) zayıf.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-110_gelir/` (`indir110.py`, `ayikla110.py`, `hazir110.py`, `sim110.py`, aday listeleri, deneme kaydı, `sonuc110.txt`: kapsam, bütün
   sonuçlar ve eşleme listesi). İndirilen ham veri (33 MB) ve dizi dosyası (88 MB) silindi; `indir110.py` ile ~20 dakikada yeniden indirilir.
+
+### EXP-111 · Stablecoin arzı: piyasa zamanlaması ve zincir arz akışı (DefiLlama stablecoin)
+
+- **Durum:** Ön kayıt (2026-12-22). Bu veriyle hiçbir dönemde getiri ölçülmedi.
+- **Neden:** Şimdiye kadarki bütün kaynaklar coin seçiyor; piyasanın geneline ne zaman girileceğine bakan bir kaynak yok. Stablecoin arzı (USDT, USDC basımı ve itfası) kripto
+  piyasasına giren ve çıkan dolar likiditesinin doğrudan ölçüsü. Zincir başına arz, bu paranın hangi ekosisteme aktığını gösteriyor.
+- **Hipotezler:**
+  - A (zamanlama): toplam arz hızla artarken taban ve long bacaklar daha iyi çalışır; arz daralırken geri çekilmek düşüşü azaltır.
+  - B (kesit): stablecoin arzı hızla artan (ya da tokenının işlem hacmine göre çok para giren) zincirin yerel tokenı sonraki hafta endeksi geçer.
+- **Bilinenler (sızıntı):** toplam arzın genel seyri biliniyor: 2021'de hızlı büyüme, Mayıs 2022 (UST çöküşü) - 2023 sonu daralma, sonra büyüme. 2022 ayı piyasası arz
+  daralmasıyla çakıştı; bu yüzden A'nın mutlak eşikli endeks long ayarı geliştirmede bilinen bir çakışmadan yarar görebilir. Asıl sınav ayrılmış dönem (arz 145'ten 243 milyar
+  dolara çıktı). Ön kayıttan önce yalnız veri kalitesi ve kapsam sayıldı:
+  - USDT + USDC + BUSD: geliştirme başı 24,9, sonu 115,2; seçim sonu 145,1; ayrılmış dönem sonu 242,9 milyar $.
+  - Rejim açık gün oranı (geçiş sayısı), geliştirme / seçim / ayrılmış: L 7 e 0: 0,57 (64) / 0,63 (27) / 0,64 (52); L 7 e 1: 0,44 (84) / 0,65 (39) / 0,44 (79);
+    L 28 e 0: 0,53 (15) / 0,69 (5) / 0,74 (15); L 28 e 1: 0,47 (39) / 0,72 (11) / 0,40 (28).
+  - Kesit: haftada uygun zincir geliştirmede ortalama 11,1 (3 - 19, 22 farklı zincir), seçimde 19,0, ayrılmış dönemde 30,8 (46 farklı).
+- **Veri:** DefiLlama stablecoin API (stablecoins.llama.fi), ücretsiz, anahtarsız, 2026-12-22, 89 istek, 25 MB: stablecoin ve zincir listesi, toplam arz geçmişi, USDT / USDC /
+  BUSD / USTC geçmişi, 82 zincirin günlük USD stablecoin arzı. Değer: `totalCirculatingUSD.peggedUSD`.
+  - Toplam arz = USDT + USDC + BUSD (geçmişin %85 - 90'ı). DefiLlama'nın genel toplamı UST'yi çöküşten sonra düşürüyor; o yüzden kullanılmadı.
+  - Veri kalitesi: birçok zincirin serisinde Eylül 2021 - 12 Mayıs 2022 boşluğu var (Solana, Stellar, Algorand ...); bazı zincirlerde tek günlük sahte sıçramalar var
+    (Fantom, Near, Algorand). Kural: eksik gün en çok 3 gün önceki değerle doldurulur, daha uzun boşluk eksik sayılır; her uç nokta o gün ve önceki iki günün medyanı.
+  - Eşleme: zincir → yerel token, elle (Ethereum → ETH, Tron → TRX, BSC → BNB, Polygon → MATIC ve POL, Kaia → KLAY ve KAIA, Vaulta → EOS ve A, Terra Classic → LUNA ve
+    1000LUNC ...; 82 zincir, 88 sembol). Aynı zincirin birden çok sembolü varsa seçimde 30 günlük hacmi büyük olan kullanılır. Fiyat ve fonlama EXP-095'ten.
+- **Kural A (zamanlama):**
+  - Sinyal: g = ln(S[d−2] / S[d−2−L]), S toplam arz, karar günü d (veri d−2'de biter), L ∈ {7, 28} gün.
+  - Rejim açık: e 0: g > 0; e 1: g, son 180 günün g medyanından büyük (en az 90 gün).
+  - Kullanım: U 1: rejim kapalıyken bütün taban yarıya (geçişte 10 bps × 2 × ağırlık değişimi); U 2: rejim kapalıyken dip merdiveni kapalı (10 bps × ağırlık değişimi);
+    U 3: rejim açıkken eşit ağırlıklı endeks long, ağırlık en küçük(%1 / endeksin 30 günlük günlük oynaklığı, 1), her gün 00:00 UTC yenilenir, maliyet ve fonlama dahil.
+  - 12 ayar (L × e × U).
+- **Kural B (kesit):**
+  - Her pazartesi 00:00 UTC. Uygun zincir: tokenın en az 35 gün fiyatı, 30 günlük ortalama vadeli hacim ≥ 2 M$/gün; zincir arzı d−2'de ≥ 20 M$, d−2−L'de > 0.
+  - Sinyaller: büyüme = ln(S_z[d−2] / S_z[d−2−L]); akış / hacim = (S_z[d−2] − S_z[d−2−L]) / tokenın 30 günlük vadeli hacmi. L ∈ {7, 28}.
+  - Sinyali en yüksek N zincirin tokenı 7 gün long, aynı tutarda endeks short; EXP-110'un motoru (ağırlık en küçük(%0,5 / 30 günlük oynaklık, 0,2), toplam ≤ 1, haftalık
+    yenilenir, 10 bps, fonlama dahil). N ∈ {3, sıralanan zincirlerin üçte biri}.
+  - 8 ayar (sinyal × L × N). Bilgi için: uygun zincirlerin hepsi long (L 7 ve 28).
+  - A ve B'nin 20 ayarından sonra en çok 4 ek kuruluş.
+- **Dönemler:** geliştirme 2021-01 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış 2024-07 → 2026-11.
+- **Taban:** v2 (%42) + dip merdiveni + kilit short (EXP-108'in donmuş kuralı).
+- **Eleme:**
+  - Geliştirme: tabana eklenince aynı oynaklıkta fark > 0 ve t ≥ 2; komşu ayarların çoğu aynı yönde. Kaynak olan ayarlarda (A U 3, B) kaynak maliyet ve fonlamadan sonra artı;
+    B'de pozisyon başına göreli getiri (coin − endeks) artı.
+  - Seçim (tek ayar, bir kez): aynı oynaklıkta fark > 0; maliyet iki katıyla fark yine > 0.
+- **Karar (ayrılmış dönem, bir kez):** **İşe yarar:** tabana eklenince aynı oynaklıkta fark > 0 ve t ≥ 2, saatlik düşüş ≤ %35. Değilse **Kaldı**.
+- **Zayıflıklar:**
+  - A'nın bağımsız gözlem sayısı az: rejimler haftalarca, aylarca sürüyor (L 28 e 0 geliştirmede 15 geçiş). Günlük t, rejim sayısının azlığını tam yansıtmaz.
+  - Basım fiyatı izliyor olabilir (talep artınca basılır); o zaman arz öncü değil eşzamanlı bir gösterge.
+  - Zincir arzı köprülenmiş ve algoritmik stablecoinleri de sayar (Mayıs 2022'de UST çöküşü Avalanche, Tron gibi zincirleri düşürdü). DefiLlama geçmişi sonradan düzeltebilir.
+  - Zincir listesi bugünkü DefiLlama listesinden seçildi; vadelisi olan ama listeden kalkmış zincir eksik olabilir. Geliştirmede kesit dar (haftada 3 - 19 zincir).
+- **Beklenti:** düşük.
