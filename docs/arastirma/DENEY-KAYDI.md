@@ -143,6 +143,7 @@ olduğundan iyi görünür.
 | EXP-109 | Sürekli emisyon baskısı: önümüzdeki 30 günün açılımı / hacim en yüksek N coin haftalık short, endekse karşı (DefiLlama takvimi, küçük cliff + doğrusal) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın hepsinde tabana (v2 + dip + kilit) katkı eksi (fark −0,035 ile −0,131); göreli getiri ~0 | Kaldı |
 | EXP-110 | Protokol geliri: gelir / hacim ya da gelir büyümesi en yüksek coinler haftalık long, endekse karşı (DefiLlama ücret / gelir) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın ve 4 ek kuruluşun hiçbiri t ≥ 2 vermedi (en iyisi fark +0,018, t 0,6); gelirli coinler topluca endeksi geçiyor (göreli +%0,68 / hafta, t 2,6) ama tabana katkısı ~0 | Kaldı |
 | EXP-111 | Stablecoin arzı: toplam arz büyümesine göre piyasa zamanlaması ve stablecoin arzı hızla artan zincirin tokenı haftalık long (DefiLlama stablecoin) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 20 ayarın ve 4 ek kuruluşun hiçbiri t ≥ 2 vermedi (en iyisi: zamanlamada endeks long fark +0,048, t 1,7; kesitte arzı en hızlı büyüyen 3 zincir +0,031, t 1,1; ikisinin sonradan birleşimi +0,076, t 1,9) | Kaldı |
+| EXP-112 | EXP-061'in haftalık oynaklık katmanı (donmuş kural) tabanın üstünde: bütün taban ya da yalnız v2 + kilit short ölçeklenir | Araştırma (saatlik benzetim) | 2026-12-22 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9055,3 +9056,25 @@ ettikleri için rakamlar değişebilir.
     bir kaynak ya da tabanın kendisini (v2, dip merdiveni) iyileştiren bir değişiklik gerekiyor.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-111_stabil/` (`indir111.py`, `ayikla111.py`, `hazir111.py`, `sim111.py`, `zincir111.txt`, deneme kaydı, `sonuc111.txt`: indirme,
   kapsam, bütün sonuçlar ve zincir eşlemesi). İndirilen ham veri (25 MB), ayıklanmış seri (3 MB) ve dizi dosyası (67 MB) silindi; `indir111.py` ile ~3 dakikada yeniden indirilir.
+
+### EXP-112 · EXP-061'in oynaklık katmanı tabanın üstünde (v2 + dip merdiveni + kilit short)
+
+- **Durum:** Ön kayıt (2026-12-22). Bu katmanla taban üzerinde hiçbir dönemde getiri ölçülmedi.
+- **Neden:** EXP-109, 110 ve 111 gösterdi ki alfa Sharpe'ı 1 - 2 olan ek kaynaklar Sharpe'ı 5,6 olan tabana anlamlı katkı veremiyor. Sıradaki yol tabanın kendisini iyileştirmek.
+  Oynaklık katmanı turtle'da oranı 1,25 kat artırdı (EXP-061) ama bu tabanda hiç denenmedi. v2'nin kendi oynaklık hedefi var (%35), dip merdiveni ve kilit short'un yok; birleşik
+  portföyün oynaklığı dönemden döneme değişiyor.
+- **Hipotez:** oynaklık kümelenir ama getiriyi orantılı artırmaz; tabanın maruziyetini son 30 günün oynaklığıyla ters orantılı ölçeklemek aynı oynaklıkta getiriyi artırır.
+- **Bilinenler (sızıntı):** tabanın üç dönemdeki sonuçları ve düşüş yolları biliniyor (ayrılmış dönemde +%0,539 / gün, DD %33,9). Kural EXP-061'den aynen alındı, ayar aranmayacak.
+- **Kural (EXP-061, `vol61.py` ile aynı):** her pazartesi 00:00 UTC w = kırp(m / s30, 0,5, 2). s30 = ölçeklenen parçanın önceki 30 günlük günlük getirilerinin standart sapması;
+  m = önceki pazartesilerin s30'larının medyanı (genişleyen, 2021-01'den beri, dönemler arasında sürer); en az 8 önceki değer ya da 30 günlük geçmiş yoksa w = 1. w hafta
+  boyunca sabit. Pazartesi maliyeti |w − w_önceki| × %0,24. Taban serisi 2021-01-01 → 2026-11-30 kesintisiz (geliştirme + seçim serisi, ardından ayrılmış dönem serisi).
+  Sahte veriyle sınandı: w yalnız pazartesi değişiyor, sınırlar içinde, ilk haftalarda 1; oynak dönemde küçülüyor, sakin dönemde büyüyor.
+- **Ayarlar:** k 1 = bütün taban ölçeklenir; k 2 = yalnız v2 + kilit short ölçeklenir, dip merdiveni aynen (dip olay tabanlı, kazancı oynak günlerde gelir). 2 ayar, ek kuruluş yok.
+- **Dönemler:** geliştirme 2021-01 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış 2024-07 → 2026-11.
+- **Eleme:**
+  - Geliştirme: aynı oynaklıkta fark (katmanlı taban − taban) > 0 ve t ≥ 2. İkisi de geçerse fark büyük olan seçime gider.
+  - Seçim (tek ayar, bir kez): aynı oynaklıkta fark > 0; maliyet iki katıyla fark yine > 0.
+- **Karar (ayrılmış dönem, bir kez):** **İşe yarar:** aynı oynaklıkta fark > 0 ve t ≥ 2, saatlik düşüş ≤ %35. Değilse **Kaldı**.
+- **Zayıflıklar:** dip merdiveni çöküşlerden sonra kazanıyor; bütün taban ölçeklenirse katman tam kazanç anında küçülebilir. v2 zaten oynaklık hedefli olduğu için katmanın
+  ekleyeceği az olabilir. Maliyet brüt ~2 kat varsayımıyla kaba.
+- **Beklenti:** düşük-orta.
