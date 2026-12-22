@@ -141,7 +141,7 @@ olduğundan iyi görünür.
 | EXP-107 | Anlık oynaklığa uyan dip merdiveni; geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (dakikalık dolum simülasyonu) | 2026-12-20 | Geliştirmede aynı oynaklıkta +0,048 (t 3,2), seçimde +0,004, ayrılmış dönemde −0,023 (t −1,6); v2 ile +%0,472, değişmemiş hali +%0,491 | Kaldı, kapatıldı |
 | EXP-108 | Token kilit açılımından (ekip, yatırımcı) 7 gün önce short, 10 gün sonra çıkış, endekse karşı korumalı (DefiLlama takvimi); geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik benzetim) | 2026-12-21 | Ayrılmış dönemde v2 + dip ile +%0,539 / gün, düşüş %33,9, fark +0,042 (t 2,1); arşivdeki o günkü takvimle +%0,520, düşüş %34,1, fark +0,023 (t 1,4); birkaç coin taşıyor | Hedefe ulaştı; ileriye dönük ölçümde |
 | EXP-109 | Sürekli emisyon baskısı: önümüzdeki 30 günün açılımı / hacim en yüksek N coin haftalık short, endekse karşı (DefiLlama takvimi, küçük cliff + doğrusal) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın hepsinde tabana (v2 + dip + kilit) katkı eksi (fark −0,035 ile −0,131); göreli getiri ~0 | Kaldı |
-| EXP-110 | Protokol geliri: gelir / hacim ya da gelir büyümesi en yüksek coinler haftalık long, endekse karşı (DefiLlama ücret / gelir) | Araştırma (saatlik benzetim) | 2026-12-22 | Ön kayıt | Sürüyor |
+| EXP-110 | Protokol geliri: gelir / hacim ya da gelir büyümesi en yüksek coinler haftalık long, endekse karşı (DefiLlama ücret / gelir) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın ve 4 ek kuruluşun hiçbiri t ≥ 2 vermedi (en iyisi fark +0,018, t 0,6); gelirli coinler topluca endeksi geçiyor (göreli +%0,68 / hafta, t 2,6) ama tabana katkısı ~0 | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8915,7 +8915,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-110 · Protokol geliri: gelirine göre ucuz ya da geliri hızla artan coin haftalık long, endekse karşı (DefiLlama ücret / gelir)
 
-- **Durum:** Ön kayıt (2026-12-22). Bu sinyalle hiçbir dönemde getiri ölçülmedi.
+- **Durum:** Kaldı (geliştirmede hiçbir ayar geçmedi; ön kayıt 2026-12-22, bu sinyalle o ana kadar hiçbir dönemde getiri ölçülmemişti)
 - **Neden:** Şimdiye kadar geçen ek kaynaklar short (kilit short) ya da çöküş sonrası alım (dip merdiveni). Talep tarafına bakan bağımsız bir long kaynağı yok. DeFi protokolleri ve
   zincirler gelirlerinin bir kısmını token sahiplerine aktarıyor (geri alım, yakım, stake ödülü). Hisse senetlerindeki değer ve kâr büyümesi etkilerinin karşılığı: gelirine göre ucuz
   kalan ya da geliri hızla artan token piyasayı geçebilir.
@@ -8951,4 +8951,25 @@ ettikleri için rakamlar değişebilir.
   - Hacim, piyasa değerinin kaba bir vekili.
   - Geliştirme döneminde evren dar (sahiplere gelirde haftada 0 - 16 coin); bu dönemin gücü düşük.
 - **Beklenti:** düşük-orta.
-- **Dosyalar:** ana klasörde `data/experiments/EXP-110_gelir/` (`indir110.py`, `ayikla110.py`, `hazir110.py`, `sim110.py`, `kapsam110.py`).
+- **Geliştirme (2021-01 → 2023-06, taban +%0,782 / gün, Sh 5,64, DD %16,1):** bütün ayarlarda kaynak artı ve göreli getiri artı, ama aynı oynaklıkta fark sıfır civarında.
+
+  | Ayar | Coin-hafta | Göreli ort / hafta (t) | Kaynak gün (Sh) | Birlikte (DD) | Fark (t) |
+  |---|---|---|---|---|---|
+  | Bilgi: gelirli coinlerin hepsi | 2267 | +%0,68 (2,6) | +0,065 (1,23) | +0,845 (%14,4) | +0,019 (0,5) |
+  | Bilgi: sahiplere geliri olanların hepsi | 927 | +%0,52 (1,6) | +0,036 (0,81) | +0,817 (%15,9) | +0,002 (0,1) |
+  | gelir, verim, N 5 / üçte bir | 649 / 800 | +%0,67 / +1,03 (2,2) | +0,042 / +0,068 | +0,821 / +0,847 | −0,017 / −0,004 |
+  | gelir, büyüme, N 5 / üçte bir | 649 / 714 | +%0,72 / +1,12 (2,2) | +0,017 / +0,052 | +0,797 / +0,832 | −0,016 / −0,002 |
+  | gelir, birleşik, N 5 / üçte bir | 649 / 714 | +%1,03 / +1,27 (2,5) | +0,060 / +0,076 (1,61) | +0,839 / +0,855 (%18,0) | +0,010 / +0,005 (0,2) |
+  | sahiplere gelir, verim, N 5 / üçte bir | 557 / 359 | +%0,55 / +0,13 | +0,031 / +0,018 | +0,812 / +0,798 | −0,001 / −0,004 |
+  | sahiplere gelir, büyüme, N 5 / üçte bir | 513 / 333 | +%0,71 / +0,59 | +0,042 / +0,016 | +0,822 / +0,796 | +0,018 (0,6) / −0,001 |
+  | sahiplere gelir, birleşik, N 5 / üçte bir | 513 / 333 | +%0,54 / +0,88 | +0,032 / +0,033 | +0,812 / +0,814 | +0,004 / +0,013 (0,6) |
+
+- **Ek kuruluşlar (12 ayardan sonra seçildi, 4 hakkın hepsi kullanıldı):** gelir yerine ücret (daha geniş kapsam) ve evrenin etkisini ayıklamak için uzun-kısa (üst üçte bir long, alt
+  üçte bir short). Hepsi daha kötü: ücret birleşik üçte bir fark −0,041, ücret verim üçte bir −0,038, gelir birleşik uzun-kısa −0,010 (göreli +%0,53), ücret birleşik uzun-kısa
+  −0,050 (t −2,2; göreli %0,0).
+- **Karar:** **Kaldı**, seçim ve ayrılmış dönem açılmadı.
+- **Ders:** gelirli coinler topluca eşit ağırlıklı endeksin önünde (coin-hafta başına +%0,68, t 2,6); 2021 - 2023 düşüşünde gelirsiz yüksek betalı altcoinler daha çok düştü. Ama bu bir kalite
+  etkisi gibi duruyor ve tabanla aynı oynaklıkta birleşince katkısı yok (fark +0,019, t 0,5). Gelire göre sıralama evrenin üstüne çok az şey ekliyor. Kaynağın Sharpe'ı en çok 1,6;
+  tabana göre artık getirisinin (alfa) Sharpe'ı ~1 olduğundan 2,5 yılda t ≥ 2 vermesi ağırlık ne olursa olsun zor. Ücret (kullanıcının ödediği) gelirden (protokolün aldığı) zayıf.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-110_gelir/` (`indir110.py`, `ayikla110.py`, `hazir110.py`, `sim110.py`, aday listeleri, deneme kaydı, `sonuc110.txt`: kapsam, bütün
+  sonuçlar ve eşleme listesi). İndirilen ham veri (33 MB) ve dizi dosyası (88 MB) silindi; `indir110.py` ile ~20 dakikada yeniden indirilir.
