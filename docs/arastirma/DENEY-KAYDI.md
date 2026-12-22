@@ -148,6 +148,7 @@ olduğundan iyi görünür.
 | EXP-114 | Dip merdivenine çöküş freni: piyasa topluca düşerken ya da çok sayıda coin aynı anda merdiveni tetiklerken yeni dolum yok (dakikalık) | Araştırma (dakikalık benzetim) | 2026-12-22 | Geliştirmede 8 ayarın hiçbiri üç şartı birlikte sağlamadı: frenler dakikalık kuyruğu üçte bir küçültüyor (W60 −%21,1 → −%14,1) ama dip getirisinin %28 - 84'ünü götürüyor; en yakını eşzamanlılık freni N 15 (W60 oranı 0,67, gün oranı 0,72 < 0,75, tabanda aynı oynaklıkta fark +0,054, t 2,0) | Kaldı |
 | EXP-115 | EXP-114'ün eşzamanlılık freni (N 15) değiştirilmiş şartla seçim ve ayrılmış dönemde: dip getirisi şartı yerine tabanda aynı oynaklıkta fark (şart geliştirme sonuçlarından sonra değişti) | Araştırma (dakikalık benzetim) | 2026-12-22 | Seçimde kaldı: fren neredeyse hiç devreye girmedi (539 işlemden 11'i atıldı), W60 −%23,4 → −%22,2 (2024-01-03 çöküşünde 15 coin aynı anda tetiklenmedi), tabanda aynı oynaklıkta fark −0,008 (t −1,7) | Kaldı |
 | EXP-116 | v2'nin oynaklık hedefini o anki ağırlıkların geçmiş getirisiyle (önsel) ölçmek; önce v2 düşüşlerinin bacak tanısı | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 6 ayarın hiçbiri geçmedi: önsel ölçek Sharpe'ı değiştirmiyor (en iyisi 7 gün, fark +0,007, t 0,4). Ek tanı: v2'nin öngörülebilir betası yalnız trend parçasında (bilerek yönlü); model parçasının dönemsel betası kendi ağırlıklarından öngörülemiyor, genç coin short'ları düşüşü açıklamıyor | Kaldı |
+| EXP-117 | v2 tarifi ikinci kademede: aynı özellikler, modeller ve sepet, ama o ayın hacimde 81 - 200. (ve 81 - 140.) vadelilerinde; trend parçası yok; tabana ayrı kaynak | Araştırma (saatlik benzetim) | 2026-12-22 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9248,3 +9249,26 @@ ettikleri için rakamlar değişebilir.
   (bilinen takas: ayrılmış dönemde v2 %35 + dip gün +%0,442, DD %27,6; v2 %50 + dip +%0,543, DD %35,1) ve v2'den bağımsız yeni getiri kaynakları.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-116_v2dd/` (`v2116.py`, `tani116.py`, `ea116.py`, deneme kaydı, `sonuc116.txt`). Panel ve tahminler silindi; `v2116.py panel`,
   `tahmin gun`, `tahmin 8s`, `agirlik` ile ~6 dakikada yeniden kurulur.
+
+### EXP-117 · v2 tarifi ikinci kademe vadelilerde (likiditede 81 - 200.), tabana ayrı kaynak
+
+- **Durum:** Ön kayıt (2026-12-22). Kademe kaynağıyla hiçbir dönemde ölçüm yapılmadı (yalnız panel kuruldu ve modeller eğitiliyor).
+- **Neden:** EXP-116'ya göre v2'nin düşüşü öngörülemeyen, pozisyonlara özgü risk; kalan araç bağımsız kaynak. v2'nin tarifi yalnız ilk 80'de çalışıyor; aynı tarif başka coinlerde
+  başka coine özgü risk taşır. Kesitsel tahmin az likit coinlerde genellikle daha güçlü (EXP-069'da turtle ikinci kademede daha iyiydi), ama maliyet daha yüksek.
+- **Hipotez:** ikinci kademede v2 tarifi maliyetten sonra artı ve v2 ile korelasyonu düşük; tabana eklenince aynı oynaklıkta getiriyi artırır ve düşüşü küçültür.
+- **Kural:** donmuş EXP-095 kodu (`ozellik`, `model`, `aday.tahmin`, `aday.sepet` v2 ayarı: R 0,08, tavan 0,15, günlük ve 8 saatlik model ortalaması). Tek fark model evreni: o ayın
+  30 günlük hacim sırası 80 - 199 (K1) ya da 80 - 139 (K2), en az 45 günlük (motorun `evren`i bu süreçte değiştirildi; donmuş dosyalar değişmez). Modeller kademe verisiyle
+  aynı takvimde (3 ayda bir) yeniden eğitilir. Trend parçası yok (v2'nin trendi ilk 30'da; bağımsız kalsın). Bacak 60 günlük birim risk, portföy 30 günlük %42 oynaklık
+  hedefi, brüt en çok 4 (ölçek farkı aynı oynaklıktaki karşılaştırmayı değiştirmez). Panel ilk 200'le yeniden kuruldu (EXP-095 `ham/`, 665 sembol).
+- **Maliyet:** asıl ölçü 12 bps (piyasa emri, ikinci kademe için); bilgi 7 ve 20 bps.
+- **Ölçüler:** kaynağın gün / Sh / DD'si; v2 ile günlük korelasyon; taban (v2 %42 D240 + dip + kilit short) aynı oynaklıkta fark ve t; tabanın aynı oynaklıkta DD'si.
+- **Dönemler:** geliştirme 2021-01 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış 2024-07 → 2026-11.
+- **Eleme:**
+  - Geliştirme: 12 bps'te kaynak Sh ≥ 1,5; fark > 0 ve t ≥ 1,5; tabanın aynı oynaklıkta DD'si donmuştan kötü değil. İkisi geçerse t'si yüksek olan seçime gider. En çok 2 ek kuruluş.
+  - Seçim (tek ayar, bir kez): 12 bps'te kaynak gün > 0, fark > 0, tabanın aynı oynaklıkta DD'si donmuştan kötü değil.
+- **Karar (ayrılmış dönem, bir kez; tahminler o zaman 2026-12-01'e kadar üretilir):** **İşe yarar:** 12 bps'te fark > 0 ve t ≥ 1, tabanın aynı oynaklıkta DD'si %33,9'dan küçük, 20 bps'te
+  kaynak gün > 0. O zaman ayrı bir ileriye dönük satır olarak eklenir. Değilse **Kaldı**.
+- **Bilinenler (sızıntı):** ikinci kademede v2 tarifi hiç çalıştırılmadı. EXP-069 / 070 turtle'ı ikinci kademede 2022 → 2024H1'de denedi; EXP-116 tanısı v2'nin ilk 80'deki
+  düşüşlerini biliyor.
+- **Zayıflıklar:** fapi silinmiş geçmişi (SXP, CVC, CTK …) evrenden eksik, hafif sağkalım yanlılığı; ikinci kademede derinlik az, 12 bps küçük hesap için.
+- **Beklenti:** orta (aynı sinyal ailesi; faktör çöküşleri iki kademede birlikte olabilir).
