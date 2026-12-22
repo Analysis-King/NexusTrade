@@ -9337,3 +9337,21 @@ ettikleri için rakamlar değişebilir.
     ayrılmış dönemde tek atış ya da ileriye dönük veri gerekiyor.
   - Delist edilen vadelilerin geçmişi arşivden silindiği için olayların yarısından fazlası ölçülemiyor; kalanlar hayatta kalan (geçmişi silinmemiş) vadeliler.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-118_duyuru/` (`indir118.py`, `olay118.py`, `olay118.json`, `sim118.py`, deneme kaydı, `sonuc118.txt`, `ham/` 1,9 MB).
+
+### EXP-119 · İzleme etiketi ve spot delist duyurusundan sonra short, son dönemde tek atış
+
+- **Durum:** ön kayıt (2026-12-23); ölçüm çalıştırılmadı
+- **Neden:** EXP-118 geliştirmede kaldı, ama oradaki 20 olayın 19'u vadeli ve marjin delistiydi. İzleme etiketi 2023-07'de başladı, spot delistlerin çoğu da 2024-07'den sonra: bu iki tür
+  tasarım dönemlerinde sınanamıyor. Kullanıcı 2026-12-23'te ayrılmış dönemde tek atışlık sınamayı onayladı.
+- **Sıradan sapma:** her zamanki geliştirme → seçim → ayrılmış dönem sırası atlanıyor. Bu yüzden ayar taraması yok: tek kural, tek çalıştırma, ek kuruluş yok. Tür seçimi EXP-118'in
+  geliştirme sonucu görüldükten sonra yapıldı (vadeli ve marjin dışarıda); ayrılmış dönemde hiçbir olayın getirisine bakılmadı.
+- **Kural:** EXP-118'in `sim118.py`'si hiç değiştirilmeden, `sim118.py kilit 7 spot,izleme`. Duyurudan sonraki ilk tam saatte coin vadelisi short, aynı tutarda eşit ağırlıklı endeks long;
+  7 gün sonra çıkış. Boy min(0,005 / 30 günlük günlük oynaklık, 0,2), toplam brüt en çok 1, 30 günlük ortalama günlük hacim ≥ 2 milyon USDT, her bacakta 10 bps, fonlama maliyeti dahil.
+- **Dönem:** 2024-07-01 → 2026-11-30.
+- **Kapsam (getiriye bakmadan sayıldı):** 158 olayın 94'ü alınabilir (izleme 53, spot 41; 41 duyuru). 58'i hacim altında, 5'i veri yetersiz, 1'i zaten açık pozisyonda. Duyurulan coinlerden
+  arşivde vadelisi olanların hepsinin sembolü bizde var: EXP-118'deki silinmiş vadeli yanlılığı burada yok.
+- **Karar (EXP-118'in ayrılmış dönem ölçütünün aynısı, bir kez):** **İşe yarar:** ortalama short kazancı > 0 ve duyuru t ≥ 2, tabanda (v2 %42 + dip + kilit short) aynı oynaklıkta fark > 0 ve
+  t ≥ 1, tabanın aynı oynaklıkta DD'si %33,9'dan kötü değil. O zaman ayrı bir ileriye dönük satır olarak eklenir; hedefe sayılması ileriye dönük sonuca bağlı. Biri bile tutmazsa **Kaldı**.
+- **Yalnız bilgi (karara girmez):** tür ayrımı, medyan, isabet. Bunlardan yeni kural çıkarılıp aynı dönemde sınanmayacak.
+- **Zayıflıklar:** duyurular zamanda kümeleniyor, duyuru t'si bağımsızlık varsayıyor (iyimser). Aynı coin önce izleme etiketi sonra spot delist alabiliyor. Tek dönem, tek sınav.
+- **Beklenti:** düşük - orta. Boy küçük olduğu için olay başına %4 kazanç bile tabana günde ancak ~+%0,03 ekler.
