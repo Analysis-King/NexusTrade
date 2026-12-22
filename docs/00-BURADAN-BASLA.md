@@ -440,6 +440,8 @@ dolmadan bırakılmamasını şart koşuyor.
     ama getiri yok.
   - EXP-118 (Binance delist ve izleme etiketi duyurularından sonra short; duyuru arşivi indirildi) geliştirmede kaldı: coinler endeksin önüne geçti (vadeli delistte short
     sıkışması). İzleme etiketi ve spot delist tasarım döneminde neredeyse yok; olayların yarısı silinmiş vadeli geçmişi yüzünden ölçülemedi.
+  - EXP-119 (izleme etiketi ve spot delist duyurusundan sonra 7 gün short, kullanıcının onayıyla ayrılmış dönemde tek atış) kaldı: 94 olayın %83'ü kazandı ama tek olay
+    (ALPACA, 7 günde ~17 kat) sermayenin %55'ini götürdü. İzleme etiketi tek başına iyi görünüyor; sonradan bakılan alt küme, ancak ileriye dönük sınanabilir.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi).
 
 ### 2026-12-21

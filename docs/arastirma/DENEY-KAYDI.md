@@ -150,6 +150,7 @@ olduğundan iyi görünür.
 | EXP-116 | v2'nin oynaklık hedefini o anki ağırlıkların geçmiş getirisiyle (önsel) ölçmek; önce v2 düşüşlerinin bacak tanısı | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 6 ayarın hiçbiri geçmedi: önsel ölçek Sharpe'ı değiştirmiyor (en iyisi 7 gün, fark +0,007, t 0,4). Ek tanı: v2'nin öngörülebilir betası yalnız trend parçasında (bilerek yönlü); model parçasının dönemsel betası kendi ağırlıklarından öngörülemiyor, genç coin short'ları düşüşü açıklamıyor | Kaldı |
 | EXP-117 | v2 tarifi ikinci kademede: aynı özellikler, modeller ve sepet, ama o ayın hacimde 81 - 200. (ve 81 - 140.) vadelilerinde; trend parçası yok; tabana ayrı kaynak | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede iki kademe de kaldı: 12 bps'te kaynak Sh 0,22 / 0,27, DD %56; 7 bps'te bile Sh ~0,9. v2 ile korelasyon 0,04 ama getiri yok; tabanda aynı oynaklıkta fark −0,17 (t −2,7) | Kaldı |
 | EXP-118 | Binance delist (spot, vadeli, marjin) ve izleme etiketi duyurusundan sonra vadeliyi endekse karşı short (duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Geliştirmede kaldı: alınabilen 20 olayda short kazancı ort. −%7 ile −%13 (coinler endeksin önüne geçti; vadeli delistten sonra short sıkışması, 14 olay −%12 ile −%17); 55 olayın 31'i silinmiş vadeli geçmişi yüzünden ölçülemedi; izleme etiketi ve spot delist tasarım döneminde neredeyse yok | Kaldı |
+| EXP-119 | İzleme etiketi ve spot delist duyurusundan sonra 7 gün endekse karşı short; ayrılmış dönemde tek atış (EXP-118 kodu) | Araştırma (olay benzetimi) | 2026-12-23 | Ayrılmış dönemde kaldı: 94 olay, 41 duyuru, short kazancı ort. −%0,28 (medyan +%13,7), duyuru t −0,61; tabanda fark −0,036 (t −0,7), aynı oynaklıkta DD %33,9 → %44,4. Tek olay (ALPACA, 7 günde ~17 kat) sermayenin %55'ini götürdü. İzleme etiketi tek başına +%11,5 (yalnız bilgi, sonradan bakılan alt küme) | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9340,7 +9341,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-119 · İzleme etiketi ve spot delist duyurusundan sonra short, son dönemde tek atış
 
-- **Durum:** ön kayıt (2026-12-23); ölçüm çalıştırılmadı
+- **Durum:** Kaldı (ön kayıt 2026-12-23, c64b7e5; ölçüm aynı gün bir kez çalıştırıldı)
 - **Neden:** EXP-118 geliştirmede kaldı, ama oradaki 20 olayın 19'u vadeli ve marjin delistiydi. İzleme etiketi 2023-07'de başladı, spot delistlerin çoğu da 2024-07'den sonra: bu iki tür
   tasarım dönemlerinde sınanamıyor. Kullanıcı 2026-12-23'te ayrılmış dönemde tek atışlık sınamayı onayladı.
 - **Sıradan sapma:** her zamanki geliştirme → seçim → ayrılmış dönem sırası atlanıyor. Bu yüzden ayar taraması yok: tek kural, tek çalıştırma, ek kuruluş yok. Tür seçimi EXP-118'in
@@ -9355,3 +9356,29 @@ ettikleri için rakamlar değişebilir.
 - **Yalnız bilgi (karara girmez):** tür ayrımı, medyan, isabet. Bunlardan yeni kural çıkarılıp aynı dönemde sınanmayacak.
 - **Zayıflıklar:** duyurular zamanda kümeleniyor, duyuru t'si bağımsızlık varsayıyor (iyimser). Aynı coin önce izleme etiketi sonra spot delist alabiliyor. Tek dönem, tek sınav.
 - **Beklenti:** düşük - orta. Boy küçük olduğu için olay başına %4 kazanç bile tabana günde ancak ~+%0,03 ekler.
+- **Ölçüm (2024-07 → 2026-11, bir kez):**
+
+  | Ölçü | Sonuç | Şart | Tuttu mu |
+  |---|---|---|---|
+  | Ortalama short kazancı (medyan) | −%0,28 (+%13,7); isabet %83 | > 0 | hayır |
+  | Duyuru t (41 duyuru) | −0,61 | ≥ 2 | hayır |
+  | Tabanda aynı oynaklıkta fark (t) | −0,036 (−0,7) | > 0, t ≥ 1 | hayır |
+  | Tabanın aynı oynaklıkta DD'si | %44,4 (taban %33,9) | ≤ %33,9 | hayır |
+
+- **Karar:** **Kaldı**; dört şartın dördü de tutmadı. İleriye dönük satır eklenmedi.
+- **Tür ayrımı (yalnız bilgi):**
+
+  | Tür | Olay (duyuru) | Ort. | Medyan | İsabet | En kötü olay | Duyuru t |
+  |---|---|---|---|---|---|---|
+  | İzleme etiketi | 53 (20) | +%11,5 | +%10,6 | %81 | −%25,8 | +4,5 |
+  | Spot delist | 41 (21) | −%15,5 | +%28,6 | %85 | −%1657 | −0,7 |
+
+- **Neden kaldı:** tek olay. ALPACA'nın spot delist duyurusu (2025-04-24) sonrasında fiyat 7 günde 0,067'den 1,19'a çıktı; günlük hacim 1 - 2 milyar USDT, fiyat verisi sağlam.
+  Giriş boyu sermayenin %3,3'üydü ama short, fiyat yükseldikçe büyüdü: kayıp sermayenin ~%55'i, kaynağın en kötü günü −%41 (2025-04-30), en büyük düşüşü %47.
+- **Ders ve sonradan gözlem (sınanmadı):**
+  - Delist sonrası short çok sık kazanıyor (%83), nadiren çok büyük kaybediyor. Oynaklığa göre küçük boy bu riski sınırlamıyor: short'un kaybı girişteki tutarla sınırlı değil.
+    ALPACA'yı dışarıda bırakıp sonucu iyi saymak yanlış olur; stratejinin riski tam olarak o olay. EXP-118'deki vadeli delist sıkışmasıyla aynı desen.
+  - İzleme etiketi tek başına iyi görünüyor, ama bu alt küme sonuç görüldükten sonra ayrıldı ve ayrılmış dönem artık kullanıldı: kanıt değil. Sınanabileceği tek yer ileriye dönük veri.
+    Benzer bir sıkışma izleme etiketinde de olabilir; 53 olayda görülmemesi olmayacağını göstermez.
+  - Zarar sınırı (stop) ya da tür ayrımıyla aynı dönemde yeni ölçüm yapılmadı, yapılmayacak.
+- **Dosyalar:** yeni dosya yok; EXP-118 klasöründeki `sim118.py` (değişmedi, sha256 dc087f0f6890), `denemeler118.jsonl` ve `sonuc118.txt`.
