@@ -144,6 +144,7 @@ olduğundan iyi görünür.
 | EXP-110 | Protokol geliri: gelir / hacim ya da gelir büyümesi en yüksek coinler haftalık long, endekse karşı (DefiLlama ücret / gelir) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın ve 4 ek kuruluşun hiçbiri t ≥ 2 vermedi (en iyisi fark +0,018, t 0,6); gelirli coinler topluca endeksi geçiyor (göreli +%0,68 / hafta, t 2,6) ama tabana katkısı ~0 | Kaldı |
 | EXP-111 | Stablecoin arzı: toplam arz büyümesine göre piyasa zamanlaması ve stablecoin arzı hızla artan zincirin tokenı haftalık long (DefiLlama stablecoin) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 20 ayarın ve 4 ek kuruluşun hiçbiri t ≥ 2 vermedi (en iyisi: zamanlamada endeks long fark +0,048, t 1,7; kesitte arzı en hızlı büyüyen 3 zincir +0,031, t 1,1; ikisinin sonradan birleşimi +0,076, t 1,9) | Kaldı |
 | EXP-112 | EXP-061'in haftalık oynaklık katmanı (donmuş kural) tabanın üstünde: bütün taban ya da yalnız v2 + kilit short ölçeklenir | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede iki ayar da sıfır: bütün taban fark +0,003 (t 0,2), yalnız v2 + kilit −0,003 (t −0,3); w ortalaması 1,02 - 1,03, sınırda hafta %0 - 3 | Kaldı |
+| EXP-113 | Tanı: tabanın düşüşü nereden geliyor, öngörülebilir mi (v2 + dip merdiveni + kilit short; yalnız geliştirme ve seçim dönemleri incelendi) | Tanı (saatlik seri, kural yok) | 2026-12-22 | Düşüş üç dönemde de v2'den: geliştirmede taban %16,1 (aynı aralıkta v2 −%18,6, dip %0), seçimde %21,0 (v2 −%26,7, dip +%3); ayrılmış dönemde v2 tek başına %33,4 (EXP-099). v2'nin kayıp haftalarından sonraki hafta daha iyi (+%5,1'e +%4,2), betası ~0 ve kalıcı değil: zamanlama ya da beta dengesiyle düşüş azaltılamaz | Bilgi |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9089,3 +9090,23 @@ ettikleri için rakamlar değişebilir.
 - **Ders:** tabanın oynaklığı katmanın yakalayacağı kadar dalgalanmıyor (w neredeyse hep 1 civarında): v2 zaten %35 oynaklık hedefli ve tabanın büyük kısmı. Turtle'da (EXP-061) işe
   yarayan katman burada nötr.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-112_oyn/` (`vol112.py`, deneme kaydı, `sonuc112.txt`).
+
+### EXP-113 · Tanı: tabanın düşüşü nereden geliyor ve öngörülebilir mi
+
+- **Durum:** Bilgi (kural sınanmadı). Kullanıcı 2026-12-22'de sıradaki adımda düşüşe odaklanmayı seçti; önce kaynağı arandı. Yalnız geliştirme ve seçim dönemleri incelendi;
+  ayrılmış dönem için EXP-099'un zaten kayıtlı çıktısı (`EXP-099_derin/kilit_sonuc.txt`) kullanıldı.
+- **Bulgular:**
+  - Düşüş v2'den geliyor. Geliştirme: taban %16,1 (2022-06-22 → 07-07; aynı aralıkta v2 −%18,6, dip %0, kilit +%1,4). Seçim: %21,0 (2024-05-21 → 06-11; v2 −%26,7, dip +%3,0,
+    kilit +%0,8). Ayrılmış dönem: v2 %42 tek başına %33,4, dip merdiveniyle birlikte %31,7.
+  - Parçalar tek başına (geliştirme / seçim): v2 Sh 5,47 / 4,93, DD %17,8 / 23,9; dip Sh 2,22 / 2,93, DD %8,4 / 10,1; kilit Sh 1,48 / 1,18, DD %3,6 / 6,7.
+  - v2'nin süreklilik göstermiyor: önceki 7 / 14 / 30 gün eksiyken sonraki hafta ortalaması +%5,1 / +5,5 / +4,3, artıyken +%4,2 / 4,2 / 4,4. Blok özilişkisi −0,04 ile +0,25
+    (30 günlük blokta n 42). Kendi geçmişine göre kısan bir düşüş freni (EXP-040, EXP-084 tipi) getiriyi azaltır.
+  - v2 piyasaya nötr: günlük beta −0,01, kayan 60 günlük beta %5 - 95 aralığı −0,27 ile +0,17, sonraki 30 güne kalıcılığı −0,07. İki büyük düşüşten birinde beta −0,2 (endeks
+    +%3), öbüründe +0,33 (endeks −%9). Beta dengesi düşüşü azaltmaz.
+  - Dip merdiveninin riski dakika ölçeğinde ve çöküş anında: ayrılmış dönemde 2025-10-10'da kendi başına 60 dakikada −%36 (brüt 0,96); v2'nin short'ları birleşik hesabı −%18,7'de
+    tuttu (karamsar hesapta −%58,7). Tasarım dönemlerinde dip'in en kötü saatleri (2022-12-16 −%7,6, 2023-08-17 −%5,5) v2'nin kazandığı saatler. Dip merdiveninin en iyi günleri de
+    çöküş günleri (2024-08-05 +%7,1, 2024-12-09 +%9,0).
+- **Sonuç:** tabanın saatlik düşüşü v2'nin öngörülemeyen faktör düşüşlerinden geliyor; elimizdeki veriyle getiriyi kesmeden azaltacak bir kural görünmüyor (EXP-112'nin oynaklık
+  katmanı da nötr). Dip merdivenine çöküş freni saatlik düşüşü azaltmaz, yalnız dakika ölçeğindeki tasfiye riskini azaltabilir; sınamak için dakikalık veri yeniden indirilmeli
+  (tasarım dönemleri ~2,4 GB) ve fren en kârlı çöküş günlerini de kesebilir.
+- **Dosyalar:** yok (betikler geçici klasörde çalıştırılıp silindi).
