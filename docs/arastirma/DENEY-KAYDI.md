@@ -149,6 +149,7 @@ olduğundan iyi görünür.
 | EXP-115 | EXP-114'ün eşzamanlılık freni (N 15) değiştirilmiş şartla seçim ve ayrılmış dönemde: dip getirisi şartı yerine tabanda aynı oynaklıkta fark (şart geliştirme sonuçlarından sonra değişti) | Araştırma (dakikalık benzetim) | 2026-12-22 | Seçimde kaldı: fren neredeyse hiç devreye girmedi (539 işlemden 11'i atıldı), W60 −%23,4 → −%22,2 (2024-01-03 çöküşünde 15 coin aynı anda tetiklenmedi), tabanda aynı oynaklıkta fark −0,008 (t −1,7) | Kaldı |
 | EXP-116 | v2'nin oynaklık hedefini o anki ağırlıkların geçmiş getirisiyle (önsel) ölçmek; önce v2 düşüşlerinin bacak tanısı | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 6 ayarın hiçbiri geçmedi: önsel ölçek Sharpe'ı değiştirmiyor (en iyisi 7 gün, fark +0,007, t 0,4). Ek tanı: v2'nin öngörülebilir betası yalnız trend parçasında (bilerek yönlü); model parçasının dönemsel betası kendi ağırlıklarından öngörülemiyor, genç coin short'ları düşüşü açıklamıyor | Kaldı |
 | EXP-117 | v2 tarifi ikinci kademede: aynı özellikler, modeller ve sepet, ama o ayın hacimde 81 - 200. (ve 81 - 140.) vadelilerinde; trend parçası yok; tabana ayrı kaynak | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede iki kademe de kaldı: 12 bps'te kaynak Sh 0,22 / 0,27, DD %56; 7 bps'te bile Sh ~0,9. v2 ile korelasyon 0,04 ama getiri yok; tabanda aynı oynaklıkta fark −0,17 (t −2,7) | Kaldı |
+| EXP-118 | Binance delist (spot, vadeli, marjin) ve izleme etiketi duyurusundan sonra vadeliyi endekse karşı short (duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9285,3 +9286,36 @@ ettikleri için rakamlar değişebilir.
   hem sinyal zayıf hem maliyet yüksek. Korelasyon düşük (0,04) ama getirisi olmayan kaynak düşüşü de artırıyor.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-117_kademe/` (`k117.py`, deneme kaydı, `sonuc117.txt`). Panel ve tahminler silindi; `k117.py panel`, `tahmin`, `agirlik` ile
   ~15 dakikada yeniden kurulur.
+
+### EXP-118 · Binance delist ve izleme etiketi duyurularından sonra short (endekse karşı)
+
+- **Durum:** Ön kayıt (2026-12-23). Olaylarla hiçbir getiri ölçülmedi (yalnız olaylar sayıldı).
+- **Neden:** v2'nin içinden düşüş azaltılamıyor (EXP-116), ikinci kademe kazanç vermiyor (EXP-117); tabana yeni, bağımsız kaynak gerekiyor. Takvimli olay kaynağı kilit short'unda
+  işledi (EXP-108). Kullanıcı 2026-12-22'de Binance duyurularını indirip olay sınamasını onayladı.
+- **Veri:** binance.com'un herkese açık duyuru listesi (CMS), "Delisting" (457) ve "Latest Binance News" (4574) katalogları, başlık + yayın zamanı (ms), 2017-07 → 2026-12-22; 0,89 MB.
+  Başlığında coin yazmayan 17 duyurunun gövdesi (0,65 MB). İstekler saniyede en çok bir; ara sıra bağlantı kopması, yavaş tekrarla tamamlandı. `data/experiments/EXP-118_duyuru/ham/`.
+- **Olaylar (`olay118.py`, başlıktan; yalnız EXP-095 `ham/`'da saatlik verisi olan USDT vadeliler):**
+  - spot: "Binance Will Delist X, Y on tarih" (79 olay; tasarım döneminde 13);
+  - vadeli: "Binance Futures Will Delist ... USDT-M sözleşmesi" (96; tasarımda 30; COIN-M hariç);
+  - marjin: "Binance Margin Will Delist X ..." (44; tasarımda 42);
+  - izleme: "Monitoring Tag'e ekleme" (105; tasarımda 9; etiket 2023-07'de başladı).
+- **Hipotez:** delist ya da izleme etiketi duyurusu coinin likiditesini ve talebini keser; fiyat duyurudan sonraki günlerde endeksin gerisinde kalmaya devam eder (ilk dakikalardaki
+  düşüşün ötesinde).
+- **Kural (`sim118.py`):** giriş duyurudan sonraki ilk tam saatin açılışında (0 - 60 dakika gecikme) short, aynı tutarda eşit ağırlıklı endeks long (o ayın ilk 80'i, EXP-108
+  `hazir108.npz`). Çıkış girişten P gün sonra ya da coinin verisi biterken (vadelinin delisti). Boy min(0,005 / 30 günlük günlük oynaklık, 0,2), toplam brüt en çok 1; önceki 30 günün
+  ortalama günlük hacmi < 2 milyon USDT ise alınmaz; aynı coin açıkken gelen olay çıkışı uzatır. Maliyet her bacakta 10 bps, fonlama dahil. Kilit short'unun (`sim108.kos`) boy,
+  maliyet ve korumasının aynısı.
+- **Ayarlar:** P ∈ {1, 3, 7, 14} gün, dört tür birlikte. Türlere göre ayrım yalnız bilgi. Sonra en çok 2 ek kuruluş.
+- **Ölçüler:** olay başına short kazancı (endekse göre, maliyetsiz) ortalaması, olay t'si ve duyuru başına (aynı duyurudaki coinler ortalanmış) t; kaynağın günlük getirisi;
+  taban (v2 %42 + dip + kilit short) aynı oynaklıkta fark ve t; tabanın aynı oynaklıkta DD'si.
+- **Dönemler:** geliştirme 2021-01 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış 2024-07 → 2026-11 (olayların çoğu orada).
+- **Eleme:**
+  - Geliştirme: ortalama short kazancı > 0 ve duyuru t ≥ 2; tabanda fark > 0. Komşu P'lerin çoğu aynı yönde. Birden çoksa duyuru t'si en yüksek P seçime gider.
+  - Seçim (tek ayar, bir kez): ortalama short kazancı > 0 ve fark > 0.
+- **Karar (ayrılmış dönem, bir kez):** **İşe yarar:** ortalama short kazancı > 0 ve duyuru t ≥ 2, tabanda fark > 0 ve t ≥ 1, tabanın aynı oynaklıkta DD'si %33,9'dan kötü değil. O zaman ayrı
+  bir ileriye dönük satır olarak eklenir (canlıda duyuru listesi dakikada bir okunur). Değilse **Kaldı**.
+- **Bilinenler (sızıntı):** delist duyurularının fiyatı düşürdüğü genel bilgi; hiçbir olayın getirisine bakılmadı. Arşivde silinmiş eski duyurular eksik olabilir; delist edilen
+  vadelilerin bir kısmının geçmişi fapi arşivinden silinmiş (fapi-purged), o olaylar "veri" diye atlanır.
+- **Zayıflıklar:** tasarım döneminde olay az (~94); saatlik veri ilk dakikaların düşüşünü giriş fiyatına katıyor (iyimser değil, karamsar); delist öncesi son saatlerde likidite
+  çok az, 10 bps iyimser olabilir.
+- **Beklenti:** orta.
