@@ -148,7 +148,7 @@ olduğundan iyi görünür.
 | EXP-114 | Dip merdivenine çöküş freni: piyasa topluca düşerken ya da çok sayıda coin aynı anda merdiveni tetiklerken yeni dolum yok (dakikalık) | Araştırma (dakikalık benzetim) | 2026-12-22 | Geliştirmede 8 ayarın hiçbiri üç şartı birlikte sağlamadı: frenler dakikalık kuyruğu üçte bir küçültüyor (W60 −%21,1 → −%14,1) ama dip getirisinin %28 - 84'ünü götürüyor; en yakını eşzamanlılık freni N 15 (W60 oranı 0,67, gün oranı 0,72 < 0,75, tabanda aynı oynaklıkta fark +0,054, t 2,0) | Kaldı |
 | EXP-115 | EXP-114'ün eşzamanlılık freni (N 15) değiştirilmiş şartla seçim ve ayrılmış dönemde: dip getirisi şartı yerine tabanda aynı oynaklıkta fark (şart geliştirme sonuçlarından sonra değişti) | Araştırma (dakikalık benzetim) | 2026-12-22 | Seçimde kaldı: fren neredeyse hiç devreye girmedi (539 işlemden 11'i atıldı), W60 −%23,4 → −%22,2 (2024-01-03 çöküşünde 15 coin aynı anda tetiklenmedi), tabanda aynı oynaklıkta fark −0,008 (t −1,7) | Kaldı |
 | EXP-116 | v2'nin oynaklık hedefini o anki ağırlıkların geçmiş getirisiyle (önsel) ölçmek; önce v2 düşüşlerinin bacak tanısı | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 6 ayarın hiçbiri geçmedi: önsel ölçek Sharpe'ı değiştirmiyor (en iyisi 7 gün, fark +0,007, t 0,4). Ek tanı: v2'nin öngörülebilir betası yalnız trend parçasında (bilerek yönlü); model parçasının dönemsel betası kendi ağırlıklarından öngörülemiyor, genç coin short'ları düşüşü açıklamıyor | Kaldı |
-| EXP-117 | v2 tarifi ikinci kademede: aynı özellikler, modeller ve sepet, ama o ayın hacimde 81 - 200. (ve 81 - 140.) vadelilerinde; trend parçası yok; tabana ayrı kaynak | Araştırma (saatlik benzetim) | 2026-12-22 | Ön kayıt | Sürüyor |
+| EXP-117 | v2 tarifi ikinci kademede: aynı özellikler, modeller ve sepet, ama o ayın hacimde 81 - 200. (ve 81 - 140.) vadelilerinde; trend parçası yok; tabana ayrı kaynak | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede iki kademe de kaldı: 12 bps'te kaynak Sh 0,22 / 0,27, DD %56; 7 bps'te bile Sh ~0,9. v2 ile korelasyon 0,04 ama getiri yok; tabanda aynı oynaklıkta fark −0,17 (t −2,7) | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9252,7 +9252,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-117 · v2 tarifi ikinci kademe vadelilerde (likiditede 81 - 200.), tabana ayrı kaynak
 
-- **Durum:** Ön kayıt (2026-12-22). Kademe kaynağıyla hiçbir dönemde ölçüm yapılmadı (yalnız panel kuruldu ve modeller eğitiliyor).
+- **Durum:** Kaldı (geliştirmede iki kademe de geçmedi; ön kayıt 2026-12-22, o ana kadar kademe kaynağıyla ölçüm yapılmamıştı)
 - **Neden:** EXP-116'ya göre v2'nin düşüşü öngörülemeyen, pozisyonlara özgü risk; kalan araç bağımsız kaynak. v2'nin tarifi yalnız ilk 80'de çalışıyor; aynı tarif başka coinlerde
   başka coine özgü risk taşır. Kesitsel tahmin az likit coinlerde genellikle daha güçlü (EXP-069'da turtle ikinci kademede daha iyiydi), ama maliyet daha yüksek.
 - **Hipotez:** ikinci kademede v2 tarifi maliyetten sonra artı ve v2 ile korelasyonu düşük; tabana eklenince aynı oynaklıkta getiriyi artırır ve düşüşü küçültür.
@@ -9272,3 +9272,16 @@ ettikleri için rakamlar değişebilir.
   düşüşlerini biliyor.
 - **Zayıflıklar:** fapi silinmiş geçmişi (SXP, CVC, CTK …) evrenden eksik, hafif sağkalım yanlılığı; ikinci kademede derinlik az, 12 bps küçük hesap için.
 - **Beklenti:** orta (aynı sinyal ailesi; faktör çöküşleri iki kademede birlikte olabilir).
+- **Geliştirme (2021-01 → 2023-06; taban +%0,782, Sh 5,64, DD %16,1):** kademe evreni ortalama 52,6 (K1) ve 38,1 (K2) coin (2021'de vadeli sayısı az olduğundan iki kademe
+  başta neredeyse aynı); devir günde 1,64 - 1,69, brüt ~2,95.
+
+  | Kademe | 7 bps gün (Sh, DD) | 12 bps gün (Sh, DD) | 20 bps gün (Sh) | v2 ile günlük kor | Taban fark (t) | Taban DD (aynı oyn.) |
+  |---|---|---|---|---|---|---|
+  | K1 80 - 199 | +0,081 (0,91, %48,6) | +0,000 (0,22, %56,5) | −0,128 (−0,90) | 0,04 | −0,170 (−2,7) | %27,8 |
+  | K2 80 - 139 | +0,088 (0,98, %48,6) | +0,007 (0,27, %56,5) | −0,124 (−0,87) | 0,05 | −0,165 (−2,6) | %28,6 |
+
+- **Karar:** **Kaldı**, seçim ve ayrılmış dönem açılmadı; ek kuruluş yapılmadı (sinyal eşiğin çok altında).
+- **Ders:** aynı tarif ilk 80'de maliyetten önce günde ~+%0,67 verirken ikinci kademede ~+%0,2 (aynı oynaklık hedefinde). Modelin kazancı likit coinlerde; az likit coinlerde
+  hem sinyal zayıf hem maliyet yüksek. Korelasyon düşük (0,04) ama getirisi olmayan kaynak düşüşü de artırıyor.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-117_kademe/` (`k117.py`, deneme kaydı, `sonuc117.txt`). Panel ve tahminler silindi; `k117.py panel`, `tahmin`, `agirlik` ile
+  ~15 dakikada yeniden kurulur.

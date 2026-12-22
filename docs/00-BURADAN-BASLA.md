@@ -436,6 +436,8 @@ dolmadan bırakılmamasını şart koşuyor.
     merdiveninin kuyruk riski tek bir kuralla kesilemiyor; dakikalık veri silindi.
   - EXP-116 (v2'nin tasarım dönemi tahminleri yeniden üretildi, düşüş tanısı, önsel oynaklık ölçeği) geliştirmede kaldı. v2'nin düşüşleri düzeltilebilir bir hatadan
     gelmiyor (oynaklık tahmini, öngörülebilir beta, kayıp kalıcılığı, genç coinler açıklamıyor); kalan araçlar kaldıraç ve bağımsız yeni kaynaklar.
+  - EXP-117 (v2 tarifi ikinci kademe vadelilerde, 81 - 200. sıra) geliştirmede kaldı: 12 bps'te Sh 0,2, DD %56. Modelin kazancı likit coinlerde; v2 ile korelasyon 0,04
+    ama getiri yok.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi).
 
 ### 2026-12-21
