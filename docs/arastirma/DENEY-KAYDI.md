@@ -147,6 +147,7 @@ olduğundan iyi görünür.
 | EXP-113 | Tanı: tabanın düşüşü nereden geliyor, öngörülebilir mi (v2 + dip merdiveni + kilit short; yalnız geliştirme ve seçim dönemleri incelendi) | Tanı (saatlik seri, kural yok) | 2026-12-22 | Düşüş üç dönemde de v2'den: geliştirmede taban %16,1 (aynı aralıkta v2 −%18,6, dip %0), seçimde %21,0 (v2 −%26,7, dip +%3); ayrılmış dönemde v2 tek başına %33,4 (EXP-099). v2'nin kayıp haftalarından sonraki hafta daha iyi (+%5,1'e +%4,2), betası ~0 ve kalıcı değil: zamanlama ya da beta dengesiyle düşüş azaltılamaz | Bilgi |
 | EXP-114 | Dip merdivenine çöküş freni: piyasa topluca düşerken ya da çok sayıda coin aynı anda merdiveni tetiklerken yeni dolum yok (dakikalık) | Araştırma (dakikalık benzetim) | 2026-12-22 | Geliştirmede 8 ayarın hiçbiri üç şartı birlikte sağlamadı: frenler dakikalık kuyruğu üçte bir küçültüyor (W60 −%21,1 → −%14,1) ama dip getirisinin %28 - 84'ünü götürüyor; en yakını eşzamanlılık freni N 15 (W60 oranı 0,67, gün oranı 0,72 < 0,75, tabanda aynı oynaklıkta fark +0,054, t 2,0) | Kaldı |
 | EXP-115 | EXP-114'ün eşzamanlılık freni (N 15) değiştirilmiş şartla seçim ve ayrılmış dönemde: dip getirisi şartı yerine tabanda aynı oynaklıkta fark (şart geliştirme sonuçlarından sonra değişti) | Araştırma (dakikalık benzetim) | 2026-12-22 | Seçimde kaldı: fren neredeyse hiç devreye girmedi (539 işlemden 11'i atıldı), W60 −%23,4 → −%22,2 (2024-01-03 çöküşünde 15 coin aynı anda tetiklenmedi), tabanda aynı oynaklıkta fark −0,008 (t −1,7) | Kaldı |
+| EXP-116 | v2'nin oynaklık hedefini o anki ağırlıkların geçmiş getirisiyle (önsel) ölçmek; önce v2 düşüşlerinin bacak tanısı | Araştırma (saatlik benzetim) | 2026-12-22 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9192,3 +9193,34 @@ ettikleri için rakamlar değişebilir.
 - **Karar:** **Kaldı**, ayrılmış dönem açılmadı (dakikalık verisi indirilmedi).
 - **Ders:** 15 coinlik eşik seçim döneminde neredeyse hiç dolmadı; 2024-01-03 çöküşü dar bir coin grubunda yaşandı. Geliştirmedeki kazanç 2021 - 2022'nin piyasa geneline yayılan
   çöküşlerinden geliyordu. Eşzamanlılığa bakan fren o tür çöküşü yakalıyor, dar çöküşü yakalamıyor; dip merdiveninin kuyruk riski tek bir kuralla kesilemiyor.
+
+### EXP-116 · v2'nin oynaklık hedefini o anki portföyün riskiyle ölçmek (önce düşüş tanısı)
+
+- **Durum:** Ön kayıt (2026-12-22). Değişkenlerle hiçbir dönemde ölçüm yapılmadı.
+- **Neden:** tabanın düşüşü v2'den (EXP-113); EXP-114 / 115'in freni dip merdiveninde işlemedi. Kullanıcı başka fikir aramayı seçti.
+- **Hazırlık:** v2'nin tasarım dönemi tahminleri donmuş EXP-095 koduyla yeniden üretildi (`data/experiments/EXP-116_v2dd/v2116.py`; panel 2026-12-01'e kadar, tahminler
+  2024-07-01'e kadar, 8 iş parçacığı). Ağırlıklar `aday.birlestir` ile birebir, 7 bps eğri birebir; taban v2_42 (D240 dolumlu) ile saatlik korelasyon 0,97.
+- **Tanı (yalnız tasarım dönemleri; `tani116.py`):** yaklaşık kâr = son karardaki ağırlık × coin getirisi (7 bps eğriyle korelasyon 0,996).
+  - Düşüşler model bacaklarından, trend parçası (%30) küçük. Geliştirmenin büyük düşüşleri piyasa yükselirken short bacağın kaybı: 2022-06-22 → 07-18 v2 −%14,3 (short −35,4,
+    long +17,2, piyasa +18,2); 2023-01-14 → 02-09 −%11,3 (short −20,0, piyasa +14,4); 2021-12, 2023-05 aynı düzen. 2022-05 (LUNA) long bacak −64, short +84.
+  - Seçimin düşüşleri piyasa düşerken long bacağın kaybı ve net long ağırlık (+0,6 - 0,9): 2024-05-21 → 06-11 v2 −%20,8 (long −25,9, short +2,1, piyasa −11,3); 2023-12, 2023-09,
+    2023-10, 2023-11 aynı. Bacaklar 30 günlük saatlik betayla dengeli olduğu halde dönemsel piyasa yükü büyük.
+  - Düşüşlerde brüt çoğunlukla 3,6 - 4,0 (ortalama 3,18): ölçek, tutulan portföyün son 30 günlük gerçekleşen oynaklığına göre ve devir günde 1,8 olduğu için o portföy bugünkü
+    değil.
+  - Kalıcılık yok: model, v2, bacaklar ve trend için 1, 3, 7 günlük oto-korelasyon −0,20 … +0,04 (bacakların kalıcılığı piyasanın kendisinden); en kötü %10 dilimden sonraki dönem
+    ortalamanın altında değil. Kayba bakan fren işlemez.
+- **Hipotez:** ölçeği bugünkü ağırlığın riskiyle kurmak (o anki X'in son L günlük 4 saatlik getirilere uygulanması, tarihsel benzetim) portföy bileşimi hızla değişirken oynaklığı
+  daha iyi tahmin eder; aynı oynaklıkta düşüş küçülür, Sharpe artar.
+- **Kural:** donmuş v2'de (EXP-095 `aday`) yalnız `birlestir`'in son ölçeği değişir: ölçek = 0,42 / oynaklık, en çok 12, brüt en çok 4. Bacaklar, %30 trend, bacak başına 60 günlük
+  birim risk aynen. Değişkenler (4): O30 (önsel 30 gün), O7 (önsel 7 gün), OM = max(O30, O7), GO = max(donmuş 30 gün, O30). Sonra en çok 2 ek kuruluş.
+- **Ölçüler:** v2 (7 bps piyasa emri) gün / Sh / DD ve aynı oynaklıkta DD; taban (v2 %42 D240 + dip + kilit short) aynı oynaklıkta fark (kaynak = değişken − donmuş, ikisi de
+  7 bps) ve t; tabanın aynı oynaklıkta DD'si.
+- **Dönemler:** geliştirme 2021-01 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış 2024-07 → 2026-11.
+- **Eleme:**
+  - Geliştirme: fark > 0 ve t ≥ 1; v2'nin aynı oynaklıkta DD'si donmuştan küçük; komşuların çoğu aynı yönde. Birden çoksa t'si en yüksek olan seçime gider.
+  - Seçim (tek ayar, bir kez): fark > 0 ve tabanın aynı oynaklıkta DD'si donmuştan küçük.
+- **Karar (ayrılmış dönem, bir kez; tahminler o zaman 2026-12-01'e kadar üretilir):** **İşe yarar:** fark > 0, tabanın aynı oynaklıkta DD'si donmuştan (%33,9) küçük ve gün ≥ %0,5.
+  O zaman ayrı bir ileriye dönük satır olarak eklenir (donmuş dosyalar değişmez). Değilse **Kaldı**.
+- **Bilinenler (sızıntı):** tasarım dönemlerinin tanısı yukarıda; EXP-112'de haftalık oynaklık katmanı (geriye bakan) tabanda nötrdü; ayrılmış dönemde v2 tek başına DD %33,4,
+  2025-10-10 çöküşü biliniyor.
+- **Beklenti:** düşük-orta (v2 zaten oynaklık hedefli; kazanç ikinci dereceden).
