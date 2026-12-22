@@ -9336,4 +9336,4 @@ ettikleri için rakamlar değişebilir.
   - İzleme etiketi 2023-07'de başladı, spot delistlerin çoğunun vadelisi yok: bu iki tür tasarım dönemlerinde sınanamıyor (olayların ~%85'i ayrılmış dönemde). Sınanmaları için ya
     ayrılmış dönemde tek atış ya da ileriye dönük veri gerekiyor.
   - Delist edilen vadelilerin geçmişi arşivden silindiği için olayların yarısından fazlası ölçülemiyor; kalanlar hayatta kalan (geçmişi silinmemiş) vadeliler.
-- **Dosyalar:** ana klasörde `data/experiments/EXP-118_duyuru/` (`indir118.py`, `olay118.py`, `olay118.json`, `sim118.py`, deneme kaydı, `sonuc118.txt`, `ham/` 1,5 MB).
+- **Dosyalar:** ana klasörde `data/experiments/EXP-118_duyuru/` (`indir118.py`, `olay118.py`, `olay118.json`, `sim118.py`, deneme kaydı, `sonuc118.txt`, `ham/` 1,9 MB).
