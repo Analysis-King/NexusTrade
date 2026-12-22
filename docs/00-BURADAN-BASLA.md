@@ -434,6 +434,8 @@ dolmadan bırakılmamasını şart koşuyor.
     getirisinin en az %28'ini götürüyor (şart en çok %25). Eşzamanlılık freni tabanı aynı oynaklıkta iyileştiriyor (t 1,4 - 2,1); şart sonradan değiştirilmedi.
   - EXP-115 (EXP-114'ün N 15 freni, kullanıcının onayıyla değiştirilmiş şartla) seçimde kaldı: fren neredeyse hiç devreye girmedi, tabanda fark −0,008 (t −1,7). Dip
     merdiveninin kuyruk riski tek bir kuralla kesilemiyor; dakikalık veri silindi.
+  - EXP-116 (v2'nin tasarım dönemi tahminleri yeniden üretildi, düşüş tanısı, önsel oynaklık ölçeği) geliştirmede kaldı. v2'nin düşüşleri düzeltilebilir bir hatadan
+    gelmiyor (oynaklık tahmini, öngörülebilir beta, kayıp kalıcılığı, genç coinler açıklamıyor); kalan araçlar kaldıraç ve bağımsız yeni kaynaklar.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi).
 
 ### 2026-12-21
