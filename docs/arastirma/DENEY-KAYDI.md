@@ -145,7 +145,7 @@ olduğundan iyi görünür.
 | EXP-111 | Stablecoin arzı: toplam arz büyümesine göre piyasa zamanlaması ve stablecoin arzı hızla artan zincirin tokenı haftalık long (DefiLlama stablecoin) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 20 ayarın ve 4 ek kuruluşun hiçbiri t ≥ 2 vermedi (en iyisi: zamanlamada endeks long fark +0,048, t 1,7; kesitte arzı en hızlı büyüyen 3 zincir +0,031, t 1,1; ikisinin sonradan birleşimi +0,076, t 1,9) | Kaldı |
 | EXP-112 | EXP-061'in haftalık oynaklık katmanı (donmuş kural) tabanın üstünde: bütün taban ya da yalnız v2 + kilit short ölçeklenir | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede iki ayar da sıfır: bütün taban fark +0,003 (t 0,2), yalnız v2 + kilit −0,003 (t −0,3); w ortalaması 1,02 - 1,03, sınırda hafta %0 - 3 | Kaldı |
 | EXP-113 | Tanı: tabanın düşüşü nereden geliyor, öngörülebilir mi (v2 + dip merdiveni + kilit short; yalnız geliştirme ve seçim dönemleri incelendi) | Tanı (saatlik seri, kural yok) | 2026-12-22 | Düşüş üç dönemde de v2'den: geliştirmede taban %16,1 (aynı aralıkta v2 −%18,6, dip %0), seçimde %21,0 (v2 −%26,7, dip +%3); ayrılmış dönemde v2 tek başına %33,4 (EXP-099). v2'nin kayıp haftalarından sonraki hafta daha iyi (+%5,1'e +%4,2), betası ~0 ve kalıcı değil: zamanlama ya da beta dengesiyle düşüş azaltılamaz | Bilgi |
-| EXP-114 | Dip merdivenine çöküş freni: piyasa topluca düşerken ya da çok sayıda coin aynı anda merdiveni tetiklerken yeni dolum yok (dakikalık) | Araştırma (dakikalık benzetim) | 2026-12-22 | Ön kayıt | Sürüyor |
+| EXP-114 | Dip merdivenine çöküş freni: piyasa topluca düşerken ya da çok sayıda coin aynı anda merdiveni tetiklerken yeni dolum yok (dakikalık) | Araştırma (dakikalık benzetim) | 2026-12-22 | Geliştirmede 8 ayarın hiçbiri üç şartı birlikte sağlamadı: frenler dakikalık kuyruğu üçte bir küçültüyor (W60 −%21,1 → −%14,1) ama dip getirisinin %28 - 84'ünü götürüyor; en yakını eşzamanlılık freni N 15 (W60 oranı 0,67, gün oranı 0,72 < 0,75, tabanda aynı oynaklıkta fark +0,054, t 2,0) | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9114,7 +9114,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-114 · Dip merdivenine çöküş freni (dakikalık)
 
-- **Durum:** Ön kayıt (2026-12-22). Frenle hiçbir dönemde ölçüm yapılmadı.
+- **Durum:** Kaldı (geliştirmede hiçbir ayar üç şartı birlikte sağlamadı; ön kayıt 2026-12-22, o ana kadar frenle hiçbir dönemde ölçüm yapılmamıştı)
 - **Neden:** EXP-113'e göre tabanın saatlik düşüşü v2'den geliyor; dip merdiveninin riski dakika ölçeğinde, çöküş anlarında. Ayrılmış dönemde 2025-10-10'da dip tek başına 60
   dakikada −%36 (brüt 0,96), karamsar birleşik hesap −%58,7. Canlı hesapta bu tasfiye ve ADL riski demek. Kullanıcı düşüşe odaklanmayı ve dakikalık veriyi yeniden indirip
   çöküş freni denemeyi seçti.
@@ -9146,3 +9146,27 @@ ettikleri için rakamlar değişebilir.
 - **Zayıflıklar:** `sec` süzgeci atılan dolumun yerine yenisini üretmez (fren bitince aynı coinin aynı çöküşte daha aşağıdan dolması benzetimde yok; `Port.kur`'un brüt sınırındaki
   yaklaşımın aynısı). Her dönemde birkaç büyük çöküş var; W60 tek olaya bağlı. Borsa kesintisi, ADL, teminat kuralları modellenmiyor.
 - **Beklenti:** düşük-orta (en kârlı günler de çöküş günleri).
+- **Geliştirme (2021-01 → 2023-06; donmuş dip gün +%0,160, Sh 2,22, W60 −%21,1; taban +%0,782, Sh 5,64, DD %16,1):**
+
+  | Ayar | İşlem | Dip gün (oran) | Dip Sh | W60 (oran), anı | En iyi gün | Taban gün (Sh) | Fark (t) |
+  |---|---|---|---|---|---|---|---|
+  | Donmuş | 1088 | +0,160 | 2,22 | −%21,1, 2021-09-07 15:10 | +%34,4 | +0,782 (5,64) | — |
+  | P 15 dk, k 3 | 386 | +0,025 (0,16) | 0,93 | −%11,6 (0,55), 2022-12-16 | +%11,6 | +0,647 (5,58) | −0,009 (−0,2) |
+  | P 15 dk, k 5 | 568 | +0,050 (0,31) | 1,25 | −%14,4 (0,68), 2021-09-07 | +%21,0 | +0,671 (5,49) | −0,021 (−0,8) |
+  | P 60 dk, k 3 | 420 | +0,025 (0,16) | 1,22 | −%11,6 (0,55), 2022-12-16 | +%3,6 | +0,646 (5,73) | +0,013 (0,3) |
+  | P 60 dk, k 5 | 617 | +0,048 (0,30) | 1,94 | −%14,1 (0,67), 2023-06-10 | +%3,6 | +0,669 (5,94) | +0,044 (1,0) |
+  | E N 5 | 849 | +0,078 (0,49) | 2,35 | −%14,1 (0,67), 2023-06-10 | +%6,3 | +0,700 (6,06) | +0,061 (1,4) |
+  | E N 10 | 935 | +0,107 (0,67) | 2,41 | −%14,1 (0,67), 2023-06-10 | +%14,0 | +0,729 (6,00) | +0,053 (1,8) |
+  | Ek: E N 15 | 957 | +0,114 (0,72) | 2,42 | −%14,1 (0,67), 2023-06-10 | +%15,4 | +0,736 (6,01) | +0,054 (2,0) |
+  | Ek: E N 20 | 996 | +0,125 (0,78) | 2,38 | −%19,3 (0,91), 2021-09-07 | +%19,3 | +0,747 (5,95) | +0,045 (2,1) |
+
+  Piyasa freni dakikaların %0,2 - 1,1'inde kapalı. Ek kuruluşlar (N 15, 20) 6 ayardan sonra, eşzamanlılık freninin daha yumuşak komşuları olarak seçildi.
+- **Karar:** **Kaldı**, seçim ve ayrılmış dönem açılmadı. Hiçbir ayar W60 oranı ≤ 0,67 ile gün oranı ≥ 0,75'i birlikte sağlamadı.
+- **Ders:**
+  - Fren en kötü dakikaları kesiyor ama en iyi günleri de kesiyor: dip merdiveninin geliştirme kazancının büyük kısmı birkaç çöküş gününden (en iyi gün +%34,4). Piyasa ortancasına
+    bakan fren çok pahalı (getirinin %70 - 84'ü gidiyor); eşzamanlılık freni daha ucuz (%22 - 51).
+  - W60 −%14,1'in altına inmiyor: 2023-06-10 (SEC'in bazı altcoinleri menkul kıymet saydığı gün) piyasa geneline yayılmayan, birkaç coinde derin bir düşüş; iki fren de onu yakalamıyor.
+  - Buna karşın eşzamanlılık freni tabanı aynı oynaklıkta iyileştiriyor (Sh 5,64 → 6,0; fark +0,05, t 1,4 - 2,1): çöküş günü kazançları tabana ortalamadan çok dalgalanma katıyor.
+    Ön kayıttaki "dip getirisinin %75'i kalsın" şartı bu takası dışarıda bıraktı; şart sonuçlardan sonra değiştirilmedi.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-114_fren/` (`kur114.py`, `fren114.py`, deneme kaydı, `sonuc114.txt`). Panel (1,6 GB) ve dakikalık veri (2,2 GB) kullanıcının
+  kararına kadar duruyor; `kur114.py panel` ve `kur114.py dk 2021-01 2024-07` ile ~15 dakikada yeniden kurulur.

@@ -430,6 +430,8 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-112 (EXP-061'in oynaklık katmanı tabanın üstünde) geliştirmede kaldı: fark ±0,003. v2 zaten oynaklık hedefli, katmanın ekleyeceği bir şey yok.
   - EXP-113 (tanı, kullanıcı düşüşe odaklanmayı seçti): tabanın düşüşü üç dönemde de v2'den; v2'nin kayıpları süreklilik göstermiyor ve v2 piyasaya nötr. Elimizdeki
     veriyle getiriyi kesmeden düşüşü azaltacak kural görünmüyor; dip merdiveninin riski dakika ölçeğinde (2025-10-10), sınamak dakikalık veriyi yeniden indirmeyi gerektiriyor.
+  - EXP-114 (dip merdivenine çöküş freni, dakikalık veri yeniden kuruldu, donmuş dip birebir üretildi) geliştirmede kaldı: fren dakikalık kuyruğu üçte bir küçültüyor ama dip
+    getirisinin en az %28'ini götürüyor (şart en çok %25). Eşzamanlılık freni tabanı aynı oynaklıkta iyileştiriyor (t 1,4 - 2,1); şart sonradan değiştirilmedi.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi).
 
 ### 2026-12-21
