@@ -142,7 +142,7 @@ olduğundan iyi görünür.
 | EXP-108 | Token kilit açılımından (ekip, yatırımcı) 7 gün önce short, 10 gün sonra çıkış, endekse karşı korumalı (DefiLlama takvimi); geliştirme 2021 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış dönem 2024-07 → 2026-11 | Araştırma (saatlik benzetim) | 2026-12-21 | Ayrılmış dönemde v2 + dip ile +%0,539 / gün, düşüş %33,9, fark +0,042 (t 2,1); arşivdeki o günkü takvimle +%0,520, düşüş %34,1, fark +0,023 (t 1,4); birkaç coin taşıyor | Hedefe ulaştı; ileriye dönük ölçümde |
 | EXP-109 | Sürekli emisyon baskısı: önümüzdeki 30 günün açılımı / hacim en yüksek N coin haftalık short, endekse karşı (DefiLlama takvimi, küçük cliff + doğrusal) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın hepsinde tabana (v2 + dip + kilit) katkı eksi (fark −0,035 ile −0,131); göreli getiri ~0 | Kaldı |
 | EXP-110 | Protokol geliri: gelir / hacim ya da gelir büyümesi en yüksek coinler haftalık long, endekse karşı (DefiLlama ücret / gelir) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 12 ayarın ve 4 ek kuruluşun hiçbiri t ≥ 2 vermedi (en iyisi fark +0,018, t 0,6); gelirli coinler topluca endeksi geçiyor (göreli +%0,68 / hafta, t 2,6) ama tabana katkısı ~0 | Kaldı |
-| EXP-111 | Stablecoin arzı: toplam arz büyümesine göre piyasa zamanlaması ve stablecoin arzı hızla artan zincirin tokenı haftalık long (DefiLlama stablecoin) | Araştırma (saatlik benzetim) | 2026-12-22 | Ön kayıt | Sürüyor |
+| EXP-111 | Stablecoin arzı: toplam arz büyümesine göre piyasa zamanlaması ve stablecoin arzı hızla artan zincirin tokenı haftalık long (DefiLlama stablecoin) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 20 ayarın ve 4 ek kuruluşun hiçbiri t ≥ 2 vermedi (en iyisi: zamanlamada endeks long fark +0,048, t 1,7; kesitte arzı en hızlı büyüyen 3 zincir +0,031, t 1,1; ikisinin sonradan birleşimi +0,076, t 1,9) | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8977,7 +8977,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-111 · Stablecoin arzı: piyasa zamanlaması ve zincir arz akışı (DefiLlama stablecoin)
 
-- **Durum:** Ön kayıt (2026-12-22). Bu veriyle hiçbir dönemde getiri ölçülmedi.
+- **Durum:** Kaldı (geliştirmede hiçbir ayar geçmedi; ön kayıt 2026-12-22, bu veriyle o ana kadar hiçbir dönemde getiri ölçülmemişti)
 - **Neden:** Şimdiye kadarki bütün kaynaklar coin seçiyor; piyasanın geneline ne zaman girileceğine bakan bir kaynak yok. Stablecoin arzı (USDT, USDC basımı ve itfası) kripto
   piyasasına giren ve çıkan dolar likiditesinin doğrudan ölçüsü. Zincir başına arz, bu paranın hangi ekosisteme aktığını gösteriyor.
 - **Hipotezler:**
@@ -9023,3 +9023,35 @@ ettikleri için rakamlar değişebilir.
   - Zincir arzı köprülenmiş ve algoritmik stablecoinleri de sayar (Mayıs 2022'de UST çöküşü Avalanche, Tron gibi zincirleri düşürdü). DefiLlama geçmişi sonradan düzeltebilir.
   - Zincir listesi bugünkü DefiLlama listesinden seçildi; vadelisi olan ama listeden kalkmış zincir eksik olabilir. Geliştirmede kesit dar (haftada 3 - 19 zincir).
 - **Beklenti:** düşük.
+- **Geliştirme, zamanlama (2021-01 → 2023-06, taban +%0,782 / gün, Sh 5,64, DD %16,1):** aynı oynaklıkta fark (t).
+
+  | Kullanım | L 7, > 0 | L 7, > medyan | L 28, > 0 | L 28, > medyan |
+  |---|---|---|---|---|
+  | U 1: rejim kapalıyken taban yarıya | −0,056 (−1,9) | −0,095 (−3,2) | −0,046 (−1,6) | +0,049 (1,3) |
+  | U 2: rejim kapalıyken dip merdiveni kapalı | −0,055 (−2,5) | −0,051 (−2,7) | −0,055 (−2,4) | +0,065 (1,3) |
+  | U 3: rejim açıkken endeks long | +0,048 (1,7) | +0,019 (0,6) | +0,041 (1,5) | −0,003 (−0,1) |
+
+  U 3'ün kaynağı gün +0,043 / −0,005 / +0,032 / +0,019 (Sh 1,09 / −0,04 / 0,85 / 0,55), ortalama brüt 0,10 - 0,12.
+- **Geliştirme, kesit:**
+
+  | Ayar | Pozisyon | Göreli ort / hafta (t) | Kaynak gün (Sh) | Birlikte (DD) | Fark (t) |
+  |---|---|---|---|---|---|
+  | Bilgi: uygun zincirlerin hepsi, L 7 / 28 | 1438 / 1405 | +%0,68 / +0,71 (2,1) | +0,064 / +0,065 (1,3) | +0,843 / +0,845 (%19,0) | −0,013 / −0,011 |
+  | büyüme, L 7, N 3 / üçte bir | 390 / 535 | +%2,01 (2,4) / +1,64 (2,6) | +0,052 / +0,056 | +0,833 / +0,835 | +0,012 (0,5) / −0,007 |
+  | büyüme, L 28, N 3 / üçte bir | 390 / 525 | +%2,59 (2,9) / +1,19 (2,0) | +0,079 (1,97) / +0,032 | +0,859 (%16,5) / +0,812 | +0,031 (1,1) / −0,027 |
+  | akış / hacim, L 7, N 3 / üçte bir | 390 / 535 | +%1,18 (1,7) / +1,01 (1,9) | +0,024 / +0,035 | +0,804 / +0,815 | −0,023 / −0,026 |
+  | akış / hacim, L 28, N 3 / üçte bir | 390 / 525 | +%1,19 (1,6) / +0,98 (1,9) | +0,036 / +0,035 | +0,816 / +0,815 | −0,021 / −0,030 |
+
+- **Ek kuruluşlar (20 ayardan sonra seçildi, 4 hakkın hepsi kullanıldı):** evren etkisini ayıklamak için uzun-kısa (büyüme L 28; üst 3 long + alt 3 short: fark +0,012, t 0,8,
+  göreli +%0,96; üst ve alt üçte bir: −0,023); daha uzun pencere (büyüme L 56 N 3: −0,001); en iyi iki kaynağın toplamı (zamanlama L 7 > 0 endeks long + kesit büyüme L 28 N 3:
+  kaynak Sh 2,16, birlikte +0,903, fark +0,076, t 1,9). Sonuncusu sonuçlara bakılarak seçildi ve eşiğin altında.
+- **Karar:** **Kaldı**, seçim ve ayrılmış dönem açılmadı.
+- **Ders:**
+  - Zamanlama: taban (çoğu piyasaya nötr) arz büyürken de daralırken benzer çalışıyor; tabanı ya da dip merdivenini rejime göre kısmak çoğu ayarda zarar. Arz büyürken endeks long
+    kaynak olarak artı (Sh ~1), ama 2022 düşüşüyle bilinen çakışmaya rağmen t 1,7'de kaldı.
+  - Kesit: stablecoin taşıyan zincirlerin tokenları (çoğu büyük L1) topluca endeksi geçiyor; EXP-110'daki kalite etkisinin aynısı. Arzı en hızlı büyüyen 3 zincirin göreli getirisi
+    yüksek (+%2,59 / hafta, t 2,9), ama tabanla aynı oynaklıkta katkı +0,031 (t 1,1); evren etkisi ayıklanınca daha zayıf. Akış / hacim büyümeden zayıf.
+  - EXP-109, 110 ve 111 aynı yerde takıldı: alfa Sharpe'ı 1 - 2 olan bir kaynak, Sharpe'ı 5,6 olan tabana 2,5 yılda t ≥ 2'lik katkı vermiyor. Bundan sonra ya tek başına çok güçlü
+    bir kaynak ya da tabanın kendisini (v2, dip merdiveni) iyileştiren bir değişiklik gerekiyor.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-111_stabil/` (`indir111.py`, `ayikla111.py`, `hazir111.py`, `sim111.py`, `zincir111.txt`, deneme kaydı, `sonuc111.txt`: indirme,
+  kapsam, bütün sonuçlar ve zincir eşlemesi). İndirilen ham veri (25 MB), ayıklanmış seri (3 MB) ve dizi dosyası (67 MB) silindi; `indir111.py` ile ~3 dakikada yeniden indirilir.
