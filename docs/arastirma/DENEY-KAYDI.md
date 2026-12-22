@@ -145,6 +145,7 @@ olduğundan iyi görünür.
 | EXP-111 | Stablecoin arzı: toplam arz büyümesine göre piyasa zamanlaması ve stablecoin arzı hızla artan zincirin tokenı haftalık long (DefiLlama stablecoin) | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 20 ayarın ve 4 ek kuruluşun hiçbiri t ≥ 2 vermedi (en iyisi: zamanlamada endeks long fark +0,048, t 1,7; kesitte arzı en hızlı büyüyen 3 zincir +0,031, t 1,1; ikisinin sonradan birleşimi +0,076, t 1,9) | Kaldı |
 | EXP-112 | EXP-061'in haftalık oynaklık katmanı (donmuş kural) tabanın üstünde: bütün taban ya da yalnız v2 + kilit short ölçeklenir | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede iki ayar da sıfır: bütün taban fark +0,003 (t 0,2), yalnız v2 + kilit −0,003 (t −0,3); w ortalaması 1,02 - 1,03, sınırda hafta %0 - 3 | Kaldı |
 | EXP-113 | Tanı: tabanın düşüşü nereden geliyor, öngörülebilir mi (v2 + dip merdiveni + kilit short; yalnız geliştirme ve seçim dönemleri incelendi) | Tanı (saatlik seri, kural yok) | 2026-12-22 | Düşüş üç dönemde de v2'den: geliştirmede taban %16,1 (aynı aralıkta v2 −%18,6, dip %0), seçimde %21,0 (v2 −%26,7, dip +%3); ayrılmış dönemde v2 tek başına %33,4 (EXP-099). v2'nin kayıp haftalarından sonraki hafta daha iyi (+%5,1'e +%4,2), betası ~0 ve kalıcı değil: zamanlama ya da beta dengesiyle düşüş azaltılamaz | Bilgi |
+| EXP-114 | Dip merdivenine çöküş freni: piyasa topluca düşerken ya da çok sayıda coin aynı anda merdiveni tetiklerken yeni dolum yok (dakikalık) | Araştırma (dakikalık benzetim) | 2026-12-22 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9110,3 +9111,38 @@ ettikleri için rakamlar değişebilir.
   katmanı da nötr). Dip merdivenine çöküş freni saatlik düşüşü azaltmaz, yalnız dakika ölçeğindeki tasfiye riskini azaltabilir; sınamak için dakikalık veri yeniden indirilmeli
   (tasarım dönemleri ~2,4 GB) ve fren en kârlı çöküş günlerini de kesebilir.
 - **Dosyalar:** yok (betikler geçici klasörde çalıştırılıp silindi).
+
+### EXP-114 · Dip merdivenine çöküş freni (dakikalık)
+
+- **Durum:** Ön kayıt (2026-12-22). Frenle hiçbir dönemde ölçüm yapılmadı.
+- **Neden:** EXP-113'e göre tabanın saatlik düşüşü v2'den geliyor; dip merdiveninin riski dakika ölçeğinde, çöküş anlarında. Ayrılmış dönemde 2025-10-10'da dip tek başına 60
+  dakikada −%36 (brüt 0,96), karamsar birleşik hesap −%58,7. Canlı hesapta bu tasfiye ve ADL riski demek. Kullanıcı düşüşe odaklanmayı ve dakikalık veriyi yeniden indirip
+  çöküş freni denemeyi seçti.
+- **Hipotez:** piyasa topluca çökerken ya da çok sayıda coin aynı anda merdiveni tetiklerken gelen dolumlar zincirleme tasfiyenin içine alım. Bunları atlamak en kötü dakikaları
+  küçültür; tek coinlik sarkmalardan gelen kazanç büyük ölçüde kalır.
+- **Bilinenler (sızıntı):** EXP-099'un bütün dönem sonuçları ve 2025-10-10 günü; dip'in en iyi günleri de çöküş günleri (2024-08-05 +%7,1, 2024-12-09 +%9,0). Ayrılmış dönemin
+  en büyük çöküşü bilindiği için o dönemdeki sınama iyimser olabilir; asıl sınav ileriye dönük. Ön kayıttan önce yalnız donmuş dip yeniden üretildi ve kuyruk ölçüleri sayıldı:
+  - Geliştirme: 1088 işlem, gün +%0,160, Sh 2,22, saatlik DD %8,4; dakika dibinde en kötü 60 dakika (W60) −%21,1 (2021-09-07 15:10), dakika dibinde en büyük düşüş %21,1;
+    en kötü gün −%7,5, en iyi gün +%34,4.
+  - Seçim: 539 işlem, gün +%0,132, Sh 2,93, saatlik DD %10,1; W60 −%23,4 (2024-01-03 12:10); en kötü gün −%6,8, en iyi +%7,5.
+- **Veri:** saatlik panel ve dakikalık veri `data/experiments/EXP-114_fren/` altına yeniden kuruldu (EXP-095 `ham/`, EXP-097 motor kopyası, EXP-098 `dk98.py` / `ag.py` yalnız
+  okunur; data.binance.vision 1 dakikalık vadeli mumları, 2021-01 → 2024-06, 42 ay, 2,2 GB). Donmuş dip iki dönemde de birebir üretildi (saatlik en büyük fark 0,0).
+  EXP-098 / 099 dosyalarının özetleri kayıttakilerle aynı.
+- **Kural:** donmuş dip merdiveni (EXP-099 `sec99.AD`, `bir99.KAD`, `Port.kur`) aynen; fren dolum adaylarını `Port.kur`'un `sec` süzgeciyle atar (frenli dakikada bekleyen emir yok
+  sayılır). Bilgiler hep t−1 dakikasına kadar.
+  - P (piyasa freni): piyasanın (o ayın ilk 80 coininin dakikalık log getirisi ortancası) son M dakikalık toplamı < −k × σ_M ise yeni dolum yok; σ_M = son 7 günün dakikalık
+    ortanca getirisinin karesel ortalaması × √M (dönemin ilk 7 günü frensiz). M ∈ {15, 60}, k ∈ {3, 5}.
+  - E (eşzamanlılık freni): son 15 dakikada merdiveni tetiklenen farklı coin sayısı ≥ N ise yeni dolum yok. N ∈ {5, 10}.
+  - 6 ayar; sonra en çok 2 ek kuruluş.
+- **Ölçüler:** dip kaynağının W60'ı (dakika dibinde en kötü 60 dakika), dakika dibinde en büyük düşüşü, gün getirisi ve Sharpe'ı; taban (v2 %42 + dip + kilit short) aynı
+  oynaklıkta fark (frenli taban − donmuş taban) ve t. v2'nin dakikalık pozisyonları yok; birleşik karamsar ölçü hesaplanmaz.
+- **Dönemler:** geliştirme 2021-01 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış 2024-07 → 2026-11.
+- **Eleme:**
+  - Geliştirme: W60 en az üçte bir küçülür (frenli / donmuş ≤ 0,67); dip kaynağının günlük getirisi donmuşun en az %75'i; tabanda aynı oynaklıkta fark t ≥ −1; komşu ayarların çoğu
+    aynı yönde. Birden çok ayar geçerse gün oranı en yüksek olan seçime gider.
+  - Seçim (tek ayar, bir kez): W60 donmuştan kötü değil (oran ≤ 1); gün oranı ≥ 0,75; fark t ≥ −1.
+- **Karar (ayrılmış dönem, bir kez; dakikalık veri o zaman indirilir):** **İşe yarar:** W60 oranı ≤ 0,67, gün oranı ≥ 0,75, tabanda fark t ≥ −1 ve saatlik düşüş ≤ %35. O zaman frenli
+  dip ayrı bir ileriye dönük satır olarak eklenir (donmuş dosyalar değişmez). Değilse **Kaldı**.
+- **Zayıflıklar:** `sec` süzgeci atılan dolumun yerine yenisini üretmez (fren bitince aynı coinin aynı çöküşte daha aşağıdan dolması benzetimde yok; `Port.kur`'un brüt sınırındaki
+  yaklaşımın aynısı). Her dönemde birkaç büyük çöküş var; W60 tek olaya bağlı. Borsa kesintisi, ADL, teminat kuralları modellenmiyor.
+- **Beklenti:** düşük-orta (en kârlı günler de çöküş günleri).
