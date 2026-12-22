@@ -149,7 +149,7 @@ olduğundan iyi görünür.
 | EXP-115 | EXP-114'ün eşzamanlılık freni (N 15) değiştirilmiş şartla seçim ve ayrılmış dönemde: dip getirisi şartı yerine tabanda aynı oynaklıkta fark (şart geliştirme sonuçlarından sonra değişti) | Araştırma (dakikalık benzetim) | 2026-12-22 | Seçimde kaldı: fren neredeyse hiç devreye girmedi (539 işlemden 11'i atıldı), W60 −%23,4 → −%22,2 (2024-01-03 çöküşünde 15 coin aynı anda tetiklenmedi), tabanda aynı oynaklıkta fark −0,008 (t −1,7) | Kaldı |
 | EXP-116 | v2'nin oynaklık hedefini o anki ağırlıkların geçmiş getirisiyle (önsel) ölçmek; önce v2 düşüşlerinin bacak tanısı | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede 6 ayarın hiçbiri geçmedi: önsel ölçek Sharpe'ı değiştirmiyor (en iyisi 7 gün, fark +0,007, t 0,4). Ek tanı: v2'nin öngörülebilir betası yalnız trend parçasında (bilerek yönlü); model parçasının dönemsel betası kendi ağırlıklarından öngörülemiyor, genç coin short'ları düşüşü açıklamıyor | Kaldı |
 | EXP-117 | v2 tarifi ikinci kademede: aynı özellikler, modeller ve sepet, ama o ayın hacimde 81 - 200. (ve 81 - 140.) vadelilerinde; trend parçası yok; tabana ayrı kaynak | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede iki kademe de kaldı: 12 bps'te kaynak Sh 0,22 / 0,27, DD %56; 7 bps'te bile Sh ~0,9. v2 ile korelasyon 0,04 ama getiri yok; tabanda aynı oynaklıkta fark −0,17 (t −2,7) | Kaldı |
-| EXP-118 | Binance delist (spot, vadeli, marjin) ve izleme etiketi duyurusundan sonra vadeliyi endekse karşı short (duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Ön kayıt | Sürüyor |
+| EXP-118 | Binance delist (spot, vadeli, marjin) ve izleme etiketi duyurusundan sonra vadeliyi endekse karşı short (duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Geliştirmede kaldı: alınabilen 20 olayda short kazancı ort. −%7 ile −%13 (coinler endeksin önüne geçti; vadeli delistten sonra short sıkışması, 14 olay −%12 ile −%17); 55 olayın 31'i silinmiş vadeli geçmişi yüzünden ölçülemedi; izleme etiketi ve spot delist tasarım döneminde neredeyse yok | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9289,7 +9289,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-118 · Binance delist ve izleme etiketi duyurularından sonra short (endekse karşı)
 
-- **Durum:** Ön kayıt (2026-12-23). Olaylarla hiçbir getiri ölçülmedi (yalnız olaylar sayıldı).
+- **Durum:** Kaldı (geliştirmede short kazancı eksi; ön kayıt 2026-12-23, o ana kadar olaylarla getiri ölçülmemişti)
 - **Neden:** v2'nin içinden düşüş azaltılamıyor (EXP-116), ikinci kademe kazanç vermiyor (EXP-117); tabana yeni, bağımsız kaynak gerekiyor. Takvimli olay kaynağı kilit short'unda
   işledi (EXP-108). Kullanıcı 2026-12-22'de Binance duyurularını indirip olay sınamasını onayladı.
 - **Veri:** binance.com'un herkese açık duyuru listesi (CMS), "Delisting" (457) ve "Latest Binance News" (4574) katalogları, başlık + yayın zamanı (ms), 2017-07 → 2026-12-22; 0,89 MB.
@@ -9319,3 +9319,21 @@ ettikleri için rakamlar değişebilir.
 - **Zayıflıklar:** tasarım döneminde olay az (~94); saatlik veri ilk dakikaların düşüşünü giriş fiyatına katıyor (iyimser değil, karamsar); delist öncesi son saatlerde likidite
   çok az, 10 bps iyimser olabilir.
 - **Beklenti:** orta.
+- **Geliştirme (2021-01 → 2023-06):** 55 olay (vadeli 15, marjin 35, spot 5, izleme 0); 31'i veri yok (delist edilen vadelinin geçmişi fapi arşivinden silinmiş ya da 35 günden genç),
+  3'ü hacim altında; alınan 20 olay, 16 duyuru.
+
+  | P | Short kazancı ort. (medyan) | Olay t | Duyuru t | İsabet | Vadeli (14) | Marjin (5) | Taban fark (t) |
+  |---|---|---|---|---|---|---|---|
+  | 1 gün | −%8,4 (−0,4) | −1,51 | −1,24 | %40 | −%12,7 | +%0,6 | −0,009 (−1,9) |
+  | 3 gün | −%7,2 (+0,2) | −1,22 | −1,05 | %50 | −%11,5 | −%0,2 | −0,009 (−1,5) |
+  | 7 gün | −%9,8 (−0,6) | −1,61 | −1,31 | %40 | −%14,6 | −%0,5 | −0,012 (−1,8) |
+  | 14 gün | −%13,2 (−3,8) | −2,12 | −1,73 | %30 | −%17,4 | −%5,5 | −0,017 (−2,0) |
+
+- **Karar:** **Kaldı**, seçim ve ayrılmış dönem açılmadı; ek kuruluş yapılmadı.
+- **Ders ve sonradan gözlem (sınanmadı):**
+  - Vadeli delist duyurusundan sonra coin endeksin önüne geçiyor (ortalama dış değerlerin etkisinde, medyan küçük): vadeli kapanırken short'lar kapatılıyor, sıkışma oluyor. Ters
+    yön (long) sonuçlardan doğan bir fikir; tasarım döneminde 14 olay, kanıt sayılmaz.
+  - İzleme etiketi 2023-07'de başladı, spot delistlerin çoğunun vadelisi yok: bu iki tür tasarım dönemlerinde sınanamıyor (olayların ~%85'i ayrılmış dönemde). Sınanmaları için ya
+    ayrılmış dönemde tek atış ya da ileriye dönük veri gerekiyor.
+  - Delist edilen vadelilerin geçmişi arşivden silindiği için olayların yarısından fazlası ölçülemiyor; kalanlar hayatta kalan (geçmişi silinmemiş) vadeliler.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-118_duyuru/` (`indir118.py`, `olay118.py`, `olay118.json`, `sim118.py`, deneme kaydı, `sonuc118.txt`, `ham/` 1,5 MB).

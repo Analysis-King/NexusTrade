@@ -438,6 +438,8 @@ dolmadan bırakılmamasını şart koşuyor.
     gelmiyor (oynaklık tahmini, öngörülebilir beta, kayıp kalıcılığı, genç coinler açıklamıyor); kalan araçlar kaldıraç ve bağımsız yeni kaynaklar.
   - EXP-117 (v2 tarifi ikinci kademe vadelilerde, 81 - 200. sıra) geliştirmede kaldı: 12 bps'te Sh 0,2, DD %56. Modelin kazancı likit coinlerde; v2 ile korelasyon 0,04
     ama getiri yok.
+  - EXP-118 (Binance delist ve izleme etiketi duyurularından sonra short; duyuru arşivi indirildi) geliştirmede kaldı: coinler endeksin önüne geçti (vadeli delistte short
+    sıkışması). İzleme etiketi ve spot delist tasarım döneminde neredeyse yok; olayların yarısı silinmiş vadeli geçmişi yüzünden ölçülemedi.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi).
 
 ### 2026-12-21
