@@ -155,6 +155,7 @@ olduğundan iyi görünür.
 | EXP-121 | v2'nin sepetini coinlerin korelasyonunu hesaba katarak kurmak (küçültülmüş korelasyonun tersi, 30 / 90 gün) | Araştırma (portföy) | 2026-12-23 | Geliştirmede kaldı: 6 ayarın 6'sında fark eksi (−0,001 ile −0,090, t −0,1 ile −2,5); korelasyon ne kadar çok hesaba katılırsa o kadar kötü, devir %4 - 19 artıyor | Kaldı |
 | EXP-122 | Eş coin sinyali: en benzer 10 coinin son hareketi ve coinin onlardan geri kalması, v2 modeline 8 özellik olarak | Araştırma (kesitsel model) | 2026-12-23 | Geliştirmede kaldı: sinyal v2'nin tahmininden arındırılınca da öngörüyor (24 saatte IC +0,016, t 3,4) ama ikinci yarıda üçte birine iniyor; modele eklenince v2 Sh 5,16 → 5,45, tabanda fark +0,022 (t 1,1, eşik 2) | Kaldı |
 | EXP-123 | Upbit (Güney Kore) yeni listeleme duyurusundan sonra coin vadelisini endekse karşı short, %30 zarar sınırıyla (Upbit duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Tasarımı geçti, ayrılmış dönemde 5 şarttan 4'ü tuttu: 91 olayda ort. +%8,3 (duyuru t 3,5), tabanda fark +0,025 (t 1,4), DD %33,9 → %32,8; ama LPT tek başına sermayenin %5,28'ini götürdü (sınır %5). Fonlama ve maliyetten sonra olay başına +%4,2 (t 1,7) | Kaldı |
+| EXP-124 | Upbit won pazarı listelemesinden 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; ileriye dönük ölçüm (EXP-123 benzetimi, donmuş) | İleriye dönük ölçüm (gerçek emir yok) | 2026-12-24 | Yalnız 2026-12-25'ten sonraki duyurular; karar 40 duyuru birikince (beklenen 2028 başı), 2027 Temmuz'da ara okuma | İleriye dönük testte |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9551,4 +9552,43 @@ ettikleri için rakamlar değişebilir.
 - **Ders:** (1) etki iki dönemde de aynı yönde ve tabandan bağımsız: EXP-108'den beri ayrılmış dönemde yönünü koruyan ilk olay kaynağı. (2) Ama katkı küçük (~+0,025 / gün). (3) Olay başına
   kayıp sınırı koyarken saatlik sınırın atlanacağı hesaba katılmalı: boy, zarar sınırının iki katına göre seçilmeli. (4) Olay stratejilerinde karar ölçüsü maliyet ve fonlama sonrası net getiri olmalı.
 - **Kalan yol:** ayrılmış dönem bu kaynak için artık görüldü. Boyu küçültülmüş hali ancak ileriye dönük ölçülebilir (won pazarı olayları yılda ~37; kullanıcının kararı).
-- **Dosyalar:** ana klasörde `data/experiments/EXP-123_upbit/` (`indir123.py`, `olay123.py`, `olay123.json`, `sim123.py`, deneme kaydı, `ham/upbit_islem.json` 0,24 MB).
+- **Dosyalar:** ana klasörde `data/experiments/EXP-123_upbit/` (`olay123.py`, `olay123.json`, `sim123.py`, deneme kaydı, `ham/upbit_islem.json` 0,24 MB).
+
+### EXP-124 · Upbit listelemesinden sonra short, ileriye dönük ölçüm
+
+- **Durum:** İleriye dönük testte (ön kayıt 2026-12-24, ölçüm başlangıcı 2026-12-25 00:00 UTC; o tarihten sonraki hiçbir olay henüz yok)
+- **Neden:** EXP-123 ayrılmış dönemde 5 şarttan 4'ünü tuttu, tek olay kaybı sınırını (%5) LPT %5,28 ile aştı ve kaldı. Ayrılmış dönem bu kaynak için görüldü; düzeltilmiş boy yalnız yeni duyurularda
+  sınanabilir. Kullanıcı 2026-12-24'te onayladı. Gerçek emir gönderilmez.
+- **Kural (`ileri124.py`, donmuş `sim123.kos` ile):** başlığında won (KRW) pazarı geçen Upbit listeleme duyurusundan sonraki ilk tam saatten 1 saat sonra coin vadelisi short, aynı tutarda eşit ağırlıklı
+  endeks long; 7 gün sonra ya da saat kapanışında zarar %30'u aşınca çıkış. EXP-123'ten tek fark boy: **min(0,0025 / 30 günlük günlük oynaklık, 0,05)**, yani yarısı. Hacim, yaş, maliyet ve fonlama
+  kuralları aynı.
+- **Olaylar:** yalnız ilk yayın zamanı 2026-12-25 00:00 UTC ve sonrası; duyurunun ilk indirilen hali. Başlığında pazar yazmayan toplu duyurular ("GEN, DNA ... 신규 거래지원 안내") EXP-123'teki gibi
+  alınmaz, okuma ekranında ayrıca yazılır (2026 Kasım - Aralık'ta sıklaştılar).
+- **Aylık okuma (EXP-108'in `ileri108.py` adımından sonra, hep 2026-12-20'den):**
+  - `py -3.13 data/experiments/EXP-123_upbit/ileri124.py indir` (listenin yeni sayfaları, 15 saniyede bir, ayda 1 - 4 istek; 429 gelirse durur)
+  - `py -3.13 data/experiments/EXP-123_upbit/ileri124.py 2026-12-20 2027-01-01`
+- **Ölçü NET:** olayın maliyet ve fonlama sonrası getirisi / boyu (EXP-123'ün dersi). Yarım boy olay başına net getiriyi değiştirmez, yalnız sermayeye etkisini yarılar.
+- **Karar (bir kez; kapanan olaylı en az 40 duyuru birikince ilk ay başı okumasında, en geç 2028-07-01), işe yarar (hepsi):**
+  - yeni duyuruların net ortalaması > 0;
+  - EXP-123'ün 90 duyurusuyla (`gecmis124.json`, donmuş) birlikte net duyuru t ≥ 2;
+  - tabanda (v2 %42 + dip + kilit short'unun ileriye dönük satırı) aynı oynaklıkta fark > 0;
+  - hiçbir olay sermayenin %5'inden fazlasını götürmemiş.
+
+  Değilse **Kaldı**. 2028-07-01'de 40 duyuru birikmemişse **Yetersiz örnek**.
+  - **Erken durma:** tek bir olay sermayenin %5'inden fazlasını götürürse beklenmeden **Kaldı**.
+  - 2027 Temmuz başındaki okuma yalnız ara bilgi; diğer ileriye dönük satırların kararına girmez.
+- **Ölçütün gücü (ayrılmış dönemin 90 duyurusundan 20.000 yeniden örnekleme; net ort. +%4,2, std %23):**
+
+  | Yeni duyuru | Etki aynı sürerse geçer | Yarıya inerse geçer | Etki sıfırsa yanlışlıkla geçer | (Yalnız yeni duyurularla t ≥ 2, etki aynı) |
+  |---|---|---|---|---|
+  | 20 | %44 | %30 | %17 | %18 |
+  | **40** | **%56** | %36 | %18 | %24 |
+  | 60 | %64 | %38 | %17 | %31 |
+
+  Yalnız yeni duyurularla t ≥ 2 istemek gerçek bir etkiyi de çoğu zaman elerdi; birlikte ölçüm bunun yerine %18 yanlış geçme payını kabul ediyor. Bu yüzden geçmek canlı öneri değil, zayıf kanıt.
+- **Beklenen hız ve katkı:** ayda ~3 duyuru, 40 duyuru ~2028 Şubat. Yarım boyda kaynak ayrılmış dönemde +%0,016 / gün ederdi, en kötü olay −%2,64 (LPT).
+- **Denetim:** betiğin veri yolu EXP-123'ün ayrılmış dönemini birebir üretti (91 olay, 90 duyuru, net +%4,17, t 1,72; tam boyda kaynak +%0,0313). Okuma kolu görülmüş 2026 Ekim - Kasım verisi ve uydurma
+  duyurularla denendi (başlangıçtan önceki duyuru, vadelisi olmayan coin, pazarı yazmayan başlık, açık pozisyon, tek saatte 17 kat sıçrama). İndirme gerçek siteyle bir kez denendi (1 istek, yeni duyuru yok).
+- **Donmuş dosyalar (sha256, ilk 12):** ileri124 6a8cfabbbecf, sim123 d6fa8700e53d, olay123.py 104a0b177d2f, olay123.json 9d9bc90a552b, gecmis124.json a710f3c0ffe6, ham/upbit_islem.json dbb936f41b22;
+  EXP-108'in donmuş dosyaları. `olay123.py` yalnız işleve çevrildi, `olay123.json`'u aynen üretiyor. İlk indirme betiği (`indir123.py`) donmuş listenin üstüne yazmasın diye silindi.
+- **Zayıflıklar:** zarar sınırı saatlik; tek saatin içindeki dev sıçramayı kesmez (yapay 17 katta yarım boyda bile sermayenin %78'i). Başlığın ilk hali aylık indirmede güncellenmiş hali olabilir.

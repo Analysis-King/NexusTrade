@@ -448,7 +448,10 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-122 (eş coin sinyali: en benzer 10 coinden geri kalma, v2 modeline özellik) geliştirmede kaldı: sinyal gerçek ama küçük ve sönüyor; tabanda fark +0,022 (t 1,1, eşik 2).
   - EXP-123 (Upbit listeleme duyurusundan 1 saat sonra, 7 gün, %30 zarar sınırlı short; Upbit duyuru arşivi indirildi) tasarımı geçti, ayrılmış dönemde 5 şarttan 4'ünü tuttu ve kaldı: 91 olayda
     ort. +%8,3 (duyuru t 3,5), tabanda fark +0,025 (t 1,4), ama LPT tek başına sermayenin %5,28'ini götürdü (sınır %5). Fonlama kazancın yarısını yiyor (net +%4,2, t 1,7).
-- **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi, en sonda EXP-120: `ileri120.py indir`, sonra `ileri120.py 2026-12-20 2027-01-01`).
+  - EXP-124 (EXP-123'ün yarım boylu hali, ileriye dönük) kuruldu: yalnız 2026-12-25'ten sonraki duyurular, para yok. Karar 40 duyuru birikince (~2028 başı); tek olay sermayenin %5'inden fazlasını
+    götürürse hemen kapanır. Sekizinci ileriye dönük ölçüm.
+- **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi; en sonda EXP-120: `ileri120.py indir`, `ileri120.py 2026-12-20 2027-01-01` ve EXP-124: `ileri124.py indir`,
+  `ileri124.py 2026-12-20 2027-01-01`).
 
 ### 2026-12-21
 
