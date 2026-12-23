@@ -151,6 +151,7 @@ olduğundan iyi görünür.
 | EXP-117 | v2 tarifi ikinci kademede: aynı özellikler, modeller ve sepet, ama o ayın hacimde 81 - 200. (ve 81 - 140.) vadelilerinde; trend parçası yok; tabana ayrı kaynak | Araştırma (saatlik benzetim) | 2026-12-22 | Geliştirmede iki kademe de kaldı: 12 bps'te kaynak Sh 0,22 / 0,27, DD %56; 7 bps'te bile Sh ~0,9. v2 ile korelasyon 0,04 ama getiri yok; tabanda aynı oynaklıkta fark −0,17 (t −2,7) | Kaldı |
 | EXP-118 | Binance delist (spot, vadeli, marjin) ve izleme etiketi duyurusundan sonra vadeliyi endekse karşı short (duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Geliştirmede kaldı: alınabilen 20 olayda short kazancı ort. −%7 ile −%13 (coinler endeksin önüne geçti; vadeli delistten sonra short sıkışması, 14 olay −%12 ile −%17); 55 olayın 31'i silinmiş vadeli geçmişi yüzünden ölçülemedi; izleme etiketi ve spot delist tasarım döneminde neredeyse yok | Kaldı |
 | EXP-119 | İzleme etiketi ve spot delist duyurusundan sonra 7 gün endekse karşı short; ayrılmış dönemde tek atış (EXP-118 kodu) | Araştırma (olay benzetimi) | 2026-12-23 | Ayrılmış dönemde kaldı: 94 olay, 41 duyuru, short kazancı ort. −%0,28 (medyan +%13,7), duyuru t −0,61; tabanda fark −0,036 (t −0,7), aynı oynaklıkta DD %33,9 → %44,4. Tek olay (ALPACA, 7 günde ~17 kat) sermayenin %55'ini götürdü. İzleme etiketi tek başına +%11,5 (yalnız bilgi, sonradan bakılan alt küme) | Kaldı |
+| EXP-120 | İzleme etiketi duyurusundan sonra 7 gün endekse karşı short, ileriye dönük ölçüm (EXP-118 benzetimi, donmuş) | İleriye dönük ölçüm (gerçek emir yok) | 2026-12-23 | Yalnız 2026-12-24'ten sonraki duyurular; karar en az 12 duyuru birikince (beklenen 2028 başı), 2027 Temmuz'da ara okuma | İleriye dönük testte |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9382,3 +9383,27 @@ ettikleri için rakamlar değişebilir.
     Benzer bir sıkışma izleme etiketinde de olabilir; 53 olayda görülmemesi olmayacağını göstermez.
   - Zarar sınırı (stop) ya da tür ayrımıyla aynı dönemde yeni ölçüm yapılmadı, yapılmayacak.
 - **Dosyalar:** yeni dosya yok; EXP-118 klasöründeki `sim118.py` (değişmedi, sha256 dc087f0f6890), `denemeler118.jsonl` ve `sonuc118.txt`.
+
+### EXP-120 · İzleme etiketi duyurusundan sonra short, ileriye dönük ölçüm
+
+- **Durum:** İleriye dönük testte (ön kayıt 2026-12-23, ölçüm başlangıcı 2026-12-24 00:00 UTC; o tarihten sonraki hiçbir olay henüz yok)
+- **Neden:** EXP-119'da izleme etiketi olayları tek başına iyi göründü (53 olay, ort. +%11,5, duyuru t +4,5), ama bu ayrım sonuç görüldükten sonra yapıldı ve ayrılmış dönem kullanıldı.
+  Fikrin kanıtlanabileceği tek yer yeni duyurular. Kullanıcı 2026-12-23'te ileriye dönük izlemeyi onayladı. Gerçek emir gönderilmez.
+- **Kural (`ileri120.py`, donmuş `sim118.kos` ile):** Binance'in "Monitoring Tag"e ekleme duyurusundan sonraki ilk tam saatte coin vadelisi short, aynı tutarda eşit ağırlıklı endeks (o ayın
+  ilk 80'i) long; 7 gün sonra çıkış. Boy min(0,005 / 30 günlük günlük oynaklık, 0,2), toplam brüt en çok 1, 30 günlük ortalama günlük hacim ≥ 2 milyon USDT, her bacakta 10 bps, fonlama maliyeti
+  dahil. Spot, vadeli ve marjin delist duyuruları alınmaz. Zarar sınırı yok (kural EXP-119'da ölçülenle aynı kalsın diye).
+- **Olaylar:** yalnız yayın zamanı 2026-12-24 00:00 UTC ve sonrası. Başlığın ilk indirilen hali kullanılır, sonradan değişen başlık yok sayılır. Adı hisse vadelisine geçen semboller dışarıda.
+- **Aylık okuma (EXP-108'in `ileri108.py` adımından sonra, hep 2026-12-20'den):**
+  - `py -3.13 data/experiments/EXP-118_duyuru/ileri120.py indir` (duyuru listesinin yeni sayfaları, 2 - 4 istek, birkaç on KB)
+  - `py -3.13 data/experiments/EXP-118_duyuru/ileri120.py 2026-12-20 2027-01-01`
+- **Karar (bir kez; kapanan olaylı en az 12 duyuru birikince ilk ay başı okumasında, en geç 2028-07-01):** **İşe yarar:** ortalama short kazancı > 0 ve duyuru t ≥ 2, tabanda (v2 %42 + dip +
+  kilit short'unun ileriye dönük satırı) aynı oynaklıkta fark > 0, hiçbir olayın sermaye kaybı %5'ten büyük değil. Değilse **Kaldı**. 2028-07-01'de 12 duyuru birikmemişse **Yetersiz örnek**.
+  - **Erken durma:** tek bir olay sermayenin %5'inden fazlasını götürürse beklenmeden **Kaldı** (EXP-119'da ALPACA %55 götürdü).
+  - 2027 Temmuz başındaki okuma yalnız ara bilgi; EXP-095 / 098 / 099 / 108'in kararına girmez.
+  - Geçse bile canlı öneri değil: short'un kaybı girişteki tutarla sınırlı olmadığı için önce ayrı ön kayıtla bir zarar sınırı sınanmalı.
+- **Beklenen hız:** 2026'nın 11 ayında 11 duyuruda 27 alınabilir olay. 12 duyuru ~2028 başında dolar; 2027 Temmuz'a kadar ~6 duyuru, ~15 olay.
+- **Denetim:** başlık ayrıştırması EXP-118'in 103 izleme olayını aynen verdi; benzetim EXP-119'u birebir üretti (94 olay, −%0,28, kaynak +%0,0516). Okuma kolu uydurma veriyle denendi (17 katlık
+  sıkışma, açık pozisyon, vadelisi olmayan coin, başlangıçtan önceki duyuru). Yalnız izleme etiketiyle geçmişte ayrı ölçüm yapılmadı.
+- **Donmuş dosyalar (sha256, ilk 12):** ileri120 224baac210ba, sim118 dc087f0f6890, olay118.json 72dbc37ce7b6; EXP-108'den ileri108 f554763b4db4, sim108 12be90d2b8b4, hazir108 e2be7343c399,
+  hazir108.npz faf91d129967.
+- **Zayıflıklar:** az sayıda duyuru; aynı duyurudaki coinler birlikte hareket eder. Ölçüm süresinde sıkışma görülmemesi, olmayacağını göstermez.

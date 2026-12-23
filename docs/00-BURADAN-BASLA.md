@@ -442,7 +442,9 @@ dolmadan bırakılmamasını şart koşuyor.
     sıkışması). İzleme etiketi ve spot delist tasarım döneminde neredeyse yok; olayların yarısı silinmiş vadeli geçmişi yüzünden ölçülemedi.
   - EXP-119 (izleme etiketi ve spot delist duyurusundan sonra 7 gün short, kullanıcının onayıyla ayrılmış dönemde tek atış) kaldı: 94 olayın %83'ü kazandı ama tek olay
     (ALPACA, 7 günde ~17 kat) sermayenin %55'ini götürdü. İzleme etiketi tek başına iyi görünüyor; sonradan bakılan alt küme, ancak ileriye dönük sınanabilir.
-- **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi).
+  - EXP-120 (izleme etiketi short'u, ileriye dönük) kuruldu: yalnız 2026-12-24'ten sonraki duyurular, para yok. Karar 12 duyuru birikince (~2028 başı); tek olay sermayenin
+    %5'inden fazlasını götürürse hemen kapanır. Yedinci ileriye dönük ölçüm.
+- **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi, en sonda EXP-120: `ileri120.py indir`, sonra `ileri120.py 2026-12-20 2027-01-01`).
 
 ### 2026-12-21
 
