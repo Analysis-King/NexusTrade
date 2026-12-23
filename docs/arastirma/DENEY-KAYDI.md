@@ -9407,3 +9407,25 @@ ettikleri için rakamlar değişebilir.
 - **Donmuş dosyalar (sha256, ilk 12):** ileri120 224baac210ba, sim118 dc087f0f6890, olay118.json 72dbc37ce7b6; EXP-108'den ileri108 f554763b4db4, sim108 12be90d2b8b4, hazir108 e2be7343c399,
   hazir108.npz faf91d129967.
 - **Zayıflıklar:** az sayıda duyuru; aynı duyurudaki coinler birlikte hareket eder. Ölçüm süresinde sıkışma görülmemesi, olmayacağını göstermez.
+
+### EXP-121 · v2'nin sepetini coinlerin birlikte hareketini hesaba katarak kurmak
+
+- **Durum:** ön kayıt (2026-12-23); hiçbir ayar ölçülmedi
+- **Neden:** eklenen yan kaynaklar tabana az şey katıyor (EXP-109 - 112, 117 - 119); tabanın Sharpe'ının çoğu v2'den. v2'nin sepeti her coine tahmin / oynaklık kadar yer veriyor ve coinlerin
+  korelasyonunu yok sayıyor. Seride korelasyonlu sepet hiç denenmedi. EXP-116 oynaklık hedefinin ölçeğini denemişti, sepetin içini değil.
+- **Hipotez:** aynı tahminlerle, birlikte hareket eden coinlere toplam daha az, birbirini dengeleyenlere daha çok yer veren sepet aynı oynaklıkta daha çok kazanır.
+- **Kural (`b121.py`):** donmuş sepet w = a / oynaklık, a = işaret(z)·|z|^1,5. Modelin hedefi oynaklığa bölünmüş getiri olduğu için bu, korelasyonu birim matris sayan ortalama-varyans
+  çözümü. Yenisi w = (R_b⁻¹ a) / oynaklık, R_b = (1 − b)·R + b·I. R, karardan önceki G günün 4 saatlik getirilerinin korelasyonu (±5 sapmada kırpılmış, o anki evren). Tahminler, yumuşatma,
+  bacakların beta dengesi, coin tavanları, %30 trend parçası, %42 oynaklık hedefi ve brüt 4 aynen. b = 1 donmuş v2'nin aynısı; kod önce bununla doğrulanır.
+- **Ayarlar:** G ∈ {30, 90} gün × b ∈ {0,25, 0,50, 0,75}, 6 ayar. Sonra en çok 2 ek kuruluş.
+- **Ölçüler:** EXP-116 ile aynı: iki v2 de 7 bps ile, fark (değişken − donmuş) tabana (v2 %42 D240 + dip + kilit short) eklenir; aynı oynaklıkta fark ve Newey-West t, tabanın aynı oynaklıkta
+  DD'si, devir.
+- **Dönemler:** geliştirme 2021-01 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış 2024-07 → 2026-11.
+- **Eleme:**
+  - Geliştirme: fark > 0 ve t ≥ 2, tabanın aynı oynaklıkta DD'si donmuşunkinden en çok 1 puan kötü, 6 ayarın en az 4'ünde fark > 0. Birden çoksa t'si en yüksek ayar seçime gider.
+  - Seçim (tek ayar, bir kez): fark > 0 ve DD en çok 1 puan kötü.
+- **Karar (ayrılmış dönem, bir kez):** **İşe yarar:** fark > 0 ve t ≥ 1, tabanın aynı oynaklıkta DD'si %33,9'dan kötü değil. O zaman donmuş v2 değişmeden, ayrı bir ileriye dönük satır eklenir.
+  Değilse **Kaldı**.
+- **Bilinenler (sızıntı):** v2'nin tarifi (özellikler, |z|^1,5, tavanlar) üç dönemin de sonuçları bilinerek donduruldu; v2'nin düşüş dönemleri EXP-113 / 116'da incelendi.
+- **Zayıflıklar:** 80 coin için 180 - 540 gözlemle korelasyon gürültülü (küçültme b bunun için); gürültü devri ve maliyeti artırabilir; çöküşte korelasyonlar birden yükseliyor.
+- **Beklenti:** orta. Hisse piyasasında aynı tahminle risk modeli Sharpe'ı tipik olarak biraz artırır; kriptoda tek bir ortak faktör baskın ve beta dengesi onu zaten kısmen çıkarıyor.
