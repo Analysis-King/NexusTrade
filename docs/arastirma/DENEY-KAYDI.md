@@ -152,6 +152,7 @@ olduğundan iyi görünür.
 | EXP-118 | Binance delist (spot, vadeli, marjin) ve izleme etiketi duyurusundan sonra vadeliyi endekse karşı short (duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Geliştirmede kaldı: alınabilen 20 olayda short kazancı ort. −%7 ile −%13 (coinler endeksin önüne geçti; vadeli delistten sonra short sıkışması, 14 olay −%12 ile −%17); 55 olayın 31'i silinmiş vadeli geçmişi yüzünden ölçülemedi; izleme etiketi ve spot delist tasarım döneminde neredeyse yok | Kaldı |
 | EXP-119 | İzleme etiketi ve spot delist duyurusundan sonra 7 gün endekse karşı short; ayrılmış dönemde tek atış (EXP-118 kodu) | Araştırma (olay benzetimi) | 2026-12-23 | Ayrılmış dönemde kaldı: 94 olay, 41 duyuru, short kazancı ort. −%0,28 (medyan +%13,7), duyuru t −0,61; tabanda fark −0,036 (t −0,7), aynı oynaklıkta DD %33,9 → %44,4. Tek olay (ALPACA, 7 günde ~17 kat) sermayenin %55'ini götürdü. İzleme etiketi tek başına +%11,5 (yalnız bilgi, sonradan bakılan alt küme) | Kaldı |
 | EXP-120 | İzleme etiketi duyurusundan sonra 7 gün endekse karşı short, ileriye dönük ölçüm (EXP-118 benzetimi, donmuş) | İleriye dönük ölçüm (gerçek emir yok) | 2026-12-23 | Yalnız 2026-12-24'ten sonraki duyurular; karar en az 12 duyuru birikince (beklenen 2028 başı), 2027 Temmuz'da ara okuma | İleriye dönük testte |
+| EXP-121 | v2'nin sepetini coinlerin korelasyonunu hesaba katarak kurmak (küçültülmüş korelasyonun tersi, 30 / 90 gün) | Araştırma (portföy) | 2026-12-23 | Geliştirmede kaldı: 6 ayarın 6'sında fark eksi (−0,001 ile −0,090, t −0,1 ile −2,5); korelasyon ne kadar çok hesaba katılırsa o kadar kötü, devir %4 - 19 artıyor | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9410,7 +9411,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-121 · v2'nin sepetini coinlerin birlikte hareketini hesaba katarak kurmak
 
-- **Durum:** ön kayıt (2026-12-23); hiçbir ayar ölçülmedi
+- **Durum:** Kaldı (geliştirmede 6 ayarın 6'sında fark eksi; ön kayıt 2026-12-23, 19038e0)
 - **Neden:** eklenen yan kaynaklar tabana az şey katıyor (EXP-109 - 112, 117 - 119); tabanın Sharpe'ının çoğu v2'den. v2'nin sepeti her coine tahmin / oynaklık kadar yer veriyor ve coinlerin
   korelasyonunu yok sayıyor. Seride korelasyonlu sepet hiç denenmedi. EXP-116 oynaklık hedefinin ölçeğini denemişti, sepetin içini değil.
 - **Hipotez:** aynı tahminlerle, birlikte hareket eden coinlere toplam daha az, birbirini dengeleyenlere daha çok yer veren sepet aynı oynaklıkta daha çok kazanır.
@@ -9429,3 +9430,19 @@ ettikleri için rakamlar değişebilir.
 - **Bilinenler (sızıntı):** v2'nin tarifi (özellikler, |z|^1,5, tavanlar) üç dönemin de sonuçları bilinerek donduruldu; v2'nin düşüş dönemleri EXP-113 / 116'da incelendi.
 - **Zayıflıklar:** 80 coin için 180 - 540 gözlemle korelasyon gürültülü (küçültme b bunun için); gürültü devri ve maliyeti artırabilir; çöküşte korelasyonlar birden yükseliyor.
 - **Beklenti:** orta. Hisse piyasasında aynı tahminle risk modeli Sharpe'ı tipik olarak biraz artırır; kriptoda tek bir ortak faktör baskın ve beta dengesi onu zaten kısmen çıkarıyor.
+- **Doğrulama:** b = 1 donmuş v2 ağırlıklarını ve 7 bps eğrisini birebir verdi. Uydurma veride korelasyonlu sepet oynaklığı düşürdü ve geleceğe bakmadı.
+- **Geliştirme (2021-01 → 2023-06; donmuş v2 7 bps'te Sh 5,16, taban Sh 5,64, DD %16,1):**
+
+  | Ayar | v2 Sh | Devir (donmuş 1,80) | Tabanda fark (t) | Taban DD, aynı oynaklık |
+  |---|---|---|---|---|
+  | G 30, b 0,25 | 4,34 | 2,15 | −0,090 (−2,5) | 16,8 |
+  | G 30, b 0,50 | 4,80 | 2,00 | −0,040 (−1,6) | 17,1 |
+  | G 30, b 0,75 | 5,01 | 1,88 | −0,013 (−0,8) | 15,3 |
+  | G 90, b 0,25 | 4,90 | 2,08 | −0,039 (−1,2) | 17,0 |
+  | G 90, b 0,50 | 5,12 | 1,97 | −0,013 (−0,5) | 17,1 |
+  | G 90, b 0,75 | 5,14 | 1,87 | −0,001 (−0,1) | 16,5 |
+
+- **Karar:** **Kaldı**; seçim ve ayrılmış dönem açılmadı. Ek kuruluş yapılmadı: sonuç b = 1'e (donmuş hal) yaklaştıkça düzeliyor, aradaki ayarlardan artı beklemek için neden yok.
+- **Ders:** devir artışının maliyeti (günde ~%0,005 - 0,025) farkı açıklamıyor; en az kötü ayarlarda maliyetsiz fark da ~0. Korelasyonun tersi, benzer coinlerin aynı yöndeki tahminlerini
+  küçültüyor. Bunun kazandırmaması, modelin kazancının bir kısmının coin gruplarının ortak hareketinde olabileceğini düşündürüyor (EXP-122'de bakılacak).
+- **Dosyalar:** ana klasörde `data/experiments/EXP-121_kovaryans/` (`b121.py`, deneme kaydı).
