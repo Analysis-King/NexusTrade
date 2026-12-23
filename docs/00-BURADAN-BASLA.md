@@ -444,6 +444,8 @@ dolmadan bırakılmamasını şart koşuyor.
     (ALPACA, 7 günde ~17 kat) sermayenin %55'ini götürdü. İzleme etiketi tek başına iyi görünüyor; sonradan bakılan alt küme, ancak ileriye dönük sınanabilir.
   - EXP-120 (izleme etiketi short'u, ileriye dönük) kuruldu: yalnız 2026-12-24'ten sonraki duyurular, para yok. Karar 12 duyuru birikince (~2028 başı); tek olay sermayenin
     %5'inden fazlasını götürürse hemen kapanır. Yedinci ileriye dönük ölçüm.
+  - EXP-121 (v2'nin sepetini coinlerin korelasyonunu hesaba katarak kurmak) geliştirmede kaldı: 6 ayarın 6'sı donmuş sepetten kötü.
+  - EXP-122 (eş coin sinyali: en benzer 10 coinden geri kalma, v2 modeline özellik) geliştirmede kaldı: sinyal gerçek ama küçük ve sönüyor; tabanda fark +0,022 (t 1,1, eşik 2).
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi, en sonda EXP-120: `ileri120.py indir`, sonra `ileri120.py 2026-12-20 2027-01-01`).
 
 ### 2026-12-21

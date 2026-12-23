@@ -153,6 +153,7 @@ olduğundan iyi görünür.
 | EXP-119 | İzleme etiketi ve spot delist duyurusundan sonra 7 gün endekse karşı short; ayrılmış dönemde tek atış (EXP-118 kodu) | Araştırma (olay benzetimi) | 2026-12-23 | Ayrılmış dönemde kaldı: 94 olay, 41 duyuru, short kazancı ort. −%0,28 (medyan +%13,7), duyuru t −0,61; tabanda fark −0,036 (t −0,7), aynı oynaklıkta DD %33,9 → %44,4. Tek olay (ALPACA, 7 günde ~17 kat) sermayenin %55'ini götürdü. İzleme etiketi tek başına +%11,5 (yalnız bilgi, sonradan bakılan alt küme) | Kaldı |
 | EXP-120 | İzleme etiketi duyurusundan sonra 7 gün endekse karşı short, ileriye dönük ölçüm (EXP-118 benzetimi, donmuş) | İleriye dönük ölçüm (gerçek emir yok) | 2026-12-23 | Yalnız 2026-12-24'ten sonraki duyurular; karar en az 12 duyuru birikince (beklenen 2028 başı), 2027 Temmuz'da ara okuma | İleriye dönük testte |
 | EXP-121 | v2'nin sepetini coinlerin korelasyonunu hesaba katarak kurmak (küçültülmüş korelasyonun tersi, 30 / 90 gün) | Araştırma (portföy) | 2026-12-23 | Geliştirmede kaldı: 6 ayarın 6'sında fark eksi (−0,001 ile −0,090, t −0,1 ile −2,5); korelasyon ne kadar çok hesaba katılırsa o kadar kötü, devir %4 - 19 artıyor | Kaldı |
+| EXP-122 | Eş coin sinyali: en benzer 10 coinin son hareketi ve coinin onlardan geri kalması, v2 modeline 8 özellik olarak | Araştırma (kesitsel model) | 2026-12-23 | Geliştirmede kaldı: sinyal v2'nin tahmininden arındırılınca da öngörüyor (24 saatte IC +0,016, t 3,4) ama ikinci yarıda üçte birine iniyor; modele eklenince v2 Sh 5,16 → 5,45, tabanda fark +0,022 (t 1,1, eşik 2) | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9444,12 +9445,14 @@ ettikleri için rakamlar değişebilir.
 
 - **Karar:** **Kaldı**; seçim ve ayrılmış dönem açılmadı. Ek kuruluş yapılmadı: sonuç b = 1'e (donmuş hal) yaklaştıkça düzeliyor, aradaki ayarlardan artı beklemek için neden yok.
 - **Ders:** devir artışının maliyeti (günde ~%0,005 - 0,025) farkı açıklamıyor; en az kötü ayarlarda maliyetsiz fark da ~0. Korelasyonun tersi, benzer coinlerin aynı yöndeki tahminlerini
-  küçültüyor. Bunun kazandırmaması, modelin kazancının bir kısmının coin gruplarının ortak hareketinde olabileceğini düşündürüyor (EXP-122'de bakılacak).
+  küçültüyor. Bunun kazandırmaması, modelin kazancının bir kısmının coin gruplarının ortak hareketinde olabileceğini düşündürmüştü.
+  **Düzeltme (EXP-122'de ölçüldü):** bu açıklama yanlış. v2'nin tahmini coine özgü parçada işe yarıyor (eş ortalaması çıkınca IC +0,064), eşlerin ortak parçasında değil (IC +0,007, t 1,0).
+  Korelasyonlu sepetin neden kaybettiği açık değil; olası neden korelasyon tahmininin gürültüsü ve tahmini zayıf coinlere sırf dengeleme için verilen yer (sınanmadı).
 - **Dosyalar:** ana klasörde `data/experiments/EXP-121_kovaryans/` (`b121.py`, deneme kaydı).
 
 ### EXP-122 · Eş coin sinyali: en benzer coinlerin son hareketi
 
-- **Durum:** ön kayıt (2026-12-23); hiçbir sinyal ölçülmedi
+- **Durum:** Kaldı (birinci adım geçti, ikinci adımda geliştirme t 1,1 < 2; ön kayıt 2026-12-23, de5c833)
 - **Neden:** v2'nin 50'ye yakın özelliğinin hepsi coinin kendi geçmişi ya da bütün piyasa; coinin en çok birlikte hareket ettiği coinlerin ne yaptığı yok. Hisselerde bağlı şirketlerin
   getirisi güçlü bir öngörücü (bilgi benzerlere gecikmeli yayılıyor). Kriptoda EXP-049 yalnız BTC'den altcoinlere saatlik gecikmeyi denedi. EXP-121'in dersi de grup düzeyini işaret ediyor.
 - **Hipotez:** en benzer coinleri yükselmiş ama kendisi geride kalmış coin sonraki 1 - 3 günde kesitin önüne geçer; bu bilgi v2'nin tahmininde yok.
@@ -9467,3 +9470,21 @@ ettikleri için rakamlar değişebilir.
 - **Bilinenler (sızıntı):** EXP-096 ve 097'de modele eklenen özellikler geliştirme ve seçimde iyi görünüp ayrılmış dönemde kazandırmadı; EXP-097'de sıralama iyileşti ama getiri iyileşmedi.
   Bu yüzden birinci adımın eşiği yüksek.
 - **Beklenti:** düşük - orta.
+- **Birinci adım (geliştirme, 910 günlük karar, 48 saat ileri; v2'nin tahmini ve coinin kendi hareketi çıkarılmış):**
+
+  | Sinyal | IC (t) | 2021-01 → 2022-03 | 2022-04 → 2023-06 |
+  |---|---|---|---|
+  | E4 / E24 / E72 / E168 (eşlerin hareketi) | +0,012 (2,5) / +0,011 (2,2) / +0,011 (1,8) / +0,009 (1,5) | +0,015 ile +0,024 | +0,001 ile +0,006 |
+  | F4 (4 saatte geride kalma) | +0,014 (3,1) | +0,024 | +0,003 |
+  | F24 (24 saatte geride kalma) | +0,016 (3,4) | +0,024 | +0,007 |
+  | F72 / F168 | +0,012 (2,2) / +0,012 (2,1) | +0,017 / +0,018 | +0,007 / +0,007 |
+
+  - **Geçti** (F4 ve F24: |t| ≥ 3, iki yarıda aynı işaret). Karşılaştırma: v2'nin kendi tahmini IC +0,065 (t 10,4).
+  - Bilgi: v2 tahmininin eşlerle ortak parçası IC +0,007 (t 1,0), ortak parça çıkarılınca kalan +0,064 (t 11,5). v2 coine özgü hareketi öngörüyor.
+- **İkinci adım (8 sinyal iki modele eklendi, yeniden eğitildi; eklenmeden eğitim donmuş modelle birebir aynı):**
+  - Geliştirme: v2 (7 bps) Sh 5,16 → 5,45, günde +%0,565 → +%0,599, devir 1,80 → 1,88, donmuş v2 ile ilişki 0,965.
+  - Tabanda aynı oynaklıkta fark **+0,022 (t 1,1)**, DD %16,1 → %15,4. Şart t ≥ 2: tutmadı.
+- **Karar:** **Kaldı**; seçim ve ayrılmış dönem açılmadı, ek kuruluş yapılmadı.
+- **Ders:** yön doğru, büyüklük yetersiz. 30 ayda t 1,1 rastlantıdan ayırt edilemez; etki de zamanla sönüyor. EXP-096 / 097'deki desen: sıralamaya küçük katkı yapan özellik, zaten güçlü
+  modelin üstünde getiriye ayırt edilebilir bir katkı bırakmıyor.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-122_es/` (`es122.py`, deneme kaydı). Panel ve tahminler silindi; `v2116.py` ve `es122.py egit` ile ~10 dakikada yeniden kurulur.
