@@ -154,7 +154,7 @@ olduğundan iyi görünür.
 | EXP-120 | İzleme etiketi duyurusundan sonra 7 gün endekse karşı short, ileriye dönük ölçüm (EXP-118 benzetimi, donmuş) | İleriye dönük ölçüm (gerçek emir yok) | 2026-12-23 | Yalnız 2026-12-24'ten sonraki duyurular; karar en az 12 duyuru birikince (beklenen 2028 başı), 2027 Temmuz'da ara okuma | İleriye dönük testte |
 | EXP-121 | v2'nin sepetini coinlerin korelasyonunu hesaba katarak kurmak (küçültülmüş korelasyonun tersi, 30 / 90 gün) | Araştırma (portföy) | 2026-12-23 | Geliştirmede kaldı: 6 ayarın 6'sında fark eksi (−0,001 ile −0,090, t −0,1 ile −2,5); korelasyon ne kadar çok hesaba katılırsa o kadar kötü, devir %4 - 19 artıyor | Kaldı |
 | EXP-122 | Eş coin sinyali: en benzer 10 coinin son hareketi ve coinin onlardan geri kalması, v2 modeline 8 özellik olarak | Araştırma (kesitsel model) | 2026-12-23 | Geliştirmede kaldı: sinyal v2'nin tahmininden arındırılınca da öngörüyor (24 saatte IC +0,016, t 3,4) ama ikinci yarıda üçte birine iniyor; modele eklenince v2 Sh 5,16 → 5,45, tabanda fark +0,022 (t 1,1, eşik 2) | Kaldı |
-| EXP-123 | Upbit (Güney Kore) yeni listeleme duyurusundan sonra coin vadelisini endekse karşı short, %30 zarar sınırıyla (Upbit duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Ön kayıt | Sürüyor |
+| EXP-123 | Upbit (Güney Kore) yeni listeleme duyurusundan sonra coin vadelisini endekse karşı short, %30 zarar sınırıyla (Upbit duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Tasarımı geçti, ayrılmış dönemde 5 şarttan 4'ü tuttu: 91 olayda ort. +%8,3 (duyuru t 3,5), tabanda fark +0,025 (t 1,4), DD %33,9 → %32,8; ama LPT tek başına sermayenin %5,28'ini götürdü (sınır %5). Fonlama ve maliyetten sonra olay başına +%4,2 (t 1,7) | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9492,7 +9492,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-123 · Upbit listeleme duyurusundan sonra short (endekse karşı, zarar sınırlı)
 
-- **Durum:** Ön kayıt 2026-12-23. O ana kadar hiçbir olayın getirisine bakılmadı; yalnız başlıklar, zamanlar ve hacim okundu.
+- **Durum:** Kaldı (ayrılmış dönemde 5 karar şartından 4'ü tuttu, tek olay kaybı sınırı aşıldı). Ön kayıt 2026-12-23, ccf223e; o ana kadar hiçbir olayın getirisine bakılmadı; yalnız başlıklar, zamanlar ve hacim okundu.
 - **Neden:** EXP-121 / 122 v2'nin fiyat verisiyle iyileşmediğini gösterdi; tabana yeni, bağımsız bir olay kaynağı gerekiyor. Kullanıcı 2026-12-23'te Upbit duyurularını indirip sınamayı onayladı.
 - **Veri:** Upbit'in herkese açık "işlem" duyuru listesi, yalnız başlık ve yayın zamanı, 849 duyuru, 2017-10 → 2026-12-23, 0,24 MB (`ham/upbit_islem.json`). İlk deneme 2 saniyede bir istekle
   5. sayfada 429 aldı ve durdu; 15 saniyede bir istekle tamamlandı. Zaman olarak ilk yayın saati (`first_listed_at`) alınır, sonradan yapılan güncellemeler değil.
@@ -9521,3 +9521,34 @@ ettikleri için rakamlar değişebilir.
 - **Bilinenler (sızıntı):** Upbit listelemesinin ilk dakikalarda sıçrattığı ve çoğu zaman geri verdiği yaygın bilgi. 2024 sonrası bazı listelemelerin sonucu genel olarak biliniyor olabilir.
 - **Zayıflıklar:** tasarımda 25 duyuru az. Zarar sınırı saatlik: tek saatin içindeki dev sıçramayı kesmez (yapay 17 katta zarar sermayeyi aşıyor). Silinmiş vadelilerin geçmişi eksik olabilir (fapi-purged).
 - **Beklenti:** düşük - orta.
+- **Tasarım (2021-01 → 2024-06, 30 olay, 25 duyuru; kazanç endekse göre, maliyetsiz):**
+
+  | E, P | Ortalama (medyan) | Duyuru t | İsabet | 2021-01 → 2023-06 | 2023-07 → 2024-06 | Sınırda kapanan | Taban fark (t) |
+  |---|---|---|---|---|---|---|---|
+  | 1 saat, 3 gün | +%8,1 (+11,7) | 2,26 | %80 | +11,3 | +2,6 | 2 | +0,006 (0,8) |
+  | **1 saat, 7 gün** | **+%10,6 (+15,3)** | **2,63** | %77 | +12,9 | +6,6 | 2 | +0,010 (1,1) |
+  | 1 saat, 14 gün | +%5,3 (+11,2) | 0,86 | %70 | +6,8 | +2,6 | 6 | −0,003 (−0,3) |
+  | 24 saat, 3 gün | +%4,3 (+5,0) | 2,23 | %70 | +5,3 | +2,6 | 0 | +0,007 (1,6) |
+  | 24 saat, 7 gün | +%6,0 (+5,9) | 2,37 | %73 | +5,1 | +7,5 | 0 | +0,007 (1,3) |
+  | 24 saat, 14 gün | −%1,4 (+1,5) | −0,36 | %53 | −3,7 | +2,5 | 6 | −0,008 (−1,0) |
+
+  Coin duyuru saatinde endeksten arındırılmış ortalama +%23 sıçrıyor, 24 saatte +15'e, 7 günde +9'a iniyor, sonra yeniden yükseliyor. En iyi 3 olay çıkınca duyuru t 2,34. Bütün şartlar tuttu;
+  seçilen ayar 1 saat, 7 gün. Ek kuruluş yapılmadı. En kötü olay sermayenin −%4,87'siydi (ID): sınıra daha burada çok yakındı.
+- **Ayrılmış dönem öncesi denetim (yalnız hacim):** 91 uygun olayın sembol eşlemesi tutarlı; duyuru saatinde hacim HYPE (1,8 kat) dışında hepsinde en az 4 kat.
+- **Ayrılmış dönem (2024-07 → 2026-11, 1 saat / 7 gün, bir kez):** 91 olay, 90 duyuru; 13'ü zarar sınırında kapandı.
+
+  | Şart | Ölçülen | Sonuç |
+  |---|---|---|
+  | Ortalama > 0, duyuru t ≥ 2 | +%8,30 (medyan +13,6, isabet %75), t 3,52 | tuttu |
+  | Tabanda fark > 0, t ≥ 1 | +0,0254 (t 1,37) | tuttu |
+  | DD ≤ %33,9 | %32,8 | tuttu |
+  | Tek olay ≤ sermayenin %5'i | LPT −%5,28 (2025-05-30) | **tutmadı** |
+
+  Kaynak tek başına +%0,031 / gün, Sh 1,22, tabanla korelasyon −0,05, ortalama brüt 0,05. Altışar aylık beş parçanın beşinde de olay ortalaması artı; kaynağın getirisi 2025 ilk yarısında eksi (−%6,2 toplam).
+- **Karar:** **Kaldı.** Sınır sonuç görüldükten sonra gevşetilmedi. LPT gerçek fiyat: tek saatte 7,71 → 10,35 (+%34), %30'luk sınır %57'de çalıştı.
+- **Fonlama kazancın yarısını yiyor (sonradan, bilgi):** karar ölçüsü olan ortalama maliyetsizdi. Maliyet ve fonlamadan sonra olay başına tasarımda +%9,0 (duyuru t 2,0), ayrılmış dönemde **+%4,2 (t 1,7)**.
+  Short bacağı 7 günde ortalama %3,9 fonlama ödüyor (en kötü %34; AXL coin geri kaldığı halde zarar yazdı). Tabandaki fark ve Sharpe fonlamayı zaten içeriyor.
+- **Ders:** (1) etki iki dönemde de aynı yönde ve tabandan bağımsız: EXP-108'den beri ayrılmış dönemde yönünü koruyan ilk olay kaynağı. (2) Ama katkı küçük (~+0,025 / gün). (3) Olay başına
+  kayıp sınırı koyarken saatlik sınırın atlanacağı hesaba katılmalı: boy, zarar sınırının iki katına göre seçilmeli. (4) Olay stratejilerinde karar ölçüsü maliyet ve fonlama sonrası net getiri olmalı.
+- **Kalan yol:** ayrılmış dönem bu kaynak için artık görüldü. Boyu küçültülmüş hali ancak ileriye dönük ölçülebilir (won pazarı olayları yılda ~37; kullanıcının kararı).
+- **Dosyalar:** ana klasörde `data/experiments/EXP-123_upbit/` (`indir123.py`, `olay123.py`, `olay123.json`, `sim123.py`, deneme kaydı, `ham/upbit_islem.json` 0,24 MB).
