@@ -9446,3 +9446,24 @@ ettikleri için rakamlar değişebilir.
 - **Ders:** devir artışının maliyeti (günde ~%0,005 - 0,025) farkı açıklamıyor; en az kötü ayarlarda maliyetsiz fark da ~0. Korelasyonun tersi, benzer coinlerin aynı yöndeki tahminlerini
   küçültüyor. Bunun kazandırmaması, modelin kazancının bir kısmının coin gruplarının ortak hareketinde olabileceğini düşündürüyor (EXP-122'de bakılacak).
 - **Dosyalar:** ana klasörde `data/experiments/EXP-121_kovaryans/` (`b121.py`, deneme kaydı).
+
+### EXP-122 · Eş coin sinyali: en benzer coinlerin son hareketi
+
+- **Durum:** ön kayıt (2026-12-23); hiçbir sinyal ölçülmedi
+- **Neden:** v2'nin 50'ye yakın özelliğinin hepsi coinin kendi geçmişi ya da bütün piyasa; coinin en çok birlikte hareket ettiği coinlerin ne yaptığı yok. Hisselerde bağlı şirketlerin
+  getirisi güçlü bir öngörücü (bilgi benzerlere gecikmeli yayılıyor). Kriptoda EXP-049 yalnız BTC'den altcoinlere saatlik gecikmeyi denedi. EXP-121'in dersi de grup düzeyini işaret ediyor.
+- **Hipotez:** en benzer coinleri yükselmiş ama kendisi geride kalmış coin sonraki 1 - 3 günde kesitin önüne geçer; bu bilgi v2'nin tahmininde yok.
+- **Eş ağı:** her karar anında, önceki 90 günün 4 saatlik getirilerinden piyasa (evrenin eşit ağırlığı) regresyonla çıkarılır; coin i'nin eşleri kalıntı korelasyonu en yüksek, artı 10 coin,
+  ağırlık korelasyonun kendisi. Yalnız karardan önce kapanmış mumlar, yalnız o anki evren.
+- **Sinyaller (8):** k ∈ {4, 24, 72, 168} saat için u(k) = piyasadan arındırılmış getiri / oynaklık. **E(k)**: eşlerin ağırlıklı u ortalaması; **F(k)** = E(k) − coinin kendi u(k)'si (geride kalma).
+- **Birinci adım, geliştirmede ölçüm (saniyeler):** günlük kararlarda sinyalin 48 saat ilerideki hedefle (modelin hedefi) kesitsel sıra korelasyonu (IC); sinyalden v2'nin günlük model tahmini ve
+  coinin kendi u(k)'si kesitte regresyonla çıkarıldıktan sonra. Newey-West t. **Geçer:** en az bir sinyalde |t| ≥ 3 ve işaret iki yarıda (2021-01 → 2022-03, 2022-04 → 2023-06) aynı.
+  Geçmezse **Kaldı**, model eğitilmez.
+- **İkinci adım (birinci geçerse):** 8 sinyalin hepsi v2'nin iki modeline özellik olarak eklenir (seçim yapılmadan, tek kuruluş), modeller aynı ayarla yeniden eğitilir; sepet, trend, hedef aynen.
+  Ölçü EXP-121 ile aynı. **Geliştirme:** fark > 0, t ≥ 2, DD en çok 1 puan kötü. **Seçim (bir kez):** fark > 0, DD en çok 1 puan kötü.
+  **Ayrılmış dönem (bir kez), işe yarar:** fark > 0, t ≥ 1, tabanın aynı oynaklıkta DD'si %33,9'dan kötü değil. Değilse **Kaldı**.
+- **Yalnız bilgi:** v2 tahmininin eşlerle ortak parçası ile coine özgü parçasının ayrı ayrı IC'si (EXP-121'in açıklaması için).
+- **Dönemler:** geliştirme 2021-01 → 2023-06, seçim 2023-07 → 2024-06, ayrılmış 2024-07 → 2026-11.
+- **Bilinenler (sızıntı):** EXP-096 ve 097'de modele eklenen özellikler geliştirme ve seçimde iyi görünüp ayrılmış dönemde kazandırmadı; EXP-097'de sıralama iyileşti ama getiri iyileşmedi.
+  Bu yüzden birinci adımın eşiği yüksek.
+- **Beklenti:** düşük - orta.
