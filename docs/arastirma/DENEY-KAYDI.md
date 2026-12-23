@@ -154,6 +154,7 @@ olduğundan iyi görünür.
 | EXP-120 | İzleme etiketi duyurusundan sonra 7 gün endekse karşı short, ileriye dönük ölçüm (EXP-118 benzetimi, donmuş) | İleriye dönük ölçüm (gerçek emir yok) | 2026-12-23 | Yalnız 2026-12-24'ten sonraki duyurular; karar en az 12 duyuru birikince (beklenen 2028 başı), 2027 Temmuz'da ara okuma | İleriye dönük testte |
 | EXP-121 | v2'nin sepetini coinlerin korelasyonunu hesaba katarak kurmak (küçültülmüş korelasyonun tersi, 30 / 90 gün) | Araştırma (portföy) | 2026-12-23 | Geliştirmede kaldı: 6 ayarın 6'sında fark eksi (−0,001 ile −0,090, t −0,1 ile −2,5); korelasyon ne kadar çok hesaba katılırsa o kadar kötü, devir %4 - 19 artıyor | Kaldı |
 | EXP-122 | Eş coin sinyali: en benzer 10 coinin son hareketi ve coinin onlardan geri kalması, v2 modeline 8 özellik olarak | Araştırma (kesitsel model) | 2026-12-23 | Geliştirmede kaldı: sinyal v2'nin tahmininden arındırılınca da öngörüyor (24 saatte IC +0,016, t 3,4) ama ikinci yarıda üçte birine iniyor; modele eklenince v2 Sh 5,16 → 5,45, tabanda fark +0,022 (t 1,1, eşik 2) | Kaldı |
+| EXP-123 | Upbit (Güney Kore) yeni listeleme duyurusundan sonra coin vadelisini endekse karşı short, %30 zarar sınırıyla (Upbit duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9488,3 +9489,35 @@ ettikleri için rakamlar değişebilir.
 - **Ders:** yön doğru, büyüklük yetersiz. 30 ayda t 1,1 rastlantıdan ayırt edilemez; etki de zamanla sönüyor. EXP-096 / 097'deki desen: sıralamaya küçük katkı yapan özellik, zaten güçlü
   modelin üstünde getiriye ayırt edilebilir bir katkı bırakmıyor.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-122_es/` (`es122.py`, deneme kaydı). Panel ve tahminler silindi; `v2116.py` ve `es122.py egit` ile ~10 dakikada yeniden kurulur.
+
+### EXP-123 · Upbit listeleme duyurusundan sonra short (endekse karşı, zarar sınırlı)
+
+- **Durum:** Ön kayıt 2026-12-23. O ana kadar hiçbir olayın getirisine bakılmadı; yalnız başlıklar, zamanlar ve hacim okundu.
+- **Neden:** EXP-121 / 122 v2'nin fiyat verisiyle iyileşmediğini gösterdi; tabana yeni, bağımsız bir olay kaynağı gerekiyor. Kullanıcı 2026-12-23'te Upbit duyurularını indirip sınamayı onayladı.
+- **Veri:** Upbit'in herkese açık "işlem" duyuru listesi, yalnız başlık ve yayın zamanı, 849 duyuru, 2017-10 → 2026-12-23, 0,24 MB (`ham/upbit_islem.json`). İlk deneme 2 saniyede bir istekle
+  5. sayfada 429 aldı ve durdu; 15 saniyede bir istekle tamamlandı. Zaman olarak ilk yayın saati (`first_listed_at`) alınır, sonradan yapılan güncellemeler değil.
+- **Olaylar (`olay123.py`):** "디지털 자산 추가", "신규 거래지원", "신규 상장" başlıklı duyurulardaki coinler; yalnız EXP-095 `ham/`'da saatlik verisi olan kripto vadeliler. Ana küme: başlığında **won (KRW) pazarı**
+  geçen listelemeler (Upbit hacminin büyük kısmı orada). Vadelisinin 35 günden az verisi olan ya da önceki 30 gün hacmi 2 milyon USDT altında kalan olay alınmaz.
+- **Saat denetimi (yalnız hacim):** Binance vadeli hacmi duyurunun düştüğü saatte sıçrıyor (won pazarında önceki 7 gün ortalamasının medyan 28 - 90 katı), önceki saatlerde artış yok. Zamanlar güvenilir.
+- **Olay sayısı (uygun olanlar):**
+
+  | Dönem | Won pazarı: olay (duyuru) | Diğer pazarlar: olay (duyuru) |
+  |---|---|---|
+  | 2021-01 → 2023-06 | 19 (14) | 12 (9) |
+  | 2023-07 → 2024-06 | 11 (11) | 6 (4) |
+  | 2024-07 → 2026-11 (ayrılmış) | 91 (90) | 51 (25) |
+
+- **Hipotez:** Upbit listelemesi kısa süreli, yerel bir alım dalgası yaratır; ilk sıçramadan sonra coin günler içinde endeksin gerisine düşer.
+- **Kural (`sim123.py`):** duyurudan sonraki ilk tam saatten E saat sonra coin vadelisi short, aynı tutarda eşit ağırlıklı endeks long (EXP-108 `hazir108.npz`). Çıkış P gün sonra ya da **zarar sınırında**:
+  saat kapanışında short'un endekse göre zararı %30'u aşarsa o kapanıştan, coin bacağına fazladan 50 bps kaymayla. Boy min(0,005 / 30 günlük günlük oynaklık, **0,1**), oynaklık ve hacim duyurudan önceki
+  30 günden; toplam brüt en çok 1. Maliyet her bacakta 10 bps, fonlama dahil. Aynı coin açıkken gelen duyuru atlanır.
+- **Ayarlar (6):** E ∈ {1, 24} saat × P ∈ {3, 7, 14} gün. Zarar sınırı ve boy taranmaz.
+- **Dönemler:** olay az olduğu için geliştirme ve seçim tek **tasarım dönemi** (2021-01 → 2024-06, 30 olay, 25 duyuru). Ayrılmış dönem 2024-07 → 2026-11, bir kez.
+- **Tasarımı geçme şartı (hepsi):** ortalama short kazancı > 0 ve duyuru t ≥ 2; ortalama iki alt dönemde de > 0; tabanda (v2 %42 + dip + kilit) aynı oynaklıkta fark > 0; 6 ayarın çoğu aynı yönde.
+  Birden çoksa duyuru t'si en yüksek ayar. Tanıdan doğan en çok 2 ek kuruluş denenebilir, sayılarak ve aynı şartla.
+- **Karar (ayrılmış dönem, tek ayar, bir kez), işe yarar:** ortalama > 0 ve duyuru t ≥ 2; tabanda fark > 0 ve t ≥ 1; tabanın aynı oynaklıkta DD'si %33,9'dan kötü değil; tek olay sermayenin %5'inden
+  fazlasını götürmüyor. Değilse **Kaldı**.
+- **Denetim:** sınırsız ayarda EXP-118'in benzetimiyle 53 / 53 olayda aynı göreli getiri; çıkıştan sonraki veri değişince sonuç değişmiyor; yapay +%40'lık sıçramada sınır çalışıyor.
+- **Bilinenler (sızıntı):** Upbit listelemesinin ilk dakikalarda sıçrattığı ve çoğu zaman geri verdiği yaygın bilgi. 2024 sonrası bazı listelemelerin sonucu genel olarak biliniyor olabilir.
+- **Zayıflıklar:** tasarımda 25 duyuru az. Zarar sınırı saatlik: tek saatin içindeki dev sıçramayı kesmez (yapay 17 katta zarar sermayeyi aşıyor). Silinmiş vadelilerin geçmişi eksik olabilir (fapi-purged).
+- **Beklenti:** düşük - orta.
