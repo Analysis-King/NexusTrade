@@ -172,8 +172,9 @@ olduğundan iyi görünür.
 | EXP-138 | EXP-137'nin düzeltilmiş hâli: yeterince eğitilmiş geniş sinir ağını (256 - 64) v2'nin ağaçlarıyla ortalamak | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: ağ tek başına iyi (IC +0,053, t 9,1; ağaçla ilişki 0,83) ama ortalama ağacın altında (½: +0,0616, ağaç +0,0650; fark t −2,0) | Kaldı, konu kapatıldı |
 | EXP-139 | Saatlik model: her saat karar, 1 - 4 saat ufuk, yalnız beklenen kazanç maliyeti aşınca işlem (piyasa emri) | Araştırma (kesitsel model, saatlik benzetim) | 2026-12-25 | Tek başına güçlü (10 bps maliyetle Sh 3,5, +%0,44 - +%0,51 / gün; karıştırılmış sinyal batıyor) ama tabana katkısı eksi (en iyi −0,074, t −1,6); 2022 sonrası zayıf. Belirleyici maliyet: 3 - 5 bps'te katkı t 4 - 7 (→ EXP-140) | Kaldı |
 | EXP-140 | Saatlik modelin emirlerini bekleyen limitle doldurmak: giriş yalnız limitten, çıkış önce limit; dakikalık dolum | Araştırma (kesitsel model, dakikalık dolum) | 2026-12-25 | Geliştirmede kaldı: limit maliyeti yarıya indiriyor (~5 bps), kaynak tek başına Sh 4,3'e çıkıyor ama 13 kuruluşun en iyisi tabana +0,030 (t 1,3) katıyor; bilginin çoğunu v2 zaten biliyor (ilişki 0,47) | Kaldı |
-| EXP-141 | Dip merdiveninin boyunu saatlik modele göre dağıtmak: modelin geri dönüş beklediği coinde dolum büyük, beklemediğinde küçük | Araştırma (dakikalık benzetim) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-141 | Dip merdiveninin boyunu saatlik modele göre dağıtmak: modelin geri dönüş beklediği coinde dolum büyük, beklemediğinde küçük | Araştırma (dakikalık benzetim) | 2026-12-25 | Birinci adımda kaldı: modelin üst ve alt üçte birindeki dolumlar aynı kazanıyor (+298 / +272 bps, t 0,5); v2 yönü de ayırmıyor (t −0,1) | Kaldı |
 | EXP-142 | v2'ye uzun ufuk bacağı: aynı özellikler ve ağaç, hedef 5 - 14 gün | Araştırma (kesitsel model) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-143 | Kısa hafızalı model (faktör momentumu): v2'nin özelliklerinden hangileri son 1 - 4 ayda çalıştıysa ona göre tahmin | Araştırma (kesitsel model) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10222,7 +10223,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-141 · Dip merdiveninin boyunu saatlik modele göre dağıtmak
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; saatlik model tahmininin dip dolumlarının sonucuyla ilişkisi hiçbir dönemde ölçülmeden yazıldı)
+- **Durum:** Kaldı (birinci adımda; ön kayıt 2026-12-25; saatlik model tahmininin dip dolumlarının sonucuyla ilişkisi hiçbir dönemde ölçülmeden yazıldı)
 - **Neden:** dip merdiveni tabandaki tek bağımsız kaynak; işlem başı kârı küçülüyor (265 → 147 → 114 bps). EXP-106 dolum atmanın kaybettirdiğini gösterdi (bütün dilimler artı), ama toplam sınır (1x) sabitken
   boyu iyi dolumlara kaydırmak denenmedi. EXP-139'un modeli 1 - 4 saatlik geri dönüşü öngörüyor (IC 0,06 - 0,09).
 - **Hipotez:** modelin saat başında yukarı beklediği coinde aynı derinlikteki dolum daha çok geri döner.
@@ -10233,6 +10234,16 @@ ettikleri için rakamlar değişebilir.
   **Seçim (bir kez):** fark > 0. **Ayrılmış dönem (bir kez), işe yarar:** fark > 0, t ≥ 2, DD ≤ %33,9.
 - **Bilinenler (sızıntı):** EXP-099'un bütün dönemlerdeki sonucu; EXP-106 tanısı.
 - **Beklenti:** düşük - orta.
+- **Birinci adım (geliştirme, 2.313 dolum olayı, %97'sinde model tahmini var): kaldı.**
+
+  | Ölçü | İyi (n) | Kötü (n) | t | 1. yarı | 2. yarı |
+  |---|---|---|---|---|---|
+  | M1 (model sırası, üst / alt üçte bir) | +298 bps (744) | +272 (744) | 0,5 | +619 / +521 (1,1) | +192 / +169 (0,5) |
+  | M2 (v2 long / short) | +279 (855) | +284 (1.376) | −0,1 | +516 / +541 | +184 / +191 |
+
+- **Karar:** **Kaldı**; boy kuralı hesaplanmadı.
+- **Ders:** dip merdiveninin kazancı coinin saatlik geri dönüş eğiliminden değil, o anki satış baskısından geliyor. Bağımsızlığının nedeni de bu.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-141_dipboy/`.
 
 ### EXP-142 · v2'ye uzun ufuk bacağı (5 - 14 gün)
 
@@ -10242,3 +10253,14 @@ ettikleri için rakamlar değişebilir.
 - **Kuruluşlar:** U1: v2'nin günlük ve 8 saatlik bacağının yanına üçüncü eşit bacak. U2: aynı, uzun bacak yarım ağırlıkla.
 - **Ölçü ve ölçütler EXP-131 ile aynı (7 bps, tabana göre aynı oynaklıkta fark):** geliştirme fark > 0, t ≥ 2, DD en çok 1 puan kötü, iki yarıda artı. Seçim (bir kez): fark > 0. Ayrılmış dönem (bir kez), işe yarar: fark > 0, t ≥ 2, DD ≤ %33,9.
 - **Beklenti:** düşük - orta. EXP-140'ın dersi geçerli: tabana benzeyen bacak az şey katar.
+### EXP-143 · Kısa hafızalı model (faktör momentumu)
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; kısa pencereyle hiçbir tahmin üretilmeden yazıldı)
+- **Neden:** v2'nin ağaçları bütün geçmişle ve 3 ayda bir eğitiliyor; özelliklerin getirisi zamanla değişiyorsa bunu izleyemez. Hisselerde faktörlerin son aylardaki getirisi sonraki ayı öngörüyor (faktör momentumu).
+  Bu bilgi v2'ninkinden farklı bir yerden gelir; EXP-140'ın dersi yeni kaynakta bağımsızlık aranması.
+- **Hipotez:** özellik portföylerinin son 1 - 4 aydaki getirisi, v2'nin tahmininden bağımsız olarak sonraki 48 saatin kesitini öngörür.
+- **Sinyaller (günlük ızgara, v2'nin 54 özelliği ve evreni, hedef 48 saat):** F(L): her özelliğin son L gündeki günlük IC ortalamasıyla ağırlıklı özellik toplamı; R(L): yalnız son L günle eğitilen ridge (ceza 0,1 x örnek).
+  L 30, 60, 120. Altı sinyal; yalnız hedefi karar anından önce tamamlanmış günler kullanılır.
+- **Birinci adım (geliştirme):** v2'nin günlük tahmini kesitte regresyonla çıkarıldıktan sonra kalan IC: t ≥ 3, iki yarıda artı. Geçen yoksa **Kaldı**.
+- **İkinci adım:** t'si en yüksek sinyal v2'nin günlük ve 8 saatlik bacağının yanına üçüncü bacak (EXP-142'deki U1 ve U2 kuruluşu, yumuşatma 0,7). Ölçü ve ölçütler EXP-142 ile aynı.
+- **Beklenti:** düşük - orta. EXP-122'nin dersi: v2'nin üstüne küçük IC katkısı getiriye zor geçiyor.
