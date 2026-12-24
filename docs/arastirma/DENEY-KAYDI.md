@@ -163,7 +163,8 @@ olduğundan iyi görünür.
 | EXP-129 | En sert günlerde (2021 → 2026) hesap likidasyona ne kadar yaklaşıyor, hangi pozisyon büyüklüğü güvenli | Risk ölçümü (dakikalık, işaret fiyatıyla) | 2026-12-24 | 26 en sert günde hiçbir senaryoda likidasyon yok; tam büyüklükte sermaye / brüt en düşük 0,21 (baskıda 0,09). Ama 2025-10-10'da borsa short'ları zorla kapatsaydı gün içi kayıp −%79 (hepsi birden −%89). Risk dip merdiveninde: yarıya inince günlük +%0,492, aynı baskıda −%50 | Ölçüt geçti; ölçüt yetersizdi |
 | EXP-130 | Taban sistemin yarım dip merdivenli hâli (v2 %42 + 0,5 x dip + kilit), tam dipli satırla yan yana | İleriye dönük satır (mevcut günlük serilerden) | 2026-12-24 | Henüz ileri veri yok; geçmişte +%0,487 / gün (tam dip +%0,540) | İleriye dönük testte |
 | EXP-131 | v2'nin günlük modelinin karar saatini bölmek: tek 00:00 UTC yerine günün 3 ya da 6 farklı saatinde karar veren eş parçalar | Araştırma (portföy) | 2026-12-25 | Ön kayıt | Sürüyor |
-| EXP-132 | Ani sıçramada alış: coin piyasadan bağımsız sert yükselince piyasa emriyle long, süreli çıkış (dip merdiveninin aynası) | Araştırma (dakikalık benzetim) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-132 | Ani sıçramada alış: coin piyasadan bağımsız sert yükselince piyasa emriyle long, süreli çıkış (dip merdiveninin aynası) | Araştırma (dakikalık benzetim) | 2026-12-25 | Geliştirmede kaldı: 48 ayarın 48'i eksi, işlem başına kayıp maliyet kadar (−10 ile −38 bps). Orta boy sıçrama sürmüyor da dönmüyor da; aşırı sıçrama (6 - 8 σ) sönüyor (EXP-133) | Kaldı |
+| EXP-133 | Aşırı sıçramadan sonra short: coin 15 - 60 dakikada 6 - 10 σ yükselince bir dakika sonra piyasa emriyle short, süreli çıkış | Araştırma (dakikalık benzetim) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9878,7 +9879,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-132 · Ani sıçramada alış (dakikalık)
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; aşağıdaki sızıntı dışında sıçramada alış hiçbir dönemde ölçülmedi)
+- **Durum:** Kaldı (geliştirmede 48 ayarın hepsi eksi; ön kayıt 2026-12-25, 295a802; aşağıdaki sızıntı dışında sıçramada alış hiçbir dönemde ölçülmedi)
 - **Neden:** EXP-099'un geliştirme taramasında (120 ayar) sıçramada **satış**, k 1 - 4 aralığının neredeyse her ayarında işlem başına net 6 - 41 bps kaybetti; komisyonu (4 - 9 bps) aşan kayıp, piyasadan bağımsız
   sıçramaların sürdüğünü düşündürüyor. Ters yön, sıçrarken alış, denenmedi. Ayrıca EXP-094'ün teşhisinde v2'nin en büyük kayıplarının bir kısmı short tuttuğu coinin birden fırlamasıydı (LAB, DEXE, TAC): bu kaynak
   tam o anlarda long olur.
@@ -9893,4 +9894,37 @@ ettikleri için rakamlar değişebilir.
 - **Seçim (bir kez):** tek başına Sharpe ≥ 1, fark > 0, 10 bps ek kaymayla toplam > 0.
 - **Ayrılmış dönem (bir kez; dakikalık veri o zaman indirilir), işe yarar:** fark > 0 ve t ≥ 2, 10 bps ek kaymayla kaynağın toplamı > 0, taban DD'si aynı oynaklıkta ≤ %33,9. O zaman ileriye dönük satır eklenir. Değilse **Kaldı**.
 - **Bilinenler (sızıntı):** EXP-099 taramasındaki satış tarafı sonuçları (yalnız geliştirme). EXP-101: çöküşten sonra alış geliştirme ve seçimde kazanıp ayrılmış dönemde sıfırlandı; dakikalık kenarlar sönebiliyor.
-- **Beklenti:** düşük - orta. Satışın kaybı, limit emrin yalnız fiyat geçince dolmasından da geliyor olabilir; o pay piyasa emriyle alışta kazanca dönmez.
+- **Beklenti:** düşük - orta. Satışın kaybı, limit emrin yalnız fiyat geçince dolmasından da geliyor olabilir; o pay piyasa emriyle alışta kazanca dönmez.- **Sonuç (geliştirme, 48 ayar):** hepsi eksi; işlem başına −10 ile −38 bps, tabanda aynı oynaklıkta fark −0,05 ile −1,07. Maliyet 14 bps olduğuna göre maliyetsiz kazanç sıfır. Benzetim düz döngüyle olay
+  olay aynı (649 olay).
+- **Hata incelemesi:**
+  - Fiyatı donmuş coinler (kaldırılan kontratlar, σ ≈ 0) piyasa düşerken "sıçramış" sayılıyordu; τ 15, k 6'da 8.442 olayın yalnız 999'u gerçek. Süzgeç: σ ≥ %0,2, tetik dakikasında hacim, coinin kendisi yükselmiş.
+  - Temiz olaylarda maliyetsiz ham getiri (bir dakika sonra giriş, güne göre kümeli t):
+
+    | τ, k | Olay | 60 dk | 240 dk | 720 dk |
+    |---|---|---|---|---|
+    | 15, 2 | 31.973 | −1 | −4 | −5 |
+    | 15, 4 | 3.867 | −18 | −28 | −47 |
+    | 15, 6 | 999 | −62 | −107 | −131 |
+    | 15, 8 | 383 | −103 | −178 | −217 |
+    | 60, 6 | 4.501 | −27 | −49 | −61 |
+    | 60, 8 | 1.530 | −53 | −98 | −94 |
+
+    Arındırılmış getiride t: τ 15, k 6 → 60 dk −3,1, 240 dk −3,3; k 8 → −2,3, −2,9. (720 dakikalık arındırılmış değerler kullanılmadı: dakikalık ortancaların toplamı aşağı kayıyor.)
+  - EXP-099'daki satış kaybı, limit emrin yalnız fiyat geçince dolmasından geliyormuş; devam hareketi değilmiş.
+- **Karar:** **Kaldı**; ek kuruluş yapılmadı (maliyetsiz kazanç sıfırken çıkış ya da süzgeç ayarı kurtarmaz), seçim ve ayrılmış dönem açılmadı.
+- **Ders:** sıçramanın boyu önemli: 2 - 4 σ gürültü, 6 σ üstü sönüyor.
+
+### EXP-133 · Aşırı sıçramadan sonra short (dakikalık)
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; portföy, Sharpe, tabana katkı hiçbir dönemde hesaplanmadan yazıldı)
+- **Neden:** EXP-132'nin hata incelemesi, dakikalar içinde 6 σ'dan çok sıçrayan coinin sonraki 1 - 12 saatte geri verdiğini gösterdi. Bu, EXP-132 hipotezinin tersi ve geliştirme verisine bakılarak bulundu;
+  geliştirmedeki sonuç bu yüzden kanıt değil. İlk tarafsız ölçüm seçim dönemi.
+- **Hipotez:** aşırı sıçramayı kovalayan alıcı tükenir; bir dakika bekleyip piyasa emriyle short giren maliyetin belirgin üstünde kazanır.
+- **Önceki denemelerden farkı:** EXP-024'ün short'u 4 saatlik mum ve günlerce tutuştu. EXP-099 / 100'ün short'u sıçramanın içinde bekleyen limitti, en çok k 6 ve 60 dakikaydı. Burada giriş sıçrama dakikası bittikten sonra, boy 6 - 10 σ.
+- **Kural:** EXP-132'nin sapması d, temiz olay süzgeciyle. d, k σ'yı t kapanışında yukarı keserse t + 1 kapanışında short (7 bps), H dakika sonra kapanışta çıkış (7 bps). Fonlama gerçek anlarında. Stop yok.
+- **Portföy:** EXP-132 ile aynı (min(0,05 x %1 / σ, 0,1), brüt ≤ 1x).
+- **Denenecekler (geliştirme):** τ 15, 60; k 6, 8, 10; H 60, 240, 720 (18 ayar). Sonra en çok 6 ek kuruluş.
+- **Aday seçimi, seçim ve ayrılmış dönem şartları:** EXP-132'dekilerin aynısı (geliştirme: Sharpe ≥ 1,5, beş yarıyılın dördü artı, fark t ≥ 2, komşular aynı yönde; bir dakika geç giriş ve 10 bps ek kayma artı.
+  Seçim: Sharpe ≥ 1, fark > 0, 10 bps kaymayla > 0. Ayrılmış: fark > 0, t ≥ 2, 10 bps kaymayla > 0, DD ≤ %33,9).
+- **Risk:** short'ta kayıp sınırsız; tek bir coin çıkıştan önce birkaç kat yükselebilir (EXP-119'da ALPACA). Raporda en kötü işlem ayrıca yazılır.
+- **Beklenti:** düşük - orta. EXP-101'in aynı ölçekteki kenarı ayrılmış dönemde sıfırlandı.
