@@ -9959,7 +9959,8 @@ ettikleri için rakamlar değişebilir.
   - Dayanıklılık (aday): 1 dakika daha geç +195, 5 dakika daha geç +166 bps; işlem başına 10 bps ek kayma +%0,028, 60 bps +%0,020 / gün.
   - Yığılma yok: 119 coin, 187 gün; en iyi 10 işlem kazancın %34'ü, en iyi 5 gün %22'si. 2021 / 2022 / 2023H1: +242 / +300 / +137 bps (ağırlıksız). En kötü işlem −%37. Fonlamanın payı −5 bps.
 - **Aday (seçim dönemi açılmadan önce sabitlendi):** kural gereği t'si en büyük olan: **τ 15, k 8, H 240, stop yok, w = min(0,05 x %1 / σ, 0,1), brüt ≤ 1x.** Boy x2 ve %30 stop yalnız bilgi satırı.
-  Dosyalar (sha256, ilk 12): sic132.py f4bf54e3d75a, s133.py 6e0fc4903400.- **Seçim (2023-07 → 2024-06, bir kez): kaldı.** 120 işlem, kazanma 0,72, ağırlıklı ortalama −19 bps; −%0,005 / gün, Sharpe −0,10, DD %11,0, tabanda fark 0,000 (t 0,0). Bilgi: %30 stop'lu +35 bps, Sharpe 0,40; boy x2 fark −0,045.
+  Dosyalar (sha256, ilk 12): sic132.py f4bf54e3d75a, s133.py 6e0fc4903400.
+- **Seçim (2023-07 → 2024-06, bir kez): kaldı.** 120 işlem, kazanma 0,72, ağırlıklı ortalama −19 bps; −%0,005 / gün, Sharpe −0,10, DD %11,0, tabanda fark 0,000 (t 0,0). Bilgi: %30 stop'lu +35 bps, Sharpe 0,40; boy x2 fark −0,045.
   - Zararın neredeyse tamamı 2023-07-13'teki iki işlem: XRP −%62, XLM −%53 (XRP davasında mahkeme kararı). 12 ayın 10'u artı.
 - **Hata incelemesi (geliştirme ve seçim birlikte; τ 15 ve 60, k 8, eşit ağırlık, net bps):**
 
@@ -9988,7 +9989,8 @@ ettikleri için rakamlar değişebilir.
   sıçrama sonrası short bir daha geçmiş veride denenmez.
 - **Geçerse:** gerçek işlemlerle (aggTrades, en az 100 giriş) doğrulama: ortalama işlem benzetimin en az yarısı. Sonra ileriye dönük satır.
 - **Bilinenler (sızıntı):** ayrılmış dönem için sıçrama ölçümü hiç yapılmadı. Ama o dönemde short'ları vuran büyük sıçramalar olduğu biliniyor (EXP-094: LAB, DEXE, TAC; EXP-119: ALPACA).
-- **Beklenti:** düşük - orta. Dosya (sha256, ilk 12): s134.py c498971eb006.- **Tasarım denetimi: geçti.** Geliştirme 226 işlem, +212 bps, +%0,043 / gün, Sharpe 2,25, fark +0,054 (t 4,2), beş yarıyıl artı. Seçim 72 işlem, +233 bps, kazanma 0,78, +%0,042, Sharpe 2,45, fark +0,025 (t 1,5).
+- **Beklenti:** düşük - orta. Dosya (sha256, ilk 12): s134.py c498971eb006.
+- **Tasarım denetimi: geçti.** Geliştirme 226 işlem, +212 bps, +%0,043 / gün, Sharpe 2,25, fark +0,054 (t 4,2), beş yarıyıl artı. Seçim 72 işlem, +233 bps, kazanma 0,78, +%0,042, Sharpe 2,45, fark +0,025 (t 1,5).
   10 bps kayma ve 1 dakika gecikmeyle ikisi de artı.
 - **Ayrılmış dönem (2024-07 → 2026-11, bir kez): kaldı.** 196 işlem, kazanma 0,62, ağırlıklı ortalama −119 bps; −%0,024 / gün, Sharpe −0,46, kaynak DD %27, tabanda fark −0,047 (t −1,7). 1 dakika geç −161 bps; stopsuz −101 bps.
   - **2025-10-10:** 15 işlem, ortalama −%17,6; çöküşün dibinden dönen coinler "aşırı sıçrama" sayıldı ve kural geri dönüşe karşı short açtı (en kötü gün −%20,6). Yani en kötü anı dip merdiveninin kazandığı anla aynı.
@@ -10033,7 +10035,8 @@ ettikleri için rakamlar değişebilir.
   | A50 / A100 (yaklaşan) | 1,34 / 1,93 | −1,66 (−2,7) / −1,08 (−1,1) | 19 / 19 | +%0,665 / +%0,653 | +0,025 (2,3) / +0,037 (1,9) | %16,2 |
 
   - Derinlik eğrisi düzgün: 0 σ 5,8 → 0,25 σ 3,0 → 0,5 σ 0,7 → 0,75 σ 0,6 → 1 σ 1,4 → 1,5 σ 4,5 bps.
-- **Aday (seçim dönemi açılmadan önce sabitlendi):** kural gereği portföy t'si en büyük olan **M2**. Seçim ve ayrılmış dönemde yalnız M2 ölçülür. Dosya (sha256, ilk 12): d135.py 34969ed2149d.- **Seçim (2023-07 → 2024-06, bir kez): geçti.** Maliyet 1,52 → 0,71 bps (−0,81, t −1,5; 12 ayın 8'i ucuz); v2 +%0,581 → +%0,596; tabanda fark +0,020 (t 2,2), DD %21,0 → %20,7.
+- **Aday (seçim dönemi açılmadan önce sabitlendi):** kural gereği portföy t'si en büyük olan **M2**. Seçim ve ayrılmış dönemde yalnız M2 ölçülür. Dosya (sha256, ilk 12): d135.py 34969ed2149d.
+- **Seçim (2023-07 → 2024-06, bir kez): geçti.** Maliyet 1,52 → 0,71 bps (−0,81, t −1,5; 12 ayın 8'i ucuz); v2 +%0,581 → +%0,596; tabanda fark +0,020 (t 2,2), DD %21,0 → %20,7.
 - **Ayrılmış dönem (2024-07 → 2026-11, bir kez): kaldı.** Maliyet 3,85 → 3,49 bps (−0,36, t −0,9; 29 ayın 17'si ucuz); v2 +%0,383 → +%0,388; tabanda fark +0,006 (t 0,9), DD %33,9 → %32,8. Şart t ≤ −2 idi.
   - Denetim: aynı kod v2 + D240'ın bilinen ayrılmış dönem sonucunu (+%0,383, Sharpe 3,42) aynen verdi.
 - **Karar:** **Kaldı.** Yön üç dönemde de aynı, ama ayrılmış dönemdeki büyüklük rastlantıdan ayrılmıyor. D240'ın S240'a üstünlüğünde görülen sönme burada da var. Donmuş D240 satırı değişmez.
@@ -10055,7 +10058,8 @@ ettikleri için rakamlar değişebilir.
   - **Seçim (bir kez):** fark > 0, DD en çok 1 puan kötü.
   - **Ayrılmış dönem (bir kez), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9.
 - **Bilinenler (sızıntı):** EXP-098: hızlı model sepette seçimi geçmedi; B240 (dolmayan emri hiç yapmama) D240'tan kötüydü, yani bekletmenin bedeli var. EXP-135'in sonuçları.
-- **Beklenti:** orta. Kaba hesap: 4 saatlik sıra korelasyonu 0,04 ve oynaklık %2 ise emir başına ~3 bps, günde ~%0,05.- **Birinci adım: geçti.** z'nin sonraki 4 saatlik getiriyle IC'si +0,082 (t 33,9; yarılar +0,089 / +0,075), 8 saatte +0,081 (t 30,2).
+- **Beklenti:** orta. Kaba hesap: 4 saatlik sıra korelasyonu 0,04 ve oynaklık %2 ise emir başına ~3 bps, günde ~%0,05.
+- **Birinci adım: geçti.** z'nin sonraki 4 saatlik getiriyle IC'si +0,082 (t 33,9; yarılar +0,089 / +0,075), 8 saatte +0,081 (t 30,2).
 - **Geliştirme (2021-01 → 2023-06), D240'lı v2'ye göre:**
 
   | Kural | v2 gün | Maliyet (bps) | Tabanda fark (t) | Sinyal ters çevrilince | Sinyal karıştırılınca (4 tohum) |
@@ -10087,7 +10091,8 @@ ettikleri için rakamlar değişebilir.
   - **Geliştirme (2021-01 → 2023-06):** fark > 0, t ≥ 2, DD en çok 1 puan kötü, aynı modelin öteki p'si aynı yönde. Birden çoksa t'si en büyük.
   - **Denetim (aday çıkarsa):** aynı ağırlıkta, farklı tohumlu ikinci bir ağaç takımı katmak. Kazancı adayınkine eşitse hipotez çürür (tohum artırmak yeter).
   - **Seçim (bir kez):** fark > 0, DD en çok 1 puan kötü. **Ayrılmış dönem (bir kez), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9.
-- **Beklenti:** düşük - orta. Ağaç, sıraya çevrilmiş 54 özellikteki bilginin çoğunu almış olabilir.- **Birinci adım (geliştirme, 910 gün, 48 saat): kaldı.**
+- **Beklenti:** düşük - orta. Ağaç, sıraya çevrilmiş 54 özellikteki bilginin çoğunu almış olabilir.
+- **Birinci adım (geliştirme, 910 gün, 48 saat): kaldı.**
 
   | Model | Tek başına IC (t) | Ağaçla ilişki | p ¼: IC farkı (t) | p ½: IC farkı (t) |
   |---|---|---|---|---|
@@ -10122,6 +10127,7 @@ ettikleri için rakamlar değişebilir.
 - **Birinci adım:** p ½ ortalamanın IC'si ağacınkinden büyük, eşli fark t ≥ 3, iki yarıda artı. Değilse **Kaldı**.
 - **Geliştirme, denetim (ikinci ağaç takımı), seçim ve ayrılmış dönem kuralları EXP-137 ile aynı.**
 - **Bilinenler (sızıntı):** ağın biçimi geliştirme dönemindeki IC'ye bakılarak, iki seçenek arasından seçildi. Geliştirme sonucu bu yüzden biraz iyimserdir.
-- **Beklenti:** orta. Ders (EXP-097): IC artışı getiriye her zaman geçmiyor.- **Birinci adım (geliştirme, 910 gün, 48 saat): kaldı.** Ağ tek başına IC +0,0533 (t 9,1), ağaçla ilişki 0,83. Ortalama: p ¼ +0,0637 (fark −0,0013, t −1,6), p ½ +0,0616 (fark −0,0033, t −2,0); iki yarıda da eksi.
+- **Beklenti:** orta. Ders (EXP-097): IC artışı getiriye her zaman geçmiyor.
+- **Birinci adım (geliştirme, 910 gün, 48 saat): kaldı.** Ağ tek başına IC +0,0533 (t 9,1), ağaçla ilişki 0,83. Ortalama: p ¼ +0,0637 (fark −0,0013, t −1,6), p ½ +0,0616 (fark −0,0033, t −2,0); iki yarıda da eksi.
 - **Karar:** **Kaldı**; portföy hesaplanmadı, seçim ve ayrılmış dönem açılmadı. Model sınıfını değiştirme konusu bu özelliklerle kapatıldı.
 - **Ders:** ağ, ağacın bildiğinin daha gürültülü bir kopyasını öğreniyor. v2'nin tavanını model değil, fiyat ve hacimden türeyen özelliklerin taşıdığı bilgi belirliyor.
