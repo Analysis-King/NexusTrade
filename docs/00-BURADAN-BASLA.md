@@ -452,6 +452,8 @@ dolmadan bırakılmamasını şart koşuyor.
     götürürse hemen kapanır. Sekizinci ileriye dönük ölçüm.
   - EXP-125 (aynı kural Bithumb'da; duyuru geçmişi 403 ile kapalı olduğu için açık mum API'sinden piyasa açılış saatleri) tasarımda kaldı: 68 olayda net +%0,45 (t 0,8). Bithumb açılışı fiyatı az
     oynatıyor (medyan +%2,6, Upbit'te +%20 - 24). Ders: kazanç listelemeden değil, listelemenin yarattığı sıçramadan geliyor.
+  - EXP-126 (yeni listelenen vadeliyi 24 saat sonra, 30 gün, endekse karşı short; v2'nin girmediği ilk 45 gün) tasarımı kıl payı geçti, ayrılmış dönemde kaldı: 370 olayda net +%0,9, kaynak t 0,3,
+    tabanda fark −0,011. Yeni coin zayıflığı 2025 ortasından sonra tersine döndü.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi; en sonda EXP-120: `ileri120.py indir`, `ileri120.py 2026-12-20 2027-01-01` ve EXP-124: `ileri124.py indir`,
   `ileri124.py 2026-12-20 2027-01-01`).
 

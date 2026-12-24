@@ -157,7 +157,7 @@ olduğundan iyi görünür.
 | EXP-123 | Upbit (Güney Kore) yeni listeleme duyurusundan sonra coin vadelisini endekse karşı short, %30 zarar sınırıyla (Upbit duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Tasarımı geçti, ayrılmış dönemde 5 şarttan 4'ü tuttu: 91 olayda ort. +%8,3 (duyuru t 3,5), tabanda fark +0,025 (t 1,4), DD %33,9 → %32,8; ama LPT tek başına sermayenin %5,28'ini götürdü (sınır %5). Fonlama ve maliyetten sonra olay başına +%4,2 (t 1,7) | Kaldı |
 | EXP-124 | Upbit won pazarı listelemesinden 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; ileriye dönük ölçüm (EXP-123 benzetimi, donmuş) | İleriye dönük ölçüm (gerçek emir yok) | 2026-12-24 | Yalnız 2026-12-25'ten sonraki duyurular; karar 40 duyuru birikince (beklenen 2028 başı), 2027 Temmuz'da ara okuma | İleriye dönük testte |
 | EXP-125 | Bithumb (Güney Kore) won piyasası açıldıktan 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; Upbit kuralının (EXP-123) ayrı olaylarda sınaması | Araştırma (olay benzetimi) | 2026-12-24 | Tasarımda kaldı: 68 olayda net +%0,45 (t 0,8, eşik 1,3), ikinci alt dönem eksi. Bithumb açılışı fiyatı az oynatıyor (medyan +%2,6; Upbit'te +%20 - 24), geri verilecek sıçrama yok. Ayrılmış dönem açılmadı | Kaldı |
-| EXP-126 | Yeni listelenen USDT vadelileri ilk günlerinden sonra endekse karşı short (EXP-026'nın piyasa yönünden arındırılmış hali; v2'nin girmediği ilk 45 gün) | Araştırma (saatlik benzetim) | 2026-12-24 | Ön kayıt; henüz ölçülmedi | Çalışıyor |
+| EXP-126 | Yeni listelenen USDT vadelileri ilk günlerinden sonra endekse karşı short (EXP-026'nın piyasa yönünden arındırılmış hali; v2'nin girmediği ilk 45 gün) | Araştırma (saatlik benzetim) | 2026-12-24 | Tasarımı kıl payı geçti (208 olay, net +%6,0, kaynak t 2,2), ayrılmış dönemde kaldı: 370 olayda net +%0,9, kaynak t 0,3, tabanda fark −0,011, DD %34,4. Etki 2025 ortasından sonra tersine döndü | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9652,7 +9652,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-126 · Yeni listelenen vadeliyi endekse karşı short (v2'nin kör noktası)
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-24; o ana kadar bu kuralın hiçbir getirisine bakılmadı, yalnız listeleme tarihleri ve ilk gün hacimleri okundu).
+- **Durum:** Kaldı (ayrılmış dönemde 4 şarttan 1'i tuttu). Ön kayıt 2026-12-24, 3e240b6; tasarım sonucu ve seçim 425f31d. Ön kayda kadar bu kuralın hiçbir getirisine bakılmadı.
 - **Neden:** v2 45 günden, kilit short'u 35 günden genç coine girmiyor; tabanda bu coinlere dokunan bir kaynak yok. EXP-026'da yeni vadeliler eski coinlerden 30 günde +%8,2 (2020-07 → 2023-05) ve +%7,1
   (2023-06 → 2024-05) daha kötü gitti ama kural düz short olduğu için yükselişlerde zarar yazdı ve kaldı. Orada önerilen korumalı hal hiç sınanmadı.
 - **Olaylar (`olay126.py`):** ilk mumu 2021-01'den sonra olan kripto USDT vadeliler, delist edilenler dahil (582). Ad değişikliği / kontrat yenilemesi (G, RENDER, POL, KAIA, S, A, FORM, D, SKY, MANTRA, NOM, VIC,
@@ -9684,3 +9684,20 @@ ettikleri için rakamlar değişebilir.
   | 72 saat, 44 gün | +%4,1 (+13,1) | %61 | +11,2 / +4,2 / +0,1 | 66 | 0,68 (1,20) | +0,011 (1,0) |
 
   Yalnız 24 saat / 30 gün bütün şartları tuttu, t eşiğini kıl payı (2,07). En kötü olay −%1,5 (CYBER). Taban DD 21,0 → 23,1. Ayrılmış döneme bu ayarla gidiliyor (sonuç görülmeden yazıldı).
+- **Veri düzeltmesi (ayrılmış dönem açılmadan önce):** bütünlük denetimi tasarımda iki kusur buldu: ICP, TLM, BNX'in olay dönemindeki fonlaması arşivde yok; FLOW, IMX, GMT, BNX'te 1 - 3 günlük boşluk
+  pozisyonu erken kapatıyordu. Yöntem etkisi görülmeden seçildi: üç olay çıkarıldı, 72 saate kadar boşlukta pozisyon açık tutuldu. Yeniden ölçüm: aynı ayar geçti (208 olay, net +%6,0, kaynak t 2,15,
+  taban farkı +0,014, t 1,5), diğer 5 ayar yine geçmedi (t 0,95 - 1,84). Ayrılmış dönemde kusur yoktu. Betiğin yeni özeti: sim126.py e27278d3b06a.
+- **Ayrılmış dönem (2024-07 → 2026-11, 24 saat / 30 gün, bir kez):** 370 olay, 139'u (%38) zarar sınırında kapandı (tasarımda %27).
+
+  | Şart | Ölçülen | Sonuç |
+  |---|---|---|
+  | Kaynak > 0 ve t ≥ 1,5 | +%0,004 / gün, t 0,31 (Sh 0,18, kaynak DD %25,4) | **tutmadı** |
+  | Tabanda fark > 0 ve t ≥ 1 | −0,011 (t −0,5) | **tutmadı** |
+  | DD ≤ %33,9 | %34,4 | **tutmadı** |
+  | Tek olay ≤ sermayenin %5'i | −%2,2 (PLAY) | tuttu |
+
+  Olay net ortalaması +%0,9 (medyan +%11,3, isabet %57). Dönem içinde: 2024-07 → 2025-04 +%6,9; 2025-05 → 2026-01 −%2,8; 2026-02 → 2026-11 −%6,3.
+- **Karar:** **Kaldı.** Ayrılmış dönem bu kaynak için görüldü; ayar değiştirilip yeniden denenmeyecek.
+- **Ders:** (1) çoğu yeni coin hâlâ düşüyor (medyan +%11) ama küçük bir kısmı katlanıyor ve kazancı siliyor; 2025'ten beri bu kuyruk büyüdü. (2) Tasarımı 6 ayardan yalnız birinin ve kıl payı geçmesi
+  zayıf bir işaretti. (3) Ayrılmış dönem öncesi bütünlük denetimi tasarım için de yapılmalı (fonlaması eksik olaylar).
+- **Kalan dosyalar:** `EXP-126_yeni/` içinde betikler, olay listesi ve deneme kaydı; indirilen dosya adları ve `exchangeInfo` silindi.
