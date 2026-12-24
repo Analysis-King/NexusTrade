@@ -9916,7 +9916,8 @@ ettikleri için rakamlar değişebilir.
 - **Seçim (bir kez):** tek başına Sharpe ≥ 1, fark > 0, 10 bps ek kaymayla toplam > 0.
 - **Ayrılmış dönem (bir kez; dakikalık veri o zaman indirilir), işe yarar:** fark > 0 ve t ≥ 2, 10 bps ek kaymayla kaynağın toplamı > 0, taban DD'si aynı oynaklıkta ≤ %33,9. O zaman ileriye dönük satır eklenir. Değilse **Kaldı**.
 - **Bilinenler (sızıntı):** EXP-099 taramasındaki satış tarafı sonuçları (yalnız geliştirme). EXP-101: çöküşten sonra alış geliştirme ve seçimde kazanıp ayrılmış dönemde sıfırlandı; dakikalık kenarlar sönebiliyor.
-- **Beklenti:** düşük - orta. Satışın kaybı, limit emrin yalnız fiyat geçince dolmasından da geliyor olabilir; o pay piyasa emriyle alışta kazanca dönmez.- **Sonuç (geliştirme, 48 ayar):** hepsi eksi; işlem başına −10 ile −38 bps, tabanda aynı oynaklıkta fark −0,05 ile −1,07. Maliyet 14 bps olduğuna göre maliyetsiz kazanç sıfır. Benzetim düz döngüyle olay
+- **Beklenti:** düşük - orta. Satışın kaybı, limit emrin yalnız fiyat geçince dolmasından da geliyor olabilir; o pay piyasa emriyle alışta kazanca dönmez.
+- **Sonuç (geliştirme, 48 ayar):** hepsi eksi; işlem başına −10 ile −38 bps, tabanda aynı oynaklıkta fark −0,05 ile −1,07. Maliyet 14 bps olduğuna göre maliyetsiz kazanç sıfır. Benzetim düz döngüyle olay
   olay aynı (649 olay).
 - **Hata incelemesi:**
   - Fiyatı donmuş coinler (kaldırılan kontratlar, σ ≈ 0) piyasa düşerken "sıçramış" sayılıyordu; τ 15, k 6'da 8.442 olayın yalnız 999'u gerçek. Süzgeç: σ ≥ %0,2, tetik dakikasında hacim, coinin kendisi yükselmiş.
@@ -10207,7 +10208,8 @@ ettikleri için rakamlar değişebilir.
   (Sharpe 4,8 / 1,3 / 2,4 / 0,8 / 1,5). İşlemlerin %61'i v2 ile aynı yönde (+65 bps, son yarı +37), %39'u **ters yönde** (+38, son yarı +27). Ters işlemler tek net hesapta v2'nin pozisyonunu geçici küçültmek demek;
   tabanla ilişkisi eksi olacağı için katkısı daha büyük olabilir.
 - **Ek kuruluşlar (ölçülmeden önce yazıldı, 2026-12-25; toplam 5):** çıkışı daha da geciktirmek: G0 10 : −20, G0 20 : −20. Yalnız v2'nin o andaki pozisyonuna ters giriş (T): G0T 10 : −10, G0T 10 : −20, G0T 20 : −10.
-  Ölçütler aynı. T için denetim: aynı kural karıştırılmış sinyalle (v2'yi rastgele küçültmek) kazandırmamalı.- **Ek kuruluşların sonucu:** geçen yok.
+  Ölçütler aynı. T için denetim: aynı kural karıştırılmış sinyalle (v2'yi rastgele küçültmek) kazandırmamalı.
+- **Ek kuruluşların sonucu:** geçen yok.
 
   | Kuruluş | Net bps | Gün | Sharpe | Tabandan bağımsız Sharpe | Tabanda fark (t) |
   |---|---|---|---|---|---|
