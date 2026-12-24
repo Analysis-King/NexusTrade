@@ -162,10 +162,11 @@ olduğundan iyi görünür.
 | EXP-128 | Taban sistem (v2 + dip + kilit) 250 - 25.000 USDT'lik hesapta uygulanabilir mi: Binance'in en küçük emir tutarı ve adım kuralları | Uygulanabilirlik ölçümü (saatlik benzetim) | 2026-12-24 | Denenen bütün hesaplar yeterli: sınırsız hesaba göre günlük getiri 250 USDT'de %93, 500 ve üstünde ~%100. Tek net hesapta +%0,545 / gün, DD %35,7 (ayrı ayrı taban +%0,539, %33,9). Teminat ve likidasyon ölçülmedi | Uygulanabilir |
 | EXP-129 | En sert günlerde (2021 → 2026) hesap likidasyona ne kadar yaklaşıyor, hangi pozisyon büyüklüğü güvenli | Risk ölçümü (dakikalık, işaret fiyatıyla) | 2026-12-24 | 26 en sert günde hiçbir senaryoda likidasyon yok; tam büyüklükte sermaye / brüt en düşük 0,21 (baskıda 0,09). Ama 2025-10-10'da borsa short'ları zorla kapatsaydı gün içi kayıp −%79 (hepsi birden −%89). Risk dip merdiveninde: yarıya inince günlük +%0,492, aynı baskıda −%50 | Ölçüt geçti; ölçüt yetersizdi |
 | EXP-130 | Taban sistemin yarım dip merdivenli hâli (v2 %42 + 0,5 x dip + kilit), tam dipli satırla yan yana | İleriye dönük satır (mevcut günlük serilerden) | 2026-12-24 | Henüz ileri veri yok; geçmişte +%0,487 / gün (tam dip +%0,540) | İleriye dönük testte |
-| EXP-131 | v2'nin günlük modelinin karar saatini bölmek: tek 00:00 UTC yerine günün 3 ya da 6 farklı saatinde karar veren eş parçalar | Araştırma (portföy) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-131 | v2'nin günlük modelinin karar saatini bölmek: tek 00:00 UTC yerine günün 3 ya da 6 farklı saatinde karar veren eş parçalar | Araştırma (portföy) | 2026-12-25 | Geliştirmede kaldı: 3 saat fark +0,006 (t 0,5), 6 saat −0,006 (t −0,4). Yan bilgi: 00:00 altı saatin en iyisi (Sh 5,12, ortalama 4,81) | Kaldı |
 | EXP-132 | Ani sıçramada alış: coin piyasadan bağımsız sert yükselince piyasa emriyle long, süreli çıkış (dip merdiveninin aynası) | Araştırma (dakikalık benzetim) | 2026-12-25 | Geliştirmede kaldı: 48 ayarın 48'i eksi, işlem başına kayıp maliyet kadar (−10 ile −38 bps). Orta boy sıçrama sürmüyor da dönmüyor da; aşırı sıçrama (6 - 8 σ) sönüyor (EXP-133) | Kaldı |
 | EXP-133 | Aşırı sıçramadan sonra short: coin 15 - 60 dakikada 6 - 10 σ yükselince bir dakika sonra piyasa emriyle short, süreli çıkış | Araştırma (dakikalık benzetim) | 2026-12-25 | Geliştirmede güçlü (258 işlem, +195 bps, Sh 2,74), seçimde kaldı: 120 işlem, −19 bps, Sh −0,10. Kazanma %72 ama iki haber sıçraması (XRP −%62, XLM −%53; 2023-07) her şeyi sildi | Kaldı |
-| EXP-134 | EXP-133'ün hatası düzeltilmiş hâli: sakin coinler (σ < %0,6) dışarıda, coin başına pay sınırlı, %30 zarar sınırı; ayrılmış dönemde tek atış | Araştırma (dakikalık benzetim) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-134 | EXP-133'ün hatası düzeltilmiş hâli: sakin coinler (σ < %0,6) dışarıda, coin başına pay sınırlı, %30 zarar sınırı; ayrılmış dönemde tek atış | Araştırma (dakikalık benzetim) | 2026-12-25 | Tasarımı geçti (Sh 2,25 / 2,45), ayrılmış dönemde kaldı: 196 işlem, −119 bps, Sh −0,46, fark −0,047 (t −1,7), en kötü gün −%20,6 | Kaldı, kapatıldı |
+| EXP-135 | v2'nin limit emirlerini daha derine koymak (0,5 - 1,5 σ, kademeli, zamanla yaklaşan); D240 (0,25 σ) ile karşılaştırma | Araştırma (dakikalık dolum) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9862,7 +9863,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-131 · v2'nin karar saatini bölmek
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; 00:00 dışındaki hiçbir karar saati ölçülmeden yazıldı)
+- **Durum:** Kaldı (geliştirmede; ön kayıt 2026-12-25, 295a802; 00:00 dışındaki hiçbir karar saati ölçülmeden yazıldı)
 - **Neden:** kullanıcı 2026-12-25'te strateji aramaya devam dedi. v2'nin model bacağının yarısı her gün tek anda (00:00 UTC) karar veriyor. O anın gürültüsü bütün güne yazılıyor. EXP-094'ün 524 ölçümünde
   karar saati hiç değiştirilmedi. Yeni sinyal gerekmiyor: aynı tarifin farklı saatlerdeki sürümleri birbirinden az farklıysa ortalamaları aynı getiriyi daha az oynaklıkla verir.
 - **Hipotez:** günlük bacağı eş paylı 3 ya da 6 karar saatine bölmek v2'nin getirisini korur, oynaklığını düşürür.
@@ -9877,6 +9878,17 @@ ettikleri için rakamlar değişebilir.
 - **Bilinenler (sızıntı):** v2'nin bütün dönem sonuçları biliniyor. 8 saatlik bacak zaten 0, 8, 16'da karar verdiği için çeşitlendirmenin bir kısmı alınmış durumda. EXP-098'de 4 saatlik kararla 4 - 24 saat
   ufuklu model geliştirmede kazanıp seçimde kaybetti; orada ufuk da kısaydı, burada değil.
 - **Beklenti:** orta; fark küçük (+0,02 - 0,04) olabilir.
+- **Sonuç (geliştirme):** φ 0 yolu donmuş v2 ağırlıklarıyla aynı (denetim).
+
+  | Kuruluş | v2 gün (7 bps) | Sharpe | DD | Devir | Tabanda fark (t) | Taban DD |
+  |---|---|---|---|---|---|---|
+  | Donmuş (00:00) | +%0,565 | 5,16 | %22,7 | 1,80 | | %16,1 |
+  | K3 (0, 8, 16) | +%0,568 | 5,23 | %19,0 | 1,74 | +0,006 (0,5) | %15,0 |
+  | K6 (4 saatte bir) | +%0,564 | 5,18 | %18,5 | 1,67 | −0,006 (−0,4) | %15,0 |
+
+  - Tek sepet Sharpe'ları φ 0, 4, 8, 12, 16, 20: 5,12 / 4,71 / 4,93 / 4,17 / 4,94 / 5,00. **00:00 en iyisi; ortalama 4,81.** v2'nin geçmiş rakamlarında karar saatinden gelen küçük bir şans payı var.
+  - Saatler arası günlük getiri ilişkisi 0,80 - 0,87, ama hepsi 8 saatlik bacakla da 0,84 - 0,89 ilişkili: çeşitlendirmenin payı zaten alınmış.
+- **Karar:** **Kaldı** (t ≥ 2 yok); seçim ve ayrılmış dönem açılmadı. Düşüş 1 puan iyileşiyor ama bu ön kayıtta ölçüt değildi.
 
 ### EXP-132 · Ani sıçramada alış (dakikalık)
 
@@ -9962,7 +9974,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-134 · Aşırı sıçramadan sonra short, hatası düzeltilmiş tek kural
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; bu kuruluşun portföyü hiçbir dönemde hesaplanmadan, 2024-07 sonrası dakikalık veri indirilmeden yazıldı)
+- **Durum:** Kaldı, kapatıldı (ayrılmış dönemde; ön kayıt 2026-12-25, 7555f44; bu kuruluşun portföyü hiçbir dönemde hesaplanmadan, 2024-07 sonrası dakikalık veri indirilmeden yazıldı)
 - **Neden:** EXP-133'ün hatası belli ve iki dönemde de aynı yerde. Kullanıcının isteği hatayı bulup önleyerek yeniden denemek.
 - **Kural (tek kuruluş, ayar taraması yok):** EXP-133 adayı (τ 15, k 8, H 240, bir dakika gecikmeli piyasa emri, 7 + 7 bps) ve üç değişiklik:
   1. **σ ≥ %0,6** (saatlik, 7 gün): sakin coin yok.
@@ -9973,4 +9985,33 @@ ettikleri için rakamlar değişebilir.
   sıçrama sonrası short bir daha geçmiş veride denenmez.
 - **Geçerse:** gerçek işlemlerle (aggTrades, en az 100 giriş) doğrulama: ortalama işlem benzetimin en az yarısı. Sonra ileriye dönük satır.
 - **Bilinenler (sızıntı):** ayrılmış dönem için sıçrama ölçümü hiç yapılmadı. Ama o dönemde short'ları vuran büyük sıçramalar olduğu biliniyor (EXP-094: LAB, DEXE, TAC; EXP-119: ALPACA).
-- **Beklenti:** düşük - orta. Dosya (sha256, ilk 12): s134.py c498971eb006.
+- **Beklenti:** düşük - orta. Dosya (sha256, ilk 12): s134.py c498971eb006.- **Tasarım denetimi: geçti.** Geliştirme 226 işlem, +212 bps, +%0,043 / gün, Sharpe 2,25, fark +0,054 (t 4,2), beş yarıyıl artı. Seçim 72 işlem, +233 bps, kazanma 0,78, +%0,042, Sharpe 2,45, fark +0,025 (t 1,5).
+  10 bps kayma ve 1 dakika gecikmeyle ikisi de artı.
+- **Ayrılmış dönem (2024-07 → 2026-11, bir kez): kaldı.** 196 işlem, kazanma 0,62, ağırlıklı ortalama −119 bps; −%0,024 / gün, Sharpe −0,46, kaynak DD %27, tabanda fark −0,047 (t −1,7). 1 dakika geç −161 bps; stopsuz −101 bps.
+  - **2025-10-10:** 15 işlem, ortalama −%17,6; çöküşün dibinden dönen coinler "aşırı sıçrama" sayıldı ve kural geri dönüşe karşı short açtı (en kötü gün −%20,6). Yani en kötü anı dip merdiveninin kazandığı anla aynı.
+  - O gün dışındaki 181 işlem: ağırlıklı +18 bps, ortanca +398, eşit ağırlıklı +177. Kenar kaymaya dayanacak kadar kalın değil. En kötü 12 işlemin 8'i o günün dışında ve hepsi %30 stop'a takılmış.
+- **Karar:** **Kaldı.** Ön kayıt gereği sıçrama sonrası short geçmiş veride bir daha denenmeyecek. aggTrades doğrulamasına gerek kalmadı.
+- **Dersler:**
+  - Geliştirme ve seçimde Sharpe > 2 olan üçüncü dakikalık kaynak da (EXP-101, 133 / 134) 2024 sonrasında söndü. Ayakta kalan tek dakikalık kaynak dip merdiveni.
+  - Piyasadan arındırılmış sapma, çöküşten dönüşü "sıçrama" sayıyor; bu ölçüyle short açan her kural çöküş gününde ters tarafta kalır.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-132_sicrama/` (EXP-132, 133, 134'ün kodu ve deneme kayıtları).
+
+### EXP-135 · v2'nin limit emirlerini daha derine koymak
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; 0,25 σ'dan derin hiçbir limit hiçbir dönemde ölçülmeden yazıldı)
+- **Neden:** EXP-133 / 134 gibi yeni kenarlar 2024 sonrasında sönüyor; EXP-098'in maliyet kazancı ise ayrılmış dönemde de tuttu. O deney yalnız iki derinlik denedi: limit fiyatın kendisinde (S240) ve 0,25 σ
+  ötesinde (D240). Maliyet geliştirme / seçim / ayrılmış: 5,8 / 5,1 / 5,4 → 2,7 / 1,5 / 3,8 bps. Eğrinin devamı bilinmiyor. v2'nin ufku 24 - 72 saat olduğu için 4 saat beklemenin sinyal bedeli küçük.
+  v2 günde sermayenin ~2 katı işlem yapıyor: her 1 bps ~%0,02 / gün.
+- **Hipotez:** 0,25 σ'dan derin ya da zamanla yaklaşan limit, saatlik gürültünün daha büyük kısmını toplar ve maliyeti D240'ın altına indirir.
+- **Kural:** EXP-098'in dolum kuralı aynen (limit ancak fiyat geçince dolar, 2 bps; 240. dakikada kalan piyasa emriyle, 7 bps; verisi olmayan emir 12 bps; donmuş `dolum98.py` yalnız okunur). v2'nin %42'lik kararları aynen
+  (EXP-128 / 129'da kaydedilen ağırlıklar).
+  - **D50, D75, D100, D150:** tek limit, 0,5 / 0,75 / 1 / 1,5 σ ötede (σ saatlik).
+  - **M2:** yarısı 0,25, yarısı 0,75 σ. **M3:** üçte birer 0,25 / 0,5 / 1 σ.
+  - **A50, A100:** limit 0,5 / 1 σ'dan başlar, 240 dakikada doğrusal olarak ilk fiyata yaklaşır; her dakika son fiyattan kötü konmaz (hep maker).
+  - Denetim: D25 aynı kodda donmuş D240'ı birebir vermeli.
+- **Ölçü:** D240'a göre (a) tutar ağırlıklı maliyet farkı, aylara göre kümeli t; (b) tabanda (v2 %42 + dip + kilit) aynı oynaklıkta günlük fark ve t.
+  - **Geliştirme (2021-01 → 2023-06):** (a) < 0 ve t ≤ −2, (b) > 0 ve t ≥ 2. Birden çoksa (b) t'si en büyük olan. Yoksa **Kaldı**.
+  - **Seçim (bir kez):** (a) < 0, (b) > 0.
+  - **Ayrılmış dönem (bir kez), işe yarar:** (a) < 0 ve t ≤ −2, (b) > 0, taban DD'si aynı oynaklıkta ≤ %33,9. O zaman gerçek işlemlerle doğrulanır ve ileriye dönük satır eklenir; donmuş D240 satırı değişmez.
+- **Bilinenler (sızıntı):** P, S, T, D60, D240, B240'ın bütün dönemlerdeki maliyeti. D240'ın S240'a üstünlüğü ayrılmış dönemde t −1,5'e inmişti.
+- **Beklenti:** orta. Derin limit dolmadığında fiyat ters yöne gitmiştir; kazancın bir kısmını bu yer.
