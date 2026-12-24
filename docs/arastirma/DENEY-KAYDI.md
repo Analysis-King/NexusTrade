@@ -158,6 +158,7 @@ olduğundan iyi görünür.
 | EXP-124 | Upbit won pazarı listelemesinden 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; ileriye dönük ölçüm (EXP-123 benzetimi, donmuş) | İleriye dönük ölçüm (gerçek emir yok) | 2026-12-24 | Yalnız 2026-12-25'ten sonraki duyurular; karar 40 duyuru birikince (beklenen 2028 başı), 2027 Temmuz'da ara okuma | İleriye dönük testte |
 | EXP-125 | Bithumb (Güney Kore) won piyasası açıldıktan 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; Upbit kuralının (EXP-123) ayrı olaylarda sınaması | Araştırma (olay benzetimi) | 2026-12-24 | Tasarımda kaldı: 68 olayda net +%0,45 (t 0,8, eşik 1,3), ikinci alt dönem eksi. Bithumb açılışı fiyatı az oynatıyor (medyan +%2,6; Upbit'te +%20 - 24), geri verilecek sıçrama yok. Ayrılmış dönem açılmadı | Kaldı |
 | EXP-126 | Yeni listelenen USDT vadelileri ilk günlerinden sonra endekse karşı short (EXP-026'nın piyasa yönünden arındırılmış hali; v2'nin girmediği ilk 45 gün) | Araştırma (saatlik benzetim) | 2026-12-24 | Tasarımı kıl payı geçti (208 olay, net +%6,0, kaynak t 2,2), ayrılmış dönemde kaldı: 370 olayda net +%0,9, kaynak t 0,3, tabanda fark −0,011, DD %34,4. Etki 2025 ortasından sonra tersine döndü | Kaldı |
+| EXP-127 | Zincir üstü verilerle (aktif adres, transfer, bakiyeli adres, arz, MVRV; CoinMetrics açık API) haftalık uzun-kısa, 7 sinyal | Araştırma (saatlik benzetim) | 2026-12-24 | Ön kayıt; henüz ölçülmedi | Çalışıyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9701,3 +9702,32 @@ ettikleri için rakamlar değişebilir.
 - **Ders:** (1) çoğu yeni coin hâlâ düşüyor (medyan +%11) ama küçük bir kısmı katlanıyor ve kazancı siliyor; 2025'ten beri bu kuyruk büyüdü. (2) Tasarımı 6 ayardan yalnız birinin ve kıl payı geçmesi
   zayıf bir işaretti. (3) Ayrılmış dönem öncesi bütünlük denetimi tasarım için de yapılmalı (fonlaması eksik olaylar).
 - **Kalan dosyalar:** `EXP-126_yeni/` içinde betikler, olay listesi ve deneme kaydı; indirilen dosya adları ve `exchangeInfo` silindi.
+
+### EXP-127 · Zincir üstü verilerle haftalık uzun-kısa (CoinMetrics)
+
+- **Durum:** Çalışıyor (ön kayıt 2026-12-24; o ana kadar hiçbir sinyalin getirisine bakılmadı).
+- **Neden:** EXP-123 - 126 olay kaynaklarının tutsa bile küçük kaldığını gösterdi. Zincir üstü kullanım tabandaki hiçbir kaynakta yok; akademik çalışmalar (ağ büyümesi, adres / değer oranı) kesitsel getiriyle
+  ilişki bildiriyor. Kullanıcı 2026-12-24'te indirmeyi onayladı.
+- **Veri:** CoinMetrics'in ücretsiz (community) API'si, günlük, 2020-06 → 2026-11, 10,7 MB inen. Ölçüler: AdrActCnt, TxCnt, TxTfrCnt, AdrBalCnt, SplyCur, IssTotNtv, CapMVRVCur, CapMrktCurUSD.
+  Vadelisi olan 60 coin; kendi zinciri başka olup yalnız Ethereum kopyası izlenenler (VET, ZIL, QTUM, ICX) ve sabit coin / altın dışarıda. Piyasa değeri tahmini ve spot hacim alanları indirilmedi.
+- **Gecikme:** canlı üretilen günlerde veri gün bitiminden medyan 0,7 - 3 saat sonra tamamlanmış. Pazartesi 00:00 UTC kararında **cumartesiye kadar** olan veri kullanılır (en az 24 saat pay).
+- **Kural (`sim127.py`):** her pazartesi; uygun coin en az 35 gün fiyat, 30 günlük hacim ≥ 2 milyon USDT / gün, sinyali hesaplanabilen (haftada ort. 37 - 47). Üst üçte bir long, alt üçte bir short; coin boyu
+  0,005 / 30 günlük oynaklık (en çok 0,1), bacak toplamı en çok 0,5; net fark endeksle kapatılır. Maliyet 10 bps, fonlama dahil.
+- **Sinyaller (7; yüksek = long):**
+  1. adres büyümesi: log(son 30 günün aktif adresi / önceki 90 gün)
+  2. transfer büyümesi: aynısı transfer sayısıyla
+  3. sahip büyümesi: bakiyeli adresin 30 günlük log değişimi
+  4. ucuzluk: log(aktif adres / piyasa değeri), son 30 gün eksi son 365 günün ortalaması
+  5. düşük MVRV: −MVRV
+  6. düşük arz artışı: −arzın 90 günlük log değişimi
+  7. ağ büyümesi: 1, 2, 3'ün sıra ortalaması
+- **Geliştirmeyi (2021-01 → 2023-06) geçme şartı (hepsi):** kaynak günlük getirisi > 0 ve Newey-West t ≥ 2; iki yarıda da > 0; tabanda aynı oynaklıkta fark > 0 ve t ≥ 1. Birden çoksa t'si en yüksek sinyal.
+  Tanıdan doğan en çok 2 ek kuruluş, sayılarak ve aynı şartla.
+- **Seçim (2023-07 → 2024-06, tek sinyal):** kaynak > 0 ve tabanda fark > 0. Değilse ayrılmış dönem açılmaz.
+- **Karar (ayrılmış dönem 2024-07 → 2026-11, bir kez), işe yarar (hepsi):** kaynak > 0 ve t ≥ 1; tabanda fark > 0 ve t ≥ 1; DD ≤ %33,9. Değilse **Kaldı**.
+- **Yanlış geçme payı:** etkisiz 7 sinyalden en az birinin geliştirmede t ≥ 2 alma olasılığı ~%10 - 15; bu yüzden tek başına geliştirme sonucu kanıt sayılmaz.
+- **Denetim:** pazar ve sonrası bozulunca 7 sinyalin hepsi aynı, cumartesi bozulunca değişiyor; dönem sonrası veri seriyi değiştirmiyor; coinler endeksin kendisi olunca getiri tam 0.
+- **Zayıflıklar:** seriler bugünkü hali; CoinMetrics geçmişi düzeltmiş olabilir. Coinler CoinMetrics'in izlemeyi seçtikleri, çoğu eski ve büyük; 2023 sonrası yeni coin neredeyse yok. Adres sayısı zincirler arasında
+  karşılaştırılamaz (bu yüzden değişim ölçüleri). DOT, XTZ, BSV, GAS, NEO serileri dönem içinde bitiyor.
+- **Beklenti:** düşük (EXP-097, 109, 110, 111: fiyat dışı yavaş veriler tabana katkı vermedi).
+- **Dosyalar (sha256, ilk 12):** ana klasörde `data/experiments/EXP-127_zincir/`: sim127.py 2a23a1712c5f, ham/gunluk.csv.gz b689a28c28d2.
