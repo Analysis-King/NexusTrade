@@ -166,7 +166,8 @@ olduğundan iyi görünür.
 | EXP-132 | Ani sıçramada alış: coin piyasadan bağımsız sert yükselince piyasa emriyle long, süreli çıkış (dip merdiveninin aynası) | Araştırma (dakikalık benzetim) | 2026-12-25 | Geliştirmede kaldı: 48 ayarın 48'i eksi, işlem başına kayıp maliyet kadar (−10 ile −38 bps). Orta boy sıçrama sürmüyor da dönmüyor da; aşırı sıçrama (6 - 8 σ) sönüyor (EXP-133) | Kaldı |
 | EXP-133 | Aşırı sıçramadan sonra short: coin 15 - 60 dakikada 6 - 10 σ yükselince bir dakika sonra piyasa emriyle short, süreli çıkış | Araştırma (dakikalık benzetim) | 2026-12-25 | Geliştirmede güçlü (258 işlem, +195 bps, Sh 2,74), seçimde kaldı: 120 işlem, −19 bps, Sh −0,10. Kazanma %72 ama iki haber sıçraması (XRP −%62, XLM −%53; 2023-07) her şeyi sildi | Kaldı |
 | EXP-134 | EXP-133'ün hatası düzeltilmiş hâli: sakin coinler (σ < %0,6) dışarıda, coin başına pay sınırlı, %30 zarar sınırı; ayrılmış dönemde tek atış | Araştırma (dakikalık benzetim) | 2026-12-25 | Tasarımı geçti (Sh 2,25 / 2,45), ayrılmış dönemde kaldı: 196 işlem, −119 bps, Sh −0,46, fark −0,047 (t −1,7), en kötü gün −%20,6 | Kaldı, kapatıldı |
-| EXP-135 | v2'nin limit emirlerini daha derine koymak (0,5 - 1,5 σ, kademeli, zamanla yaklaşan); D240 (0,25 σ) ile karşılaştırma | Araştırma (dakikalık dolum) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-135 | v2'nin limit emirlerini daha derine koymak (0,5 - 1,5 σ, kademeli, zamanla yaklaşan); D240 (0,25 σ) ile karşılaştırma | Araştırma (dakikalık dolum) | 2026-12-25 | Aday M2 (yarı 0,25 + yarı 0,75 σ) geliştirme ve seçimi geçti (fark t 3,4 ve 2,2), ayrılmış dönemde yön doğru ama küçük: maliyet −0,36 bps (t −0,9), fark +0,006 (t 0,9) | Kaldı |
+| EXP-136 | Hızlı sinyalle emir zamanlaması: 4 - 8 saat ufuklu model yeni işlem açmaz, yalnız v2'nin emirlerini bekletir ya da derinliğini seçer | Araştırma (kesitsel model + dakikalık dolum) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9998,7 +9999,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-135 · v2'nin limit emirlerini daha derine koymak
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; 0,25 σ'dan derin hiçbir limit hiçbir dönemde ölçülmeden yazıldı)
+- **Durum:** Kaldı (ayrılmış dönemde eşiğin altında; ön kayıt 2026-12-25, cfe531f; 0,25 σ'dan derin hiçbir limit hiçbir dönemde ölçülmeden yazıldı)
 - **Neden:** EXP-133 / 134 gibi yeni kenarlar 2024 sonrasında sönüyor; EXP-098'in maliyet kazancı ise ayrılmış dönemde de tuttu. O deney yalnız iki derinlik denedi: limit fiyatın kendisinde (S240) ve 0,25 σ
   ötesinde (D240). Maliyet geliştirme / seçim / ayrılmış: 5,8 / 5,1 / 5,4 → 2,7 / 1,5 / 3,8 bps. Eğrinin devamı bilinmiyor. v2'nin ufku 24 - 72 saat olduğu için 4 saat beklemenin sinyal bedeli küçük.
   v2 günde sermayenin ~2 katı işlem yapıyor: her 1 bps ~%0,02 / gün.
@@ -10030,4 +10031,26 @@ ettikleri için rakamlar değişebilir.
   | A50 / A100 (yaklaşan) | 1,34 / 1,93 | −1,66 (−2,7) / −1,08 (−1,1) | 19 / 19 | +%0,665 / +%0,653 | +0,025 (2,3) / +0,037 (1,9) | %16,2 |
 
   - Derinlik eğrisi düzgün: 0 σ 5,8 → 0,25 σ 3,0 → 0,5 σ 0,7 → 0,75 σ 0,6 → 1 σ 1,4 → 1,5 σ 4,5 bps.
-- **Aday (seçim dönemi açılmadan önce sabitlendi):** kural gereği portföy t'si en büyük olan **M2**. Seçim ve ayrılmış dönemde yalnız M2 ölçülür. Dosya (sha256, ilk 12): d135.py 34969ed2149d.
+- **Aday (seçim dönemi açılmadan önce sabitlendi):** kural gereği portföy t'si en büyük olan **M2**. Seçim ve ayrılmış dönemde yalnız M2 ölçülür. Dosya (sha256, ilk 12): d135.py 34969ed2149d.- **Seçim (2023-07 → 2024-06, bir kez): geçti.** Maliyet 1,52 → 0,71 bps (−0,81, t −1,5; 12 ayın 8'i ucuz); v2 +%0,581 → +%0,596; tabanda fark +0,020 (t 2,2), DD %21,0 → %20,7.
+- **Ayrılmış dönem (2024-07 → 2026-11, bir kez): kaldı.** Maliyet 3,85 → 3,49 bps (−0,36, t −0,9; 29 ayın 17'si ucuz); v2 +%0,383 → +%0,388; tabanda fark +0,006 (t 0,9), DD %33,9 → %32,8. Şart t ≤ −2 idi.
+  - Denetim: aynı kod v2 + D240'ın bilinen ayrılmış dönem sonucunu (+%0,383, Sharpe 3,42) aynen verdi.
+- **Karar:** **Kaldı.** Yön üç dönemde de aynı, ama ayrılmış dönemdeki büyüklük rastlantıdan ayrılmıyor. D240'ın S240'a üstünlüğünde görülen sönme burada da var. Donmuş D240 satırı değişmez.
+- **Ders:** derin limitin kazancı saatlik gürültünün geri dönmesinden geliyor ve o geri dönüş 2024 sonrasında zayıf. Maliyette kalan pay küçük.
+
+### EXP-136 · Hızlı sinyalle emir zamanlaması
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; 4 saatlik karar ızgarasında 4 ve 8 saat ufuklu modelin emir zamanlamasına etkisi hiç ölçülmeden yazıldı)
+- **Neden:** bu turda sabit kurallı üç kaynak (EXP-133, 134, 135) 2024 sonrasında söndü; 3 ayda bir yeniden eğitilen v2 ise ayakta. EXP-098'in 3. aşamasında hızlı model (4 - 24 saat) sepete katılınca devri artırdı
+  ve seçimde kaybetti. Hızlı bir sinyali ek işlem maliyeti ödemeden kullanmanın bilinen yolu onu sepete koymak değil, zaten yapılacak emirlerin zamanını seçmek.
+- **Hipotez:** v2'nin emri, hızlı modelin önümüzdeki 4 - 8 saat için ters yönü öngördüğü coinde bekletilirse (alışta düşüş, satışta yükseliş bekleniyorsa) daha iyi fiyattan yapılır.
+- **Model:** v2'nin 54 özelliği ve ağacı (600 ağaç, derinlik 6) aynen; karar ızgarası 4 saat, hedef 4 ve 8 saat ilerisi, 2 tohum, 3 ayda bir yeniden eğitim. z = iki ufkun kesitte ölçeklenmiş ortalaması.
+- **Kurallar (v2'nin %42'lik kararları aynen; "ters" = yön x z < −θ):**
+  - **B0, B50, B100:** θ 0 / 0,5 / 1: ters emir o 4 saatte yapılmaz, sonraki kararda yeniden değerlendirilir. Hedefi 0 olan (çıkılacak) coinin emri hiç bekletilmez. Diğer emirler D240.
+  - **C1:** ters (θ 0,5) emir 0,75 σ derine, gerisi 0,25 σ'ya. **C2:** ters 1 σ, nötr 0,5 σ, uygun yön 0,25 σ.
+- **Ölçü:** D240'lı donmuş v2'ye göre, tabanda (v2 %42 + dip + kilit) aynı oynaklıkta günlük fark ve t.
+  - **Birinci adım (geliştirme):** z'nin sonraki 4 saatlik kesit getirisiyle sıra korelasyonu; iki yarıda artı ve t ≥ 3 değilse **Kaldı**.
+  - **Geliştirme (2021-01 → 2023-06):** fark > 0, t ≥ 2, DD en çok 1 puan kötü; B grubunda komşu θ aynı yönde. Birden çoksa t'si en büyük. Yoksa **Kaldı**.
+  - **Seçim (bir kez):** fark > 0, DD en çok 1 puan kötü.
+  - **Ayrılmış dönem (bir kez), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9.
+- **Bilinenler (sızıntı):** EXP-098: hızlı model sepette seçimi geçmedi; B240 (dolmayan emri hiç yapmama) D240'tan kötüydü, yani bekletmenin bedeli var. EXP-135'in sonuçları.
+- **Beklenti:** orta. Kaba hesap: 4 saatlik sıra korelasyonu 0,04 ve oynaklık %2 ise emir başına ~3 bps, günde ~%0,05.
