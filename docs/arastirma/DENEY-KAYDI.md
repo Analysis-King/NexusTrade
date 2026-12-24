@@ -160,6 +160,7 @@ olduğundan iyi görünür.
 | EXP-126 | Yeni listelenen USDT vadelileri ilk günlerinden sonra endekse karşı short (EXP-026'nın piyasa yönünden arındırılmış hali; v2'nin girmediği ilk 45 gün) | Araştırma (saatlik benzetim) | 2026-12-24 | Tasarımı kıl payı geçti (208 olay, net +%6,0, kaynak t 2,2), ayrılmış dönemde kaldı: 370 olayda net +%0,9, kaynak t 0,3, tabanda fark −0,011, DD %34,4. Etki 2025 ortasından sonra tersine döndü | Kaldı |
 | EXP-127 | Zincir üstü verilerle (aktif adres, transfer, bakiyeli adres, arz, MVRV; CoinMetrics açık API) haftalık uzun-kısa, 7 sinyal | Araştırma (saatlik benzetim) | 2026-12-24 | Geliştirmede kaldı: 7 sinyalin en iyisi t 1,6 (adres büyümesi); 2 ek kuruluşun en iyisi (ucuzluk + düşük MVRV) t 1,95 ama tabanda fark t 0,6 (eşik 1). Sinyaller geçmiş fiyattan arındırılınca sıfıra yakın. Seçim ve ayrılmış dönem açılmadı | Kaldı |
 | EXP-128 | Taban sistem (v2 + dip + kilit) 250 - 25.000 USDT'lik hesapta uygulanabilir mi: Binance'in en küçük emir tutarı ve adım kuralları | Uygulanabilirlik ölçümü (saatlik benzetim) | 2026-12-24 | Denenen bütün hesaplar yeterli: sınırsız hesaba göre günlük getiri 250 USDT'de %93, 500 ve üstünde ~%100. Tek net hesapta +%0,545 / gün, DD %35,7 (ayrı ayrı taban +%0,539, %33,9). Teminat ve likidasyon ölçülmedi | Uygulanabilir |
+| EXP-129 | En sert günlerde (2021 → 2026) hesap likidasyona ne kadar yaklaşıyor, hangi pozisyon büyüklüğü güvenli | Risk ölçümü (dakikalık, işaret fiyatıyla) | 2026-12-24 | Ön kayıt; henüz ölçülmedi | Çalışıyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9790,3 +9791,26 @@ ettikleri için rakamlar değişebilir.
   maliyet emir emir, burada ortalama). Ön kayıttan sonra tek düzeltme: benzetimin başı 180 günlük ısınmadan sonraya hizalandı (sonuç görülmeden; sim128.py cb94383bc0e1).
 - **Sınırlar:** vekil dip olayı 5.560, gerçek dolum 1.845: vekil daha gevşek, ama pay bütün hesaplarda ~%100 olduğu için sonucu değiştirmez. Teminat, likidasyon, ADL ve kesinti ölçülmedi.
 - **Kalan dosyalar:** `EXP-128_hesap/` içinde betikler, `kural128.json`, `sonuc128.json`, `v2_128.npz` (v2'nin 2024-07 → 2026-11 ağırlıkları, yeniden kurma 13 dakika). 1,6 GB'lık panel silindi (`v2128.py panel`, 8 saniye).
+
+### EXP-129 · Çöküş günlerinde likidasyon payı ve güvenli pozisyon büyüklüğü
+
+- **Durum:** Çalışıyor (ön kayıt 2026-12-24; ölçümden önce yazıldı).
+- **Neden:** EXP-128 emir kurallarının engel olmadığını gösterdi, ama teminat ve likidasyon hiç ölçülmedi. Sistem ortalama 3,2 kat, en çok 4,4 kat pozisyon taşıyor, dip merdiveni 1 kata kadar ekliyor.
+  2025-10-10'da birleşik hesap dakikalar içinde ~%40 eksiye düşmüştü. Kullanıcı 2026-12-24'te ölçümü onayladı. Yeni sinyal aranmıyor.
+- **Günler (yalnız saatlik veriden, dakikalık sonuca bakmadan, 2021-01 → 2026-11):** çekirdeğin (v2 + kilit) gün içi en kötü 12 günü; piyasanın en sert saatlik düştüğü 10 gün; en sert yükseldiği 4 gün;
+  dip kaynağının en kötü 6 günü. Birleşimi alınır.
+- **Veri:** o günün ve önceki günün dakikalık son fiyat ve **işaret fiyatı** mumları (data.binance.vision, günlük dosyalar).
+- **Benzetim (`oyna129.py`):** pencere önceki günün başından. Çekirdek 4 saatte bir hedefe çekilir. Dip emirleri donmuş EXP-099 kodundan (`port99.py`, `derin.dll`), büyüklükleri dolum anındaki sermayeye göre.
+  Teminat işaret fiyatıyla, çapraz marjin, coin başına net pozisyon. Her dakikada üç an: kapanış, bütün coinler dipte, bütün coinler tepede.
+- **Likidasyon:** sermaye, brüt pozisyonun %5'ine inerse (sıkı); %2,5 bilgi. Coin başına gerçek bakım oranları API anahtarı istediği için alınmadı.
+- **Senaryolar:** normal; **ADL** (piyasa ortancası 60 dakikada ±%15 oynayınca kârlı yöndeki çekirdek pozisyonları zorla kapatılır, sonraki karara kadar açılmaz); **gecikme** (çekirdek emirleri 4 saat geç);
+  **kesinti** (aynı andan sonra 60 dakika piyasa emri gönderilemez); **hepsi birden**.
+- **Büyüklükler (çekirdek x, dip x):** 1/1, 0,75/0,75, 0,5/0,5, 0,33/0,33, 0,25/0,25; ayrıca 1/0,5, 1/0 ve 0,5/1.
+- **Ölçüt:** bir büyüklük **güvenli** sayılır: normal senaryoda bütün günlerde sermaye / brüt ≥ %10 (sıkı likidasyon sınırının iki katı) ve dört baskı senaryosunun hiçbirinde likidasyon (%5) yok.
+  Güvenli olanlardan 2024-07 → 2026-11 günlük getirisi en yüksek olan önerilir. Hiçbiri güvenli değilse bu yazılır.
+- **Doğrulama (ölçümden önce yapıldı; yalnız bilinen sayılar):** dip kaynağının dakika serisi donmuş kodla aynı. 2025-10-10'da v2 + dip, eski emir büyüklüğü varsayımıyla: en kötü −%41,9 (eski kayıt −%40), gün
+  sonu −%2,1 (eski −%1,7). **EXP-099 metnine düzeltme:** o gün 21:20'de dip bacağının açık zararı %48 değil **%56,6**.
+- **Bilinenler (sızıntı):** 2025-10-10, 2026-06-28 ve 2026-09-09'da v2 + dip'in gün içi yolu. Teminat oranlarına bakılmadı.
+- **Ölçülmeyenler:** likidasyonun fiyatı daha da itmesi, sigorta fonu, emir defterinin boşalması, coin başına bakım oranı ve kaldıraç sınırı, hesabın başka teminatı.
+- **Beklenti:** 1/1 baskı senaryolarında kalmaz; 0,5 dolayı güvenli çıkar.
+- **Dosyalar (sha256, ilk 12):** `data/experiments/EXP-129_likit/`: ort129.py e90f50f04520, gun129.py d3f728c224aa, indir129.py d053b1e4676a, oyna129.py 6906991ebd10.
