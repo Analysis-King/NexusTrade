@@ -162,6 +162,8 @@ olduğundan iyi görünür.
 | EXP-128 | Taban sistem (v2 + dip + kilit) 250 - 25.000 USDT'lik hesapta uygulanabilir mi: Binance'in en küçük emir tutarı ve adım kuralları | Uygulanabilirlik ölçümü (saatlik benzetim) | 2026-12-24 | Denenen bütün hesaplar yeterli: sınırsız hesaba göre günlük getiri 250 USDT'de %93, 500 ve üstünde ~%100. Tek net hesapta +%0,545 / gün, DD %35,7 (ayrı ayrı taban +%0,539, %33,9). Teminat ve likidasyon ölçülmedi | Uygulanabilir |
 | EXP-129 | En sert günlerde (2021 → 2026) hesap likidasyona ne kadar yaklaşıyor, hangi pozisyon büyüklüğü güvenli | Risk ölçümü (dakikalık, işaret fiyatıyla) | 2026-12-24 | 26 en sert günde hiçbir senaryoda likidasyon yok; tam büyüklükte sermaye / brüt en düşük 0,21 (baskıda 0,09). Ama 2025-10-10'da borsa short'ları zorla kapatsaydı gün içi kayıp −%79 (hepsi birden −%89). Risk dip merdiveninde: yarıya inince günlük +%0,492, aynı baskıda −%50 | Ölçüt geçti; ölçüt yetersizdi |
 | EXP-130 | Taban sistemin yarım dip merdivenli hâli (v2 %42 + 0,5 x dip + kilit), tam dipli satırla yan yana | İleriye dönük satır (mevcut günlük serilerden) | 2026-12-24 | Henüz ileri veri yok; geçmişte +%0,487 / gün (tam dip +%0,540) | İleriye dönük testte |
+| EXP-131 | v2'nin günlük modelinin karar saatini bölmek: tek 00:00 UTC yerine günün 3 ya da 6 farklı saatinde karar veren eş parçalar | Araştırma (portföy) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-132 | Ani sıçramada alış: coin piyasadan bağımsız sert yükselince piyasa emriyle long, süreli çıkış (dip merdiveninin aynası) | Araştırma (dakikalık benzetim) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9855,3 +9857,40 @@ ettikleri için rakamlar değişebilir.
 - **Sınır:** altı ayda 2025-10-10 gibi bir gün gelmezse yarım dipin asıl yararı sınanmamış olur; bu durumda karar yalnız "bedeli kabul edilebilir mi" sorusunu yanıtlar ve böyle yazılır.
 - **Denetim:** günlük hesap ile saatlik kesin hesap ortalamada aynı (fark günde 0,0007 puan, tek günde en çok 0,24). Önceki adımların çıktısı yoksa betik durur.
 - **Donmuş dosya (sha256, ilk 12):** ileri130.py a7c03e86d494.
+
+### EXP-131 · v2'nin karar saatini bölmek
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; 00:00 dışındaki hiçbir karar saati ölçülmeden yazıldı)
+- **Neden:** kullanıcı 2026-12-25'te strateji aramaya devam dedi. v2'nin model bacağının yarısı her gün tek anda (00:00 UTC) karar veriyor. O anın gürültüsü bütün güne yazılıyor. EXP-094'ün 524 ölçümünde
+  karar saati hiç değiştirilmedi. Yeni sinyal gerekmiyor: aynı tarifin farklı saatlerdeki sürümleri birbirinden az farklıysa ortalamaları aynı getiriyi daha az oynaklıkla verir.
+- **Hipotez:** günlük bacağı eş paylı 3 ya da 6 karar saatine bölmek v2'nin getirisini korur, oynaklığını düşürür.
+- **Kural:** günlük modelin tarifi (özellikler, 5 ufuk / 4 tohum, 3 ayda bir eğitim, sepet, yumuşatma 0,4) aynen; yalnız karar ızgarası φ saat kayar ve her φ kendi örnekleriyle ayrı eğitilir. Günlük bacak = φ
+  sepetlerinin ortalaması. 8 saatlik bacak, trend, oynaklık hedefi (%42), sınırlar aynen.
+  - **K3:** φ 0, 8, 16. **K6:** φ 0, 4, 8, 12, 16, 20. Başka ayar yok.
+- **Ölçü (EXP-121 / 122 ile aynı):** tabanda (v2 %42 + dip + kilit) aynı oynaklıkta günlük fark (yeni v2 − donmuş v2, ikisi de 7 bps) ve t.
+  - **Geliştirme (2021-01 → 2023-06):** fark > 0, t ≥ 2, DD en çok 1 puan kötü. İkisi de geçerse t'si büyük olan. Geçen yoksa **Kaldı**.
+  - **Seçim (2023-07 → 2024-06, bir kez):** fark > 0, DD en çok 1 puan kötü.
+  - **Ayrılmış dönem (2024-07 → 2026-11, bir kez), işe yarar:** fark > 0, t ≥ 1, aynı oynaklıkta DD ≤ %33,9. O zaman ileriye dönük satır eklenir.
+- **Yalnız bilgi:** her φ'nin tek başına Sharpe'ı (tek saat seçimi yapılmayacak) ve φ sepetlerinin getiri ilişkisi.
+- **Bilinenler (sızıntı):** v2'nin bütün dönem sonuçları biliniyor. 8 saatlik bacak zaten 0, 8, 16'da karar verdiği için çeşitlendirmenin bir kısmı alınmış durumda. EXP-098'de 4 saatlik kararla 4 - 24 saat
+  ufuklu model geliştirmede kazanıp seçimde kaybetti; orada ufuk da kısaydı, burada değil.
+- **Beklenti:** orta; fark küçük (+0,02 - 0,04) olabilir.
+
+### EXP-132 · Ani sıçramada alış (dakikalık)
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; aşağıdaki sızıntı dışında sıçramada alış hiçbir dönemde ölçülmedi)
+- **Neden:** EXP-099'un geliştirme taramasında (120 ayar) sıçramada **satış**, k 1 - 4 aralığının neredeyse her ayarında işlem başına net 6 - 41 bps kaybetti; komisyonu (4 - 9 bps) aşan kayıp, piyasadan bağımsız
+  sıçramaların sürdüğünü düşündürüyor. Ters yön, sıçrarken alış, denenmedi. Ayrıca EXP-094'ün teşhisinde v2'nin en büyük kayıplarının bir kısmı short tuttuğu coinin birden fırlamasıydı (LAB, DEXE, TAC): bu kaynak
+  tam o anlarda long olur.
+- **Hipotez:** coin piyasadan bağımsız olarak dakikalar içinde sert yükselince hareket kısa süre aynı yönde sürer; piyasa emriyle alış maliyetin üstünde kazandırır ve v2'nin short kayıplarıyla ters yönde çalışır.
+- **Kural:** sapma d = coinin piyasadan (o ayın ilk 80 coininin ortancası) arındırılmış dakikalık log getirisinin üstel ortalaması (yarı ömür τ), EXP-099'daki tanım. σ = son 7 günün saatlik oynaklığı.
+  - Giriş: d, t dakikasının kapanışında k σ'yı **yukarı keserse** t + 1'in kapanışında piyasa emriyle alış (7 bps; bir dakika gecikme payı içeride). Coin başına tek pozisyon.
+  - Çıkış: H dakika sonra kapanışta piyasa emriyle (7 bps). Ay sonunda açık pozisyon kapanır. Fonlama gerçek anlarında maliyet olarak düşülür.
+- **Portföy:** EXP-099'un ağırlığı: min(0,05 x %1 / σ, 0,1); toplam brüt en çok 1x (sığmayan emir yapılmaz).
+- **Denenecekler (geliştirme, hepsi kayda):** τ 15, 60, 240; k 2, 3, 4, 6; H 15, 60, 240, 720 (48 ayar). Sonra hata incelemesinden en çok 8 ek kuruluş.
+- **Aday seçimi (geliştirme):** tek başına Sharpe ≥ 1,5, beş yarıyılın en az dördü artı, tabanda aynı oynaklıkta fark > 0 ve t ≥ 2, komşu ayarların çoğu aynı yönde. Birden çok ise t'si en büyük olan. Yoksa **Kaldı**.
+  - Aday ayrıca bir dakika daha geç girişte ve işlem başına 10 bps ek kaymada artı kalmalı.
+- **Seçim (bir kez):** tek başına Sharpe ≥ 1, fark > 0, 10 bps ek kaymayla toplam > 0.
+- **Ayrılmış dönem (bir kez; dakikalık veri o zaman indirilir), işe yarar:** fark > 0 ve t ≥ 2, 10 bps ek kaymayla kaynağın toplamı > 0, taban DD'si aynı oynaklıkta ≤ %33,9. O zaman ileriye dönük satır eklenir. Değilse **Kaldı**.
+- **Bilinenler (sızıntı):** EXP-099 taramasındaki satış tarafı sonuçları (yalnız geliştirme). EXP-101: çöküşten sonra alış geliştirme ve seçimde kazanıp ayrılmış dönemde sıfırlandı; dakikalık kenarlar sönebiliyor.
+- **Beklenti:** düşük - orta. Satışın kaybı, limit emrin yalnız fiyat geçince dolmasından da geliyor olabilir; o pay piyasa emriyle alışta kazanca dönmez.
