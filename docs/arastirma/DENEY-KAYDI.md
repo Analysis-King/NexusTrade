@@ -9672,3 +9672,15 @@ ettikleri için rakamlar değişebilir.
 - **Zayıflıklar:** yeni coinlerin betası 1'den yüksek olabilir; bire bir koruma yükselişte eksik kalır. İlk günlerde makas geniş, 10 bps iyimser olabilir. Yeni vadelilerde short fonlama ödeyebilir (ölçünün içinde).
 - **Beklenti:** orta.
 - **Dosyalar (sha256, ilk 12):** ana klasörde `data/experiments/EXP-126_yeni/`: sim126.py 26c70d301d1c, olay126.py 36d77e9df520, olay126.json db262061ccbc.
+- **Tasarım (2021-01 → 2024-06, 211 olay; net = maliyet ve fonlama sonrası):**
+
+  | E, P | Net ort. (medyan) | İsabet | 2021 / 2022 → 2023-06 / 2023-07 → 2024-06 | Sınırda kapanan | Kaynak Sh (t) | Taban fark (t) |
+  |---|---|---|---|---|---|---|
+  | 24 saat, 14 gün | +%3,0 (+11,6) | %65 | +6,5 / +2,9 / +1,0 | 45 | 0,70 (1,39) | +0,009 (1,2) |
+  | **24 saat, 30 gün** | **+%5,8 (+15,5)** | %65 | +12,1 / +2,3 / +4,6 | 58 | **1,08 (2,07)** | +0,015 (1,6) |
+  | 24 saat, 44 gün | +%5,9 (+14,6) | %62 | +14,7 / +4,0 / +2,2 | 66 | 0,93 (1,76) | +0,016 (1,5) |
+  | 72 saat, 14 gün | +%1,8 (+11,2) | %66 | +2,5 / +4,5 / −0,3 | 43 | 0,46 (0,86) | +0,005 (0,7) |
+  | 72 saat, 30 gün | +%3,4 (+13,1) | %62 | +8,3 / +2,8 / +0,9 | 59 | 0,64 (1,14) | +0,008 (0,8) |
+  | 72 saat, 44 gün | +%4,1 (+13,1) | %61 | +11,2 / +4,2 / +0,1 | 66 | 0,68 (1,20) | +0,011 (1,0) |
+
+  Yalnız 24 saat / 30 gün bütün şartları tuttu, t eşiğini kıl payı (2,07). En kötü olay −%1,5 (CYBER). Taban DD 21,0 → 23,1. Ayrılmış döneme bu ayarla gidiliyor (sonuç görülmeden yazıldı).
