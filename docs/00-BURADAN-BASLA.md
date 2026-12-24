@@ -454,6 +454,8 @@ dolmadan bırakılmamasını şart koşuyor.
     oynatıyor (medyan +%2,6, Upbit'te +%20 - 24). Ders: kazanç listelemeden değil, listelemenin yarattığı sıçramadan geliyor.
   - EXP-126 (yeni listelenen vadeliyi 24 saat sonra, 30 gün, endekse karşı short; v2'nin girmediği ilk 45 gün) tasarımı kıl payı geçti, ayrılmış dönemde kaldı: 370 olayda net +%0,9, kaynak t 0,3,
     tabanda fark −0,011. Yeni coin zayıflığı 2025 ortasından sonra tersine döndü.
+  - EXP-127 (CoinMetrics zincir üstü verileriyle haftalık uzun-kısa: aktif adres, transfer, bakiyeli adres, arz, MVRV) geliştirmede kaldı: 9 kuruluşun en iyisi t 1,95, tabanda fark t 0,6. Fiyat dışı
+    yavaş veri beşinci kez katkı vermedi; bu sınıfta yeni arama önerilmiyor.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi; en sonda EXP-120: `ileri120.py indir`, `ileri120.py 2026-12-20 2027-01-01` ve EXP-124: `ileri124.py indir`,
   `ileri124.py 2026-12-20 2027-01-01`).
 

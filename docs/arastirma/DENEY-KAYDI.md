@@ -158,7 +158,7 @@ olduğundan iyi görünür.
 | EXP-124 | Upbit won pazarı listelemesinden 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; ileriye dönük ölçüm (EXP-123 benzetimi, donmuş) | İleriye dönük ölçüm (gerçek emir yok) | 2026-12-24 | Yalnız 2026-12-25'ten sonraki duyurular; karar 40 duyuru birikince (beklenen 2028 başı), 2027 Temmuz'da ara okuma | İleriye dönük testte |
 | EXP-125 | Bithumb (Güney Kore) won piyasası açıldıktan 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; Upbit kuralının (EXP-123) ayrı olaylarda sınaması | Araştırma (olay benzetimi) | 2026-12-24 | Tasarımda kaldı: 68 olayda net +%0,45 (t 0,8, eşik 1,3), ikinci alt dönem eksi. Bithumb açılışı fiyatı az oynatıyor (medyan +%2,6; Upbit'te +%20 - 24), geri verilecek sıçrama yok. Ayrılmış dönem açılmadı | Kaldı |
 | EXP-126 | Yeni listelenen USDT vadelileri ilk günlerinden sonra endekse karşı short (EXP-026'nın piyasa yönünden arındırılmış hali; v2'nin girmediği ilk 45 gün) | Araştırma (saatlik benzetim) | 2026-12-24 | Tasarımı kıl payı geçti (208 olay, net +%6,0, kaynak t 2,2), ayrılmış dönemde kaldı: 370 olayda net +%0,9, kaynak t 0,3, tabanda fark −0,011, DD %34,4. Etki 2025 ortasından sonra tersine döndü | Kaldı |
-| EXP-127 | Zincir üstü verilerle (aktif adres, transfer, bakiyeli adres, arz, MVRV; CoinMetrics açık API) haftalık uzun-kısa, 7 sinyal | Araştırma (saatlik benzetim) | 2026-12-24 | Ön kayıt; henüz ölçülmedi | Çalışıyor |
+| EXP-127 | Zincir üstü verilerle (aktif adres, transfer, bakiyeli adres, arz, MVRV; CoinMetrics açık API) haftalık uzun-kısa, 7 sinyal | Araştırma (saatlik benzetim) | 2026-12-24 | Geliştirmede kaldı: 7 sinyalin en iyisi t 1,6 (adres büyümesi); 2 ek kuruluşun en iyisi (ucuzluk + düşük MVRV) t 1,95 ama tabanda fark t 0,6 (eşik 1). Sinyaller geçmiş fiyattan arındırılınca sıfıra yakın. Seçim ve ayrılmış dönem açılmadı | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9705,7 +9705,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-127 · Zincir üstü verilerle haftalık uzun-kısa (CoinMetrics)
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-24; o ana kadar hiçbir sinyalin getirisine bakılmadı).
+- **Durum:** Kaldı (geliştirmede; seçim ve ayrılmış dönem açılmadı). Ön kayıt 2026-12-24, e793f03; o ana kadar hiçbir sinyalin getirisine bakılmadı.
 - **Neden:** EXP-123 - 126 olay kaynaklarının tutsa bile küçük kaldığını gösterdi. Zincir üstü kullanım tabandaki hiçbir kaynakta yok; akademik çalışmalar (ağ büyümesi, adres / değer oranı) kesitsel getiriyle
   ilişki bildiriyor. Kullanıcı 2026-12-24'te indirmeyi onayladı.
 - **Veri:** CoinMetrics'in ücretsiz (community) API'si, günlük, 2020-06 → 2026-11, 10,7 MB inen. Ölçüler: AdrActCnt, TxCnt, TxTfrCnt, AdrBalCnt, SplyCur, IssTotNtv, CapMVRVCur, CapMrktCurUSD.
@@ -9731,3 +9731,22 @@ ettikleri için rakamlar değişebilir.
   karşılaştırılamaz (bu yüzden değişim ölçüleri). DOT, XTZ, BSV, GAS, NEO serileri dönem içinde bitiyor.
 - **Beklenti:** düşük (EXP-097, 109, 110, 111: fiyat dışı yavaş veriler tabana katkı vermedi).
 - **Dosyalar (sha256, ilk 12):** ana klasörde `data/experiments/EXP-127_zincir/`: sim127.py 2a23a1712c5f, ham/gunluk.csv.gz b689a28c28d2.
+- **Geliştirme (2021-01 → 2023-06, 130 hafta, ort. 38 - 43 coin):**
+
+  | Sinyal | Kaynak günde | Sh | t | İki yarı Sh | Taban fark (t) | 1 haftalık sıra korelasyonu (t) | Fiyattan arındırılmış (t) |
+  |---|---|---|---|---|---|---|---|
+  | adres büyümesi | +%0,051 | 0,98 | 1,61 | 1,0 / 1,1 | −0,047 (−1,4) | +0,015 (1,0) | +0,017 (1,2) |
+  | transfer büyümesi | +%0,028 | 0,58 | 0,97 | 0,5 / 0,8 | −0,056 (−1,7) | +0,013 (0,8) | +0,018 (1,3) |
+  | sahip büyümesi | −%0,027 | −0,24 | −0,36 | −0,5 / 0,5 | −0,066 (−1,4) | +0,002 (0,1) | +0,007 (0,5) |
+  | ucuzluk (adres / değer) | +%0,046 | 0,80 | 1,42 | 0,8 / 1,1 | −0,033 (−0,9) | +0,037 (2,0) | +0,015 (1,0) |
+  | düşük MVRV | +%0,035 | 0,66 | 1,09 | 0,8 / 0,5 | +0,031 (0,8) | +0,024 (1,3) | +0,013 (0,9) |
+  | düşük arz artışı | +%0,009 | 0,25 | 0,43 | 0,7 / −0,7 | −0,049 (−1,4) | −0,004 (−0,3) | −0,009 (−0,7) |
+  | ağ büyümesi (bileşik) | +%0,021 | 0,47 | 0,77 | 0,5 / 0,5 | −0,044 (−1,3) | +0,013 (0,8) | +0,015 (1,1) |
+  | **ek 1:** ucuzluk, 4 haftaya yayılmış | +%0,028 | 0,52 | 0,95 | 0,4 / 0,9 | −0,044 (−1,2) | | |
+  | **ek 2:** değer (ucuzluk + düşük MVRV) | +%0,075 | 1,19 | 1,95 | 1,3 / 1,3 | +0,023 (0,6) | | |
+
+- **Karar:** **Kaldı.** Hiçbir kuruluş t ≥ 2 şartını tutmadı; en yakını (ek 2) taban farkı şartında da kaldı (t 0,6, eşik 1). 9 denemenin en iyisinin t 1,95 olması şansla da beklenir; eşik gevşetilmedi.
+- **Tanı:** sinyaller son 1 / 7 / 30 gün getirisi, oynaklık ve hacimden arındırılınca sıra korelasyonu en çok +0,018 (t 1,3): zincir üstü kullanım fiyatın zaten taşıdığından fazlasını az söylüyor.
+- **Ders:** fiyat dışı yavaş veri sınıfı (konum, kilit / arz, protokol geliri, sabit coin arzı, zincir üstü kullanım) beşinci kez tabana katkı vermedi. Sharpe'ı 1 civarında bir kaynak, Sharpe'ı 5,6 olan
+  tabana doğru boyda bile günde ~+%0,02 ekler. Bu sınıfta yeni arama önerilmiyor.
+- **Dosyalar:** `sim127.py`, `ek127.py`, `indir127.py` ve deneme kaydı duruyor; indirilen veri silindi (45 saniyede yeniden iner).
