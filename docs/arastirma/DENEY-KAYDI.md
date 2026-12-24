@@ -10015,3 +10015,19 @@ ettikleri için rakamlar değişebilir.
   - **Ayrılmış dönem (bir kez), işe yarar:** (a) < 0 ve t ≤ −2, (b) > 0, taban DD'si aynı oynaklıkta ≤ %33,9. O zaman gerçek işlemlerle doğrulanır ve ileriye dönük satır eklenir; donmuş D240 satırı değişmez.
 - **Bilinenler (sızıntı):** P, S, T, D60, D240, B240'ın bütün dönemlerdeki maliyeti. D240'ın S240'a üstünlüğü ayrılmış dönemde t −1,5'e inmişti.
 - **Beklenti:** orta. Derin limit dolmadığında fiyat ters yöne gitmiştir; kazancın bir kısmını bu yer.
+- **Geliştirme (2021-01 → 2023-06):** D25 donmuş D240 ile birebir aynı (denetim). Kayıtlı ağırlıklarla kurulan v2 + D240, tabandaki v2 ile 0,990 ilişkili.
+
+  | Yöntem | Maliyet (bps) | D240'a fark (t) | Ucuz ay | v2 gün / Sharpe | Tabanda fark (t) | Taban DD |
+  |---|---|---|---|---|---|---|
+  | P (piyasa) | 8,23 | +5,23 (5,5) | 6/30 | +%0,543 / 4,95 | −0,087 (−5,1) | %19,8 |
+  | D240 (0,25 σ) | 3,00 | | | +%0,636 / 5,69 | | %16,1 |
+  | D50 | 0,73 | −2,28 (−3,4) | 19/30 | +%0,676 / 5,98 | +0,034 (3,0) | %15,8 |
+  | D75 | 0,64 | −2,37 (−2,6) | 21/30 | +%0,677 / 5,99 | +0,050 (2,9) | %15,7 |
+  | D100 | 1,35 | −1,66 (−1,6) | 21/30 | +%0,663 / 5,91 | +0,044 (2,1) | %14,5 |
+  | D150 | 4,49 | +1,49 (1,3) | 16/30 | +%0,607 / 5,41 | −0,017 (−0,8) | %15,0 |
+  | **M2 (yarı 0,25 + yarı 0,75; aday)** | 1,82 | −1,18 (−2,6) | 21/30 | +%0,657 / 5,89 | **+0,029 (3,4)** | %16,0 |
+  | M3 (üçte bir 0,25 / 0,5 / 1) | 1,69 | −1,31 (−2,4) | 20/30 | +%0,659 / 5,91 | +0,031 (3,1) | %15,6 |
+  | A50 / A100 (yaklaşan) | 1,34 / 1,93 | −1,66 (−2,7) / −1,08 (−1,1) | 19 / 19 | +%0,665 / +%0,653 | +0,025 (2,3) / +0,037 (1,9) | %16,2 |
+
+  - Derinlik eğrisi düzgün: 0 σ 5,8 → 0,25 σ 3,0 → 0,5 σ 0,7 → 0,75 σ 0,6 → 1 σ 1,4 → 1,5 σ 4,5 bps.
+- **Aday (seçim dönemi açılmadan önce sabitlendi):** kural gereği portföy t'si en büyük olan **M2**. Seçim ve ayrılmış dönemde yalnız M2 ölçülür. Dosya (sha256, ilk 12): d135.py 34969ed2149d.
