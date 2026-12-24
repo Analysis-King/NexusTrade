@@ -159,6 +159,7 @@ olduğundan iyi görünür.
 | EXP-125 | Bithumb (Güney Kore) won piyasası açıldıktan 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; Upbit kuralının (EXP-123) ayrı olaylarda sınaması | Araştırma (olay benzetimi) | 2026-12-24 | Tasarımda kaldı: 68 olayda net +%0,45 (t 0,8, eşik 1,3), ikinci alt dönem eksi. Bithumb açılışı fiyatı az oynatıyor (medyan +%2,6; Upbit'te +%20 - 24), geri verilecek sıçrama yok. Ayrılmış dönem açılmadı | Kaldı |
 | EXP-126 | Yeni listelenen USDT vadelileri ilk günlerinden sonra endekse karşı short (EXP-026'nın piyasa yönünden arındırılmış hali; v2'nin girmediği ilk 45 gün) | Araştırma (saatlik benzetim) | 2026-12-24 | Tasarımı kıl payı geçti (208 olay, net +%6,0, kaynak t 2,2), ayrılmış dönemde kaldı: 370 olayda net +%0,9, kaynak t 0,3, tabanda fark −0,011, DD %34,4. Etki 2025 ortasından sonra tersine döndü | Kaldı |
 | EXP-127 | Zincir üstü verilerle (aktif adres, transfer, bakiyeli adres, arz, MVRV; CoinMetrics açık API) haftalık uzun-kısa, 7 sinyal | Araştırma (saatlik benzetim) | 2026-12-24 | Geliştirmede kaldı: 7 sinyalin en iyisi t 1,6 (adres büyümesi); 2 ek kuruluşun en iyisi (ucuzluk + düşük MVRV) t 1,95 ama tabanda fark t 0,6 (eşik 1). Sinyaller geçmiş fiyattan arındırılınca sıfıra yakın. Seçim ve ayrılmış dönem açılmadı | Kaldı |
+| EXP-128 | Taban sistem (v2 + dip + kilit) 250 - 25.000 USDT'lik hesapta uygulanabilir mi: Binance'in en küçük emir tutarı ve adım kuralları | Uygulanabilirlik ölçümü (saatlik benzetim) | 2026-12-24 | Ön kayıt; henüz ölçülmedi | Çalışıyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9750,3 +9751,22 @@ ettikleri için rakamlar değişebilir.
 - **Ders:** fiyat dışı yavaş veri sınıfı (konum, kilit / arz, protokol geliri, sabit coin arzı, zincir üstü kullanım) beşinci kez tabana katkı vermedi. Sharpe'ı 1 civarında bir kaynak, Sharpe'ı 5,6 olan
   tabana doğru boyda bile günde ~+%0,02 ekler. Bu sınıfta yeni arama önerilmiyor.
 - **Dosyalar:** `sim127.py`, `ek127.py`, `indir127.py` ve deneme kaydı duruyor; indirilen veri silindi (45 saniyede yeniden iner).
+
+### EXP-128 · Taban sistem küçük hesapta da çalışır mı (en küçük emir ve adım kuralları)
+
+- **Durum:** Çalışıyor (ön kayıt 2026-12-24; ölçümden önce yazıldı).
+- **Neden:** EXP-098 ve EXP-099 en küçük emir tutarını modellemedi. v2 günde ~117 emir veriyor, ortanca emir sermayenin ~%1'i; kilit short'unun koruması 80 coinlik endeks. Küçük hesapta bunların bir kısmı
+  yapılamaz. Kullanıcı 2026-12-24'te ölçümü onayladı. Yeni sinyal ya da ayar aranmıyor.
+- **Dönem:** 2024-07 → 2026-11. Bu dönemin getirisi biliniyor; ölçülen şey getiri değil, **aynı dönemde sınırsız hesaba göre fark**.
+- **Borsa kuralları (Binance `exchangeInfo`, 2026-12-24):** 517 USDT vadelinin 511'inde en küçük emir 5 USDT; BTC 50; ETH, BCH, LTC, ETC, LINK 20. Adımın USDT karşılığı medyan 0,02, %95'inde ≤ 0,6;
+  BTC ~48, QNT 12, AAVE 9. Emir sınırı dakikada 1200. Pozisyon azaltan emirde en küçük tutar aranmaz (reduceOnly).
+- **Benzetim (`sim128.py`):** tek hesap, **net hedef** = v2 (%42) + kilit short'u + korumasının endeks payı (ayın ilk 80 coini, eşit). 4 saatte bir karar, bant 0,005, maliyet 3,76 bps (EXP-098'de ölçülen D240
+  ortalaması, bütün hesaplarda aynı), fonlama dahil. Hesap büyüklüğü sabit sayılır (kâr çekiliyor). Artıran emir en küçük tutarın altındaysa: yarısı ve üstü en küçük tutara yuvarlanır, altı yapılmaz.
+- **Dip merdiveni:** dakikalık veri silindiği için olaylar saatlik mumdan vekille (dibi piyasadan 6 / 8 / 10 / 12 σ aşağı inen ilk 80 coin); konabilen ağırlık payı kaynağın bilinen saatlik getirisiyle çarpılır.
+- **Hesaplar:** 250 (bilgi), 500, 1.000, 5.000, 25.000 USDT. Duyarlılık: adım bugünkü fiyatla; hiç yuvarlama yapmadan.
+- **Ölçüt:** bir hesap büyüklüğü **yeterli** sayılır: günlük getiri sınırsız hesabın (aynı benzetim) ≥ %90'ı ve en büyük düşüş ondan en çok 3 puan kötü. Yeterli olan en küçük hesap yazılır.
+  Sınırsız hesap, ayrı ayrı hesaplanan tabandan (+%0,539) belirgin farklıysa bu fark da ayrıca yazılır.
+- **Ölçülmeyenler:** emrin kendi etkisi (25.000 USDT'de ihmal edilir), kısmi dolum, kesinti, ADL, teminat ve likidasyon. Kapanmış coinlerin kuralı bilinmiyor (5 USDT ve 1 USDT adım varsayıldı); eski
+  dönemde kurallar farklı olabilir.
+- **Beklenti:** 1.000 USDT ve üstünde kayıp küçük, 500'de belirgin.
+- **Dosyalar (sha256, ilk 12):** ana klasörde `data/experiments/EXP-128_hesap/`: sim128.py eac616963dbf, kural128.json 35aeb4998c25.
