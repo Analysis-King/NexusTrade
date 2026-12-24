@@ -164,7 +164,8 @@ olduğundan iyi görünür.
 | EXP-130 | Taban sistemin yarım dip merdivenli hâli (v2 %42 + 0,5 x dip + kilit), tam dipli satırla yan yana | İleriye dönük satır (mevcut günlük serilerden) | 2026-12-24 | Henüz ileri veri yok; geçmişte +%0,487 / gün (tam dip +%0,540) | İleriye dönük testte |
 | EXP-131 | v2'nin günlük modelinin karar saatini bölmek: tek 00:00 UTC yerine günün 3 ya da 6 farklı saatinde karar veren eş parçalar | Araştırma (portföy) | 2026-12-25 | Ön kayıt | Sürüyor |
 | EXP-132 | Ani sıçramada alış: coin piyasadan bağımsız sert yükselince piyasa emriyle long, süreli çıkış (dip merdiveninin aynası) | Araştırma (dakikalık benzetim) | 2026-12-25 | Geliştirmede kaldı: 48 ayarın 48'i eksi, işlem başına kayıp maliyet kadar (−10 ile −38 bps). Orta boy sıçrama sürmüyor da dönmüyor da; aşırı sıçrama (6 - 8 σ) sönüyor (EXP-133) | Kaldı |
-| EXP-133 | Aşırı sıçramadan sonra short: coin 15 - 60 dakikada 6 - 10 σ yükselince bir dakika sonra piyasa emriyle short, süreli çıkış | Araştırma (dakikalık benzetim) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-133 | Aşırı sıçramadan sonra short: coin 15 - 60 dakikada 6 - 10 σ yükselince bir dakika sonra piyasa emriyle short, süreli çıkış | Araştırma (dakikalık benzetim) | 2026-12-25 | Geliştirmede güçlü (258 işlem, +195 bps, Sh 2,74), seçimde kaldı: 120 işlem, −19 bps, Sh −0,10. Kazanma %72 ama iki haber sıçraması (XRP −%62, XLM −%53; 2023-07) her şeyi sildi | Kaldı |
+| EXP-134 | EXP-133'ün hatası düzeltilmiş hâli: sakin coinler (σ < %0,6) dışarıda, coin başına pay sınırlı, %30 zarar sınırı; ayrılmış dönemde tek atış | Araştırma (dakikalık benzetim) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9916,7 +9917,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-133 · Aşırı sıçramadan sonra short (dakikalık)
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; portföy, Sharpe, tabana katkı hiçbir dönemde hesaplanmadan yazıldı)
+- **Durum:** Kaldı (seçimde; ön kayıt 2026-12-25, 0624145; portföy, Sharpe, tabana katkı hiçbir dönemde hesaplanmadan yazıldı)
 - **Neden:** EXP-132'nin hata incelemesi, dakikalar içinde 6 σ'dan çok sıçrayan coinin sonraki 1 - 12 saatte geri verdiğini gösterdi. Bu, EXP-132 hipotezinin tersi ve geliştirme verisine bakılarak bulundu;
   geliştirmedeki sonuç bu yüzden kanıt değil. İlk tarafsız ölçüm seçim dönemi.
 - **Hipotez:** aşırı sıçramayı kovalayan alıcı tükenir; bir dakika bekleyip piyasa emriyle short giren maliyetin belirgin üstünde kazanır.
@@ -9943,4 +9944,33 @@ ettikleri için rakamlar değişebilir.
   - Dayanıklılık (aday): 1 dakika daha geç +195, 5 dakika daha geç +166 bps; işlem başına 10 bps ek kayma +%0,028, 60 bps +%0,020 / gün.
   - Yığılma yok: 119 coin, 187 gün; en iyi 10 işlem kazancın %34'ü, en iyi 5 gün %22'si. 2021 / 2022 / 2023H1: +242 / +300 / +137 bps (ağırlıksız). En kötü işlem −%37. Fonlamanın payı −5 bps.
 - **Aday (seçim dönemi açılmadan önce sabitlendi):** kural gereği t'si en büyük olan: **τ 15, k 8, H 240, stop yok, w = min(0,05 x %1 / σ, 0,1), brüt ≤ 1x.** Boy x2 ve %30 stop yalnız bilgi satırı.
-  Dosyalar (sha256, ilk 12): sic132.py f4bf54e3d75a, s133.py 6e0fc4903400.
+  Dosyalar (sha256, ilk 12): sic132.py f4bf54e3d75a, s133.py 6e0fc4903400.- **Seçim (2023-07 → 2024-06, bir kez): kaldı.** 120 işlem, kazanma 0,72, ağırlıklı ortalama −19 bps; −%0,005 / gün, Sharpe −0,10, DD %11,0, tabanda fark 0,000 (t 0,0). Bilgi: %30 stop'lu +35 bps, Sharpe 0,40; boy x2 fark −0,045.
+  - Zararın neredeyse tamamı 2023-07-13'teki iki işlem: XRP −%62, XLM −%53 (XRP davasında mahkeme kararı). 12 ayın 10'u artı.
+- **Hata incelemesi (geliştirme ve seçim birlikte; τ 15 ve 60, k 8, eşit ağırlık, net bps):**
+
+  | Grup | Geliştirme τ 15 / 60 | Seçim τ 15 / 60 |
+  |---|---|---|
+  | Hacimde ilk 10 coin | +348 / +217 | −33 / −150 |
+  | Hacim sırası 40 - 80 | +262 / +59 | +40 / +46 |
+  | **σ < %0,6 (sakin coin)** | **+39 / −1** | **−246 / −155** |
+  | σ %0,6 - 1 | +219 / +70 | +367 / +143 |
+  | σ > %1,5 | +542 / +153 | +692 (4 işlem) / +280 |
+
+  - Büyük / küçük ayrımı iki dönemde tutmuyor. Tutan tek ayrım coinin sakinliği: sakin coinde 8 σ, %5'ten küçük bir hareket; geri verecek yer az ve sıçrama çoğu kez haber. 1 / σ ağırlığı en büyük payı tam bunlara veriyor.
+- **Karar:** **Kaldı**; ayrılmış dönem bu kurala açılmadı.
+- **Ders:** kazanma oranı %72 olan bir short bile iki olayla sıfırlanabiliyor (EXP-119'un deseni). Dosya: sec133.py 57bdeead4018.
+
+### EXP-134 · Aşırı sıçramadan sonra short, hatası düzeltilmiş tek kural
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; bu kuruluşun portföyü hiçbir dönemde hesaplanmadan, 2024-07 sonrası dakikalık veri indirilmeden yazıldı)
+- **Neden:** EXP-133'ün hatası belli ve iki dönemde de aynı yerde. Kullanıcının isteği hatayı bulup önleyerek yeniden denemek.
+- **Kural (tek kuruluş, ayar taraması yok):** EXP-133 adayı (τ 15, k 8, H 240, bir dakika gecikmeli piyasa emri, 7 + 7 bps) ve üç değişiklik:
+  1. **σ ≥ %0,6** (saatlik, 7 gün): sakin coin yok.
+  2. **w = min(0,1 x %1 / σ, 0,1):** coin başına en çok sermayenin %10'u; σ < %1 için pay artmaz.
+  3. **Zarar sınırı:** dakika kapanışı girişin %30 üstüne çıkarsa o kapanıştan 10 bps ek kaymayla çıkış. Getiri için değil, sınırsız kaybı kesmek için (EXP-133'te getiriyi az düşürmüştü).
+- **Tasarım denetimi (geliştirme ve seçim; ikisi de artık görülmüş, kanıt değil):** iki dönemde de Sharpe ≥ 1,5, fark > 0, 10 bps ek kayma ve 1 dakika gecikmeyle artı. Tutmazsa **Kaldı**, ayrılmış dönem açılmaz.
+- **Ayrılmış dönem (2024-07-01 → 2026-11-30, tek atış):** **işe yarar**, eğer tabanda aynı oynaklıkta fark > 0 ve t ≥ 2, 10 bps ek kaymayla kaynak artı, taban DD'si aynı oynaklıkta ≤ %33,9. Değilse **Kaldı** ve
+  sıçrama sonrası short bir daha geçmiş veride denenmez.
+- **Geçerse:** gerçek işlemlerle (aggTrades, en az 100 giriş) doğrulama: ortalama işlem benzetimin en az yarısı. Sonra ileriye dönük satır.
+- **Bilinenler (sızıntı):** ayrılmış dönem için sıçrama ölçümü hiç yapılmadı. Ama o dönemde short'ları vuran büyük sıçramalar olduğu biliniyor (EXP-094: LAB, DEXE, TAC; EXP-119: ALPACA).
+- **Beklenti:** düşük - orta. Dosya (sha256, ilk 12): s134.py c498971eb006.
