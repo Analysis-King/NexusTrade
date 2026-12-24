@@ -176,6 +176,7 @@ olduğundan iyi görünür.
 | EXP-142 | v2'ye uzun ufuk bacağı: aynı özellikler ve ağaç, hedef 5 - 14 gün | Araştırma (kesitsel model) | 2026-12-25 | Geliştirmede kaldı: bacak tek başına Sh 2,99, tabanla ilişki 0,46; eklenince fark −0,027 (t −1,4), yarım ağırlıkla −0,012 (t −1,1) | Kaldı |
 | EXP-143 | Kısa hafızalı model (faktör momentumu): v2'nin özelliklerinden hangileri son 1 - 4 ayda çalıştıysa ona göre tahmin | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: en iyisi (60 günlük ridge) v2 çıkınca IC +0,019, t 2,6 (şart 3), iki yarıda artı, v2 ile ilişki 0,21 (→ EXP-144) | Kaldı |
 | EXP-144 | EXP-143'ün gürültüsü azaltılmış hâli: 8 saatlik ızgara, 3 ufuk ve 3 pencerenin ortalaması olan tek bir kısa hafızalı ridge | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: IC +0,034 (t 4,3), v2 çıkınca +0,017 (t 2,2; şart 3); yarılar +0,011 / +0,023 | Kaldı, konu kapatıldı |
+| EXP-145 | Kore primi: coinin Upbit (won) fiyatının Binance fiyatından farkı ve Upbit'teki hacim payı, v2'nin bilmediği bir kesit sinyali mi | Araştırma (kesitsel sinyal, başka borsa verisi) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10297,3 +10298,21 @@ ettikleri için rakamlar değişebilir.
 - **Ders:** özelliklerin getirisi zamanla değişiyor ama değişimin öngörülebilen kısmı küçük; v2'nin bütün geçmişle öğrenmesi yeterli.
 - **Dosyalar:** ana klasörde `data/experiments/EXP-143_faktor/` (EXP-143 ve 144'ün kodu). Eğitim verileri, panel ve dakikalık veri silindi; yalnız v2'nin geliştirme ve seçim tahminleri
   (`EXP-142_uzun/tah_2024-07-01_0.npz`, `_8s.npz`, 16 MB) yeni sinyalleri v2'den arındırmak için tutuldu.
+
+### EXP-145 · Kore primi (Upbit - Binance fiyat farkı)
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; yalnız biçim denemesi yapıldı (3 istek), hiçbir prim ya da getiri hesaplanmadan yazıldı)
+- **Neden:** Binance fiyat ve hacim verisinden 1 saat - 14 gün arası bütün ufuklar denendi (EXP-131 - 144); yeni model aynı bilgiyi veriyor. Bağımsız bilgi başka bir yerden gelmeli. Won pazarı sermaye kontrolü
+  yüzünden arbitrajla hemen kapanmaz; coin başına prim Koreli bireysel yatırımcının o coine yüklenmesini gösterir. Projede başka borsanın fiyatı hiç kullanılmadı.
+- **Hipotez:** diğer coinlere göre primi ya da Upbit hacim payı yükselen coin aşırı talep görmüştür ve sonraki 1 - 3 günde kesitin gerisinde kalır (ya da talep sürer; işaret geliştirmede belirlenir).
+- **Veri (kullanıcı 2026-12-25'te onayladı):** `api.upbit.com` herkese açık 4 saatlik won mumları, 2020-06'dan bugüne; yalnız v2 evrenine giren coinler ve o aylar (45 gün ısınmayla); saniyede en çok 5 istek; en çok 100 MB.
+  **Zayıflık:** Upbit kaldırdığı coinlerin geçmişini vermiyor; kapsam yalnız bugün hâlâ listede olanlar (sağkalım yanlılığı). Bu yüzden geçen sonuç ancak ileriye dönük ölçümle kesinleşir.
+- **Tanımlar (karar t; yalnız t'den önce kapanan mumlar):** p = ln(won fiyatı / Binance vadeli fiyatı) − o anki kapsanan coinlerin ortancası (kur böylece düşer). Farklı coin olan eş adlar (|p| ortancası > 0,3) atılır.
+  - K1: p. K2: p'nin son 30 güne göre z değeri. K3 / K4: p'nin 24 / 4 saatlik değişimi.
+  - K5: ln(Upbit 24 saatlik hacmi / Binance 24 saatlik hacmi). K6: K5'in 30 günlük ortalamasından farkı.
+- **Birinci adım (geliştirme 2021-01 → 2023-06, günlük kararlar, 48 saat, en az 15 kapsanan coin):** v2'nin günlük tahmini kesitte çıkarıldıktan sonra kalan IC'de |t| ≥ 3 ve iki yarıda aynı işaret. Geçen yoksa **Kaldı**.
+  Bilgi: 4 ve 24 saatlik ufuk, kapsam.
+- **İkinci adım (geçen sinyallerin işaretli ortalaması, tek sinyal):** U1 / U2: v2'nin yanına üçüncü bacak (eşit / yarım; 8 saatlik karar, yumuşatma 0,7). Ö: altı sinyalin hepsi v2'nin iki modeline özellik olarak eklenir ve yeniden eğitilir.
+  Ölçü EXP-142 ile aynı: geliştirmede tabana göre aynı oynaklıkta fark > 0, t ≥ 2, iki yarıda artı, DD en çok 1 puan kötü. Karıştırılmış sinyalle fark olmamalı.
+- **Seçim (2023-07 → 2024-06, bir kez):** fark > 0. **Ayrılmış dönem (2024-07 → 2026-11, bir kez), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9. Sonra ileriye dönük satır.
+- **Beklenti:** düşük - orta. EXP-123 / 124 Upbit listelemesinin fiyatı oynattığını gösterdi; sürekli primin öngörüsü bilinmiyor.
