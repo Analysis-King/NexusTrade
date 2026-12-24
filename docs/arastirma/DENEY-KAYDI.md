@@ -175,7 +175,7 @@ olduğundan iyi görünür.
 | EXP-141 | Dip merdiveninin boyunu saatlik modele göre dağıtmak: modelin geri dönüş beklediği coinde dolum büyük, beklemediğinde küçük | Araştırma (dakikalık benzetim) | 2026-12-25 | Birinci adımda kaldı: modelin üst ve alt üçte birindeki dolumlar aynı kazanıyor (+298 / +272 bps, t 0,5); v2 yönü de ayırmıyor (t −0,1) | Kaldı |
 | EXP-142 | v2'ye uzun ufuk bacağı: aynı özellikler ve ağaç, hedef 5 - 14 gün | Araştırma (kesitsel model) | 2026-12-25 | Geliştirmede kaldı: bacak tek başına Sh 2,99, tabanla ilişki 0,46; eklenince fark −0,027 (t −1,4), yarım ağırlıkla −0,012 (t −1,1) | Kaldı |
 | EXP-143 | Kısa hafızalı model (faktör momentumu): v2'nin özelliklerinden hangileri son 1 - 4 ayda çalıştıysa ona göre tahmin | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: en iyisi (60 günlük ridge) v2 çıkınca IC +0,019, t 2,6 (şart 3), iki yarıda artı, v2 ile ilişki 0,21 (→ EXP-144) | Kaldı |
-| EXP-144 | EXP-143'ün gürültüsü azaltılmış hâli: 8 saatlik ızgara, 3 ufuk ve 3 pencerenin ortalaması olan tek bir kısa hafızalı ridge | Araştırma (kesitsel model) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-144 | EXP-143'ün gürültüsü azaltılmış hâli: 8 saatlik ızgara, 3 ufuk ve 3 pencerenin ortalaması olan tek bir kısa hafızalı ridge | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: IC +0,034 (t 4,3), v2 çıkınca +0,017 (t 2,2; şart 3); yarılar +0,011 / +0,023 | Kaldı, konu kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10283,10 +10283,15 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-144 · Kısa hafızalı ridge, gürültüsü azaltılmış
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; birleşik sinyalin IC'si hesaplanmadan yazıldı)
+- **Durum:** Kaldı, kapatıldı (birinci adımda; ön kayıt 2026-12-25, e06d3eb; birleşik sinyalin IC'si hesaplanmadan yazıldı)
 - **Neden:** EXP-143'te 60 günlük pencere günde bir kararla ~60 kesit görüyor; 54 katsayı için az. Günde üç karar ve birden çok ufuk aynı pencereden daha az gürültülü katsayı çıkarır.
 - **Sinyal (tek, seçim yok):** RR = R(L) tahminlerinin kesitte ölçeklenmiş ortalaması; L 30, 60, 120; ufuk 24, 48, 72 saat; 8 saatlik ızgara; ceza 0,1.
 - **Birinci adım:** EXP-143 ile aynı (günlük kararlarda, 48 saat; v2'nin günlük tahmini çıkınca IC t ≥ 3, iki yarıda artı). Değilse **Kaldı** ve kısa hafıza konusu kapanır.
 - **İkinci adım:** RR üçüncü bacak (8 saatlik karar, yumuşatma 0,7): U1 eşit, U2 yarım ağırlık. Ölçü ve ölçütler EXP-142 ile aynı (geliştirme: fark > 0, t ≥ 2, iki yarıda artı).
 - **Bilinenler (sızıntı):** EXP-143'ün geliştirme sonucu; pencerelerin üçü de alındığı için en iyisini seçme payı yok.
 - **Beklenti:** birinci adımı geçme olasılığı orta, portföyde t ≥ 2 olasılığı düşük.
+- **Birinci adım (geliştirme): kaldı.** RR'nin IC'si +0,0344 (t 4,3), v2 ile ilişki 0,26; v2 çıkınca +0,0170 (**t 2,2 < 3**), yarılar +0,011 / +0,023. Ortalama almak R60'ın tek başına sonucunu (t 2,6) iyileştirmedi.
+- **Karar:** **Kaldı**; portföy hesaplanmadı, kısa hafıza konusu kapandı.
+- **Ders:** özelliklerin getirisi zamanla değişiyor ama değişimin öngörülebilen kısmı küçük; v2'nin bütün geçmişle öğrenmesi yeterli.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-143_faktor/` (EXP-143 ve 144'ün kodu). Eğitim verileri, panel ve dakikalık veri silindi; yalnız v2'nin geliştirme ve seçim tahminleri
+  (`EXP-142_uzun/tah_2024-07-01_0.npz`, `_8s.npz`, 16 MB) yeni sinyalleri v2'den arındırmak için tutuldu.

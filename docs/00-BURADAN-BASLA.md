@@ -466,6 +466,9 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-135 (v2 emirlerinde daha derin limit): ilk iki dönemi geçti, ayrılmış dönemde yön doğru ama küçük (maliyet −0,4 bps, fark +0,006, t 0,9). Donmuş D240 satırı değişmedi.
   - EXP-136 (hızlı sinyalle emir zamanlaması): kaldı; aynı kazancı karıştırılmış sinyal de veriyor. Bundan sonra her sinyal, karıştırılmış eşiyle karşılaştırılır.
   - EXP-137 / 138 (ağaca ridge ya da sinir ağı katmak): kaldı; ortalama ağacın altında. Yan denetim: 30 günlük boşlukla v2'nin ağacında sızıntı izi yok.
+  - EXP-139 / 140 (her saat karar veren model): tek başına güçlü (piyasa emriyle Sharpe 3,5, limit emirle 4,3) ama bilginin çoğunu v2 zaten biliyor; tabana en iyi katkı +0,030 (t 1,3). Kaldı.
+  - EXP-141 (dip merdiveninin boyunu modele göre dağıtmak): kaldı; model iyi ve kötü dolumu ayırmıyor (t 0,5).
+  - EXP-142 (5 - 14 gün ufuklu bacak) ve EXP-143 / 144 (son 1 - 4 ayla öğrenen kısa hafızalı model): kaldı. Fiyat ve hacim verisinden yeni model aranması bitti; kalan denenmemiş alan başka borsaların fiyatları.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi; en sonda EXP-120: `ileri120.py indir`, `ileri120.py 2026-12-20 2027-01-01` ve EXP-124: `ileri124.py indir`,
   `ileri124.py 2026-12-20 2027-01-01`; EXP-130: `ileri130.py 2026-12-20 2027-01-01`).
 
