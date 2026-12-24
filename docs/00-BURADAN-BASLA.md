@@ -461,6 +461,11 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-129 (çöküş günlerinde likidasyon payı): 2021 → 2026'nın en sert 26 gününde likidasyon yok. Ama 2025-10-10'da borsa short'ları zorla kapatsaydı gün içi kayıp −%79 olurdu. Riskin kaynağı dip
     merdiveni: yarıya inince +%0,492 / gün ve aynı baskıda −%50.
   - EXP-130 (yarım dip merdiveni): ileriye dönük ikinci satır, 2026-12-20'den; karar 2027 Temmuz. Ayda bir, `ileri108.py`den sonra `ileri130.py`.
+  - EXP-131 (karar saatini 3 ya da 6 parçaya bölmek): kaldı; fark sıfır. 00:00 altı saatin en iyisi çıktı, v2'nin geçmiş rakamında küçük bir şans payı var.
+  - EXP-132 - 134 (dakikalık sıçramalar): sıçramayı satın almak hep zarar; aşırı sıçrama sonrası short iki dönemde Sharpe 2+ verip ayrılmış dönemde −0,46'ya düştü (2025-10-10'da bir günde −%20,6). Kapatıldı.
+  - EXP-135 (v2 emirlerinde daha derin limit): ilk iki dönemi geçti, ayrılmış dönemde yön doğru ama küçük (maliyet −0,4 bps, fark +0,006, t 0,9). Donmuş D240 satırı değişmedi.
+  - EXP-136 (hızlı sinyalle emir zamanlaması): kaldı; aynı kazancı karıştırılmış sinyal de veriyor. Bundan sonra her sinyal, karıştırılmış eşiyle karşılaştırılır.
+  - EXP-137 / 138 (ağaca ridge ya da sinir ağı katmak): kaldı; ortalama ağacın altında. Yan denetim: 30 günlük boşlukla v2'nin ağacında sızıntı izi yok.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi; en sonda EXP-120: `ileri120.py indir`, `ileri120.py 2026-12-20 2027-01-01` ve EXP-124: `ileri124.py indir`,
   `ileri124.py 2026-12-20 2027-01-01`; EXP-130: `ileri130.py 2026-12-20 2027-01-01`).
 

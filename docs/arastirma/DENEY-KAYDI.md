@@ -169,7 +169,7 @@ olduğundan iyi görünür.
 | EXP-135 | v2'nin limit emirlerini daha derine koymak (0,5 - 1,5 σ, kademeli, zamanla yaklaşan); D240 (0,25 σ) ile karşılaştırma | Araştırma (dakikalık dolum) | 2026-12-25 | Aday M2 (yarı 0,25 + yarı 0,75 σ) geliştirme ve seçimi geçti (fark t 3,4 ve 2,2), ayrılmış dönemde yön doğru ama küçük: maliyet −0,36 bps (t −0,9), fark +0,006 (t 0,9) | Kaldı |
 | EXP-136 | Hızlı sinyalle emir zamanlaması: 4 - 8 saat ufuklu model yeni işlem açmaz, yalnız v2'nin emirlerini bekletir ya da derinliğini seçer | Araştırma (kesitsel model + dakikalık dolum) | 2026-12-25 | Sinyal gerçek (4 saat IC +0,082, t 34) ama işe yaramıyor: C2 eşiği sayıca geçti (+0,025, t 3,1), sinyali ters çevirmek (+0,032) ya da karıştırmak (+0,026 - +0,031) aynı kazancı veriyor; kazanç derinlikten. Seçim açılmadı | Kaldı |
 | EXP-137 | v2'nin ağaç modeline başka sınıftan bir model katmak: aynı özellik ve hedefle doğrusal (ridge) ya da küçük sinir ağı, tahminlerin ortalaması | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: ağaç IC +0,065, ridge +0,023, ağ +0,030; ortalama sıralamayı bozuyor (t −4 ile −5,5). Ağ yetersiz eğitilmişti (→ EXP-138). Yan denetim: v2'nin ağacında sızıntı yok | Kaldı |
-| EXP-138 | EXP-137'nin düzeltilmiş hâli: yeterince eğitilmiş geniş sinir ağını (256 - 64) v2'nin ağaçlarıyla ortalamak | Araştırma (kesitsel model) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-138 | EXP-137'nin düzeltilmiş hâli: yeterince eğitilmiş geniş sinir ağını (256 - 64) v2'nin ağaçlarıyla ortalamak | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: ağ tek başına iyi (IC +0,053, t 9,1; ağaçla ilişki 0,83) ama ortalama ağacın altında (½: +0,0616, ağaç +0,0650; fark t −2,0) | Kaldı, konu kapatıldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10111,15 +10111,17 @@ ettikleri için rakamlar değişebilir.
   - **v2'nin ağacında sızıntı izi yok:** 30 günlük boşluk sıralamayı değiştirmiyor, 90 günde beklenen hafif sönme var.
   - Bilginin yarısı özelliklerin **etkileşiminde**: derinlik 1 → 6 IC'yi 0,034'ten 0,058'e çıkarıyor. Toplamsal modeller bu yüzden zayıf.
   - Ön kayıttaki ağ yetersiz eğitilmiş: günlük ızgarada tur başına ~25, toplam ~250 adım. Yapay sınamada da etkileşimin yalnız bir kısmını öğrenmişti.
-- **Dosyalar:** ana klasörde `data/experiments/EXP-137_model/` (EXP-137 ve 138'in kodu ve deneme kaydı).
+- **Dosyalar:** ana klasörde `data/experiments/EXP-137_model/` (EXP-137 ve 138'in kodu; eğitim verisi ve tahminler silindi, ~6 dakikada yeniden üretilir).
 
 ### EXP-138 · Yeterince eğitilmiş sinir ağını v2'nin ağaçlarıyla ortalamak
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; bu ağın portföy getirisi hiçbir dönemde, IC'si seçim ve ayrılmış dönemde hesaplanmadan yazıldı)
+- **Durum:** Kaldı, kapatıldı (birinci adımda; ön kayıt 2026-12-25, eddf286; bu ağın portföy getirisi hiçbir dönemde, IC'si seçim ve ayrılmış dönemde hesaplanmadan yazıldı)
 - **Neden:** EXP-137'nin hata incelemesi: ağ yeterince eğitilince tek başına IC +0,05'e çıkıyor ve ağaçla ilişkisi 0,79'da kalıyor. İlişki 1'den bu kadar uzakken ortalama almak gürültüyü azaltabilir.
 - **Model (G):** 54 - 256 - 64 - 4, ReLU, %20 dropout, AdamW 0,002 (kosinüs), ağırlık cezası 0,05, yığın 512, 10 tur, 8 tohum; dört ufuk birlikte. İki ızgara, takvim, hedef, evren EXP-137 ile aynı.
 - **Adaylar:** G¼ ve G½ (ağaç tahminiyle ağırlıklı ortalama). Başka ayar denenmez.
 - **Birinci adım:** p ½ ortalamanın IC'si ağacınkinden büyük, eşli fark t ≥ 3, iki yarıda artı. Değilse **Kaldı**.
 - **Geliştirme, denetim (ikinci ağaç takımı), seçim ve ayrılmış dönem kuralları EXP-137 ile aynı.**
 - **Bilinenler (sızıntı):** ağın biçimi geliştirme dönemindeki IC'ye bakılarak, iki seçenek arasından seçildi. Geliştirme sonucu bu yüzden biraz iyimserdir.
-- **Beklenti:** orta. Ders (EXP-097): IC artışı getiriye her zaman geçmiyor.
+- **Beklenti:** orta. Ders (EXP-097): IC artışı getiriye her zaman geçmiyor.- **Birinci adım (geliştirme, 910 gün, 48 saat): kaldı.** Ağ tek başına IC +0,0533 (t 9,1), ağaçla ilişki 0,83. Ortalama: p ¼ +0,0637 (fark −0,0013, t −1,6), p ½ +0,0616 (fark −0,0033, t −2,0); iki yarıda da eksi.
+- **Karar:** **Kaldı**; portföy hesaplanmadı, seçim ve ayrılmış dönem açılmadı. Model sınıfını değiştirme konusu bu özelliklerle kapatıldı.
+- **Ders:** ağ, ağacın bildiğinin daha gürültülü bir kopyasını öğreniyor. v2'nin tavanını model değil, fiyat ve hacimden türeyen özelliklerin taşıdığı bilgi belirliyor.
