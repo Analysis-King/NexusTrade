@@ -450,6 +450,8 @@ dolmadan bırakılmamasını şart koşuyor.
     ort. +%8,3 (duyuru t 3,5), tabanda fark +0,025 (t 1,4), ama LPT tek başına sermayenin %5,28'ini götürdü (sınır %5). Fonlama kazancın yarısını yiyor (net +%4,2, t 1,7).
   - EXP-124 (EXP-123'ün yarım boylu hali, ileriye dönük) kuruldu: yalnız 2026-12-25'ten sonraki duyurular, para yok. Karar 40 duyuru birikince (~2028 başı); tek olay sermayenin %5'inden fazlasını
     götürürse hemen kapanır. Sekizinci ileriye dönük ölçüm.
+  - EXP-125 (aynı kural Bithumb'da; duyuru geçmişi 403 ile kapalı olduğu için açık mum API'sinden piyasa açılış saatleri) tasarımda kaldı: 68 olayda net +%0,45 (t 0,8). Bithumb açılışı fiyatı az
+    oynatıyor (medyan +%2,6, Upbit'te +%20 - 24). Ders: kazanç listelemeden değil, listelemenin yarattığı sıçramadan geliyor.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi; en sonda EXP-120: `ileri120.py indir`, `ileri120.py 2026-12-20 2027-01-01` ve EXP-124: `ileri124.py indir`,
   `ileri124.py 2026-12-20 2027-01-01`).
 

@@ -156,7 +156,7 @@ olduğundan iyi görünür.
 | EXP-122 | Eş coin sinyali: en benzer 10 coinin son hareketi ve coinin onlardan geri kalması, v2 modeline 8 özellik olarak | Araştırma (kesitsel model) | 2026-12-23 | Geliştirmede kaldı: sinyal v2'nin tahmininden arındırılınca da öngörüyor (24 saatte IC +0,016, t 3,4) ama ikinci yarıda üçte birine iniyor; modele eklenince v2 Sh 5,16 → 5,45, tabanda fark +0,022 (t 1,1, eşik 2) | Kaldı |
 | EXP-123 | Upbit (Güney Kore) yeni listeleme duyurusundan sonra coin vadelisini endekse karşı short, %30 zarar sınırıyla (Upbit duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Tasarımı geçti, ayrılmış dönemde 5 şarttan 4'ü tuttu: 91 olayda ort. +%8,3 (duyuru t 3,5), tabanda fark +0,025 (t 1,4), DD %33,9 → %32,8; ama LPT tek başına sermayenin %5,28'ini götürdü (sınır %5). Fonlama ve maliyetten sonra olay başına +%4,2 (t 1,7) | Kaldı |
 | EXP-124 | Upbit won pazarı listelemesinden 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; ileriye dönük ölçüm (EXP-123 benzetimi, donmuş) | İleriye dönük ölçüm (gerçek emir yok) | 2026-12-24 | Yalnız 2026-12-25'ten sonraki duyurular; karar 40 duyuru birikince (beklenen 2028 başı), 2027 Temmuz'da ara okuma | İleriye dönük testte |
-| EXP-125 | Bithumb (Güney Kore) won piyasası açıldıktan 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; Upbit kuralının (EXP-123) ayrı olaylarda sınaması | Araştırma (olay benzetimi) | 2026-12-24 | Ön kayıt; henüz ölçülmedi | Çalışıyor |
+| EXP-125 | Bithumb (Güney Kore) won piyasası açıldıktan 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; Upbit kuralının (EXP-123) ayrı olaylarda sınaması | Araştırma (olay benzetimi) | 2026-12-24 | Tasarımda kaldı: 68 olayda net +%0,45 (t 0,8, eşik 1,3), ikinci alt dönem eksi. Bithumb açılışı fiyatı az oynatıyor (medyan +%2,6; Upbit'te +%20 - 24), geri verilecek sıçrama yok. Ayrılmış dönem açılmadı | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9596,7 +9596,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-125 · Bithumb piyasa açılışından sonra short (Upbit kuralının ikinci borsada sınaması)
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-24; o ana kadar hiçbir Bithumb olayının getirisine bakılmadı, yalnız açılış saatleri ve Binance hacmi okundu).
+- **Durum:** Kaldı (tasarımda; ayrılmış dönem açılmadı). Ön kayıt 2026-12-24, 0f13e63; o ana kadar hiçbir Bithumb olayının getirisine bakılmadı, yalnız açılış saatleri ve Binance hacmi okundu.
 - **Neden:** EXP-123'te etki iki dönemde aynı yöndeydi ama küçük ve tek borsaya ait. Aynı mekanizma ikinci büyük Kore borsasında da varsa hem ek kaynak hem bağımsız doğrulama olur.
 - **Veri:** duyuru geçmişi alınamadı: resmi duyuru API'si yalnız son 20 duyuruyu veriyor, duyuru sitesi betiği 403 ile reddetti ve orada duruldu (başka yolla denenmedi). Kullanıcının onayıyla bunun yerine
   belgeli açık mum API'sinden (`api.bithumb.com`, saniyede en çok 5 istek; sınır 150) vadelisi olan 370 won piyasasının **ilk işlem saati** alındı: 1018 istek, 7,4 MB. Fiyat kaydedilmedi.
@@ -9632,3 +9632,19 @@ ettikleri için rakamlar değişebilir.
   Bithumb'dan kaldırılmış coinler API'de yok: Upbit'te listelenen 212 coinin ~%7'si bugün Bithumb'da görünmüyor (bir kısmı ad değişikliği).
 - **Beklenti:** düşük - orta. Yarım boyda katkı Upbit'te +%0,016 / gündü.
 - **Dosyalar (sha256, ilk 12):** ana klasörde `data/experiments/EXP-125_bithumb/`: sim125.py 59b5085ad0ee, olay125.py b95e7035aef2, olay125.json 7b3aeaba9339, ham/ilkmum.json b628ba4a2a40.
+- **Tasarım (2021-01 → 2024-06, 68 olay, 63 gün; net = maliyet ve fonlama sonrası):**
+
+  | E, P | Net ort. (medyan) | Net t | İsabet | 2021-01 → 2023-06 | 2023-07 → 2024-06 | Taban fark (t) |
+  |---|---|---|---|---|---|---|
+  | 1 saat, 3 gün | +%0,83 (+1,9) | 0,90 | %60 | +1,6 | +0,1 | +0,003 (1,2) |
+  | **1 saat, 7 gün (karar ayarı)** | **+%0,45 (+2,3)** | **0,76** | %62 | +1,6 | **−0,7** | +0,003 (0,7) |
+  | 1 saat, 14 gün | +%1,05 (+3,3) | 0,73 | %62 | +1,0 | +1,1 | +0,003 (0,7) |
+  | 24 saat, 3 gün | +%0,79 (+1,4) | 0,71 | %65 | +1,1 | +0,5 | +0,002 (0,9) |
+  | 24 saat, 7 gün | +%0,27 (+2,7) | 0,35 | %60 | +0,6 | −0,1 | +0,001 (0,3) |
+  | 24 saat, 14 gün | +%1,03 (+2,5) | 0,73 | %59 | +0,7 | +1,4 | +0,002 (0,4) |
+
+- **Karar:** **Kaldı.** Net t eşiği ve "iki alt dönemde de artı" şartı tutmadı. Ayrılmış dönem açılmadı.
+- **Neden (tasarım olayları ve daha önce görülmüş Upbit olayları):** girişten önceki 24 saatte coinin endekse göre sıçraması Bithumb'da medyan +%2,6, Upbit'te tasarımda +%19,7, ayrılmış dönemde +%24,1.
+  Kazanç sıçramayla artıyor (sıra korelasyonu Upbit tasarımında +0,36, ayrılmışta +0,17, Bithumb'da +0,14). Yalnız sıçrayanları almak Bithumb'da yetmiyor: +%5 üstünde 26 olay, net ~+%1,1;
+  +%10 üstünde 15 olay, net ~−%0,1; +%20 üstünde yalnız 5 olay var. Bu yüzden ek kuruluş denenmedi.
+- **Ders:** etkinin kaynağı "Kore borsasına listelenmek" değil, listelemenin yarattığı ani sıçrama. Bu sonuç Upbit kuralını ne doğruluyor ne çürütüyor (Bithumb'da tetikleyici zayıf); EXP-124 değişmeden sürüyor.
