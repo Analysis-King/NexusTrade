@@ -457,7 +457,9 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-127 (CoinMetrics zincir üstü verileriyle haftalık uzun-kısa: aktif adres, transfer, bakiyeli adres, arz, MVRV) geliştirmede kaldı: 9 kuruluşun en iyisi t 1,95, tabanda fark t 0,6. Fiyat dışı
     yavaş veri beşinci kez katkı vermedi; bu sınıfta yeni arama önerilmiyor.
   - EXP-128 (taban sistem küçük hesapta çalışır mı): en küçük emir ve adım kuralları engel değil. Sınırsız hesaba göre günlük getiri 250 USDT'de %93, 500 ve üstünde ~%100. Tek net hesapta
-    +%0,545 / gün, DD %35,7. Teminat, likidasyon ve çöküş anı henüz ölçülmedi.
+    +%0,545 / gün, DD %35,7.
+  - EXP-129 (çöküş günlerinde likidasyon payı): 2021 → 2026'nın en sert 26 gününde likidasyon yok. Ama 2025-10-10'da borsa short'ları zorla kapatsaydı gün içi kayıp −%79 olurdu. Riskin kaynağı dip
+    merdiveni: yarıya inince +%0,492 / gün ve aynı baskıda −%50.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi; en sonda EXP-120: `ileri120.py indir`, `ileri120.py 2026-12-20 2027-01-01` ve EXP-124: `ileri124.py indir`,
   `ileri124.py 2026-12-20 2027-01-01`).
 

@@ -160,7 +160,7 @@ olduğundan iyi görünür.
 | EXP-126 | Yeni listelenen USDT vadelileri ilk günlerinden sonra endekse karşı short (EXP-026'nın piyasa yönünden arındırılmış hali; v2'nin girmediği ilk 45 gün) | Araştırma (saatlik benzetim) | 2026-12-24 | Tasarımı kıl payı geçti (208 olay, net +%6,0, kaynak t 2,2), ayrılmış dönemde kaldı: 370 olayda net +%0,9, kaynak t 0,3, tabanda fark −0,011, DD %34,4. Etki 2025 ortasından sonra tersine döndü | Kaldı |
 | EXP-127 | Zincir üstü verilerle (aktif adres, transfer, bakiyeli adres, arz, MVRV; CoinMetrics açık API) haftalık uzun-kısa, 7 sinyal | Araştırma (saatlik benzetim) | 2026-12-24 | Geliştirmede kaldı: 7 sinyalin en iyisi t 1,6 (adres büyümesi); 2 ek kuruluşun en iyisi (ucuzluk + düşük MVRV) t 1,95 ama tabanda fark t 0,6 (eşik 1). Sinyaller geçmiş fiyattan arındırılınca sıfıra yakın. Seçim ve ayrılmış dönem açılmadı | Kaldı |
 | EXP-128 | Taban sistem (v2 + dip + kilit) 250 - 25.000 USDT'lik hesapta uygulanabilir mi: Binance'in en küçük emir tutarı ve adım kuralları | Uygulanabilirlik ölçümü (saatlik benzetim) | 2026-12-24 | Denenen bütün hesaplar yeterli: sınırsız hesaba göre günlük getiri 250 USDT'de %93, 500 ve üstünde ~%100. Tek net hesapta +%0,545 / gün, DD %35,7 (ayrı ayrı taban +%0,539, %33,9). Teminat ve likidasyon ölçülmedi | Uygulanabilir |
-| EXP-129 | En sert günlerde (2021 → 2026) hesap likidasyona ne kadar yaklaşıyor, hangi pozisyon büyüklüğü güvenli | Risk ölçümü (dakikalık, işaret fiyatıyla) | 2026-12-24 | Ön kayıt; henüz ölçülmedi | Çalışıyor |
+| EXP-129 | En sert günlerde (2021 → 2026) hesap likidasyona ne kadar yaklaşıyor, hangi pozisyon büyüklüğü güvenli | Risk ölçümü (dakikalık, işaret fiyatıyla) | 2026-12-24 | 26 en sert günde hiçbir senaryoda likidasyon yok; tam büyüklükte sermaye / brüt en düşük 0,21 (baskıda 0,09). Ama 2025-10-10'da borsa short'ları zorla kapatsaydı gün içi kayıp −%79 (hepsi birden −%89). Risk dip merdiveninde: yarıya inince günlük +%0,492, aynı baskıda −%50 | Ölçüt geçti; ölçüt yetersizdi |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -8458,7 +8458,7 @@ ettikleri için rakamlar değişebilir.
   - Dayanıklılık (birincil, birleşik): 1 dk gecikme +%0,475 (aynı oynaklıkta t 1,5); 30 bps çıkış kayması +%0,465 (t 1,7); rastgele dolum sırası +%0,503; yarım boy +%0,446.
   - Gerçek işlemler (240 dolum, üç parça): benzetim +171 / +38 / +135, gerçek +172 / +31 / +124 bps; dolanların oranı 0,96 - 1,00.
   - İşlem başına kazanç yıllar içinde küçülüyor: 265 (geliştirme), 147 (seçim), 114 bps (ayrılmış).
-- **En büyük risk: 2025-10-10 çöküşü.** Dip bacağı 21:20'de sermayenin %48'ini eksiye götürdü, gün sonunda −%7,6'ya döndü. Birleşik hesap (hedef %42) 21:21'de günün başına göre −%40
+- **En büyük risk: 2025-10-10 çöküşü.** Dip bacağı 21:20'de sermayenin %48'ini (düzeltme, EXP-129: aynı kodun dakika serisinde **%56,6**) eksiye götürdü, gün sonunda −%7,6'ya döndü. Birleşik hesap (hedef %42) 21:21'de günün başına göre −%40
   (dakika dibiyle), gün sonu −%1,7. Saatlik eğri bunu göstermiyor: **dakikalık ölçümde en büyük düşüş %34 (kapanış), %40 (dip).** Hesabı ayakta tutan v2'nin short kârıydı; borsa o anda
   short'ları zorla kapatsaydı (ADL) ya da short kârı sayılmasa kayıp −%95 olurdu. İlk yazılan çöküş denetimi tek dakikanın hareketine göre sıraladığı için bunu kaçırdı; düzeltildi
   (`cokus99.py`, gün boyunca birikimli).
@@ -9794,7 +9794,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-129 · Çöküş günlerinde likidasyon payı ve güvenli pozisyon büyüklüğü
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-24; ölçümden önce yazıldı).
+- **Durum:** Ölçüt geçti, ama ölçüt yalnız likidasyona baktığı için yetersizdi. Ön kayıt 2026-12-24, 9e3a54d, ölçümden önce.
 - **Neden:** EXP-128 emir kurallarının engel olmadığını gösterdi, ama teminat ve likidasyon hiç ölçülmedi. Sistem ortalama 3,2 kat, en çok 4,4 kat pozisyon taşıyor, dip merdiveni 1 kata kadar ekliyor.
   2025-10-10'da birleşik hesap dakikalar içinde ~%40 eksiye düşmüştü. Kullanıcı 2026-12-24'te ölçümü onayladı. Yeni sinyal aranmıyor.
 - **Günler (yalnız saatlik veriden, dakikalık sonuca bakmadan, 2021-01 → 2026-11):** çekirdeğin (v2 + kilit) gün içi en kötü 12 günü; piyasanın en sert saatlik düştüğü 10 gün; en sert yükseldiği 4 gün;
@@ -9814,3 +9814,26 @@ ettikleri için rakamlar değişebilir.
 - **Ölçülmeyenler:** likidasyonun fiyatı daha da itmesi, sigorta fonu, emir defterinin boşalması, coin başına bakım oranı ve kaldıraç sınırı, hesabın başka teminatı.
 - **Beklenti:** 1/1 baskı senaryolarında kalmaz; 0,5 dolayı güvenli çıkar.
 - **Dosyalar (sha256, ilk 12):** `data/experiments/EXP-129_likit/`: ort129.py e90f50f04520, gun129.py d3f728c224aa, indir129.py d053b1e4676a, oyna129.py 6906991ebd10.
+- **Sonuç (26 gün; büyüklük = çekirdek / dip):**
+
+  | Büyüklük | Günlük (2024-07 → 2026-11) | DD | En düşük sermaye / brüt, normal | Gün içi en kötü, normal | ADL | Hepsi birden |
+  |---|---|---|---|---|---|---|
+  | 1 / 1 | +%0,545 | %35,7 | 0,21 | −%34 | −%79 | −%89 (oran 0,09) |
+  | 1 / 0,5 | +%0,492 | %33,2 | 0,23 | −%14 | −%50 | −%61 |
+  | 1 / 0 | +%0,437 | %35,6 | 0,23 | −%11 | −%26 | −%32 |
+  | 0,75 / 0,75 | +%0,414 | %27,9 | 0,28 | −%25 | −%59 | −%67 |
+  | 0,5 / 0,5 | +%0,281 | %19,3 | 0,43 | −%17 | −%40 | −%45 |
+  | 0,5 / 1 | +%0,334 | %22,4 | 0,34 | −%46 | −%68 | −%73 |
+  | 0,33 / 0,33 | +%0,187 | %13,0 | 0,66 | −%11 | −%26 | −%30 |
+  | 0,25 / 0,25 | +%0,143 | %10,0 | 0,87 | −%8 | −%20 | −%23 |
+
+- **Karar (ön kayıtlı ölçütle):** bütün büyüklükler güvenli, en yüksek getirili olan 1 / 1. **Hiçbir büyüklükte, hiçbir senaryoda likidasyon yok** (%5 sınırıyla da). Beklentim tersiydi.
+- **Ölçüt neden yetersizdi:** likidasyon olmaması, kaybın taşınabilir olduğu anlamına gelmiyor. 1 / 1'de baskı altında hesap bir an için %11'e iniyor; bakım oranı %9 olsaydı likidasyon olurdu.
+- **Risk tek güne ve tek kaynağa bağlı (sonuç görüldükten sonraki gözlem):** ADL'de −%40'tan kötü anların neredeyse hepsi 2025-10-10 ve dip merdiveni. O gün 21:21'de elle: çekirdeğin long bacağı −%39, short bacağı
+  +%65, dip −%60. Hesabı ayakta tutan short kârı; hiç sayılmasa kayıp ~%100. **Dip merdivenini yarıya indirmek her şeyi dörtte bir küçültmekten hem daha az getiri götürüyor (−0,053'e karşı −0,131 puan / gün) hem
+  baskıda daha iyi (−%50'ye karşı −%59).** 1 / 0,5 hedefin (%0,5) hemen altında.
+- **Denetim:** çekirdek, ayrı saatlik motorla gün içi farkı medyan 0,12, en çok 0,51 puan. 2025-10-10 21:21 elle −%34,8, benzetim −%33,5. Baskı eşiği %10 iken 1 / 1'de ADL −%81, hepsi −%91 (oran 0,07);
+  %20 iken −%70 ve −%82 (0,14); yine likidasyon yok. Kuralın seçmediği 9 ek çöküş günü (Haziran ve Kasım 2022, Ağustos 2024, Eylül ve Aralık 2025, Ocak ve Ağustos 2026) daha hafif: en düşük oran 0,21, ADL en kötü −%13.
+  2021-05-19'da 11 coinin işaret fiyatı arşivde yok, son fiyat kullanıldı.
+- **Sınırlar:** tek bir 2025-10-10 var; daha sert bir gün daha kötü sonuç verir. Coin başına bakım oranı bilinmiyor. Likidasyonun fiyatı itmesi ve emir defterinin boşalması modellenmedi.
+- **Kalan dosyalar:** `EXP-129_likit/` içinde betikler, `gunler129.json`, `sonuc129.json`, `getiri129.json`, `v2_129.npz` (v2'nin 2021-01 → 2024-06 ağırlıkları). Panel ve dakikalık veri silindi (8 saniye ve ~2,5 dakikada yeniden kurulur).
