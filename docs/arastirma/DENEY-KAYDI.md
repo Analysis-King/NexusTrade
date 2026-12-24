@@ -159,7 +159,7 @@ olduğundan iyi görünür.
 | EXP-125 | Bithumb (Güney Kore) won piyasası açıldıktan 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; Upbit kuralının (EXP-123) ayrı olaylarda sınaması | Araştırma (olay benzetimi) | 2026-12-24 | Tasarımda kaldı: 68 olayda net +%0,45 (t 0,8, eşik 1,3), ikinci alt dönem eksi. Bithumb açılışı fiyatı az oynatıyor (medyan +%2,6; Upbit'te +%20 - 24), geri verilecek sıçrama yok. Ayrılmış dönem açılmadı | Kaldı |
 | EXP-126 | Yeni listelenen USDT vadelileri ilk günlerinden sonra endekse karşı short (EXP-026'nın piyasa yönünden arındırılmış hali; v2'nin girmediği ilk 45 gün) | Araştırma (saatlik benzetim) | 2026-12-24 | Tasarımı kıl payı geçti (208 olay, net +%6,0, kaynak t 2,2), ayrılmış dönemde kaldı: 370 olayda net +%0,9, kaynak t 0,3, tabanda fark −0,011, DD %34,4. Etki 2025 ortasından sonra tersine döndü | Kaldı |
 | EXP-127 | Zincir üstü verilerle (aktif adres, transfer, bakiyeli adres, arz, MVRV; CoinMetrics açık API) haftalık uzun-kısa, 7 sinyal | Araştırma (saatlik benzetim) | 2026-12-24 | Geliştirmede kaldı: 7 sinyalin en iyisi t 1,6 (adres büyümesi); 2 ek kuruluşun en iyisi (ucuzluk + düşük MVRV) t 1,95 ama tabanda fark t 0,6 (eşik 1). Sinyaller geçmiş fiyattan arındırılınca sıfıra yakın. Seçim ve ayrılmış dönem açılmadı | Kaldı |
-| EXP-128 | Taban sistem (v2 + dip + kilit) 250 - 25.000 USDT'lik hesapta uygulanabilir mi: Binance'in en küçük emir tutarı ve adım kuralları | Uygulanabilirlik ölçümü (saatlik benzetim) | 2026-12-24 | Ön kayıt; henüz ölçülmedi | Çalışıyor |
+| EXP-128 | Taban sistem (v2 + dip + kilit) 250 - 25.000 USDT'lik hesapta uygulanabilir mi: Binance'in en küçük emir tutarı ve adım kuralları | Uygulanabilirlik ölçümü (saatlik benzetim) | 2026-12-24 | Denenen bütün hesaplar yeterli: sınırsız hesaba göre günlük getiri 250 USDT'de %93, 500 ve üstünde ~%100. Tek net hesapta +%0,545 / gün, DD %35,7 (ayrı ayrı taban +%0,539, %33,9). Teminat ve likidasyon ölçülmedi | Uygulanabilir |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9754,7 +9754,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-128 · Taban sistem küçük hesapta da çalışır mı (en küçük emir ve adım kuralları)
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-24; ölçümden önce yazıldı).
+- **Durum:** Uygulanabilir (en küçük emir ve adım açısından). Ön kayıt 2026-12-24, 14ac8b0, ölçümden önce.
 - **Neden:** EXP-098 ve EXP-099 en küçük emir tutarını modellemedi. v2 günde ~117 emir veriyor, ortanca emir sermayenin ~%1'i; kilit short'unun koruması 80 coinlik endeks. Küçük hesapta bunların bir kısmı
   yapılamaz. Kullanıcı 2026-12-24'te ölçümü onayladı. Yeni sinyal ya da ayar aranmıyor.
 - **Dönem:** 2024-07 → 2026-11. Bu dönemin getirisi biliniyor; ölçülen şey getiri değil, **aynı dönemde sınırsız hesaba göre fark**.
@@ -9770,3 +9770,23 @@ ettikleri için rakamlar değişebilir.
   dönemde kurallar farklı olabilir.
 - **Beklenti:** 1.000 USDT ve üstünde kayıp küçük, 500'de belirgin.
 - **Dosyalar (sha256, ilk 12):** ana klasörde `data/experiments/EXP-128_hesap/`: sim128.py eac616963dbf, kural128.json 35aeb4998c25.
+- **Sonuç (2024-07 → 2026-11; dip kaynağı dahil):**
+
+  | Hesap (USDT) | Günlük | Sınırsıza oranı | Fark t | DD | Günde emir | Yapılamayan emir (tutar) | Dip ağırlığından konabilen |
+  |---|---|---|---|---|---|---|---|
+  | 250 | +%0,506 | %93 | −3,1 | %35,2 | 95 | %49 (%35) | %100 (yuvarlayarak) |
+  | 500 | +%0,548 | %101 | +0,5 | %35,0 | 111 | %14 (%13) | %100 |
+  | 1.000 | +%0,546 | %100 | 0,0 | %34,7 | 108 | %8 (%6) | %100 |
+  | 5.000 | +%0,546 | %100 | +0,5 | %35,7 | 109 | %1 (%0,3) | %100 |
+  | 25.000 | +%0,546 | %100 | +0,8 | %35,7 | 108 | %0 | %100 |
+  | sınırsız (referans) | +%0,545 | | | %35,7 | 108 | | |
+
+  Bugünkü fiyatla adım: 250'de %95, 500'de %102. Hiç yuvarlama yapmadan: 250'de %90, 500'de %96 (t −2,5), 1.000'de %99.
+- **Karar:** ölçüte göre denenen en küçük hesap (250) bile yeterli. Ama 250'deki kayıp gerçek (t −3,1) ve sonuç sınırsız hesaptan yılda %8 oynaklıkla sapıyor; **500 ve üstünde kayıp ayırt edilemiyor**,
+  1.000 ve üstünde sapma yılda ~%2 ve altı.
+- **Tek net hesapta düşüş:** v2 ile kilit tek hedefte birleşince DD %35,7 (ayrı ayrı toplamda %33,9); getiri aynı. Canlı beklenti için %35,7 esas alınmalı. Üç kilit coini (ACX, CARV, PLUME) panelde yok, alınmadı.
+- **Brüt:** v2 + kilit ortalama 3,2 kat, en çok 4,4 kat; dip merdiveni bunun üstüne en çok 1 kat ekler.
+- **Denetim:** kural yokken motor ile fark 0; C çok büyükken < 1e-9; coin coin yazılmış ayrı döngüyle ilk 90 günde 250 ve 500 USDT'de fark < 1e-14. Yeniden kurulan v2 tabanla 0,97 korelasyonlu (tabanda
+  maliyet emir emir, burada ortalama). Ön kayıttan sonra tek düzeltme: benzetimin başı 180 günlük ısınmadan sonraya hizalandı (sonuç görülmeden; sim128.py cb94383bc0e1).
+- **Sınırlar:** vekil dip olayı 5.560, gerçek dolum 1.845: vekil daha gevşek, ama pay bütün hesaplarda ~%100 olduğu için sonucu değiştirmez. Teminat, likidasyon, ADL ve kesinti ölçülmedi.
+- **Kalan dosyalar:** `EXP-128_hesap/` içinde betikler, `kural128.json`, `sonuc128.json`, `v2_128.npz` (v2'nin 2024-07 → 2026-11 ağırlıkları, yeniden kurma 13 dakika). 1,6 GB'lık panel silindi (`v2128.py panel`, 8 saniye).
