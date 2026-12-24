@@ -167,7 +167,8 @@ olduğundan iyi görünür.
 | EXP-133 | Aşırı sıçramadan sonra short: coin 15 - 60 dakikada 6 - 10 σ yükselince bir dakika sonra piyasa emriyle short, süreli çıkış | Araştırma (dakikalık benzetim) | 2026-12-25 | Geliştirmede güçlü (258 işlem, +195 bps, Sh 2,74), seçimde kaldı: 120 işlem, −19 bps, Sh −0,10. Kazanma %72 ama iki haber sıçraması (XRP −%62, XLM −%53; 2023-07) her şeyi sildi | Kaldı |
 | EXP-134 | EXP-133'ün hatası düzeltilmiş hâli: sakin coinler (σ < %0,6) dışarıda, coin başına pay sınırlı, %30 zarar sınırı; ayrılmış dönemde tek atış | Araştırma (dakikalık benzetim) | 2026-12-25 | Tasarımı geçti (Sh 2,25 / 2,45), ayrılmış dönemde kaldı: 196 işlem, −119 bps, Sh −0,46, fark −0,047 (t −1,7), en kötü gün −%20,6 | Kaldı, kapatıldı |
 | EXP-135 | v2'nin limit emirlerini daha derine koymak (0,5 - 1,5 σ, kademeli, zamanla yaklaşan); D240 (0,25 σ) ile karşılaştırma | Araştırma (dakikalık dolum) | 2026-12-25 | Aday M2 (yarı 0,25 + yarı 0,75 σ) geliştirme ve seçimi geçti (fark t 3,4 ve 2,2), ayrılmış dönemde yön doğru ama küçük: maliyet −0,36 bps (t −0,9), fark +0,006 (t 0,9) | Kaldı |
-| EXP-136 | Hızlı sinyalle emir zamanlaması: 4 - 8 saat ufuklu model yeni işlem açmaz, yalnız v2'nin emirlerini bekletir ya da derinliğini seçer | Araştırma (kesitsel model + dakikalık dolum) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-136 | Hızlı sinyalle emir zamanlaması: 4 - 8 saat ufuklu model yeni işlem açmaz, yalnız v2'nin emirlerini bekletir ya da derinliğini seçer | Araştırma (kesitsel model + dakikalık dolum) | 2026-12-25 | Sinyal gerçek (4 saat IC +0,082, t 34) ama işe yaramıyor: C2 eşiği sayıca geçti (+0,025, t 3,1), sinyali ters çevirmek (+0,032) ya da karıştırmak (+0,026 - +0,031) aynı kazancı veriyor; kazanç derinlikten. Seçim açılmadı | Kaldı |
+| EXP-137 | v2'nin ağaç modeline başka sınıftan bir model katmak: aynı özellik ve hedefle doğrusal (ridge) ya da küçük sinir ağı, tahminlerin ortalaması | Araştırma (kesitsel model) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10039,7 +10040,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-136 · Hızlı sinyalle emir zamanlaması
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; 4 saatlik karar ızgarasında 4 ve 8 saat ufuklu modelin emir zamanlamasına etkisi hiç ölçülmeden yazıldı)
+- **Durum:** Kaldı (geliştirmede; ön kayıt 2026-12-25, c22c510; 4 saatlik karar ızgarasında 4 ve 8 saat ufuklu modelin emir zamanlamasına etkisi hiç ölçülmeden yazıldı)
 - **Neden:** bu turda sabit kurallı üç kaynak (EXP-133, 134, 135) 2024 sonrasında söndü; 3 ayda bir yeniden eğitilen v2 ise ayakta. EXP-098'in 3. aşamasında hızlı model (4 - 24 saat) sepete katılınca devri artırdı
   ve seçimde kaybetti. Hızlı bir sinyali ek işlem maliyeti ödemeden kullanmanın bilinen yolu onu sepete koymak değil, zaten yapılacak emirlerin zamanını seçmek.
 - **Hipotez:** v2'nin emri, hızlı modelin önümüzdeki 4 - 8 saat için ters yönü öngördüğü coinde bekletilirse (alışta düşüş, satışta yükseliş bekleniyorsa) daha iyi fiyattan yapılır.
@@ -10053,4 +10054,36 @@ ettikleri için rakamlar değişebilir.
   - **Seçim (bir kez):** fark > 0, DD en çok 1 puan kötü.
   - **Ayrılmış dönem (bir kez), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9.
 - **Bilinenler (sızıntı):** EXP-098: hızlı model sepette seçimi geçmedi; B240 (dolmayan emri hiç yapmama) D240'tan kötüydü, yani bekletmenin bedeli var. EXP-135'in sonuçları.
-- **Beklenti:** orta. Kaba hesap: 4 saatlik sıra korelasyonu 0,04 ve oynaklık %2 ise emir başına ~3 bps, günde ~%0,05.
+- **Beklenti:** orta. Kaba hesap: 4 saatlik sıra korelasyonu 0,04 ve oynaklık %2 ise emir başına ~3 bps, günde ~%0,05.- **Birinci adım: geçti.** z'nin sonraki 4 saatlik getiriyle IC'si +0,082 (t 33,9; yarılar +0,089 / +0,075), 8 saatte +0,081 (t 30,2).
+- **Geliştirme (2021-01 → 2023-06), D240'lı v2'ye göre:**
+
+  | Kural | v2 gün | Maliyet (bps) | Tabanda fark (t) | Sinyal ters çevrilince | Sinyal karıştırılınca (4 tohum) |
+  |---|---|---|---|---|---|
+  | B0 / B50 / B100 (beklet) | +%0,696 / 0,654 / 0,652 | 5,1 / 3,7 / 3,7 | +0,034 (1,5) / −0,002 / +0,001 | | |
+  | C1 | +%0,648 | 2,35 | +0,008 (2,0) | +0,024 (2,6) | +0,012 ile +0,018 |
+  | C2 | +%0,664 | 1,39 | +0,025 (3,1) | +0,032 (2,3) | +0,026 ile +0,031 |
+
+  - C2 ön kayıttaki eşiği sayıca geçti. Seçim açılmadan önce ön kayıtta olmayan bir denetim eklendi: sinyali ters çevirmek ve kesitte karıştırmak. İkisi de aynı ya da daha büyük kazanç veriyor;
+    demek ki kazanç sinyalden değil, limitin ortalamada derinleşmesinden geliyor. O etki EXP-135'te ayrılmış dönemde kaldı.
+  - **Neden işe yaramıyor:** D240 sinyali zaten topluyor. Belirgin ters yöndeki emirlerde (tutarın %6'sı) D240 maliyeti −4,2 bps, belirgin uygun yöndekilerde (%28) +8,3 bps. Bekletmenin kurtarabileceği en çok ~1 bps.
+- **Karar:** **Kaldı** (hipotez çürüdü); seçim ve ayrılmış dönem açılmadı. Sayısal eşiği geçtiği hâlde kapatmak daha sıkı yönde bir sapmadır.
+- **Ders:** bir sinyalin faydasını ölçerken karşılaştırma yalnız sinyalsiz temel değil, **aynı kuralın karıştırılmış sinyalle çalışan eşi** olmalı.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-136_zaman/` (kod ve deneme kaydı).
+
+### EXP-137 · v2'nin ağaçlarına başka sınıftan bir model katmak
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; ağaç dışı hiçbir model bu özelliklerle hiçbir dönemde eğitilmeden yazıldı)
+- **Neden:** 2024 sonrasında ayakta kalan tek büyük kenar yeniden eğitilen v2. Bugüne kadar v2'ye özellik (EXP-096, 097, 110, 111, 122), karar saati (131), sepet (121) ve ufuk (098) eklendi; model sınıfı hiç değişmedi.
+  Farklı sınıftan modellerin hataları kısmen bağımsızdır; ortalamaları gürültüyü tohum artırmaktan daha çok azaltır.
+- **Hipotez:** aynı 54 özellik ve aynı hedeflerle eğitilen başka sınıf bir modelin tahmini, ağaçlarla ortalandığında sıralamayı ve getiriyi iyileştirir.
+- **Modeller (ayarlar getiriye bakılmadan sabit):**
+  - **R:** ridge; özellikler birim sapmaya ölçekli, ceza 0,01 x örnek sayısı.
+  - **N:** sinir ağı 54 - 64 - 32 - 4 (ReLU, %20 dropout), dört ufku (24, 36, 48, 72 saat) birlikte öğrenir; AdamW 0,002 (kosinüsle sıfıra iner), ağırlık cezası 0,05, yığın 2.048, 10 tur, 8 tohum.
+  - İki karar ızgarası (günlük ve 8 saat), v2'nin yeniden eğitim takvimi (3 ay), hedefi ve evreni aynen; eğitim yalnız hedefi 72 saat önce tamamlanmış örneklerle.
+- **Birleşim:** kesitte ölçeklenmiş ağaç tahmini x (1 − p) + yeni model x p; p ∈ {¼, ½}; sepet, trend bacağı ve %42 hedef aynen. Dört aday: R¼, R½, N¼, N½.
+- **Birinci adım (geliştirme, günlük ızgara, 48 saat):** p = ½ ortalamanın IC'si ağacın IC'sinden büyük; eşli fark t ≥ 3 ve iki yarıda artı. Geçmeyen model düşer; ikisi de geçmezse **Kaldı**.
+- **Ölçü:** v2'nin 7 bps'lik getirisindeki değişim tabana eklenir; aynı oynaklıkta günlük fark ve t (EXP-131 ile aynı).
+  - **Geliştirme (2021-01 → 2023-06):** fark > 0, t ≥ 2, DD en çok 1 puan kötü, aynı modelin öteki p'si aynı yönde. Birden çoksa t'si en büyük.
+  - **Denetim (aday çıkarsa):** aynı ağırlıkta, farklı tohumlu ikinci bir ağaç takımı katmak. Kazancı adayınkine eşitse hipotez çürür (tohum artırmak yeter).
+  - **Seçim (bir kez):** fark > 0, DD en çok 1 puan kötü. **Ayrılmış dönem (bir kez), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9.
+- **Beklenti:** düşük - orta. Ağaç, sıraya çevrilmiş 54 özellikteki bilginin çoğunu almış olabilir.
