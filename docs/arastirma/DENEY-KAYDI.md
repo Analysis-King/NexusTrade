@@ -168,7 +168,8 @@ olduğundan iyi görünür.
 | EXP-134 | EXP-133'ün hatası düzeltilmiş hâli: sakin coinler (σ < %0,6) dışarıda, coin başına pay sınırlı, %30 zarar sınırı; ayrılmış dönemde tek atış | Araştırma (dakikalık benzetim) | 2026-12-25 | Tasarımı geçti (Sh 2,25 / 2,45), ayrılmış dönemde kaldı: 196 işlem, −119 bps, Sh −0,46, fark −0,047 (t −1,7), en kötü gün −%20,6 | Kaldı, kapatıldı |
 | EXP-135 | v2'nin limit emirlerini daha derine koymak (0,5 - 1,5 σ, kademeli, zamanla yaklaşan); D240 (0,25 σ) ile karşılaştırma | Araştırma (dakikalık dolum) | 2026-12-25 | Aday M2 (yarı 0,25 + yarı 0,75 σ) geliştirme ve seçimi geçti (fark t 3,4 ve 2,2), ayrılmış dönemde yön doğru ama küçük: maliyet −0,36 bps (t −0,9), fark +0,006 (t 0,9) | Kaldı |
 | EXP-136 | Hızlı sinyalle emir zamanlaması: 4 - 8 saat ufuklu model yeni işlem açmaz, yalnız v2'nin emirlerini bekletir ya da derinliğini seçer | Araştırma (kesitsel model + dakikalık dolum) | 2026-12-25 | Sinyal gerçek (4 saat IC +0,082, t 34) ama işe yaramıyor: C2 eşiği sayıca geçti (+0,025, t 3,1), sinyali ters çevirmek (+0,032) ya da karıştırmak (+0,026 - +0,031) aynı kazancı veriyor; kazanç derinlikten. Seçim açılmadı | Kaldı |
-| EXP-137 | v2'nin ağaç modeline başka sınıftan bir model katmak: aynı özellik ve hedefle doğrusal (ridge) ya da küçük sinir ağı, tahminlerin ortalaması | Araştırma (kesitsel model) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-137 | v2'nin ağaç modeline başka sınıftan bir model katmak: aynı özellik ve hedefle doğrusal (ridge) ya da küçük sinir ağı, tahminlerin ortalaması | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: ağaç IC +0,065, ridge +0,023, ağ +0,030; ortalama sıralamayı bozuyor (t −4 ile −5,5). Ağ yetersiz eğitilmişti (→ EXP-138). Yan denetim: v2'nin ağacında sızıntı yok | Kaldı |
+| EXP-138 | EXP-137'nin düzeltilmiş hâli: yeterince eğitilmiş geniş sinir ağını (256 - 64) v2'nin ağaçlarıyla ortalamak | Araştırma (kesitsel model) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10072,7 +10073,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-137 · v2'nin ağaçlarına başka sınıftan bir model katmak
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; ağaç dışı hiçbir model bu özelliklerle hiçbir dönemde eğitilmeden yazıldı)
+- **Durum:** Kaldı (birinci adımda; ön kayıt 2026-12-25, 47bd6a2; ağaç dışı hiçbir model bu özelliklerle hiçbir dönemde eğitilmeden yazıldı)
 - **Neden:** 2024 sonrasında ayakta kalan tek büyük kenar yeniden eğitilen v2. Bugüne kadar v2'ye özellik (EXP-096, 097, 110, 111, 122), karar saati (131), sepet (121) ve ufuk (098) eklendi; model sınıfı hiç değişmedi.
   Farklı sınıftan modellerin hataları kısmen bağımsızdır; ortalamaları gürültüyü tohum artırmaktan daha çok azaltır.
 - **Hipotez:** aynı 54 özellik ve aynı hedeflerle eğitilen başka sınıf bir modelin tahmini, ağaçlarla ortalandığında sıralamayı ve getiriyi iyileştirir.
@@ -10086,4 +10087,39 @@ ettikleri için rakamlar değişebilir.
   - **Geliştirme (2021-01 → 2023-06):** fark > 0, t ≥ 2, DD en çok 1 puan kötü, aynı modelin öteki p'si aynı yönde. Birden çoksa t'si en büyük.
   - **Denetim (aday çıkarsa):** aynı ağırlıkta, farklı tohumlu ikinci bir ağaç takımı katmak. Kazancı adayınkine eşitse hipotez çürür (tohum artırmak yeter).
   - **Seçim (bir kez):** fark > 0, DD en çok 1 puan kötü. **Ayrılmış dönem (bir kez), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9.
-- **Beklenti:** düşük - orta. Ağaç, sıraya çevrilmiş 54 özellikteki bilginin çoğunu almış olabilir.
+- **Beklenti:** düşük - orta. Ağaç, sıraya çevrilmiş 54 özellikteki bilginin çoğunu almış olabilir.- **Birinci adım (geliştirme, 910 gün, 48 saat): kaldı.**
+
+  | Model | Tek başına IC (t) | Ağaçla ilişki | p ¼: IC farkı (t) | p ½: IC farkı (t) |
+  |---|---|---|---|---|
+  | v2'nin ağacı | +0,0650 (10,4) | | | |
+  | R (ridge) | +0,0227 (3,1) | 0,57 | −0,0068 (−4,0) | −0,0175 (−5,5) |
+  | N (ağ, 8 tohum) | +0,0296 (3,9) | 0,71 | −0,0056 (−4,0) | −0,0145 (−4,9) |
+
+- **Karar:** **Kaldı**; portföy hiç hesaplanmadı.
+- **Hata incelemesi (geliştirme, günlük ızgara, tek ufuk 48 saat, 2 tohum):** ağaçla öteki modeller arasındaki farkın büyüklüğü sızıntı şüphesi uyandırdı; iki açıklama birlikte sınandı.
+
+  | Model | IC (t) | Yarılar | v2 ağacıyla ilişki |
+  |---|---|---|---|
+  | Ağaç, derinlik 6 | +0,058 (9,5) | +0,062 / +0,054 | 0,95 |
+  | Aynı ağaç, eğitim ile tahmin arasında **30 gün** boşluk | +0,058 (10,2) | +0,062 / +0,055 | 0,92 |
+  | Aynı ağaç, 90 gün boşluk | +0,053 (8,7) | +0,060 / +0,047 | 0,86 |
+  | Ağaç, derinlik 1 / 2 / 3 | +0,034 / +0,047 / +0,052 | | 0,76 / 0,89 / 0,93 |
+  | Ridge, 16 dilime bölünmüş özellikler (toplamsal) | +0,025 (4,9) | +0,020 / +0,030 | 0,62 |
+  | Ağ 64 - 32, yığın 512, 15 tur (~12 kat adım) | +0,048 (7,5) | +0,049 / +0,046 | 0,78 |
+  | Ağ 256 - 64, yığın 512, 10 tur (~8 kat adım) | +0,051 (8,8) | +0,052 / +0,049 | 0,79 |
+
+  - **v2'nin ağacında sızıntı izi yok:** 30 günlük boşluk sıralamayı değiştirmiyor, 90 günde beklenen hafif sönme var.
+  - Bilginin yarısı özelliklerin **etkileşiminde**: derinlik 1 → 6 IC'yi 0,034'ten 0,058'e çıkarıyor. Toplamsal modeller bu yüzden zayıf.
+  - Ön kayıttaki ağ yetersiz eğitilmiş: günlük ızgarada tur başına ~25, toplam ~250 adım. Yapay sınamada da etkileşimin yalnız bir kısmını öğrenmişti.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-137_model/` (EXP-137 ve 138'in kodu ve deneme kaydı).
+
+### EXP-138 · Yeterince eğitilmiş sinir ağını v2'nin ağaçlarıyla ortalamak
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; bu ağın portföy getirisi hiçbir dönemde, IC'si seçim ve ayrılmış dönemde hesaplanmadan yazıldı)
+- **Neden:** EXP-137'nin hata incelemesi: ağ yeterince eğitilince tek başına IC +0,05'e çıkıyor ve ağaçla ilişkisi 0,79'da kalıyor. İlişki 1'den bu kadar uzakken ortalama almak gürültüyü azaltabilir.
+- **Model (G):** 54 - 256 - 64 - 4, ReLU, %20 dropout, AdamW 0,002 (kosinüs), ağırlık cezası 0,05, yığın 512, 10 tur, 8 tohum; dört ufuk birlikte. İki ızgara, takvim, hedef, evren EXP-137 ile aynı.
+- **Adaylar:** G¼ ve G½ (ağaç tahminiyle ağırlıklı ortalama). Başka ayar denenmez.
+- **Birinci adım:** p ½ ortalamanın IC'si ağacınkinden büyük, eşli fark t ≥ 3, iki yarıda artı. Değilse **Kaldı**.
+- **Geliştirme, denetim (ikinci ağaç takımı), seçim ve ayrılmış dönem kuralları EXP-137 ile aynı.**
+- **Bilinenler (sızıntı):** ağın biçimi geliştirme dönemindeki IC'ye bakılarak, iki seçenek arasından seçildi. Geliştirme sonucu bu yüzden biraz iyimserdir.
+- **Beklenti:** orta. Ders (EXP-097): IC artışı getiriye her zaman geçmiyor.
