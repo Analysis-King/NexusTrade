@@ -173,8 +173,9 @@ olduğundan iyi görünür.
 | EXP-139 | Saatlik model: her saat karar, 1 - 4 saat ufuk, yalnız beklenen kazanç maliyeti aşınca işlem (piyasa emri) | Araştırma (kesitsel model, saatlik benzetim) | 2026-12-25 | Tek başına güçlü (10 bps maliyetle Sh 3,5, +%0,44 - +%0,51 / gün; karıştırılmış sinyal batıyor) ama tabana katkısı eksi (en iyi −0,074, t −1,6); 2022 sonrası zayıf. Belirleyici maliyet: 3 - 5 bps'te katkı t 4 - 7 (→ EXP-140) | Kaldı |
 | EXP-140 | Saatlik modelin emirlerini bekleyen limitle doldurmak: giriş yalnız limitten, çıkış önce limit; dakikalık dolum | Araştırma (kesitsel model, dakikalık dolum) | 2026-12-25 | Geliştirmede kaldı: limit maliyeti yarıya indiriyor (~5 bps), kaynak tek başına Sh 4,3'e çıkıyor ama 13 kuruluşun en iyisi tabana +0,030 (t 1,3) katıyor; bilginin çoğunu v2 zaten biliyor (ilişki 0,47) | Kaldı |
 | EXP-141 | Dip merdiveninin boyunu saatlik modele göre dağıtmak: modelin geri dönüş beklediği coinde dolum büyük, beklemediğinde küçük | Araştırma (dakikalık benzetim) | 2026-12-25 | Birinci adımda kaldı: modelin üst ve alt üçte birindeki dolumlar aynı kazanıyor (+298 / +272 bps, t 0,5); v2 yönü de ayırmıyor (t −0,1) | Kaldı |
-| EXP-142 | v2'ye uzun ufuk bacağı: aynı özellikler ve ağaç, hedef 5 - 14 gün | Araştırma (kesitsel model) | 2026-12-25 | Ön kayıt | Sürüyor |
-| EXP-143 | Kısa hafızalı model (faktör momentumu): v2'nin özelliklerinden hangileri son 1 - 4 ayda çalıştıysa ona göre tahmin | Araştırma (kesitsel model) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-142 | v2'ye uzun ufuk bacağı: aynı özellikler ve ağaç, hedef 5 - 14 gün | Araştırma (kesitsel model) | 2026-12-25 | Geliştirmede kaldı: bacak tek başına Sh 2,99, tabanla ilişki 0,46; eklenince fark −0,027 (t −1,4), yarım ağırlıkla −0,012 (t −1,1) | Kaldı |
+| EXP-143 | Kısa hafızalı model (faktör momentumu): v2'nin özelliklerinden hangileri son 1 - 4 ayda çalıştıysa ona göre tahmin | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: en iyisi (60 günlük ridge) v2 çıkınca IC +0,019, t 2,6 (şart 3), iki yarıda artı, v2 ile ilişki 0,21 (→ EXP-144) | Kaldı |
+| EXP-144 | EXP-143'ün gürültüsü azaltılmış hâli: 8 saatlik ızgara, 3 ufuk ve 3 pencerenin ortalaması olan tek bir kısa hafızalı ridge | Araştırma (kesitsel model) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10247,15 +10248,20 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-142 · v2'ye uzun ufuk bacağı (5 - 14 gün)
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; 72 saatten uzun ufukla hiçbir model eğitilmeden yazıldı)
+- **Durum:** Kaldı (geliştirmede; ön kayıt 2026-12-25, ea3525a; 72 saatten uzun ufukla hiçbir model eğitilmeden yazıldı)
 - **Neden:** v2 24 - 72 saat, EXP-098 / 139 daha kısa ufuklara baktı; uzun taraf hiç denenmedi. Uzun ufukta devir düşük, hatalar kısmen farklıdır.
 - **Model:** v2'nin günlük tarifi aynen (54 özellik, 600 ağaç, derinlik 6, 4 tohum, 3 ayda bir yeniden eğitim); ufuklar 120, 168, 240, 336 saat. Sepet kuralı aynı, yumuşatma 0,8 (ufuk uzun).
 - **Kuruluşlar:** U1: v2'nin günlük ve 8 saatlik bacağının yanına üçüncü eşit bacak. U2: aynı, uzun bacak yarım ağırlıkla.
 - **Ölçü ve ölçütler EXP-131 ile aynı (7 bps, tabana göre aynı oynaklıkta fark):** geliştirme fark > 0, t ≥ 2, DD en çok 1 puan kötü, iki yarıda artı. Seçim (bir kez): fark > 0. Ayrılmış dönem (bir kez), işe yarar: fark > 0, t ≥ 2, DD ≤ %33,9.
 - **Beklenti:** düşük - orta. EXP-140'ın dersi geçerli: tabana benzeyen bacak az şey katar.
+- **Sonuç (geliştirme; bacaksız hâl donmuş v2 ile aynı, en büyük ağırlık farkı 3e-8):**
+  - Tek bacaklar: günlük Sharpe 5,12, 8 saatlik 4,85, uzun **2,99** (+%0,105 / gün, devir 0,29; tabanla ilişki 0,46).
+  - U1: v2 +%0,565 → +%0,539, tabanda fark −0,027 (t −1,4; yarılar −0,048 / −0,005). U2: −0,012 (t −1,1).
+- **Karar:** **Kaldı.** Uzun ufuk bilgiyi seyreltiyor; v2'nin 24 - 72 saatlik ufku yerinde.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-142_uzun/`.
 ### EXP-143 · Kısa hafızalı model (faktör momentumu)
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; kısa pencereyle hiçbir tahmin üretilmeden yazıldı)
+- **Durum:** Kaldı (birinci adımda; ön kayıt 2026-12-25, f2f0ee1; kısa pencereyle hiçbir tahmin üretilmeden yazıldı)
 - **Neden:** v2'nin ağaçları bütün geçmişle ve 3 ayda bir eğitiliyor; özelliklerin getirisi zamanla değişiyorsa bunu izleyemez. Hisselerde faktörlerin son aylardaki getirisi sonraki ayı öngörüyor (faktör momentumu).
   Bu bilgi v2'ninkinden farklı bir yerden gelir; EXP-140'ın dersi yeni kaynakta bağımsızlık aranması.
 - **Hipotez:** özellik portföylerinin son 1 - 4 aydaki getirisi, v2'nin tahmininden bağımsız olarak sonraki 48 saatin kesitini öngörür.
@@ -10264,3 +10270,23 @@ ettikleri için rakamlar değişebilir.
 - **Birinci adım (geliştirme):** v2'nin günlük tahmini kesitte regresyonla çıkarıldıktan sonra kalan IC: t ≥ 3, iki yarıda artı. Geçen yoksa **Kaldı**.
 - **İkinci adım:** t'si en yüksek sinyal v2'nin günlük ve 8 saatlik bacağının yanına üçüncü bacak (EXP-142'deki U1 ve U2 kuruluşu, yumuşatma 0,7). Ölçü ve ölçütler EXP-142 ile aynı.
 - **Beklenti:** düşük - orta. EXP-122'nin dersi: v2'nin üstüne küçük IC katkısı getiriye zor geçiyor.
+- **Birinci adım (geliştirme, 48 saat): kaldı** (hiçbiri t ≥ 3 değil).
+
+  | Sinyal | IC (t) | v2 ile ilişki | v2 çıkınca IC (t) | Yarılar |
+  |---|---|---|---|---|
+  | F30 / F60 / F120 | +0,015 / +0,022 / +0,004 | 0,09 / 0,14 / 0,22 | +0,008 / +0,011 / −0,010 | ilk yarı eksi |
+  | R30 | +0,028 (3,5) | 0,14 | +0,017 (2,2) | +0,013 / +0,021 |
+  | **R60** | +0,033 (4,4) | 0,21 | **+0,019 (2,6)** | +0,015 / +0,024 |
+  | R120 | +0,029 (3,7) | 0,32 | +0,008 (1,0) | −0,002 / +0,018 |
+
+- **Karar:** **Kaldı**; portföy hesaplanmadı. Yön iki yarıda da aynı ve v2 ile ilişki düşük olduğu için gürültüyü azaltan **tek** bir sürüm EXP-144'te denenecek.
+
+### EXP-144 · Kısa hafızalı ridge, gürültüsü azaltılmış
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; birleşik sinyalin IC'si hesaplanmadan yazıldı)
+- **Neden:** EXP-143'te 60 günlük pencere günde bir kararla ~60 kesit görüyor; 54 katsayı için az. Günde üç karar ve birden çok ufuk aynı pencereden daha az gürültülü katsayı çıkarır.
+- **Sinyal (tek, seçim yok):** RR = R(L) tahminlerinin kesitte ölçeklenmiş ortalaması; L 30, 60, 120; ufuk 24, 48, 72 saat; 8 saatlik ızgara; ceza 0,1.
+- **Birinci adım:** EXP-143 ile aynı (günlük kararlarda, 48 saat; v2'nin günlük tahmini çıkınca IC t ≥ 3, iki yarıda artı). Değilse **Kaldı** ve kısa hafıza konusu kapanır.
+- **İkinci adım:** RR üçüncü bacak (8 saatlik karar, yumuşatma 0,7): U1 eşit, U2 yarım ağırlık. Ölçü ve ölçütler EXP-142 ile aynı (geliştirme: fark > 0, t ≥ 2, iki yarıda artı).
+- **Bilinenler (sızıntı):** EXP-143'ün geliştirme sonucu; pencerelerin üçü de alındığı için en iyisini seçme payı yok.
+- **Beklenti:** birinci adımı geçme olasılığı orta, portföyde t ≥ 2 olasılığı düşük.
