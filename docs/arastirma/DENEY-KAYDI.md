@@ -170,6 +170,7 @@ olduğundan iyi görünür.
 | EXP-136 | Hızlı sinyalle emir zamanlaması: 4 - 8 saat ufuklu model yeni işlem açmaz, yalnız v2'nin emirlerini bekletir ya da derinliğini seçer | Araştırma (kesitsel model + dakikalık dolum) | 2026-12-25 | Sinyal gerçek (4 saat IC +0,082, t 34) ama işe yaramıyor: C2 eşiği sayıca geçti (+0,025, t 3,1), sinyali ters çevirmek (+0,032) ya da karıştırmak (+0,026 - +0,031) aynı kazancı veriyor; kazanç derinlikten. Seçim açılmadı | Kaldı |
 | EXP-137 | v2'nin ağaç modeline başka sınıftan bir model katmak: aynı özellik ve hedefle doğrusal (ridge) ya da küçük sinir ağı, tahminlerin ortalaması | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: ağaç IC +0,065, ridge +0,023, ağ +0,030; ortalama sıralamayı bozuyor (t −4 ile −5,5). Ağ yetersiz eğitilmişti (→ EXP-138). Yan denetim: v2'nin ağacında sızıntı yok | Kaldı |
 | EXP-138 | EXP-137'nin düzeltilmiş hâli: yeterince eğitilmiş geniş sinir ağını (256 - 64) v2'nin ağaçlarıyla ortalamak | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: ağ tek başına iyi (IC +0,053, t 9,1; ağaçla ilişki 0,83) ama ortalama ağacın altında (½: +0,0616, ağaç +0,0650; fark t −2,0) | Kaldı, konu kapatıldı |
+| EXP-139 | Saatlik model: her saat karar, 1 - 4 saat ufuk, yalnız beklenen kazanç maliyeti aşınca işlem (piyasa emri) | Araştırma (kesitsel model, saatlik benzetim) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10131,3 +10132,21 @@ ettikleri için rakamlar değişebilir.
 - **Birinci adım (geliştirme, 910 gün, 48 saat): kaldı.** Ağ tek başına IC +0,0533 (t 9,1), ağaçla ilişki 0,83. Ortalama: p ¼ +0,0637 (fark −0,0013, t −1,6), p ½ +0,0616 (fark −0,0033, t −2,0); iki yarıda da eksi.
 - **Karar:** **Kaldı**; portföy hesaplanmadı, seçim ve ayrılmış dönem açılmadı. Model sınıfını değiştirme konusu bu özelliklerle kapatıldı.
 - **Ders:** ağ, ağacın bildiğinin daha gürültülü bir kopyasını öğreniyor. v2'nin tavanını model değil, fiyat ve hacimden türeyen özelliklerin taşıdığı bilgi belirliyor.
+
+### EXP-139 · Saatlik model, maliyet eşikli işlem
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; saatlik ızgarada hiçbir model eğitilmeden, hiçbir getiri hesaplanmadan yazıldı)
+- **Neden:** EXP-136'nın tanısı: hızlı modelin en alt ve en üst diliminin 4 saatlik farkı 24 bps, bunun 14'ü **ilk saatte**. v2 24 - 72 saat ufukla, günde bir ya da üç kez karar verip emirlerini 4 saate kadar
+  bekletiyor; bu kısmı alamaz. EXP-098'de 4 saatlik model sepete sürekli pozisyonla kondu ve maliyete yenildi. Burada işlem yalnız beklenen kazanç maliyeti aşınca yapılır.
+- **Hipotez:** saat başı tahminin uçları, gidiş dönüş maliyetinden (20 bps) büyük ve v2'den bağımsız bir getiri taşır.
+- **Model:** v2'nin ağacı (600 ağaç, derinlik 6) ve evreni (ilk 80, en az 45 gün); saatlik ızgara; hedef 1 ve 4 saat ilerideki kesit fazlası getiri / oynaklık; 3 ayda bir yeniden eğitim, son 18 ayla.
+  - Özellikler: v2'nin 54'ü + 14 yeni: son saatin getirisi / oynaklık, 2 ve 8 saat getirisi, son 1 ve 2 saatin alıcı payı, son saatin hacmi ve **işlem sayısı** (7 güne oranla), **ortalama işlem büyüklüğü** (1 saat / 7 gün, 24 saat / 30 gün),
+    son saatin mum içi kapanış yeri ve genişliği, aynı saatin son 5 ve 20 gündeki ortalama getirisi (piyasadan arındırılmış), sonraki 4 saatin son 20 gündeki ortalaması.
+- **Kural:** beklenen kazanç a = tahmin x kesit sapması x coinin oynaklığı (bps, 4 saat). |a| > A ise a yönünde gir; a pozisyon yönünde B'nin altına inince çık. A 10, 20, 30; B 0, −10. Altı kuruluş.
+  - Pozisyon min(%10, %10 x %1 / saatlik oynaklık), toplam brüt ≤ 2x; net beta BTC ile saat başı kapatılır (%5 bant).
+  - **Maliyet:** taraf başına 10 bps (piyasa emri 7 + saat başından sonraki ilk dakikanın kayması için 3; tanıda uçlarda ~1,5 bps ölçüldü). Fonlama ödenen / alınan gerçek değerle, yalnız muhasebe için; bilgi olarak fonlamasız.
+- **Birinci adım (geliştirme):** 1 saat gecikmeli girişte (t + 1 saat) bile en uç %2'lik dilimlerin 4 saatlik farkı > 20 bps ve iki yarıda artı. Değilse kural hesaplanmaz, **Kaldı**.
+- **Geliştirme (2021-01 → 2023-06):** kaynak Sharpe ≥ 1,5; tabanda (v2 %42 + dip + kilit) aynı oynaklıkta fark > 0, t ≥ 2; komşu A aynı yönde. Birden çoksa t'si en büyük. Karıştırılmış sinyal denetimi zarar etmeli.
+  Hata incelemesinden sonra en çok 6 ek kuruluş.
+- **Seçim (2023-07 → 2024-06, bir kez):** kaynak > 0 ve fark > 0. **Ayrılmış dönem (2024-07 → 2026-11, bir kez), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9; dakikalık veriyle gerçek giriş fiyatı ayrıca doğrulanır.
+- **Beklenti:** düşük - orta. Kısa ufuklu kenar genellikle maliyetin altında kalır (EXP-049, EXP-094 B).
