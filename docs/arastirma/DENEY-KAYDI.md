@@ -156,6 +156,7 @@ olduğundan iyi görünür.
 | EXP-122 | Eş coin sinyali: en benzer 10 coinin son hareketi ve coinin onlardan geri kalması, v2 modeline 8 özellik olarak | Araştırma (kesitsel model) | 2026-12-23 | Geliştirmede kaldı: sinyal v2'nin tahmininden arındırılınca da öngörüyor (24 saatte IC +0,016, t 3,4) ama ikinci yarıda üçte birine iniyor; modele eklenince v2 Sh 5,16 → 5,45, tabanda fark +0,022 (t 1,1, eşik 2) | Kaldı |
 | EXP-123 | Upbit (Güney Kore) yeni listeleme duyurusundan sonra coin vadelisini endekse karşı short, %30 zarar sınırıyla (Upbit duyuru arşivi, saatlik) | Araştırma (olay benzetimi) | 2026-12-23 | Tasarımı geçti, ayrılmış dönemde 5 şarttan 4'ü tuttu: 91 olayda ort. +%8,3 (duyuru t 3,5), tabanda fark +0,025 (t 1,4), DD %33,9 → %32,8; ama LPT tek başına sermayenin %5,28'ini götürdü (sınır %5). Fonlama ve maliyetten sonra olay başına +%4,2 (t 1,7) | Kaldı |
 | EXP-124 | Upbit won pazarı listelemesinden 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; ileriye dönük ölçüm (EXP-123 benzetimi, donmuş) | İleriye dönük ölçüm (gerçek emir yok) | 2026-12-24 | Yalnız 2026-12-25'ten sonraki duyurular; karar 40 duyuru birikince (beklenen 2028 başı), 2027 Temmuz'da ara okuma | İleriye dönük testte |
+| EXP-125 | Bithumb (Güney Kore) won piyasası açıldıktan 1 saat sonra 7 gün endekse karşı short, %30 zarar sınırı, yarım boy; Upbit kuralının (EXP-123) ayrı olaylarda sınaması | Araştırma (olay benzetimi) | 2026-12-24 | Ön kayıt; henüz ölçülmedi | Çalışıyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9592,3 +9593,42 @@ ettikleri için rakamlar değişebilir.
 - **Donmuş dosyalar (sha256, ilk 12):** ileri124 6a8cfabbbecf, sim123 d6fa8700e53d, olay123.py 104a0b177d2f, olay123.json 9d9bc90a552b, gecmis124.json a710f3c0ffe6, ham/upbit_islem.json dbb936f41b22;
   EXP-108'in donmuş dosyaları. `olay123.py` yalnız işleve çevrildi, `olay123.json`'u aynen üretiyor. İlk indirme betiği (`indir123.py`) donmuş listenin üstüne yazmasın diye silindi.
 - **Zayıflıklar:** zarar sınırı saatlik; tek saatin içindeki dev sıçramayı kesmez (yapay 17 katta yarım boyda bile sermayenin %78'i). Başlığın ilk hali aylık indirmede güncellenmiş hali olabilir.
+
+### EXP-125 · Bithumb piyasa açılışından sonra short (Upbit kuralının ikinci borsada sınaması)
+
+- **Durum:** Çalışıyor (ön kayıt 2026-12-24; o ana kadar hiçbir Bithumb olayının getirisine bakılmadı, yalnız açılış saatleri ve Binance hacmi okundu).
+- **Neden:** EXP-123'te etki iki dönemde aynı yöndeydi ama küçük ve tek borsaya ait. Aynı mekanizma ikinci büyük Kore borsasında da varsa hem ek kaynak hem bağımsız doğrulama olur.
+- **Veri:** duyuru geçmişi alınamadı: resmi duyuru API'si yalnız son 20 duyuruyu veriyor, duyuru sitesi betiği 403 ile reddetti ve orada duruldu (başka yolla denenmedi). Kullanıcının onayıyla bunun yerine
+  belgeli açık mum API'sinden (`api.bithumb.com`, saniyede en çok 5 istek; sınır 150) vadelisi olan 370 won piyasasının **ilk işlem saati** alındı: 1018 istek, 7,4 MB. Fiyat kaydedilmedi.
+- **Olaylar (`olay125.py`):** 2021'den sonra açılan 325 piyasa. Vadelisi 35 günden genç (162), hacmi 2 milyon USDT altında (7) ya da veri dışında kalanlar (8) alınmaz; 148 uygun olay.
+  **Ana küme:** girişten önceki 7 günde Upbit'in de duyurmadığı coinler (133 olay). Bu ayrım yalnız geçmişe bakar; pozisyon açıkken gelen Upbit duyurusu (2 olay) kümede kalır.
+
+  | Dönem | Ana küme | Upbit'le ortak |
+  |---|---|---|
+  | 2021-01 → 2023-06 | 34 | 0 |
+  | 2023-07 → 2024-06 | 34 | 1 |
+  | 2024-07 → 2026-11 (ayrılmış) | 65 | 14 |
+
+- **Saat denetimi (yalnız hacim):** Binance hacmi açılış saatinde en yüksek (medyan 6,8 kat) ve ondan önceki 1 - 6 saatte artıyor (duyuru). Upbit'te aynı ölçü 28 - 90 kattı: Bithumb'ın etkisi baştan daha zayıf.
+- **Kural (`sim125.py`, benzetim donmuş `sim123.py`):** açılış saatinin bitiminden E saat sonra coin vadelisi short, aynı tutarda endeks long; P gün sonra ya da saat kapanışında zarar %30'u aşınca çıkış
+  (50 bps ek kayma). Boy EXP-124'teki yarım boy: min(0,0025 / 30 günlük oynaklık, 0,05). Maliyet bacak başına 10 bps, fonlama dahil.
+- **Karar ayarı baştan sabit: E 1 saat, P 7 gün** (EXP-123'ün seçtiği). Diğer 5 ayar (E 1 / 24, P 3 / 7 / 14) yalnız sağlamlık için yazılır, seçim yapılmaz.
+- **Ölçü NET:** olayın maliyet ve fonlama sonrası getirisi / boyu; t açılış gününe göre kümeli.
+- **Tasarımı (2021-01 → 2024-06) geçme şartı (hepsi):** net ortalama > 0 ve net t ≥ 1,3; net ortalama iki alt dönemde de > 0; tabanda aynı oynaklıkta fark > 0; 6 ayarın en az 4'ünde net ortalama > 0;
+  hiçbir olay sermayenin %5'inden fazlasını götürmüyor. Geçmezse ayrılmış dönem açılmaz. Tanıdan doğan en çok 2 ek kuruluş denenebilir, sayılarak ve aynı şartla.
+- **Karar (ayrılmış dönem 2024-07 → 2026-11, bir kez), işe yarar (hepsi):** net ortalama > 0; tasarımla birlikte net t ≥ 2; tabanda fark > 0 ve t ≥ 1; DD ≤ %33,9; hiçbir olay sermayenin %5'inden fazlasını
+  götürmüyor. Değilse **Kaldı**.
+- **Ölçütün gücü (net std %23 varsayımı; yalnız ortalama ve t şartları):** tasarım eşiği 1,3, çünkü 68 olayda t ≥ 2 istemek Upbit kadar güçlü bir etkiyi bile çoğu zaman elerdi.
+
+  | Gerçek net etki | Tasarımı geçer | İkisini de geçer |
+  |---|---|---|
+  | 0 | %10 | %1,6 |
+  | +%2,1 (Upbit'in yarısı) | %29 | %12 |
+  | +%4,2 (Upbit kadar) | %58 | %44 |
+  | +%9,0 (Upbit tasarım dönemi) | %97 | %97 |
+
+- **Denetim:** `sim125.py` EXP-123'ün ayrılmış dönemini birebir verdi (91 olay, net +%4,17, t 1,72, en kötü −%2,64; `gecmis124.json` ile fark yok).
+- **Zayıflıklar:** olay duyuru değil açılış; fiyat açılışa kadar düşmeye başlamış olabilir. Oynaklık ve hacim penceresi duyurudan sonraki saatleri de içerebilir (boyu küçültür, geleceğe bakmaz).
+  Bithumb'dan kaldırılmış coinler API'de yok: Upbit'te listelenen 212 coinin ~%7'si bugün Bithumb'da görünmüyor (bir kısmı ad değişikliği).
+- **Beklenti:** düşük - orta. Yarım boyda katkı Upbit'te +%0,016 / gündü.
+- **Dosyalar (sha256, ilk 12):** ana klasörde `data/experiments/EXP-125_bithumb/`: sim125.py 59b5085ad0ee, olay125.py b95e7035aef2, olay125.json 7b3aeaba9339, ham/ilkmum.json b628ba4a2a40.
