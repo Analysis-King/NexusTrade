@@ -10187,3 +10187,20 @@ ettikleri için rakamlar değişebilir.
 - **Seçim (bir kez):** kaynak > 0 ve fark > 0. **Ayrılmış dönem (bir kez), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9; ayrıca gerçek işlemlerle (aggTrades, en az 200 giriş) ortalama işlem benzetimin en az yarısı.
 - **Bilinenler (sızıntı):** EXP-139'un geliştirme sonuçları ve maliyet duyarlılığı.
 - **Beklenti:** orta. Gereken gerçek maliyet taraf başına ~5 bps ya da altı.
+
+- **Geliştirme, sekiz kuruluş (dolum tablosu 2.400 karşılaştırmada düz döngüyle aynı, hata 0; 2 tohum):** hiçbiri geçmedi.
+
+  | Kuruluş | Net bps | Gün | Sharpe | Yarılar | Tabandan bağımsız Sharpe | Tabanda fark (t) | Fark, yarılar |
+  |---|---|---|---|---|---|---|---|
+  | G0 10 : 0 / 20 : 0 | +20 / +26 | +%0,568 / 0,549 | 3,9 / 4,2 | +1,16 / +0,07 | 1,5 / 1,9 | 0,000 / +0,003 (0,1) | +0,09 / −0,09 |
+  | G25 10 : 0 / 20 : 0 | +22 / +31 | +%0,583 / 0,566 | 4,1 / 4,3 | +1,11 / +0,14 | 1,7 / 1,8 | +0,011 (0,5) / −0,003 | +0,08 / −0,06 |
+  | **G0 10 : −10** / 20 : −10 | +54 / +50 | +%0,666 / 0,611 | 4,3 / 3,9 | +1,08 / +0,35 | 1,9 / 1,3 | **+0,030 (1,3)** / −0,001 | +0,07 / −0,01 |
+  | G25 10 : −10 / 20 : −10 | +54 / +54 | +%0,570 / 0,610 | 3,6 / 3,9 | +1,03 / +0,22 | 0,9 / 1,3 | −0,012 / +0,004 | +0,03 / −0,06 |
+  | Karıştırılmış G0 / G25, 20 : 0 | −11 / −9 | | −8 / −7 | | | −0,43 / −0,39 | |
+
+  - Girişlerin %97'si (G0) / %73'ü (G25), çıkışların %98'i limitten doluyor. Gerçek maliyet taraf başına ~5 bps.
+- **Hata incelemesi:** 4 saatlik IC yarıyıllarda 0,094 / 0,085 / 0,066 / 0,071 / 0,063; kesit sapması 258 → 129 bps. Yani sönmenin büyük kısmı piyasanın sakinleşmesi. G0 10 : −10 beş yarıyılın beşinde de tabandan bağımsız artı
+  (Sharpe 4,8 / 1,3 / 2,4 / 0,8 / 1,5). İşlemlerin %61'i v2 ile aynı yönde (+65 bps, son yarı +37), %39'u **ters yönde** (+38, son yarı +27). Ters işlemler tek net hesapta v2'nin pozisyonunu geçici küçültmek demek;
+  tabanla ilişkisi eksi olacağı için katkısı daha büyük olabilir.
+- **Ek kuruluşlar (ölçülmeden önce yazıldı, 2026-12-25; toplam 5):** çıkışı daha da geciktirmek: G0 10 : −20, G0 20 : −20. Yalnız v2'nin o andaki pozisyonuna ters giriş (T): G0T 10 : −10, G0T 10 : −20, G0T 20 : −10.
+  Ölçütler aynı. T için denetim: aynı kural karıştırılmış sinyalle (v2'yi rastgele küçültmek) kazandırmamalı.
