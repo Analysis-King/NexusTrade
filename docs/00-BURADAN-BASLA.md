@@ -460,8 +460,9 @@ dolmadan bırakılmamasını şart koşuyor.
     +%0,545 / gün, DD %35,7.
   - EXP-129 (çöküş günlerinde likidasyon payı): 2021 → 2026'nın en sert 26 gününde likidasyon yok. Ama 2025-10-10'da borsa short'ları zorla kapatsaydı gün içi kayıp −%79 olurdu. Riskin kaynağı dip
     merdiveni: yarıya inince +%0,492 / gün ve aynı baskıda −%50.
+  - EXP-130 (yarım dip merdiveni): ileriye dönük ikinci satır, 2026-12-20'den; karar 2027 Temmuz. Ayda bir, `ileri108.py`den sonra `ileri130.py`.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi; en sonda EXP-120: `ileri120.py indir`, `ileri120.py 2026-12-20 2027-01-01` ve EXP-124: `ileri124.py indir`,
-  `ileri124.py 2026-12-20 2027-01-01`).
+  `ileri124.py 2026-12-20 2027-01-01`; EXP-130: `ileri130.py 2026-12-20 2027-01-01`).
 
 ### 2026-12-21
 

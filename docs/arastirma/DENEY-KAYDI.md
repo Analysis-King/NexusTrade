@@ -161,6 +161,7 @@ olduğundan iyi görünür.
 | EXP-127 | Zincir üstü verilerle (aktif adres, transfer, bakiyeli adres, arz, MVRV; CoinMetrics açık API) haftalık uzun-kısa, 7 sinyal | Araştırma (saatlik benzetim) | 2026-12-24 | Geliştirmede kaldı: 7 sinyalin en iyisi t 1,6 (adres büyümesi); 2 ek kuruluşun en iyisi (ucuzluk + düşük MVRV) t 1,95 ama tabanda fark t 0,6 (eşik 1). Sinyaller geçmiş fiyattan arındırılınca sıfıra yakın. Seçim ve ayrılmış dönem açılmadı | Kaldı |
 | EXP-128 | Taban sistem (v2 + dip + kilit) 250 - 25.000 USDT'lik hesapta uygulanabilir mi: Binance'in en küçük emir tutarı ve adım kuralları | Uygulanabilirlik ölçümü (saatlik benzetim) | 2026-12-24 | Denenen bütün hesaplar yeterli: sınırsız hesaba göre günlük getiri 250 USDT'de %93, 500 ve üstünde ~%100. Tek net hesapta +%0,545 / gün, DD %35,7 (ayrı ayrı taban +%0,539, %33,9). Teminat ve likidasyon ölçülmedi | Uygulanabilir |
 | EXP-129 | En sert günlerde (2021 → 2026) hesap likidasyona ne kadar yaklaşıyor, hangi pozisyon büyüklüğü güvenli | Risk ölçümü (dakikalık, işaret fiyatıyla) | 2026-12-24 | 26 en sert günde hiçbir senaryoda likidasyon yok; tam büyüklükte sermaye / brüt en düşük 0,21 (baskıda 0,09). Ama 2025-10-10'da borsa short'ları zorla kapatsaydı gün içi kayıp −%79 (hepsi birden −%89). Risk dip merdiveninde: yarıya inince günlük +%0,492, aynı baskıda −%50 | Ölçüt geçti; ölçüt yetersizdi |
+| EXP-130 | Taban sistemin yarım dip merdivenli hâli (v2 %42 + 0,5 x dip + kilit), tam dipli satırla yan yana | İleriye dönük satır (mevcut günlük serilerden) | 2026-12-24 | Henüz ileri veri yok; geçmişte +%0,487 / gün (tam dip +%0,540) | İleriye dönük testte |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -9837,3 +9838,20 @@ ettikleri için rakamlar değişebilir.
   2021-05-19'da 11 coinin işaret fiyatı arşivde yok, son fiyat kullanıldı.
 - **Sınırlar:** tek bir 2025-10-10 var; daha sert bir gün daha kötü sonuç verir. Coin başına bakım oranı bilinmiyor. Likidasyonun fiyatı itmesi ve emir defterinin boşalması modellenmedi.
 - **Kalan dosyalar:** `EXP-129_likit/` içinde betikler, `gunler129.json`, `sonuc129.json`, `getiri129.json`, `v2_129.npz` (v2'nin 2021-01 → 2024-06 ağırlıkları). Panel ve dakikalık veri silindi (8 saniye ve ~2,5 dakikada yeniden kurulur).
+
+### EXP-130 · Yarım dip merdiveni, ileriye dönük ikinci satır
+
+- **Durum:** İleriye dönük testte (ön kayıt 2026-12-24; ölçüm başlangıcı 2026-12-20, o tarihten sonraki hiçbir sonuç okunmadı).
+- **Neden:** EXP-129'da çöküş riskinin dip merdiveninde toplandığı ve onu yarıya indirmenin az getiri götürüp baskı altındaki kaybı −%79'dan −%50'ye çektiği görüldü. Bu gözlem sonuç görüldükten
+  sonra yapıldı, bu yüzden yalnız ileri veriyle sınanır. Kullanıcı 2026-12-24'te onayladı. Gerçek emir gönderilmez.
+- **Kural (`ileri130.py`):** v2 %42 + **0,5 x** dip merdiveni + kilit short'u. Yeni benzetim yok: donmuş EXP-099 ve EXP-108 çıktılarının günlük serileri okunur. Tam dipli satır (EXP-108 birleşiği) değişmez.
+- **Aylık okuma (EXP-108'in `ileri108.py` adımından sonra, hep 2026-12-20'den):** `py -3.13 data/experiments/EXP-130_yarimdip/ileri130.py 2026-12-20 2027-01-01` (bir saniye).
+- **Karar (2027 Temmuz başında, 2026-12-20 → 2027-06-30, EXP-095 / 098 / 099 / 108 ile birlikte):** yarım dip tercih edilir, eğer
+  - günlük getiri farkı (yarım − tam) ≥ −0,08 puan, ve
+  - günlük düşüşü tam diplininkinden en çok 1 puan kötü.
+  İkisinden biri tutmazsa tam dip kalır. Tam dipli satır kendi ölçütünü geçemezse yarım dipli de önerilmez. Yarım dipin %0,5 hedefine ulaşıp ulaşmadığı ayrıca yazılır.
+- **Geçmişte (2024-07 → 2026-11, ayrı ayrı toplanan kaynaklar):** yarım dip +%0,487, tam dip +%0,540; günlük kapanışla düşüş ikisinde de ~%31. 193 günlük pencerelerde fark −0,095 ile −0,017 puan, ortanca −0,040.
+  Kazanç olağan günlerde görünmez: yalnız çöküş anındaki kaybı küçültür.
+- **Sınır:** altı ayda 2025-10-10 gibi bir gün gelmezse yarım dipin asıl yararı sınanmamış olur; bu durumda karar yalnız "bedeli kabul edilebilir mi" sorusunu yanıtlar ve böyle yazılır.
+- **Denetim:** günlük hesap ile saatlik kesin hesap ortalamada aynı (fark günde 0,0007 puan, tek günde en çok 0,24). Önceki adımların çıktısı yoksa betik durur.
+- **Donmuş dosya (sha256, ilk 12):** ileri130.py a7c03e86d494.
