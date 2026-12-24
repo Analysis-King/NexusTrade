@@ -170,7 +170,8 @@ olduğundan iyi görünür.
 | EXP-136 | Hızlı sinyalle emir zamanlaması: 4 - 8 saat ufuklu model yeni işlem açmaz, yalnız v2'nin emirlerini bekletir ya da derinliğini seçer | Araştırma (kesitsel model + dakikalık dolum) | 2026-12-25 | Sinyal gerçek (4 saat IC +0,082, t 34) ama işe yaramıyor: C2 eşiği sayıca geçti (+0,025, t 3,1), sinyali ters çevirmek (+0,032) ya da karıştırmak (+0,026 - +0,031) aynı kazancı veriyor; kazanç derinlikten. Seçim açılmadı | Kaldı |
 | EXP-137 | v2'nin ağaç modeline başka sınıftan bir model katmak: aynı özellik ve hedefle doğrusal (ridge) ya da küçük sinir ağı, tahminlerin ortalaması | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: ağaç IC +0,065, ridge +0,023, ağ +0,030; ortalama sıralamayı bozuyor (t −4 ile −5,5). Ağ yetersiz eğitilmişti (→ EXP-138). Yan denetim: v2'nin ağacında sızıntı yok | Kaldı |
 | EXP-138 | EXP-137'nin düzeltilmiş hâli: yeterince eğitilmiş geniş sinir ağını (256 - 64) v2'nin ağaçlarıyla ortalamak | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: ağ tek başına iyi (IC +0,053, t 9,1; ağaçla ilişki 0,83) ama ortalama ağacın altında (½: +0,0616, ağaç +0,0650; fark t −2,0) | Kaldı, konu kapatıldı |
-| EXP-139 | Saatlik model: her saat karar, 1 - 4 saat ufuk, yalnız beklenen kazanç maliyeti aşınca işlem (piyasa emri) | Araştırma (kesitsel model, saatlik benzetim) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-139 | Saatlik model: her saat karar, 1 - 4 saat ufuk, yalnız beklenen kazanç maliyeti aşınca işlem (piyasa emri) | Araştırma (kesitsel model, saatlik benzetim) | 2026-12-25 | Tek başına güçlü (10 bps maliyetle Sh 3,5, +%0,44 - +%0,51 / gün; karıştırılmış sinyal batıyor) ama tabana katkısı eksi (en iyi −0,074, t −1,6); 2022 sonrası zayıf. Belirleyici maliyet: 3 - 5 bps'te katkı t 4 - 7 (→ EXP-140) | Kaldı |
+| EXP-140 | Saatlik modelin emirlerini bekleyen limitle doldurmak: giriş yalnız limitten, çıkış önce limit; dakikalık dolum | Araştırma (kesitsel model, dakikalık dolum) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10135,7 +10136,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-139 · Saatlik model, maliyet eşikli işlem
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; saatlik ızgarada hiçbir model eğitilmeden, hiçbir getiri hesaplanmadan yazıldı)
+- **Durum:** Kaldı (geliştirmede; ön kayıt 2026-12-25, e0219a9; saatlik ızgarada hiçbir model eğitilmeden, hiçbir getiri hesaplanmadan yazıldı)
 - **Neden:** EXP-136'nın tanısı: hızlı modelin en alt ve en üst diliminin 4 saatlik farkı 24 bps, bunun 14'ü **ilk saatte**. v2 24 - 72 saat ufukla, günde bir ya da üç kez karar verip emirlerini 4 saate kadar
   bekletiyor; bu kısmı alamaz. EXP-098'de 4 saatlik model sepete sürekli pozisyonla kondu ve maliyete yenildi. Burada işlem yalnız beklenen kazanç maliyeti aşınca yapılır.
 - **Hipotez:** saat başı tahminin uçları, gidiş dönüş maliyetinden (20 bps) büyük ve v2'den bağımsız bir getiri taşır.
@@ -10150,3 +10151,39 @@ ettikleri için rakamlar değişebilir.
   Hata incelemesinden sonra en çok 6 ek kuruluş.
 - **Seçim (2023-07 → 2024-06, bir kez):** kaynak > 0 ve fark > 0. **Ayrılmış dönem (2024-07 → 2026-11, bir kez), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9; dakikalık veriyle gerçek giriş fiyatı ayrıca doğrulanır.
 - **Beklenti:** düşük - orta. Kısa ufuklu kenar genellikle maliyetin altında kalır (EXP-049, EXP-094 B).
+- **Denetim:** gelecek 1 Ekim 2020'de kesilince 4,5 milyon özellik hücresinin hiçbiri değişmedi.
+- **Birinci adım (geliştirme, 1 tohum):** 1 saat gecikmeyle en uç %2'lik dilimlerin 4 saatlik farkı, tahmine göre +35 bps (yarılar +44 / +7), beklenen kazanca göre +43 (+49 / **−14**). Ölçüt hangi sıralama olduğunu
+  söylemiyordu; ikircikli kaldığı için kural da hesaplandı.
+- **Geliştirme (10 bps / taraf):**
+
+  | A : B | İşlem | Net bps | Gün | Sharpe | Yarılar (gün) | Maliyetsiz gün | Devir | Tabanda fark (t) |
+  |---|---|---|---|---|---|---|---|---|
+  | 10 : 0 | 59.995 | +15 | +%0,281 | 2,02 | +0,80 / −0,15 | +%1,50 | 10,4 | −0,207 (−3,9) |
+  | 20 : 0 | 47.973 | +22 | +%0,385 | 2,85 | +0,85 / 0,00 | +%1,25 | 8,3 | −0,136 (−2,7) |
+  | 30 : 0 | 29.424 | +37 | +%0,439 | 3,57 | +0,89 / +0,05 | +%0,95 | 5,0 | −0,074 (−1,6) |
+  | 10 : −10 | 24.035 | +37 | +%0,464 | 3,03 | +0,82 / +0,21 | +%0,91 | 4,0 | −0,128 (−2,7) |
+  | 20 : −10 | 23.462 | +41 | +%0,472 | 3,05 | +0,85 / +0,20 | +%0,92 | 4,0 | −0,130 (−2,6) |
+  | 30 : −10 | 20.332 | +50 | +%0,512 | 3,46 | +0,88 / +0,24 | +%0,88 | 3,5 | −0,099 (−2,1) |
+  | 20 : 0, karıştırılmış | 126.851 | −21 | −%2,23 | −5,9 | | | 19,7 | −1,265 |
+
+- **Hata incelemesi:** kazanç oynaklık ve hacim dilimlerine yayılmış; 24 - 71 saat taşınan işlemler −96 / −135 bps. Tabanla günlük ilişki +0,47; v2'nin bildiği kısım çıkınca kalan Sharpe 0,7 - 0,95, ikinci yarıda ≤ 0,2.
+  Boyu onda bire indirmek farkı ancak sıfıra getiriyor (+0,003 - +0,005). **Maliyet duyarlılığı (10 : 0, boy x0,1):** 10 bps −0,016; 7 bps +0,015 (t 1,6); 5 bps +0,036 (t 4,0); 3 bps +0,066 (t 7,4).
+- **Karar:** **Kaldı.** Piyasa emriyle bu ufuk maliyete yenik; seçim ve ayrılmış dönem açılmadı.
+
+### EXP-140 · Saatlik modelin emirlerini bekleyen limitle doldurmak
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; saatlik sinyalin limit emirle dolumu hiçbir dönemde ölçülmeden yazıldı)
+- **Neden:** EXP-139'da sinyal var, maliyet yiyor. Kısa ufuklu geri dönüş sinyalinde bekleyen emir doğal araç: fiyat biraz daha ters gidince dolar. Aynı düşünce dip merdiveninde çalıştı. Karşı risk ters seçim:
+  EXP-136'da uygun yöndeki emirlerde D240'ın maliyeti 8,3 bps çıkmıştı.
+- **Hipotez:** giriş yalnız bekleyen limitten yapılırsa (dolmazsa vazgeçilir) sinyalin saatlik kazancı, ters seçimden sonra da maliyetin üstünde kalır.
+- **Sinyal:** EXP-139'un 4 saat ufuklu modeli aynen, 2 tohumun ortalaması.
+- **Dolum (EXP-098 kuralı):** karar t'de; emir ilk dakikanın kapanışında konur (c0), dakikanın dibi limitin altına inerse limitten dolar; limit 2, piyasa 5 + 2 bps. Veri yoksa emir yapılmaz.
+  - **Giriş G0:** limit c0'da; **G25:** limit c0'dan 0,25 saatlik σ ötede. 59. dakikaya kadar dolmazsa iptal, sonraki saat yeniden karar.
+  - **Çıkış:** limit c0'da; saat sonunda dolmadıysa piyasa emriyle. BTC korumasının maliyeti 7 bps.
+  - Eşikler A 10, 20; B 0, −10. Toplam 2 x 2 x 2 = 8 kuruluş. Bekleyen emirler brüt sınırına (2x) dahil.
+- **Boy:** kaynak, önceki 30 günün oynaklığıyla günlük olarak %15 yıllık oynaklığa ölçeklenir (en çok 1 kat).
+- **Geliştirme (2021-01 → 2023-06):** tabanda aynı oynaklıkta fark > 0, t ≥ 2, **iki yarıda da fark > 0** (EXP-139 sönmeyi gösterdiği için eklendi); komşu eşik aynı yönde; karıştırılmış sinyalle fark ≤ 0.
+  Birden çoksa t'si en büyük. Hata incelemesinden sonra en çok 6 ek kuruluş.
+- **Seçim (bir kez):** kaynak > 0 ve fark > 0. **Ayrılmış dönem (bir kez), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9; ayrıca gerçek işlemlerle (aggTrades, en az 200 giriş) ortalama işlem benzetimin en az yarısı.
+- **Bilinenler (sızıntı):** EXP-139'un geliştirme sonuçları ve maliyet duyarlılığı.
+- **Beklenti:** orta. Gereken gerçek maliyet taraf başına ~5 bps ya da altı.
