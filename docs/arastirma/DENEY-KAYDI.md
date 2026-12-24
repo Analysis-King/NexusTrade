@@ -9928,3 +9928,19 @@ ettikleri için rakamlar değişebilir.
   Seçim: Sharpe ≥ 1, fark > 0, 10 bps kaymayla > 0. Ayrılmış: fark > 0, t ≥ 2, 10 bps kaymayla > 0, DD ≤ %33,9).
 - **Risk:** short'ta kayıp sınırsız; tek bir coin çıkıştan önce birkaç kat yükselebilir (EXP-119'da ALPACA). Raporda en kötü işlem ayrıca yazılır.
 - **Beklenti:** düşük - orta. EXP-101'in aynı ölçekteki kenarı ayrılmış dönemde sıfırlandı.
+- **Geliştirme (18 ayar + 6 ek kuruluş; dönem hipotezi doğuran dönem olduğu için kanıt değil):** k 8 ve 10'daki 12 ayarın hepsi artı; k 6 zayıf.
+
+  | Ayar | İşlem | Net bps | Kazanma | Gün | Sharpe | DD | Yarıyıllar (%/gün) | Tabanda fark (t) |
+  |---|---|---|---|---|---|---|---|---|
+  | **τ 15, k 8, H 240 (aday)** | 258 | +195 | 0,69 | +%0,029 | 2,74 | %2,5 | +0,010 +0,028 +0,008 +0,070 +0,029 | +0,034 (5,1) |
+  | τ 15, k 6, H 240 | 633 | +48 | 0,62 | +%0,017 | 0,97 | %7,3 | −0,005 +0,017 −0,003 +0,078 −0,003 | +0,053 (4,3) |
+  | τ 15, k 10, H 240 | 131 | +244 | 0,72 | +%0,019 | 2,48 | %1,7 | hepsi artı | +0,018 (3,6) |
+  | τ 60, k 10, H 240 | 339 | +142 | 0,66 | +%0,027 | 2,42 | %3,4 | hepsi artı | +0,024 (3,4) |
+  | Ek: boy x2 / x3 | 258 | +195 | 0,69 | +%0,057 / +0,085 | 2,74 | %4,9 / 7,4 | hepsi artı | +0,063 (4,7) / +0,087 (4,3) |
+  | Ek: stop %15 / %30 | 258 | +123 / +174 | 0,67 / 0,69 | +%0,018 / +0,026 | 1,73 / 2,31 | %3,5 / 3,1 | - | +0,020 (3,1) / +0,032 (4,6) |
+  | Ek: H 480; τ 5 + 15 + 60 birleşik | 257; 708 | +231; +67 | 0,72; 0,63 | +%0,034; +0,026 | 2,71; 1,74 | %3,4; 4,9 | - | +0,030 (3,7); +0,032 (3,3) |
+
+  - Dayanıklılık (aday): 1 dakika daha geç +195, 5 dakika daha geç +166 bps; işlem başına 10 bps ek kayma +%0,028, 60 bps +%0,020 / gün.
+  - Yığılma yok: 119 coin, 187 gün; en iyi 10 işlem kazancın %34'ü, en iyi 5 gün %22'si. 2021 / 2022 / 2023H1: +242 / +300 / +137 bps (ağırlıksız). En kötü işlem −%37. Fonlamanın payı −5 bps.
+- **Aday (seçim dönemi açılmadan önce sabitlendi):** kural gereği t'si en büyük olan: **τ 15, k 8, H 240, stop yok, w = min(0,05 x %1 / σ, 0,1), brüt ≤ 1x.** Boy x2 ve %30 stop yalnız bilgi satırı.
+  Dosyalar (sha256, ilk 12): sic132.py f4bf54e3d75a, s133.py 6e0fc4903400.
