@@ -171,7 +171,9 @@ olduğundan iyi görünür.
 | EXP-137 | v2'nin ağaç modeline başka sınıftan bir model katmak: aynı özellik ve hedefle doğrusal (ridge) ya da küçük sinir ağı, tahminlerin ortalaması | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: ağaç IC +0,065, ridge +0,023, ağ +0,030; ortalama sıralamayı bozuyor (t −4 ile −5,5). Ağ yetersiz eğitilmişti (→ EXP-138). Yan denetim: v2'nin ağacında sızıntı yok | Kaldı |
 | EXP-138 | EXP-137'nin düzeltilmiş hâli: yeterince eğitilmiş geniş sinir ağını (256 - 64) v2'nin ağaçlarıyla ortalamak | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: ağ tek başına iyi (IC +0,053, t 9,1; ağaçla ilişki 0,83) ama ortalama ağacın altında (½: +0,0616, ağaç +0,0650; fark t −2,0) | Kaldı, konu kapatıldı |
 | EXP-139 | Saatlik model: her saat karar, 1 - 4 saat ufuk, yalnız beklenen kazanç maliyeti aşınca işlem (piyasa emri) | Araştırma (kesitsel model, saatlik benzetim) | 2026-12-25 | Tek başına güçlü (10 bps maliyetle Sh 3,5, +%0,44 - +%0,51 / gün; karıştırılmış sinyal batıyor) ama tabana katkısı eksi (en iyi −0,074, t −1,6); 2022 sonrası zayıf. Belirleyici maliyet: 3 - 5 bps'te katkı t 4 - 7 (→ EXP-140) | Kaldı |
-| EXP-140 | Saatlik modelin emirlerini bekleyen limitle doldurmak: giriş yalnız limitten, çıkış önce limit; dakikalık dolum | Araştırma (kesitsel model, dakikalık dolum) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-140 | Saatlik modelin emirlerini bekleyen limitle doldurmak: giriş yalnız limitten, çıkış önce limit; dakikalık dolum | Araştırma (kesitsel model, dakikalık dolum) | 2026-12-25 | Geliştirmede kaldı: limit maliyeti yarıya indiriyor (~5 bps), kaynak tek başına Sh 4,3'e çıkıyor ama 13 kuruluşun en iyisi tabana +0,030 (t 1,3) katıyor; bilginin çoğunu v2 zaten biliyor (ilişki 0,47) | Kaldı |
+| EXP-141 | Dip merdiveninin boyunu saatlik modele göre dağıtmak: modelin geri dönüş beklediği coinde dolum büyük, beklemediğinde küçük | Araştırma (dakikalık benzetim) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-142 | v2'ye uzun ufuk bacağı: aynı özellikler ve ağaç, hedef 5 - 14 gün | Araştırma (kesitsel model) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10172,7 +10174,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-140 · Saatlik modelin emirlerini bekleyen limitle doldurmak
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; saatlik sinyalin limit emirle dolumu hiçbir dönemde ölçülmeden yazıldı)
+- **Durum:** Kaldı (geliştirmede; ön kayıt 2026-12-25, c2ae1e5; saatlik sinyalin limit emirle dolumu hiçbir dönemde ölçülmeden yazıldı)
 - **Neden:** EXP-139'da sinyal var, maliyet yiyor. Kısa ufuklu geri dönüş sinyalinde bekleyen emir doğal araç: fiyat biraz daha ters gidince dolar. Aynı düşünce dip merdiveninde çalıştı. Karşı risk ters seçim:
   EXP-136'da uygun yöndeki emirlerde D240'ın maliyeti 8,3 bps çıkmıştı.
 - **Hipotez:** giriş yalnız bekleyen limitten yapılırsa (dolmazsa vazgeçilir) sinyalin saatlik kazancı, ters seçimden sonra da maliyetin üstünde kalır.
@@ -10203,4 +10205,40 @@ ettikleri için rakamlar değişebilir.
   (Sharpe 4,8 / 1,3 / 2,4 / 0,8 / 1,5). İşlemlerin %61'i v2 ile aynı yönde (+65 bps, son yarı +37), %39'u **ters yönde** (+38, son yarı +27). Ters işlemler tek net hesapta v2'nin pozisyonunu geçici küçültmek demek;
   tabanla ilişkisi eksi olacağı için katkısı daha büyük olabilir.
 - **Ek kuruluşlar (ölçülmeden önce yazıldı, 2026-12-25; toplam 5):** çıkışı daha da geciktirmek: G0 10 : −20, G0 20 : −20. Yalnız v2'nin o andaki pozisyonuna ters giriş (T): G0T 10 : −10, G0T 10 : −20, G0T 20 : −10.
-  Ölçütler aynı. T için denetim: aynı kural karıştırılmış sinyalle (v2'yi rastgele küçültmek) kazandırmamalı.
+  Ölçütler aynı. T için denetim: aynı kural karıştırılmış sinyalle (v2'yi rastgele küçültmek) kazandırmamalı.- **Ek kuruluşların sonucu:** geçen yok.
+
+  | Kuruluş | Net bps | Gün | Sharpe | Tabandan bağımsız Sharpe | Tabanda fark (t) |
+  |---|---|---|---|---|---|
+  | G0 10 : −20 / 20 : −20 | +74 / +80 | +%0,496 / 0,552 | 3,1 / 3,4 | 0,6 / 1,1 | −0,012 (−0,6) / 0,000 |
+  | G0T 10 : −10 / 10 : −20 / 20 : −10 | +20 / +27 / +25 | +%0,251 / 0,141 / 0,211 | 1,9 / 1,1 / 2,0 | 0,6 / −0,2 / 0,8 | −0,007 / −0,048 / +0,006 (0,2) |
+  | G0T karıştırılmış (2 tohum) | −15 / −16 | | −4,3 | | −0,26 / −0,28 |
+
+  - v2'ye ters girişler bile tabanla +0,24 ilişkili: v2'yi küçültmüyor, aynı kısa vadeli geri dönüşü (dip merdiveni gibi) topluyor.
+- **Karar:** **Kaldı.** Seçim ve ayrılmış dönem açılmadı.
+- **Dersler:**
+  - Limit emir hızlı sinyalde de çalışıyor: gidiş dönüş 20 → ~11 bps, giriş dolumu %97.
+  - Tabanın Sharpe'ı 5,6 iken onunla 0,47 ilişkili bir kaynağın Sharpe'ı 4,3 olsa da en iyi hâlde ~%5 katkı verir. Yeni kaynakta aranacak şey yüksek getiri değil, tabandan **bağımsızlık**.
+- **Dosyalar:** ana klasörde `data/experiments/EXP-139_saatlik/` (model) ve `EXP-140_limit/` (dolum ve kural).
+
+### EXP-141 · Dip merdiveninin boyunu saatlik modele göre dağıtmak
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; saatlik model tahmininin dip dolumlarının sonucuyla ilişkisi hiçbir dönemde ölçülmeden yazıldı)
+- **Neden:** dip merdiveni tabandaki tek bağımsız kaynak; işlem başı kârı küçülüyor (265 → 147 → 114 bps). EXP-106 dolum atmanın kaybettirdiğini gösterdi (bütün dilimler artı), ama toplam sınır (1x) sabitken
+  boyu iyi dolumlara kaydırmak denenmedi. EXP-139'un modeli 1 - 4 saatlik geri dönüşü öngörüyor (IC 0,06 - 0,09).
+- **Hipotez:** modelin saat başında yukarı beklediği coinde aynı derinlikteki dolum daha çok geri döner.
+- **Ölçüler (dolumdan önceki saat başında bilinen):** M1: 4 saat ufuklu tahminin o saatteki kesit sırası. M2: v2'nin o andaki pozisyonunun yönü (long / short).
+- **Birinci adım (geliştirme 2021-01 → 2023-06, sınırdan önceki bütün dolum olayları):** M1'in üst ve alt üçte birinin (M2'de long ve short) net farkı > 0, gün kümeli t ≥ 2,5, iki yarıda artı. Geçmeyen ölçü düşer.
+- **Kural (geçen ölçü için):** donmuş merdiven; ağırlık iyi üçte birde x1,5, kötüde x0,5 (M2'de long x1,5, short x0,5); coin ve toplam sınırlar aynı. Eşikler geliştirme dağılımından. Ek kuruluş en çok 2.
+- **Ölçü:** tabandaki dip bacağı yerine boyu ayarlanmış dip; aynı oynaklıkta fark. **Geliştirme:** fark > 0, t ≥ 2, dakikalık en kötü an daha kötü değil, karıştırılmış ölçüyle fark yok.
+  **Seçim (bir kez):** fark > 0. **Ayrılmış dönem (bir kez), işe yarar:** fark > 0, t ≥ 2, DD ≤ %33,9.
+- **Bilinenler (sızıntı):** EXP-099'un bütün dönemlerdeki sonucu; EXP-106 tanısı.
+- **Beklenti:** düşük - orta.
+
+### EXP-142 · v2'ye uzun ufuk bacağı (5 - 14 gün)
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; 72 saatten uzun ufukla hiçbir model eğitilmeden yazıldı)
+- **Neden:** v2 24 - 72 saat, EXP-098 / 139 daha kısa ufuklara baktı; uzun taraf hiç denenmedi. Uzun ufukta devir düşük, hatalar kısmen farklıdır.
+- **Model:** v2'nin günlük tarifi aynen (54 özellik, 600 ağaç, derinlik 6, 4 tohum, 3 ayda bir yeniden eğitim); ufuklar 120, 168, 240, 336 saat. Sepet kuralı aynı, yumuşatma 0,8 (ufuk uzun).
+- **Kuruluşlar:** U1: v2'nin günlük ve 8 saatlik bacağının yanına üçüncü eşit bacak. U2: aynı, uzun bacak yarım ağırlıkla.
+- **Ölçü ve ölçütler EXP-131 ile aynı (7 bps, tabana göre aynı oynaklıkta fark):** geliştirme fark > 0, t ≥ 2, DD en çok 1 puan kötü, iki yarıda artı. Seçim (bir kez): fark > 0. Ayrılmış dönem (bir kez), işe yarar: fark > 0, t ≥ 2, DD ≤ %33,9.
+- **Beklenti:** düşük - orta. EXP-140'ın dersi geçerli: tabana benzeyen bacak az şey katar.
