@@ -180,8 +180,9 @@ olduğundan iyi görünür.
 | EXP-146 | Kore hacim payı şoku (yalnız K6): Upbit'teki hacim payı 30 günlük ortalamasının üstüne çıkan coini v2 içinde küçültmek | Araştırma (kesitsel sinyal, başka borsa verisi) | 2026-12-25 | Geliştirmede kaldı: en iyi kuruluş (Y3) fark +0,032 (t 1,65; şart 2); karıştırılmış üç denemeden biri de +0,031 (t 1,66) | Kaldı |
 | EXP-147 | Kore sabahı: Kore'de en çok işlem gören 1 - 5 coini Upbit günlük sıfırlamasından önceki saatlerde tutmak (ve sonrasında tersini) | Araştırma (gün içi mevsimsellik) | 2026-12-25 | Geliştirmede kaldı: 72 hücrenin hiçbiri maliyet sonrası t ≥ 3 değil; en iyisi +30 bps (t 2,6), ikinci yarıda +4; Kore payı yüksek 3 coin ikinci yarıda −9 | Kaldı |
 | EXP-148 | Amerika hacim payı şoku: coinin Coinbase'deki hacim payı kendi 30 günlük ortalamasının üstüne çıkınca v2 içinde küçültmek; tek başına ve Upbit payıyla (K6) birlikte | Araştırma (yeni veri türü) | 2026-12-25 | Geliştirmede kaldı (birinci adım): 48 saatte +12 bps (t +0,8), beklenen işaret eksiydi; Upbit'teki etki Amerika'da yok | Kaldı |
-| EXP-149 | Coinbase - Binance fiyat farkı (coin başına, kesitte) v2'nin bilmediği bir şey söylüyor mu | Araştırma (yeni veri türü) | 2026-12-25 | Ön kayıt; sonuç yok | Çalışıyor |
+| EXP-149 | Coinbase - Binance fiyat farkı (coin başına, kesitte) v2'nin bilmediği bir şey söylüyor mu | Araştırma (yeni veri türü) | 2026-12-25 | Geliştirmede kesit sinyali güçlü (48 saatte +46 bps, t 4,2) ve tabana +0,046 (t 3,5) ama emir 1 saat gecikince +0,020 (t 1,5): ek şart tutmadı; dakikalık dolumla EXP-151'de ölçülecek | Kaldı |
 | EXP-150 | Coinbase'de yeni açılan, vadelisi en az 35 günlük coini açılıştan sonra endekse karşı short | Araştırma (olay) | 2026-12-25 | Ön kayıt; sonuç yok | Çalışıyor |
+| EXP-151 | Coinbase - Binance fiyat farkı (F3), kapanış fiyatı yerine dakikalık gerçek dolumla | Araştırma (dolum) | 2026-12-25 | Ön kayıt; sonuç yok | Çalışıyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10418,16 +10419,30 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-149 · Coinbase - Binance fiyat farkı (kesit)
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-25; fiyat farkının yalnız düzeyi (BTC, ETH, SOL, DOGE ortancası 2 - 4 bps) görüldü, hiçbir getiri ilişkisi hesaplanmadan yazıldı)
+- **Durum:** Kaldı (geliştirmede, sonradan eklenen gecikme şartı; ön kayıt 2026-12-25, d28d085; fiyat farkının yalnız düzeyi (BTC, ETH, SOL, DOGE ortancası 2 - 4 bps) görüldü, hiçbir getiri ilişkisi hesaplanmadan yazıldı)
 - **Neden:** aynı veri elde; ek indirme gerekmiyor. Amerikan spot alımı coin başına farkı açıyorsa bu, Binance fiyatında görünmeyen bir talep ölçüsüdür. Upbit'te fark boş çıktı (EXP-145); burada kur ve sermaye kontrolü gürültüsü yok, kapsam daha geniş.
 - **Tanım (karar 00 UTC; o anda kapanan mum):** p = ln(Coinbase kapanışı / Binance vadeli kapanışı) − o anki kapsanan coinlerin ortancası. P1: p. P2: p'nin 30 güne göre z değeri. P3 / P4: p'nin 24 / 6 saatlik değişimi. İşaret önceden sabitlenmiyor.
 - **Birinci adım (geliştirme 2021-01 → 2023-06):** EXP-148'deki ortalama getiri regresyonu (beta ve v2 sabitken), 48 saat. Dört sinyal ve iki yön olduğu için geçme **|t| ≥ 3** ve iki yarıda aynı işaret. Geçen yoksa **Kaldı**. Bilgi: 24 saat.
 - **İkinci adım:** geçen sinyallerin işaretli ortalaması EXP-146 Y3 kuralıyla (katsayı 0,5) v2'nin puanına eklenir. Ölçü, 10 karıştırılmış deneme, seçim ve ayrılmış dönem şartları EXP-148 ile aynı.
 - **Beklenti:** düşük. Fark birkaç bps; az işlem gören coinde son işlem bayat olabilir.
+- **Birinci adım (geliştirme, 48 saat, üst - alt uç, v2 ve beta sabitken; ~46 coin):** P1 **+53 bps (t 4,0; yarılar +52 / +55)**, P2 **+38 (3,2; +20 / +55)**, P3 **+41 (3,8; +54 / +28)**, P4 +21 (1,7). İlk üçü geçti: Coinbase'de Binance'e göre pahalı coin sonra öne geçiyor.
+- **Tanı (yalnız geliştirme):** birleşik sinyal +46 bps (t 4,2); fonlama (24 saat, 30 gün) sabitken +45 (4,1), fonlamayla ilişkisi −0,06, yani fonlamanın kılık değiştirmiş hâli değil; kısa getiriler sabitken +37 (3,4);
+  çok / az işlem gören yarı +36 (2,2) / +50 (3,1); beşte birler −25 / −3 / −1 / +7 / +25 bps. **6 saat eski okunursa +23 (2,1)**: etkinin yarısı çabuk sönüyor.
+- **İkinci adım, F3:** v2 +%0,565 → +%0,611 (Sh 5,16 → 5,62), devir 1,80 → 2,12; tabanda fark **+0,046 (t 3,5)**, yarılar +0,016 / +0,075, DD 16,1 → 14,4. On karıştırılmış denemenin onu da eksi (−0,014 ile −0,065). Ön kayıttaki geliştirme şartları tuttu.
+- **Ek şart (sonuç görülmeden kondu):** sinyal Binance'in o anki kapanışını içeriyor, sınama da aynı kapanıştan işlem yapıyor. Emirler 1 saat gecikince fark > 0 ve t ≥ 2 kalmalı. Ölçülen (hem v2 hem F3 aynı gecikmeyle):
+
+  | Gecikme | Tabanda fark (t) | Yarılar |
+  |---|---|---|
+  | 0 | +0,046 (3,5) | +0,016 / +0,075 |
+  | 1 saat | **+0,020 (1,5)** | 0,000 / +0,039 |
+  | 2 saat | +0,016 (1,1) | −0,007 / +0,038 |
+  | 4 saat | +0,016 (1,2) | −0,007 / +0,039 |
+
+- **Karar:** **Kaldı** (ek şart tutmadı). Seçim ve ayrılmış dönem açılmadı. Kazancın yarısından çoğu ilk saatte; yakalanabilir mi, saatlik veriyle söylenemez.
 
 ### EXP-150 · Coinbase'de açılıştan sonra short (endekse karşı, zarar sınırlı)
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-25; yalnız olay tarihleri, sayısı ve açılış mumunun hacmi okundu, hiçbir olayın getirisi hesaplanmadan yazıldı)
+- **Durum:** Çalışıyor (tasarımı geçti, ayrılmış dönem henüz açılmadı; ön kayıt 2026-12-25, d28d085; yalnız olay tarihleri, sayısı ve açılış mumunun hacmi okundu, hiçbir olayın getirisi hesaplanmadan yazıldı)
 - **Neden:** Upbit listelemesinden sonraki geri verme iki dönemde de aynı yöndeydi (EXP-123 / 124). Coinbase açılışı ikinci büyük bireysel yatırımcı kapısı; duyuru değil, **ilk işlem anı** elde.
 - **Olaylar (`olay150.py`):** coinin Coinbase'deki ilk 6 saatlik mumunun kapanışı. Vadelisi 35 günden genç olanlar alınmaz (EXP-126'nın konusu; ayrılmış dönemi görülmüştü). Önceki 30 gün hacmi en az 2 milyon USDT.
   Uygun olay: 2021-01 → 2023-06 41, 2023-07 → 2024-06 1, ayrılmış dönem 27.
@@ -10439,3 +10454,27 @@ ettikleri için rakamlar değişebilir.
 - **Karar (ayrılmış dönem 2024-07 → 2026-11, tek ayar, bir kez), işe yarar:** NET ortalama > 0 ve t ≥ 1,5; tabanda fark > 0 ve t ≥ 1; DD ≤ %33,9; tek olay ≤ %5. Değilse **Kaldı**.
 - **Bilinenler (sızıntı):** Coinbase açılışından sonra fiyatın geri verdiği yaygın bir kanı. Olay az; geçse bile katkı küçük olur (Upbit'te +0,025 / gün).
 - **Beklenti:** düşük - orta.
+- **Veri düzeltmesi (sonuç görülmeden):** ROSE ve GMT'nin olay penceresinde 48 saatlik boşluk vardı; EXP-126'daki gibi 72 saate kadar boşlukta pozisyon açık tutulur. Geleceği bozma denetimi geçti.
+- **Tasarım (2021-01 → 2024-06, 42 olay, 33 gün; net = maliyet ve fonlama sonrası):**
+
+  | E, P | Net ort. (medyan) | t (gün kümeli) | Yarılar | İsabet | Sınırda kapanan | Taban fark (t) |
+  |---|---|---|---|---|---|---|
+  | 1 saat, 3 gün | −%1,5 (+4,1) | 0,6 | −6,6 / +3,6 | %67 | 6 | 0,000 (0,0) |
+  | 1 saat, 7 gün | +%1,0 (+6,4) | 1,5 | −5,5 / +7,4 | %71 | 7 | +0,003 (0,5) |
+  | 1 saat, 14 gün | +%4,9 (+11,8) | 2,7 | −0,7 / +10,4 | %76 | 7 | +0,008 (1,5) |
+  | 24 saat, 3 gün | −%0,3 (+3,3) | 0,8 | −2,7 / +2,1 | %74 | 5 | 0,000 (0,0) |
+  | 24 saat, 7 gün | +%3,2 (+7,4) | 1,8 | −0,9 / +7,3 | %71 | 5 | +0,004 (0,8) |
+  | **24 saat, 14 gün** | **+%6,9 (+11,3)** | **2,8** | **+5,0 / +8,7** | %79 | 5 | **+0,009 (1,9)** |
+
+  Yalnız 24 saat / 14 gün bütün şartları tuttu (6 ayarın 4'ü artı, tam sınırda). En kötü olay sermayenin −%1,8'i (GALA). **Ayrılmış döneme bu ayarla, bir kez gidiliyor (sonuç görülmeden yazıldı).**
+
+### EXP-151 · Coinbase - Binance fiyat farkı, dakikalık gerçek dolumla
+
+- **Durum:** Çalışıyor (ön kayıt 2026-12-25; F3'ün geliştirmedeki saatlik sonuçları biliniyor (EXP-149), dakikalık hiçbir sonuç hesaplanmadan yazıldı)
+- **Neden:** EXP-149'da kazancın çoğu ilk saatte. Bu ya gerçek ve hızlı bir düzelme ya da kapanış fiyatının alış / satış tarafında kalmasından doğan bir ölçüm yanılgısı. EXP-098'in dakikalık dolum kodu ikisini ayırır.
+- **Bu bir şartı gevşetme değil mi?** 1 saat gecikme gerçek emrin kaba bir vekiliydi; gerçek sistem emri 1. dakikada veriyor. Yerine daha doğru ölçüm konuyor, eşik (t ≥ 2) aynı kalıyor. Seçim ve ayrılmış dönem hiç açılmadığı için son söz yine onlarda.
+- **Kural:** F3 aynen (EXP-149; katsayı 0,5, üç sinyal). Dolum EXP-098'in donmuş `dolum98.py` koduyla: **P** (piyasa emri, karardan 1 dakika sonraki kapanış, 7 bps) ve **D240** (tabanın yöntemi). v2 de aynı dolumla yeniden hesaplanır.
+- **Veri:** Binance arşivinden evrendeki coin-ayların 1 dakikalık mumları (2021-01 → 2023-06); bitince silinir.
+- **Geliştirmeyi geçme şartı (hepsi):** iki dolum yönteminde de tabanda aynı oynaklıkta fark > 0 ve t ≥ 2; D240'ta iki yarıda artı ve DD en çok 1 puan kötü. Başka kuruluş denenmez.
+- **Seçim (2023-07 → 2024-06, bir kez):** D240'ta fark > 0. **Ayrılmış dönem (2024-07 → 2026-11, bir kez), işe yarar:** D240'ta fark > 0, t ≥ 2, DD ≤ %33,9. Sonra ileriye dönük satır.
+- **Beklenti:** düşük - orta. Limit emir, hızla kaçan fiyatta geç dolar; kazanç D240'ta küçülebilir.
