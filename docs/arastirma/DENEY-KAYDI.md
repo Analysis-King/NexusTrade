@@ -10796,3 +10796,16 @@ ettikleri için rakamlar değişebilir.
   - wD 0,25 seçildi: t'si 0,5 ile aynı, kazancı daha büyük; donmuş tahminin payı hataya karşı sigorta.
   - Özetler (sha256, ilk 12): c157.py b0db3ceedacf, hedef157.py c719f6757a19, rejim157.py fa84f7543b76, aday157.py 0b8fbd4d6fc0.
   - Sıra: `aday157.py sec 0.25` bir kez; geçerse `aday157.py kilit 0.25` bir kez. Şartlar ön kayıttaki; değişmedi.
+- **Seçim (2023-07 → 2024-06, bir kez açıldı, 2026-12-25; taban +%0,721, Sh 5,95, DD %21,0):** şart **kıl payı** tuttu, geliştirmedeki kazanç tekrarlanmadı.
+
+  | | v2: gün, Sharpe, DD | Taban DD (aynı oyn.) | Fark (t) | Yarılar |
+  |---|---|---|---|---|
+  | Donmuş | +0,482; 4,26; %23,4 | %21,0 | | |
+  | **v3 (wD 0,25)** | +0,463; 4,25; %23,8 | %21,4 | **+0,004 (0,2)** | +0,052 / −0,043 |
+  | wD 0 / 0,5 (bilgi) | +0,465 / +0,477 | %21,7 / %21,0 | +0,007 (0,2) / +0,010 (0,5) | |
+  | 12 bps; 4 bps; 4 saat geç | | | −0,009; +0,013; −0,025 | |
+  | Yalnız durumsuz (E1); yalnız durumlu | | | −0,028 (−0,9); +0,012 (0,3) | |
+  | Karışık düzeltme, 5 kopya | | | −0,039 … +0,010 | |
+
+  - Fark > 0 ve DD 1 puandan az kötü: yazılı şart sağlandı, ayrılmış dönem bir kez açılacak. Ama bir karışık kopya adaydan iyi ve 4 saat gecikmede fark eksi; bu dönem kazancı **doğrulamıyor**. Bir yılda farkın ölçüm hatası ~±0,03.
+  - Ayrılmış dönem için eğitim ayrı bir betikle (`kilit157.py`: aynı işlevler, yalnız gereken özellik kümeleri bellekte; bloklar 2024-04'ten) yapılacak; 2024-04 → 06 arası tahminlerin seçimdekilerle birebir aynı olması denetlenecek.
