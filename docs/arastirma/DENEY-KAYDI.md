@@ -10501,3 +10501,6 @@ ettikleri için rakamlar değişebilir.
   **Bütün geliştirme şartları tuttu.** Seçim dönemine F3 aynen, bir kez gidiliyor (sonuç görülmeden yazıldı).
 - **Seçim (2023-07 → 2024-06, bir kez):** D240'ta tabanda fark **+0,013 (t 0,53)**, yarılar +0,003 / +0,024, DD 21,0 → 22,4; v2 +%0,581 → +%0,597 (Sh 5,05 → 5,16). P'de fark −0,012 (t −0,5).
   Şart (D240'ta fark > 0) tuttu ama zayıf: geliştirmenin üçte biri. Kural değiştirilmeden ayrılmış döneme bir kez gidiliyor (sonuç görülmeden yazıldı).
+- **Veri düzeltmesi (ayrılmış dönem açılmadan, etkisi görülmeden seçildi):** askıya alınan kontratlarda (ICP 2022-06, AERGO 2025-03, TRU 2026-04, TON 2026-07) Binance fiyatı donuk, hacim sıfır; fark sahte ve oradaki işlem yapılamaz.
+  Son 6 saatte Binance'te işlem yoksa sinyal yok sayılır. Yeniden ölçüm (D240): geliştirme +0,037 (t 2,76; yarılar +0,007 / +0,067), seçim +0,013 (t 0,53): değişmedi. IOTX (vadelisi 2021-11 → 2022-05'te %25 ucuz, gerçek) çıkınca da +0,037 (t 2,76).
+  Ayrılmış dönem verisi (getirisiz): günde ~50 kapsanan coin, farkın ortancası 4 - 5 bps, eş ad diye EDGE atıldı, son 100 gün silinince değişen hücre 0. Ayrılmış dönem bu hâliyle, bir kez.
