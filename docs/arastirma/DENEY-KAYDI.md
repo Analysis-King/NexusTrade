@@ -181,7 +181,7 @@ olduğundan iyi görünür.
 | EXP-147 | Kore sabahı: Kore'de en çok işlem gören 1 - 5 coini Upbit günlük sıfırlamasından önceki saatlerde tutmak (ve sonrasında tersini) | Araştırma (gün içi mevsimsellik) | 2026-12-25 | Geliştirmede kaldı: 72 hücrenin hiçbiri maliyet sonrası t ≥ 3 değil; en iyisi +30 bps (t 2,6), ikinci yarıda +4; Kore payı yüksek 3 coin ikinci yarıda −9 | Kaldı |
 | EXP-148 | Amerika hacim payı şoku: coinin Coinbase'deki hacim payı kendi 30 günlük ortalamasının üstüne çıkınca v2 içinde küçültmek; tek başına ve Upbit payıyla (K6) birlikte | Araştırma (yeni veri türü) | 2026-12-25 | Geliştirmede kaldı (birinci adım): 48 saatte +12 bps (t +0,8), beklenen işaret eksiydi; Upbit'teki etki Amerika'da yok | Kaldı |
 | EXP-149 | Coinbase - Binance fiyat farkı (coin başına, kesitte) v2'nin bilmediği bir şey söylüyor mu | Araştırma (yeni veri türü) | 2026-12-25 | Geliştirmede kesit sinyali güçlü (48 saatte +46 bps, t 4,2) ve tabana +0,046 (t 3,5) ama emir 1 saat gecikince +0,020 (t 1,5): ek şart tutmadı; dakikalık dolumla EXP-151'de ölçülecek | Kaldı |
-| EXP-150 | Coinbase'de yeni açılan, vadelisi en az 35 günlük coini açılıştan sonra endekse karşı short | Araştırma (olay) | 2026-12-25 | Ön kayıt; sonuç yok | Çalışıyor |
+| EXP-150 | Coinbase'de yeni açılan, vadelisi en az 35 günlük coini açılıştan 24 saat sonra endekse karşı 14 gün short | Araştırma (olay) | 2026-12-25 | Ayrılmış dönemde dört şart da tuttu ama katkı küçük: 26 olay, net +%9,2 (t 1,6), tabana +0,009 / gün (t 1,2) | İşe yarar (küçük) |
 | EXP-151 | Coinbase - Binance fiyat farkı (F3), kapanış fiyatı yerine dakikalık gerçek dolumla | Araştırma (dolum) | 2026-12-25 | Ön kayıt; sonuç yok | Çalışıyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
@@ -10442,7 +10442,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-150 · Coinbase'de açılıştan sonra short (endekse karşı, zarar sınırlı)
 
-- **Durum:** Çalışıyor (tasarımı geçti, ayrılmış dönem henüz açılmadı; ön kayıt 2026-12-25, d28d085; yalnız olay tarihleri, sayısı ve açılış mumunun hacmi okundu, hiçbir olayın getirisi hesaplanmadan yazıldı)
+- **Durum:** İşe yarar, katkısı küçük (ayrılmış dönemde 4 şartın 4'ü tuttu; ileriye dönük ölçülmedi; ön kayıt 2026-12-25, d28d085; yalnız olay tarihleri, sayısı ve açılış mumunun hacmi okundu, hiçbir olayın getirisi hesaplanmadan yazıldı)
 - **Neden:** Upbit listelemesinden sonraki geri verme iki dönemde de aynı yöndeydi (EXP-123 / 124). Coinbase açılışı ikinci büyük bireysel yatırımcı kapısı; duyuru değil, **ilk işlem anı** elde.
 - **Olaylar (`olay150.py`):** coinin Coinbase'deki ilk 6 saatlik mumunun kapanışı. Vadelisi 35 günden genç olanlar alınmaz (EXP-126'nın konusu; ayrılmış dönemi görülmüştü). Önceki 30 gün hacmi en az 2 milyon USDT.
   Uygun olay: 2021-01 → 2023-06 41, 2023-07 → 2024-06 1, ayrılmış dönem 27.
@@ -10467,6 +10467,19 @@ ettikleri için rakamlar değişebilir.
   | **24 saat, 14 gün** | **+%6,9 (+11,3)** | **2,8** | **+5,0 / +8,7** | %79 | 5 | **+0,009 (1,9)** |
 
   Yalnız 24 saat / 14 gün bütün şartları tuttu (6 ayarın 4'ü artı, tam sınırda). En kötü olay sermayenin −%1,8'i (GALA). **Ayrılmış döneme bu ayarla, bir kez gidiliyor (sonuç görülmeden yazıldı).**
+- **Ayrılmış dönem öncesi denetim (getirisiz):** PUMP çıkarıldı: `PUMPUSDT` 2025-07-10'a kadar başka bir coindi (PumpBTC; 7 saatlik boşluktan sonra fiyat 0,11 katı), gerçek vadelisi 5 günlüktü. Kalan 26 olayda boşluk yok, fonlama tam.
+- **Ayrılmış dönem (2024-07 → 2026-11, 24 saat / 14 gün, bir kez):** 26 olay, 24 gün; 3'ü zarar sınırında kapandı.
+
+  | Şart | Ölçülen | Sonuç |
+  |---|---|---|
+  | NET ortalama > 0 ve t ≥ 1,5 | +%9,2 (medyan +12,4, isabet %73), t 1,60 | tuttu (kıl payı) |
+  | Tabanda fark > 0 ve t ≥ 1 | +0,0085 / gün (t 1,21) | tuttu |
+  | DD ≤ %33,9 | %33,8 (taban 33,9) | tuttu |
+  | Tek olay ≤ sermayenin %5'i | −%3,2 (SENT, 2026-01-22; göreli −%63) | tuttu |
+
+  Kaynak tek başına +%0,012 / gün, Sh 1,37, tabanla korelasyon +0,07, ortalama brüt 0,02. Olaylar ikiye bölününce +14,6 / +3,7: kazancın çoğu 2024-11 → 2025-03'teki meme coinlerden.
+- **Karar:** **İşe yarar** (önceden yazılan şartlarla), ama kanıt zayıf (26 olay, t 1,6) ve katkı yılda ~10 olayla günde +0,009. Hedefi tek başına değiştirmez. İleriye dönük satır kullanıcının kararı (ayda bir Coinbase'den ilk mum tarihleri gerekir).
+- **Dosyalar (sha256, ilk 12):** `EXP-148_coinbase/`: s150.py 2f80f9e1fef1, olay150.py 177ef1853794, olay150.json ae4cc0515a09; `sim123.py` donmuş hâliyle.
 
 ### EXP-151 · Coinbase - Binance fiyat farkı, dakikalık gerçek dolumla
 
