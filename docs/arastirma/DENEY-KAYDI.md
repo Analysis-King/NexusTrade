@@ -186,6 +186,7 @@ olduğundan iyi görünür.
 | EXP-152 | Genç coin modeli: v2'nin girmediği 3 - 75 günlük likit vadelilerde, yalnız kısa geçmiş isteyen özelliklerle eğitilmiş kesit modeli; endekse karşı long / short | Araştırma (kesitsel model) | 2026-12-25 | Üç dönemde de kazandı (kaynak Sh 2,72 / 2,86 / 1,40; tabana +0,052 / +0,017 / +0,035) ama ayrılmış dönemde 3 şarttan 2'si tutmadı (fark t 1,26; DD %35,0) | Kaldı (en güçlü aday) |
 | EXP-153 | EXP-150'nin kuralı hiç ayar değiştirmeden Binance'in kendi spot açılışlarında (vadelisi en az 35 günlük coin; 24 saat sonra short, 14 gün) | Araştırma (olay, tekrar sınaması) | 2026-12-25 | Tekrarlanmadı: 20 olay, net −%5,2 (t −0,9); EXP-150'nin kanıtı zayıfladı | Kaldı |
 | EXP-154 | EXP-152'nin emirleri dakikalık veriyle: gerçek maliyet 10 bps'ten az mı, çok mu (piyasa ve limit dolum) | Maliyet ölçümü | 2026-12-25 | Limitle (D3) 9,6 / 0,8 / 2,3 bps, varsayılan 10'dan ucuz; piyasa emriyle 12 - 14 bps. EXP-152'nin kararı değişmez | Bitti |
+| EXP-155 | Tek ana indikatör MOST: 400 coinde fiyatla ilişkisi, yalın robot, hata tanısı, RSI / hacim / DEMA cross ile sağlamlaştırma | Araştırma (indikatör) | 2026-12-25 | Ön kayıt; sonuç yok | Çalışıyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10618,3 +10619,24 @@ ettikleri için rakamlar değişebilir.
   Ölçeklemeden toplanınca ayrılmış dönem +%0,622 / gün, Sh 4,68, DD %35,5 (taban +%0,539, 4,34, %33,9); en kötü gün −%11,0 (taban −%11,3).
 - **Karar:** ölçüm bitti, **EXP-152'nin kararı (kaldı) değişmedi.** Limit dolum ve 0,03 sınırı ayrılmış dönem görüldükten sonra ölçüldü; t yine 2'nin altında. Bu yüzden ayrılmış dönem rakamı kanıt değil, bilgi. Kesin söz ileriye dönük veride.
 - **Dosyalar:** `data/experiments/EXP-152_genc/` (`kur152.py` paneli EXP-095 `ham/`dan kurar, `g152.py`, `tani152.py`, `tani152k.py`, `risk152.py`, `dk154.py`, `m154.py`, `t152_*.npz` tahminler, `mal154_*.npz` maliyetler, `denemeler152.jsonl`). Panel (1,9 GB) silindi.
+
+### EXP-155 · MOST robotu: 400 coinde inceleme ve adım adım geliştirme
+
+- **Durum:** Çalışıyor (ön kayıt 2026-12-25; MOST'la hiçbir getiri hesaplanmadan yazıldı)
+- **Kaynak:** kullanıcının yönlendirmesi: strateji aramayı bırakıp tek bir ana indikatörü (MOST) derinlemesine geliştirmek; RSI, hacim ve DEMA cross yalnız yardımcı.
+- **Bilinenler (sızıntı):** EXP-012, MOST'u 50 coinde, 2026 ortasındaki 90 günde denedi (kaldı). Başka MOST ölçümü yok; fiyat verisinin kendisi başka stratejilerle 2026-11'e kadar görüldü.
+- **Tanım (Özekşi):** hareketli ortalama (EMA, DEMA ya da VAR) ve yüzdelik iz süren stop; ortalama stopu geçince yön döner. Karar mum kapanışında, işlem sonraki saatin açılışında.
+- **Veri:** EXP-095'in saatlik vadeli arşivi, kaldırılmış coinler dahil; her ay o gün bilinen hacimle ilk 400, en az 45 günlük coin. Maliyet taraf başına ilk 80 coinde 7, diğerlerinde 12 bps; gerçek fonlama gider olarak.
+- **Adımlar:**
+  1. **İlişki:** yön değişiminden sonra getiri (piyasadan arındırılmış da), işlem süresi ve testere oranı, fiyatın MOST'a uzaklığı, çizgiye değme, coin başına en iyi ayarın kalıcılığı.
+  2. **Yalın robot:** 1 saat - 1 gün, uzunluk ve yüzde ızgarası; oynaklığa göre eşit riskli portföy. En iyi hücre değil, komşularıyla birlikte iyi olan bölge seçilir.
+  3. **Tanı:** kaybın nereden geldiği (testere, geç çıkış, kötü coin, ters piyasa).
+  4. **Sağlamlaştırma:** RSI, hacim, DEMA cross, üst periyot MOST, BTC MOST, oynaklığa uyarlanan yüzde; her biri tek tek. Bir ek ancak geliştirmenin iki yarısında da Sharpe'ı artırırsa kalır.
+  5. **Sinyal puanı:** MOST anındaki bütün bu bilgilerle işlemi puanlayan ileriye yürüyen model; karıştırılmış puanla karşılaştırılır.
+- **Dönemler:** geliştirme 2021-01 → 2023-06; seçim 2023-07 → 2024-06 (en çok 3 aday); ayrılmış 2024-07 → 2026-11 (tek aday, bir kez).
+- **Karar kuralı (ayrılmış dönem):**
+  - **Hedefe ulaştı:** günlük bileşik ≥ %0,5, düşüş ≤ %35.
+  - **İşe yarar:** Sharpe ≥ 1, maliyet 1,5 katına çıkınca da kazanç var ve yönü rastgele kaydırılmış MOST kontrollerinin hepsinden iyi.
+  - Değilse **Kaldı**. Geliştirme ve seçimde Sharpe'ı 1'i geçen aday yoksa ayrılmış dönem açılmaz.
+- **Beklenti:** yalın MOST 4 saat ve üstünde küçük artı, 1 saatte maliyete yenilir. Asıl kazanç testereyi azaltmaktan ve coin seçiminden gelirse gelir.
+- **Dosyalar:** `data/experiments/EXP-155_most/`.
