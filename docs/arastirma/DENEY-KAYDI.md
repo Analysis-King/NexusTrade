@@ -10561,6 +10561,8 @@ ettikleri için rakamlar değişebilir.
   124 coin, 83'ü artı; en iyi 10 gün kazancın %29'u; yarıyıllar +21,3 / +9,0 / +8,5 / +6,3 / +5,9 (%, ölçeklenmemiş).
 - **Veri düzeltmesi (seçim açılmadan, etkisi görülmeden seçildi):** ICP, TLM, BNX'in fonlaması arşivde yok; bazı kontratlar birkaç gün donuk. Son 72 saatte fonlama kaydı ya da son 6 saatte işlem yoksa pozisyon alınmaz.
   Yeniden ölçüm (geliştirme): kaynak Sh 2,72, tabanda fark **+0,052 (t 2,45)**, yarılar +0,080 / +0,025, DD 16,3. **Seçim dönemine bu hâliyle, bir kez gidiliyor (sonuç görülmeden yazıldı).**
+- **Seçim (2023-07 → 2024-06, bir kez):** kaynak net Sh **2,86** (t 2,63; yarılar 3,39 / 2,30), ortalama brüt 0,22, tabanla ilişki 0,19; tabanda fark **+0,017 (t 0,42)**, yarılar +0,016 / +0,019, DD 21,0 → 19,5.
+  Şart (fark > 0) tuttu. Kaynak kendi başına güçlü; fark, tabanın o yılki Sharpe'ı 5,95 olduğu için küçük. **Ayrılmış döneme aynı hâliyle, bir kez gidiliyor (sonuç görülmeden yazıldı).**
 
 ### EXP-153 · Binance spot açılışından sonra short (EXP-150'nin tekrarı)
 
