@@ -10762,3 +10762,17 @@ ettikleri için rakamlar değişebilir.
 - **Seçim (2023-07 → 2024-06), tek aday, bir kez:** fark > 0 ve aynı oynaklıkta DD tabandan en çok 1 puan kötü.
 - **Ayrılmış dönem (2024-07 → 2026-11), bir kez. İşe yarar:** fark > 0, aynı oynaklıkta DD ≤ %33,9 ve gün ≥ taban (+%0,539). Bu dönem birçok kez açıldığı için geçiş zayıf kanıttır; asıl karar ileriye dönük ölçümündür.
 - **Beklenti:** orta. Taban geliştirmede zaten Sharpe 5,6; ama buradaki bilgi modelin kendisinden geliyor, yeni kaynak gerektirmiyor.
+- **Tanı (geliştirme; `tani157.py`, üyelerden kurulan tahmin donmuşla aynı, en büyük fark 2e-7):**
+  - Masrafsız günlük +%0,71'in +%0,62'si model bacağından (Sharpe 6,05). Karar 4 saat gecikince birim getiri +0,235'ten +0,203'e, 3 günde +0,096'ya iner.
+  - En sakin coinler (yıllık oynaklık < 0,6) long bacakta riskine göre en az kazandıran dilim; en kötü günlerin çoğunda TRX, BTC, BNB, LTC başta.
+  - Nedeni: v2'nin hedefi "getiri − kesit ortalaması". Bu dilimde hedefin varyansının **%43'ü** piyasanın kendi hareketi (beta ≠ 1), 0,8'in üstünde %0 - 4. Portföy ise beta dengeli, yani model kısmen portföyün hiç taşımadığı bir şeyi öğreniyor.
+- **İşe yaramayanlar (taban farkı, %/gün):** günün güveniyle boy −0,030 … +0,003 (karışık kopyalardan iyi değil); coinin güveniyle ağırlık −0,046 … +0,010 (t ≤ 1); sepette oynaklık tabanı −0,003 … +0,010;
+  üç kaynağın risk payı (dip yarım +0,034, t 1,5; dip büyütmek zararlı); tohum sayısı doymuş; yayılımı güne bölmeyen hedef (G) +0,004.
+- **E1, hedef düzeltmesi (küçük takım, donmuş hedefin aynı üyeleriyle eşli):** Y yarı beta +0,007 (t 0,5); **B** beta +0,027 (1,1); **I** beta + coine özgü oynaklık +0,039 (1,7); **S** stil regresyonunun artığı +0,016 (0,4); **P** ilk 3 bileşenin artığı +0,017 (0,5);
+  dördünün ortalaması +0,063 (**t 2,6**, yarılar +0,088 / +0,037). Aynı sayıda ek donmuş üye yalnız +0,002.
+- **E2, piyasa durumu:** v2'nin üyelerinin bir kısmı 6 durum (piyasanın 7 / 30 / 90 gün getirisi, oynaklığı) görür. Dokuz durum daha eklendi: 7 ve 30 gün genişlik, kesit saçılması, ortak hareket, BTC − piyasa (7, 30 gün), **son 24 saatin piyasa getirisi**, hacim oranı, fonlama.
+  - B hedefiyle +0,125 (t 2,3); durumsuz üyelerle birlikte +0,128 (t 3,6). **Denetim, aynı durumlar 60 günlük bloklarla karıştırılmış: +0,030**, yani yalnız E1'in kazancı.
+  - Tek tek (günlük 24 saatlik üye; durumsuz +0,067): günlük getiri +0,125, hacim +0,104, fonlama +0,094, genişlik +0,081, saçılma +0,069, BTC farkı +0,065. Fonlama çıkınca +0,132; çıkarıldı. 24 saat gecikmeli +0,087.
+  - Daha hızlı 8 durum (12 / 72 saat, günlük genişlik, saçılma, hacim, alıcı payı) bir şey katmadı (+0,129): plato.
+  - Sızıntı: karar anından sonraki bütün mumlar rastgele bozuldu, karar anındaki özellik ve durumlar birebir aynı. Kazanç 10 çeyreğin 9'unda artı, ama 2021'in ilk iki çeyreğinde +0,38; sonrası −0,04 … +0,16.
+- **Ölçüm düzeltmesi:** küçük takımın ilk devir rakamları, geliştirme sonrasındaki boş dönemi de saydığı için düşüktü; düzeltildi (devir donmuşla aynı, 1,9).
