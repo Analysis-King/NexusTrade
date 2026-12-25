@@ -10640,3 +10640,30 @@ ettikleri için rakamlar değişebilir.
   - Değilse **Kaldı**. Geliştirme ve seçimde Sharpe'ı 1'i geçen aday yoksa ayrılmış dönem açılmaz.
 - **Beklenti:** yalın MOST 4 saat ve üstünde küçük artı, 1 saatte maliyete yenilir. Asıl kazanç testereyi azaltmaktan ve coin seçiminden gelirse gelir.
 - **Dosyalar:** `data/experiments/EXP-155_most/`.
+- **Doğrulama:** MOST hesabı Pine kodunun mum mum çevirisiyle aynı (3 ortalama, 4 coin, 0 farklı yön). Gelecek 1.500 saat bozulunca geçmiş özellik, evren ve kural ağırlığında değişen hücre 0. İşlemsiz ya da fiyatı donuk kontratlar evrenden çıkarıldı.
+- **1. İlişki (geliştirme, ortalama ~112 coin):**
+  - **Belirleyici olan ayar değil işlem süresi.** 864 ayar tarandı (1 saat - 1 gün, EMA / DEMA / VAR, 3 - 34, %0,5 - 25): ortalama Sharpe 0,14, en iyisi 0,88, 1'i geçen yok. Ortalama 3 günden kısa tutanlar her periyotta zararda, 7 - 20 gün tutanlar 0,5 - 0,8.
+  - **Coin başına en iyi ayar kalıcı değil:** ilk yarıda seçilen ayar Sharpe 1,31'den ikinci yarıda 0,12'ye düştü; ayar sıralamasının iki yarı arası ilişkisi +0,02 (78 coin, 70 ayar).
+  - **MOST coini değil piyasayı yakalıyor:** dönüşten 1 - 30 gün sonra piyasadan arındırılmış getiri sıfıra yakın (4 saat, 11.899 dönüş). Short tarafının katkısı ~0.
+  - **İşlemler (4 saat VAR 5 / %5):** isabet %39, ortalama kazanç +%20,1, kayıp −%10,3. 6 günden kısa süren işlemlerin %3 - 12'si, 14 günü geçenlerin %86'sı kârlı. Ortalama en yüksek kâr %20,1, geri verilen %18,4.
+  - **Göreli MOST** (piyasadan arındırılmış fiyatta): 54 ayarın hepsi zararda (−0,4 ile −2,0): piyasadan ayrışan coin geri dönüyor.
+- **2. Yalın robot:** 4 saat VAR 5 / %5, Sharpe 0,82 (yarılar 0,77 / 0,89). Yalın DEMA cross 20 / 30 4 saat 0,91, 50 / 200 0,51, günlük 20 / 30 0,47.
+- **3 - 4. Tek tek ekler (geliştirme Sharpe'ı):**
+
+  | İşe yarayan | Sharpe | Yaramayan | Sharpe |
+  |---|---|---|---|
+  | Coin oynaklığı < %8,5 / gün | 1,17 | RSI 4 saat aynı yönde | 0,33 |
+  | Piyasa genişliği aynı yönde | 1,07 | RSI günlük aynı yönde | 0,84 |
+  | 4σ'da kâr al | 1,03 | DEMA 50 / 200 uyumu | 0,74 |
+  | Dönüş mumunda hacim > ortalama | 1,00 | MOST'a uzaklık > 0,3σ | 0,21 |
+  | | | Oynaklığa uyarlanan yüzde | 0,46 - 0,67 |
+  | | | Kâr kilidi, stop | 0,59 - 0,83 |
+
+  Sharpe'ın bu uzunlukta hata payı ~0,6; tek tek farklar kesin değil. Dördü birlikte (**kural robotu**) **1,65** (yarılar 1,49 / 1,83; maliyet 1,5 katında 1,60). MOST yönü zamanda kaydırılmış 10 kontrol −1,69 ile +0,56.
+- **5. MOST haritası:** 8 hızda MOST'a uzaklık, ortalamanın uzaklığı, yönün yaşı ve dönüşten beri getiri (32 özellik); ileriye yürüyen ağaç modeli (3 ayda bir, 24 / 48 / 72 saat), kesitte beta dengeli long / short.
+  Aynı ayarla (yumuşatma 0,5) Sharpe: MOST'suz yardımcılar 1,32 (ikinci yarı −0,46); **yalnız MOST 1,86**; MOST + RSI / hacim 2,88; + DEMA 2,96. Karıştırılmış puan 6 kontrol −2,2 ile −3,9. Göreli MOST ve uzun ufuk bir şey eklemedi.
+  İşlemi yavaşlatmak (yumuşatma 0,8) masrafı 0,21'den 0,12 puana indirdi, Sharpe aynı kaldı.
+- **Aday (seçim açılmadan sabitlendi):** üç harita modelinin ortalaması (temel; + göreli MOST; uzun ufuk) %70 + kural robotu %30, oynaklık hedefi %45, brüt en çok 4. `son155.py aday155`, varsayılan ayarlar.
+  Kesin saatlik benzetim, geliştirme: **günde +%0,355, Sharpe 3,43 (yarılar 3,42 / 3,49), DD %18,4**; maliyet x1,5 +%0,299; 1 saat geç +%0,319; tek modelle 4 saat geç +%0,264. Karıştırılmış puan 5 kontrol −0,175 ile +0,025.
+  194 coinin 126'sı artı, en iyi 10 gün kazancın %23'ü, piyasayla ilişki 0,02, v2 ile 0,46 (v2 aynı dönemde Sharpe 5,47).
+- **Seçim dönemine giden 3 aday:** (1) yukarıdaki aday, (2) tek temel modelle aynısı, (3) yalnız kural robotu. (1) asıl aday; seçimde Sharpe 1'i geçerse ayrılmış döneme o gider.
