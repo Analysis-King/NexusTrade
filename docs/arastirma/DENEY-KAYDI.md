@@ -10851,3 +10851,6 @@ ettikleri için rakamlar değişebilir.
   | Karışık puan, 5 kopya | 0,63 … 1,24 | −0,008 … +0,015 | | |
 
   Seçime **aynı kuruluşla**, bir kez gidiliyor (sonuç görülmeden yazıldı).
+- **Seçim (2023-07 → 2024-06, bir kez, 2026-12-25): iki şart da tuttu.** Yeni: kaynak Sh 3,24 (yarılar 4,07 / 2,35), tabanda fark **+0,030 (t 0,8;** yarılar +0,045 / +0,015). Eski model +0,025 (t 0,6). Karışık 5 kopya −0,097 … −0,002.
+  Taban DD aynı oynaklıkta %21,0 → %23,2 (eski modelle %20,8): bu dönemde ek kaynağın kötü günleri tabanınkilerle çakıştı. Bilgi: yalnız durumsuz +0,021, yalnız durumlu +0,035, B +0,030, I +0,031.
+  Ayrılmış döneme **aynı kuruluşla**, bir kez gidiliyor (sonuç görülmeden yazıldı).
