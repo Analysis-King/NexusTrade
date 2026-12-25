@@ -177,7 +177,8 @@ olduğundan iyi görünür.
 | EXP-143 | Kısa hafızalı model (faktör momentumu): v2'nin özelliklerinden hangileri son 1 - 4 ayda çalıştıysa ona göre tahmin | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: en iyisi (60 günlük ridge) v2 çıkınca IC +0,019, t 2,6 (şart 3), iki yarıda artı, v2 ile ilişki 0,21 (→ EXP-144) | Kaldı |
 | EXP-144 | EXP-143'ün gürültüsü azaltılmış hâli: 8 saatlik ızgara, 3 ufuk ve 3 pencerenin ortalaması olan tek bir kısa hafızalı ridge | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: IC +0,034 (t 4,3), v2 çıkınca +0,017 (t 2,2; şart 3); yarılar +0,011 / +0,023 | Kaldı, konu kapatıldı |
 | EXP-145 | Kore primi: coinin Upbit (won) fiyatının Binance fiyatından farkı ve Upbit'teki hacim payı, v2'nin bilmediği bir kesit sinyali mi | Araştırma (kesitsel sinyal, başka borsa verisi) | 2026-12-25 | Ön kayıt | Sürüyor |
-| EXP-146 | Kore hacim payı şoku (yalnız K6): Upbit'teki hacim payı 30 günlük ortalamasının üstüne çıkan coini v2 içinde küçültmek | Araştırma (kesitsel sinyal, başka borsa verisi) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-146 | Kore hacim payı şoku (yalnız K6): Upbit'teki hacim payı 30 günlük ortalamasının üstüne çıkan coini v2 içinde küçültmek | Araştırma (kesitsel sinyal, başka borsa verisi) | 2026-12-25 | Geliştirmede kaldı: en iyi kuruluş (Y3) fark +0,032 (t 1,65; şart 2); karıştırılmış üç denemeden biri de +0,031 (t 1,66) | Kaldı |
+| EXP-147 | Kore sabahı: Kore'de en çok işlem gören 1 - 5 coini Upbit günlük sıfırlamasından önceki saatlerde tutmak (ve sonrasında tersini) | Araştırma (gün içi mevsimsellik) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10329,7 +10330,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-146 · Kore hacim payı şoku (yalnız K6)
 
-- **Durum:** Sürüyor (ön kayıt 2026-12-25; K6'nın tek başına hiçbir portföy sonucu hesaplanmadan yazıldı)
+- **Durum:** Kaldı (geliştirmede; ön kayıt 2026-12-25, 5a37c60; K6'nın tek başına hiçbir portföy sonucu hesaplanmadan yazıldı)
 - **Neden:** EXP-145'in tanısı. K6 v2'den, betadan ve Binance hacminden bağımsız, iki yarıda aynı büyüklükte.
 - **Hipotez:** Upbit'teki hacim payı kendi 30 günlük ortalamasının üstüne çıkan coin Koreli bireysel alımın tepesindedir ve sonraki 1 - 2 günde kesitin gerisinde kalır.
 - **Kuruluşlar (üçü de geliştirmede ölçülür):**
@@ -10339,4 +10340,28 @@ ettikleri için rakamlar değişebilir.
 - **Ölçü ve ölçütler:** geliştirmede tabana göre aynı oynaklıkta fark > 0, t ≥ 2, iki yarıda artı, DD en çok 1 puan kötü. Birden çok kuruluş geçerse t'si en yüksek olan alınır.
   **Seçim (2023-07 → 2024-06, bir kez):** fark > 0. **Ayrılmış dönem (2024-07 → 2026-11, bir kez), işe yarar:** fark > 0, t ≥ 2, DD ≤ %33,9.
 - **Bilinenler (sızıntı):** K6 geliştirmede altı sinyal ve iki ölçü arasından seçildi; geliştirme sonucu iyimserdir. Seçim ve ayrılmış dönem Kore verisiyle hiç açılmadı. Sağkalım zayıflığı EXP-145'teki gibi.
-- **Beklenti:** orta. Kapsam 80 coinin ~30'u; katkı en çok birkaç yüzde bir puan.
+- **Beklenti:** orta. Kapsam 80 coinin ~30'u; katkı en çok birkaç yüzde bir puan.- **Sonuç (geliştirme):** geçen yok.
+
+  | Kuruluş | v2 gün | v2 Sharpe | Devir | Tabanda fark (t) | Yarılar |
+  |---|---|---|---|---|---|
+  | v2 | +%0,565 | 5,16 | 1,80 | | |
+  | Y1 eşit bacak | +%0,546 | 5,22 | 2,05 | −0,006 (−0,2) | −0,047 / +0,036 |
+  | Y2 yarım bacak | +%0,579 | 5,38 | 1,93 | +0,016 (0,8) | 0,000 / +0,031 |
+  | **Y3 puana ekleme** | +%0,600 | 5,54 | 1,89 | **+0,032 (1,65)** | +0,006 / +0,058 |
+  | Y3 karıştırılmış (3) | +%0,556 / 0,543 / 0,596 | 5,1 / 5,0 / 5,5 | 1,91 | −0,014 / −0,032 / **+0,031 (1,66)** | |
+  | Y1 karıştırılmış (3) | | 4,4 / 4,4 / 5,1 | | −0,085 / −0,100 / −0,010 | |
+
+- **Karar:** **Kaldı** (t 1,65 < 2 ve karıştırılmış denemelerin hepsinden iyi değil). Seçim ve ayrılmış dönem açılmadı.
+- **Dersler:**
+  - Kesitte sinyal gerçek görünüyor (−59 bps, t −3) ama yalnız ~30 coini kapsıyor ve v2'ye katkısı bu verinin gürültüsünden (karıştırılmış t'ler −2,0 ile +1,7 arası) küçük.
+  - Birinci adım ölçüsü artık sıra IC'si değil, v2 ve beta sabitken **ortalama getiri** regresyonu olmalı: kripto kesitinde çarpıklık sıra IC'sini şişiriyor (K5: IC t −3,5, ortalama getiri t +0,9).
+
+### EXP-147 · Kore sabahı (gün içi mevsimsellik)
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; bütün kapsanan coinlerin saatlik profili görüldü (EXP-145 tanısı), tek tek coin sepetlerinin hiçbir sonucu hesaplanmadan yazıldı)
+- **Neden:** Kore payı yüksek coinler 21 → 00 UTC'de yükselip sonra geri veriyor (t 7,8); bütün coinlerde kazanç maliyete eşit. Etki en çok Kore alımı gören birkaç coinde toplanıyorsa orada maliyeti aşabilir.
+- **Kural:** her gün giriş saatinde bilinen değerle ilk N coin alınır, sepetin betası kadar BTC satılır, 00 UTC'de kapatılır (S yönü: 00 UTC'de aynı sepet satılır, BTC alınır, 04 ya da 08 UTC'de kapatılır).
+- **Izgara (geliştirme):** sıralama K5, K6, Upbit 24 saatlik hacim (won), Upbit 24 saatlik getiri; N 1, 3, 5; giriş 20, 21, 22, 23 UTC (S yönünde çıkış 04, 08). 72 hücre; hepsi raporlanır.
+- **Maliyet:** coin bacağı gidiş dönüş 14 bps, BTC bacağı 7 bps x beta. (Duyarlılık: yarısı.)
+- **Geçme (geliştirme):** maliyet sonrası ortalama > 0, t ≥ 3 (72 hücre için), iki yarıda artı, komşu hücreler de artı. Geçerse tabana ekleme sınanır (geliştirme t ≥ 2), sonra seçim (bir kez) ve ayrılmış dönem (bir kez, t ≥ 2).
+- **Beklenti:** düşük. Etki ikinci yarıda yarıya inmişti.
