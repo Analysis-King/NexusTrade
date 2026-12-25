@@ -187,6 +187,7 @@ olduğundan iyi görünür.
 | EXP-153 | EXP-150'nin kuralı hiç ayar değiştirmeden Binance'in kendi spot açılışlarında (vadelisi en az 35 günlük coin; 24 saat sonra short, 14 gün) | Araştırma (olay, tekrar sınaması) | 2026-12-25 | Tekrarlanmadı: 20 olay, net −%5,2 (t −0,9); EXP-150'nin kanıtı zayıfladı | Kaldı |
 | EXP-154 | EXP-152'nin emirleri dakikalık veriyle: gerçek maliyet 10 bps'ten az mı, çok mu (piyasa ve limit dolum) | Maliyet ölçümü | 2026-12-25 | Limitle (D3) 9,6 / 0,8 / 2,3 bps, varsayılan 10'dan ucuz; piyasa emriyle 12 - 14 bps. EXP-152'nin kararı değişmez | Bitti |
 | EXP-155 | Tek ana indikatör MOST: 400 coinde fiyatla ilişkisi, yalın robot, hata tanısı, RSI / hacim / DEMA cross ile sağlamlaştırma | Araştırma (indikatör) | 2026-12-25 | Ayrılmış dönem: +%0,091 / gün, Sharpe 1,02, DD %60,5; şartı kıl payı geçti, hedefe ulaşmadı. Kayıp küçük coinlerden; ilk 150 coinde +%0,152, Sh 1,56, DD %29,8 (sonradan bakıldı) | İşe yarar (kıl payı) |
+| EXP-156 | MOST robotu v2: aynı robot, yalnız en likit 80 coinle eğitilir ve yalnız onlarda işlem yapar | Araştırma (indikatör, ikinci tur) | 2026-12-25 | Ön kayıt; ayrılmış dönem sonucu yok | Çalışıyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10706,3 +10707,20 @@ ettikleri için rakamlar değişebilir.
   - Yalın işlem zararda: isabet %36, ortalama net −%0,42 (geliştirmede +%1,67). 5,5 günden kısa süren işlemlerin %5 - 12'si, 14 günü geçenlerin %83'ü kârlı.
   - Coin başına en iyi ayar yine tutmuyor: ilk yarıda 1,14, ikinci yarıda −0,29; sıralama ilişkisi −0,05 (120 coin).
   - Göreli MOST yine çoğunlukla eksi (günlük 18 ayarın 14'ü).
+
+### EXP-156 · MOST robotu v2: likit evren
+
+- **Durum:** Çalışıyor (ön kayıt 2026-12-25; geliştirme ve seçim görüldü, ayrılmış dönemde bu kuruluş ölçülmeden yazıldı)
+- **Neden:** EXP-155'in kaybı küçük coinlerden geldi. Model aynı kalıp eğitim ve işlem evreni daraltıldı.
+- **Geliştirme ve seçim (tek harita modeli %70 + kural %30, hedef oynaklık %45, brüt ≤ 4):**
+
+  | Eğitim / işlem | Geliştirme: günlük, Sharpe, DD | Seçim: günlük, Sharpe, DD |
+  |---|---|---|
+  | 400 / ilk 80 | +%0,315; 3,03; %23,2 | +%0,168; 1,82; %21,6 |
+  | İlk 150 / ilk 80 | +%0,307; 2,97; %23,2 | +%0,205; 2,25; %21,7 |
+  | İlk 150 / ilk 150 | +%0,355; 3,41; %17,3 | +%0,215; 2,24; %24,4 |
+  | **İlk 80 / ilk 80** | **+%0,343; 3,31; %19,2** | **+%0,266; 2,71; %21,0** |
+
+- **Aday:** ilk 80 / ilk 80, başka hiçbir ayar değişmeden (`t_likit80`, `lik155.py`).
+- **Ayrılmış dönem ikinci kez açılıyor.** İlk 80 kararı o dönemin tanısı görüldükten sonra verildi; bu yüzden sonuç ne çıkarsa çıksın kanıt sayılmaz, en iyi hâlde "ileriye dönük ölçüme değer" der.
+- **Eşik:** Sharpe ≥ 1, x1,5 maliyette kazanç, DD ≤ %35, 5 karışık kontrolün hepsinden iyi. Biri tutmazsa **Kaldı**.
