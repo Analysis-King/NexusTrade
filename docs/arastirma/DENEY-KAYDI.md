@@ -188,7 +188,7 @@ olduğundan iyi görünür.
 | EXP-154 | EXP-152'nin emirleri dakikalık veriyle: gerçek maliyet 10 bps'ten az mı, çok mu (piyasa ve limit dolum) | Maliyet ölçümü | 2026-12-25 | Limitle (D3) 9,6 / 0,8 / 2,3 bps, varsayılan 10'dan ucuz; piyasa emriyle 12 - 14 bps. EXP-152'nin kararı değişmez | Bitti |
 | EXP-155 | Tek ana indikatör MOST: 400 coinde fiyatla ilişkisi, yalın robot, hata tanısı, RSI / hacim / DEMA cross ile sağlamlaştırma | Araştırma (indikatör) | 2026-12-25 | Ayrılmış dönem: +%0,091 / gün, Sharpe 1,02, DD %60,5; şartı kıl payı geçti, hedefe ulaşmadı. Kayıp küçük coinlerden; ilk 150 coinde +%0,152, Sh 1,56, DD %29,8 (sonradan bakıldı) | İşe yarar (kıl payı) |
 | EXP-156 | MOST robotu v2: aynı robot, yalnız en likit 80 coinle eğitilir ve yalnız onlarda işlem yapar | Araştırma (indikatör, ikinci tur) | 2026-12-25 | Seçimde +%0,266 (Sh 2,71), ayrılmış dönemde +%0,072 / gün, Sh 0,85, DD %35,3; iki şart tutmadı | Kaldı |
-| EXP-157 | Ana sistemi derinleştirmek: v2 nerede kaybediyor, modelin kendi güveni (üyelerin anlaşması, günlük tahmin yayılımı) boya katılırsa ne olur | Araştırma (ana sistem, birinci tur) | 2026-12-25 | Ön kayıt; ölçüm yok | Çalışıyor |
+| EXP-157 | Ana sistemi derinleştirmek (v3): betası ve ortak hareketi çıkarılmış dört hedef + 8 yeni piyasa durumu | Araştırma (ana sistem, birinci tur) | 2026-12-25 | Tabana fark: geliştirme +%0,102 (t 4,7), seçim +%0,004 (0,2), ayrılmış +%0,024 (0,9); aynı oynaklıkta DD %35,1 > %33,9 | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10746,7 +10746,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-157 · Ana sistemi derinleştirmek: tanı ve modelin kendi güveni
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-25; üye tahminleri ayrı ayrı hiç üretilmeden ve aşağıdaki hiçbir değişken ölçülmeden yazıldı)
+- **Durum:** Kaldı (ayrılmış dönemde DD şartı tutmadı; ön kayıt 2026-12-25; üye tahminleri ayrı ayrı hiç üretilmeden ve aşağıdaki hiçbir değişken ölçülmeden yazıldı)
 - **Neden:** kullanıcı 2026-12-25'te dağınık arama yerine tek ana stratejinin derinleştirilmesini istedi; MOST turundan sonra (EXP-155, 156) ana strateji olarak en iyi sistemi seçti (v2 + dip merdiveni + kilit short).
 - **Tekrarlanmayacaklar:** özellik, ufuk, evren, model sınıfı, sepetin korelasyonu, oynaklık tahmini, karar saati, emir derinliği, durdurma, dip freni (EXP-094 - 142'de denendi).
 - **Hiç bakılmamış yer:** v2 her karar anında 28 üye tahmini üretir (günlük 5 ufuk x 4 tohum, 8 saatlik 4 ufuk x 2 tohum). Her biri o anın kesit sapmasına bölünüp ortalanır. İki bilgi atılır:
@@ -10809,3 +10809,18 @@ ettikleri için rakamlar değişebilir.
 
   - Fark > 0 ve DD 1 puandan az kötü: yazılı şart sağlandı, ayrılmış dönem bir kez açılacak. Ama bir karışık kopya adaydan iyi ve 4 saat gecikmede fark eksi; bu dönem kazancı **doğrulamıyor**. Bir yılda farkın ölçüm hatası ~±0,03.
   - Ayrılmış dönem için eğitim ayrı bir betikle (`kilit157.py`: aynı işlevler, yalnız gereken özellik kümeleri bellekte; bloklar 2024-04'ten) yapılacak; 2024-04 → 06 arası tahminlerin seçimdekilerle birebir aynı olması denetlenecek.
+- **Sıralama gücü (IC, donmuşa göre; 8 saatlik ızgara, 24 saat):** 2021 - 22 başı +0,017 (t 5,4), 2022 - 23 ortası +0,010 (3,4), seçim +0,006 (2,0). Payı: durumsuz (E1) +0,007 / +0,003 / 0,000; durumlu +0,021 / +0,012 / +0,007.
+  Olası açıklama: hedefteki gürültü örnek azken zarar verir; veri büyüdükçe donmuş model onu kendi ortalar.
+- **Ayrılmış dönem (2024-07 → 2026-11, bir kez, 2026-12-25; örtüşen 547.200 tahmin birebir aynı; taban +%0,539, Sh 4,34, DD %33,9):**
+
+  | | v2: gün, Sharpe, DD | Taban Sharpe / DD (aynı oyn.) | Fark (t) | Yarılar |
+  |---|---|---|---|---|
+  | Donmuş | +0,334; 3,06; %34,2 | 4,34 / %33,9 | | |
+  | **v3 (wD 0,25)** | +0,349; 3,18; %31,6 | 4,52 / **%35,1** | **+0,024 (0,9)** | 0,000 / +0,047 |
+  | wD 0 / 0,5 (bilgi) | +0,339 / +0,349 | %35,0 / %34,6 | +0,015 (0,4) / +0,022 (1,3) | |
+  | 12 bps; 4 bps; 4 saat geç | | | +0,015; +0,028; −0,004 | |
+  | Yalnız durumsuz (E1); yalnız durumlu | | %35,5 / %32,7 | −0,027 (−1,0); +0,040 (1,3) | |
+  | Karışık düzeltme, 5 kopya | | | −0,022 … −0,005 | |
+
+- **Karar:** **Kaldı.** Fark artı ve kontrollerden iyi, ama aynı oynaklıkta DD %35,1, sınır %33,9. Geliştirmedeki +0,102'nin dörtte biri kaldı.
+- **Ders:** E1 (hedef düzeltmesi) geliştirmede +0,047, sonraki iki dönemde −0,028 ve −0,027: adayı aşağı çeken parça. E2 (piyasa durumu) üç dönemde de artı: +0,119, +0,012, +0,040; ama bu ayrım dönemler görüldükten sonra yapıldı, kanıt değil.
