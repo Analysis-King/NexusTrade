@@ -10776,3 +10776,23 @@ ettikleri için rakamlar değişebilir.
   - Daha hızlı 8 durum (12 / 72 saat, günlük genişlik, saçılma, hacim, alıcı payı) bir şey katmadı (+0,129): plato.
   - Sızıntı: karar anından sonraki bütün mumlar rastgele bozuldu, karar anındaki özellik ve durumlar birebir aynı. Kazanç 10 çeyreğin 9'unda artı, ama 2021'in ilk iki çeyreğinde +0,38; sonrası −0,04 … +0,16.
 - **Ölçüm düzeltmesi:** küçük takımın ilk devir rakamları, geliştirme sonrasındaki boş dönemi de saydığı için düşüktü; düzeltildi (devir donmuşla aynı, 1,9).
+- **Aday v3 (2026-12-25, seçim ve ayrılmış dönem bu kuruluşla açılmadan sabitlendi):**
+  - Her karar ızgarasında (günlük, 8 saatlik) 16 yeni üye: hedef B, I, S, P x ufuk 24, 48 saat x özellik kümesi (54 | 54 + donmuş 6 + yeni 8 piyasa durumu, fonlamasız). Üye başına tek tohum; ağaç, takvim, evren, kesit ölçekleme donmuş v2 ile aynı.
+  - Tahmin = 0,75 x yeni üyelerin ortalaması + 0,25 x donmuş v2. Sepet, yumuşatma, trend bacağı, %42 oynaklık hedefi, brüt 4 aynen. Dip merdiveni ve kilit short aynen.
+  - Geliştirmede (gerçek tabana göre):
+
+  | | v2: gün, Sharpe, DD | Taban Sharpe / DD | Fark (t) | Yarılar |
+  |---|---|---|---|---|
+  | Donmuş | +0,566; 5,17; %22,7 | 5,64 / %16,1 | | |
+  | **wD 0,25 (aday)** | **+0,677; 6,07; %16,9** | **6,34 / %13,3** | **+0,102 (4,7)** | +0,142 / +0,062 |
+  | wD 0 / 0,5 / 0,75 | +0,696 / +0,640 / +0,605 | 6,48 / 6,11 / 5,88 | +0,123 (4,4) / +0,068 (4,7) / +0,036 (4,6) | hepsi artı |
+  | 12 bps; 4 bps (donmuş da aynı koşulda) | | | +0,097 (4,4); +0,106 (4,8) | |
+  | 4 saat; 8 saat geç | | | +0,078 (3,4); +0,065 (2,8) | |
+  | Bir hedef çıkarılınca (4 kez) | | | +0,093 … +0,107 | |
+  | Yalnız durumsuz (E1); yalnız durumlu | | | +0,047 (2,2); +0,119 (3,9) | |
+  | Yalnız 24 saat; yalnız 48 saat (bilgi, seçilmedi) | | | +0,132 (4,9); +0,038 (1,7) | |
+  | Aynı büyüklükte karışık düzeltme, 5 kopya | | | −0,030 … −0,016 | |
+
+  - wD 0,25 seçildi: t'si 0,5 ile aynı, kazancı daha büyük; donmuş tahminin payı hataya karşı sigorta.
+  - Özetler (sha256, ilk 12): c157.py b0db3ceedacf, hedef157.py c719f6757a19, rejim157.py fa84f7543b76, aday157.py 0b8fbd4d6fc0.
+  - Sıra: `aday157.py sec 0.25` bir kez; geçerse `aday157.py kilit 0.25` bir kez. Şartlar ön kayıttaki; değişmedi.
