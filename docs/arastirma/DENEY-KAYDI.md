@@ -10491,3 +10491,11 @@ ettikleri için rakamlar değişebilir.
 - **Geliştirmeyi geçme şartı (hepsi):** iki dolum yönteminde de tabanda aynı oynaklıkta fark > 0 ve t ≥ 2; D240'ta iki yarıda artı ve DD en çok 1 puan kötü. Başka kuruluş denenmez.
 - **Seçim (2023-07 → 2024-06, bir kez):** D240'ta fark > 0. **Ayrılmış dönem (2024-07 → 2026-11, bir kez), işe yarar:** D240'ta fark > 0, t ≥ 2, DD ≤ %33,9. Sonra ileriye dönük satır.
 - **Beklenti:** düşük - orta. Limit emir, hızla kaçan fiyatta geç dolar; kazanç D240'ta küçülebilir.
+- **Geliştirme (30 ay dakikalık veri, ağırlıklı kapsam %100; denetim: D240'lı v2'nin saatlik getirisi tabanınkiyle ilişkisi 0,990):**
+
+  | Dolum | v2 gün (Sh) | F3 gün (Sh) | Maliyet bps, v2 / F3 | Tabanda fark (t) | Yarılar | DD (taban 16,1) |
+  |---|---|---|---|---|---|---|
+  | P (1 dk sonra piyasa) | +%0,543 (4,95) | +%0,576 (5,30) | 8,2 / 8,6 | **+0,033 (2,55)** | +0,009 / +0,057 | 14,7 |
+  | D240 (tabanın yöntemi) | +%0,636 (5,69) | +%0,677 (6,09) | 3,0 / 3,8 | **+0,037 (2,77)** | +0,007 / +0,067 | 14,6 |
+
+  **Bütün geliştirme şartları tuttu.** Seçim dönemine F3 aynen, bir kez gidiliyor (sonuç görülmeden yazıldı).
