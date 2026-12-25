@@ -10667,3 +10667,14 @@ ettikleri için rakamlar değişebilir.
   Kesin saatlik benzetim, geliştirme: **günde +%0,355, Sharpe 3,43 (yarılar 3,42 / 3,49), DD %18,4**; maliyet x1,5 +%0,299; 1 saat geç +%0,319; tek modelle 4 saat geç +%0,264. Karıştırılmış puan 5 kontrol −0,175 ile +0,025.
   194 coinin 126'sı artı, en iyi 10 gün kazancın %23'ü, piyasayla ilişki 0,02, v2 ile 0,46 (v2 aynı dönemde Sharpe 5,47).
 - **Seçim dönemine giden 3 aday:** (1) yukarıdaki aday, (2) tek temel modelle aynısı, (3) yalnız kural robotu. (1) asıl aday; seçimde Sharpe 1'i geçerse ayrılmış döneme o gider.
+- **Seçim (2023-07 → 2024-06, bir kez; örtüşen 34.161 tahmin öncekiyle birebir aynı):**
+
+  | Aday | Günlük | Sharpe (yarılar) | DD |
+  |---|---|---|---|
+  | **1: üç harita + kural** | **+%0,182** | **1,93** (1,73 / 2,13) | %24,5 |
+  | 2: tek harita + kural | +%0,132 | 1,45 (1,51 / 1,40) | %28,3 |
+  | 3: yalnız kural robotu | +%0,181 | 1,44 (1,85 / 0,93) | %27,5 |
+  | (bilgi) yalnız harita | +%0,121 | 1,47 | %29,2 |
+
+  Çeyrekler −13 / +53 / +55 / −5 (%); en iyi 10 gün kazancın %77'si (geliştirmede %23), yani geliştirmeden belirgin zayıf. Üçü de Sharpe 1'i geçti.
+  **Ayrılmış döneme aday 1, hiç değiştirilmeden, bir kez gidiyor (sonuç görülmeden yazıldı).** Şartın üçüncü ayağı için 5 karıştırılmış puan kontrolü aynı anda ölçülür; kural bacağının yönleri de zamanda kaydırılır.
