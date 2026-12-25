@@ -188,6 +188,7 @@ olduğundan iyi görünür.
 | EXP-154 | EXP-152'nin emirleri dakikalık veriyle: gerçek maliyet 10 bps'ten az mı, çok mu (piyasa ve limit dolum) | Maliyet ölçümü | 2026-12-25 | Limitle (D3) 9,6 / 0,8 / 2,3 bps, varsayılan 10'dan ucuz; piyasa emriyle 12 - 14 bps. EXP-152'nin kararı değişmez | Bitti |
 | EXP-155 | Tek ana indikatör MOST: 400 coinde fiyatla ilişkisi, yalın robot, hata tanısı, RSI / hacim / DEMA cross ile sağlamlaştırma | Araştırma (indikatör) | 2026-12-25 | Ayrılmış dönem: +%0,091 / gün, Sharpe 1,02, DD %60,5; şartı kıl payı geçti, hedefe ulaşmadı. Kayıp küçük coinlerden; ilk 150 coinde +%0,152, Sh 1,56, DD %29,8 (sonradan bakıldı) | İşe yarar (kıl payı) |
 | EXP-156 | MOST robotu v2: aynı robot, yalnız en likit 80 coinle eğitilir ve yalnız onlarda işlem yapar | Araştırma (indikatör, ikinci tur) | 2026-12-25 | Seçimde +%0,266 (Sh 2,71), ayrılmış dönemde +%0,072 / gün, Sh 0,85, DD %35,3; iki şart tutmadı | Kaldı |
+| EXP-157 | Ana sistemi derinleştirmek: v2 nerede kaybediyor, modelin kendi güveni (üyelerin anlaşması, günlük tahmin yayılımı) boya katılırsa ne olur | Araştırma (ana sistem, birinci tur) | 2026-12-25 | Ön kayıt; ölçüm yok | Çalışıyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10742,3 +10743,22 @@ ettikleri için rakamlar değişebilir.
   3. Tek başına coin seçemez, ortak piyasa yönünü gösterir. İşe yarayan ekler: piyasa genişliği, dönüş hacmi, oynaklık tavanı, 4σ hedef; ve RSI / hacimle beslenen harita modeli.
   4. Sinyal yıllar içinde zayıfladı (Sharpe 3,3 → 2,7 → 0,85). Günde %0,5'in yanına yaklaşmıyor ve en iyi sisteme bir şey eklemiyor.
 - **Dosyalar:** `data/experiments/EXP-155_most/`: `kur155.py` (panel, 9 saniyede kurulur; silindi), `c155.py`, `oz155.py`, `harita155.py`, `kup155.py`, `son155.py`, `olc155.py`, `olc156.py`, tanı betikleri, `denemeler155.jsonl` (bütün ölçümler), `t_yard_*` ve `t_likit80_*` tahminleri.
+
+### EXP-157 · Ana sistemi derinleştirmek: tanı ve modelin kendi güveni
+
+- **Durum:** Çalışıyor (ön kayıt 2026-12-25; üye tahminleri ayrı ayrı hiç üretilmeden ve aşağıdaki hiçbir değişken ölçülmeden yazıldı)
+- **Neden:** kullanıcı 2026-12-25'te dağınık arama yerine tek ana stratejinin derinleştirilmesini istedi; MOST turundan sonra (EXP-155, 156) ana strateji olarak en iyi sistemi seçti (v2 + dip merdiveni + kilit short).
+- **Tekrarlanmayacaklar:** özellik, ufuk, evren, model sınıfı, sepetin korelasyonu, oynaklık tahmini, karar saati, emir derinliği, durdurma, dip freni (EXP-094 - 142'de denendi).
+- **Hiç bakılmamış yer:** v2 her karar anında 28 üye tahmini üretir (günlük 5 ufuk x 4 tohum, 8 saatlik 4 ufuk x 2 tohum). Her biri o anın kesit sapmasına bölünüp ortalanır. İki bilgi atılır:
+  1. **Günün güveni:** ham tahminin kesitteki yayılımı (model bugün büyük fark mı bekliyor, hiç mi).
+  2. **Coinin güveni:** üyeler o coinde anlaşıyor mu.
+- **Sıra:**
+  1. **Tanı (geliştirme):** model bacağının kaybettiği günler ve coinler; ham yayılım, üye anlaşması, kesit saçılması, piyasa oynaklığı ve genişliğe göre sonraki getiri.
+  2. **Denemeler (geliştirme, serbest yineleme; her ölçüm `denemeler157.jsonl`):** G) günün güveniyle boy, C) coinin güveniyle ağırlık, E) eğitim örneklerinin ağırlığı ve hedef biçimi, T) trend bacağının yerine ya da yanına ne konacağı,
+     P) üç kaynağın risk payı. Tanı başka bir hata gösterirse o da denenir ve buraya yazılır.
+  3. Geçen parçalar birleştirilir, **tek aday** özetleriyle buraya yazılır.
+- **Ölçü (EXP-121'den beri aynı):** v2'nin 7 bps getirisindeki değişim tabana eklenir; tabanla aynı oynaklıkta günlük fark ve Newey-West t.
+- **Geliştirme (2021-01 → 2023-06), bir parçanın kabulü:** fark > 0 ve t ≥ 1,5; iki yarıda da artı; komşu ayarların çoğu aynı yönde; aynı kuralın **karıştırılmış** sinyalle 10 kopyasının hepsinden iyi. Birleşik aday: t ≥ 2.
+- **Seçim (2023-07 → 2024-06), tek aday, bir kez:** fark > 0 ve aynı oynaklıkta DD tabandan en çok 1 puan kötü.
+- **Ayrılmış dönem (2024-07 → 2026-11), bir kez. İşe yarar:** fark > 0, aynı oynaklıkta DD ≤ %33,9 ve gün ≥ taban (+%0,539). Bu dönem birçok kez açıldığı için geçiş zayıf kanıttır; asıl karar ileriye dönük ölçümündür.
+- **Beklenti:** orta. Taban geliştirmede zaten Sharpe 5,6; ama buradaki bilgi modelin kendisinden geliyor, yeni kaynak gerektirmiyor.
