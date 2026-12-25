@@ -187,7 +187,7 @@ olduğundan iyi görünür.
 | EXP-153 | EXP-150'nin kuralı hiç ayar değiştirmeden Binance'in kendi spot açılışlarında (vadelisi en az 35 günlük coin; 24 saat sonra short, 14 gün) | Araştırma (olay, tekrar sınaması) | 2026-12-25 | Tekrarlanmadı: 20 olay, net −%5,2 (t −0,9); EXP-150'nin kanıtı zayıfladı | Kaldı |
 | EXP-154 | EXP-152'nin emirleri dakikalık veriyle: gerçek maliyet 10 bps'ten az mı, çok mu (piyasa ve limit dolum) | Maliyet ölçümü | 2026-12-25 | Limitle (D3) 9,6 / 0,8 / 2,3 bps, varsayılan 10'dan ucuz; piyasa emriyle 12 - 14 bps. EXP-152'nin kararı değişmez | Bitti |
 | EXP-155 | Tek ana indikatör MOST: 400 coinde fiyatla ilişkisi, yalın robot, hata tanısı, RSI / hacim / DEMA cross ile sağlamlaştırma | Araştırma (indikatör) | 2026-12-25 | Ayrılmış dönem: +%0,091 / gün, Sharpe 1,02, DD %60,5; şartı kıl payı geçti, hedefe ulaşmadı. Kayıp küçük coinlerden; ilk 150 coinde +%0,152, Sh 1,56, DD %29,8 (sonradan bakıldı) | İşe yarar (kıl payı) |
-| EXP-156 | MOST robotu v2: aynı robot, yalnız en likit 80 coinle eğitilir ve yalnız onlarda işlem yapar | Araştırma (indikatör, ikinci tur) | 2026-12-25 | Ön kayıt; ayrılmış dönem sonucu yok | Çalışıyor |
+| EXP-156 | MOST robotu v2: aynı robot, yalnız en likit 80 coinle eğitilir ve yalnız onlarda işlem yapar | Araştırma (indikatör, ikinci tur) | 2026-12-25 | Seçimde +%0,266 (Sh 2,71), ayrılmış dönemde +%0,072 / gün, Sh 0,85, DD %35,3; iki şart tutmadı | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10710,7 +10710,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-156 · MOST robotu v2: likit evren
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-25; geliştirme ve seçim görüldü, ayrılmış dönemde bu kuruluş ölçülmeden yazıldı)
+- **Durum:** Kaldı (ön kayıt 2026-12-25; geliştirme ve seçim görüldü, ayrılmış dönemde bu kuruluş ölçülmeden yazıldı)
 - **Neden:** EXP-155'in kaybı küçük coinlerden geldi. Model aynı kalıp eğitim ve işlem evreni daraltıldı.
 - **Geliştirme ve seçim (tek harita modeli %70 + kural %30, hedef oynaklık %45, brüt ≤ 4):**
 
@@ -10724,3 +10724,21 @@ ettikleri için rakamlar değişebilir.
 - **Aday:** ilk 80 / ilk 80, başka hiçbir ayar değişmeden (`t_likit80`, `lik155.py`).
 - **Ayrılmış dönem ikinci kez açılıyor.** İlk 80 kararı o dönemin tanısı görüldükten sonra verildi; bu yüzden sonuç ne çıkarsa çıksın kanıt sayılmaz, en iyi hâlde "ileriye dönük ölçüme değer" der.
 - **Eşik:** Sharpe ≥ 1, x1,5 maliyette kazanç, DD ≤ %35, 5 karışık kontrolün hepsinden iyi. Biri tutmazsa **Kaldı**.
+- **Ayrılmış dönem (2024-07 → 2026-11, ikinci bakış; örtüşen 17.089 tahmin birebir aynı):**
+
+  | | Seçim: günlük, Sharpe, DD | Ayrılmış: günlük, Sharpe, DD |
+  |---|---|---|
+  | **v2** | +%0,266; 2,71; %21,0 | **+%0,072; 0,85 (1,35 / 0,37); %35,3** |
+  | Maliyet x1,5 | +%0,216; 2,24; %21,7 | +%0,023; 0,41; %41,8 |
+  | Maliyet x0,5 (limit emir varsayımı) | +%0,316; 3,18; %20,3 | +%0,121; 1,29; %32,5 |
+  | 4 saat geç | +%0,214; 2,23; %22,7 | +%0,067; 0,80; %33,5 |
+  | 5 karışık kontrol | - | −%0,253 ile −%0,034 |
+
+  En iyi 10 gün kazancın %94'ü; en kötü gün −%8,0; 463 coinin 235'i artı.
+- **Karar:** **Kaldı** (Sharpe 0,85 < 1; DD %35,3 > %35). Kontrollerden iyi, yani sinyal gerçek, ama zayıflamış. EXP-155'in "ilk 150" rakamı da (+%0,152) aynı dönemde sonradan seçildiği için güvenilir değil; gerçekçi beklenti günde +%0,07 - 0,15.
+- **MOST için genel sonuç (EXP-155 ve 156):**
+  1. MOST'un kazancı uzun süren az sayıda işlemden gelir; hızlı ayar testereye ve masrafa yenilir.
+  2. Ayarı coin başına optimize etmek boşuna; iki ayrı dönemde de sonraki yarıya taşınmadı.
+  3. Tek başına coin seçemez, ortak piyasa yönünü gösterir. İşe yarayan ekler: piyasa genişliği, dönüş hacmi, oynaklık tavanı, 4σ hedef; ve RSI / hacimle beslenen harita modeli.
+  4. Sinyal yıllar içinde zayıfladı (Sharpe 3,3 → 2,7 → 0,85). Günde %0,5'in yanına yaklaşmıyor ve en iyi sisteme bir şey eklemiyor.
+- **Dosyalar:** `data/experiments/EXP-155_most/`: `kur155.py` (panel, 9 saniyede kurulur; silindi), `c155.py`, `oz155.py`, `harita155.py`, `kup155.py`, `son155.py`, `olc155.py`, `olc156.py`, tanı betikleri, `denemeler155.jsonl` (bütün ölçümler), `t_yard_*` ve `t_likit80_*` tahminleri.
