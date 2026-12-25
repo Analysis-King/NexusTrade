@@ -470,6 +470,8 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-141 (dip merdiveninin boyunu modele göre dağıtmak): kaldı; model iyi ve kötü dolumu ayırmıyor (t 0,5).
   - EXP-142 (5 - 14 gün ufuklu bacak) ve EXP-143 / 144 (son 1 - 4 ayla öğrenen kısa hafızalı model): kaldı. Fiyat ve hacim verisinden yeni model aranması bitti.
   - EXP-145 / 146 / 147 (Kore borsası Upbit'in fiyat ve hacmi, 221 coin): kaldı. Fiyat farkı boş; Upbit'teki hacim payı aniden artan coin sonra geride kalıyor (48 saatte −59 bps, t −3) ama yalnız ~30 coini kapsadığı için sisteme katkısı kesin değil (+0,032, t 1,65). Kore sabahı yükselişi gerçek, maliyetin altında.
+  - EXP-148 / 149 / 151 (Amerikan borsası Coinbase'in hacmi ve fiyat farkı, 270 coin): kaldı. Hacim payı etkisi Amerika'da yok; fiyat farkı 2021 - 2023'te gerçekten kazandırıyordu (+0,037, t 2,8) ama sönmüş (ayrılmış dönemde −0,003).
+  - EXP-150 (Coinbase'de yeni açılan, vadelisi en az 35 günlük coini 24 saat sonra endekse karşı 14 gün short): **işe yarar ama küçük**; ayrılmış dönemde 26 olay, net +%9,2 (t 1,6), tabana +0,009 / gün. İleriye dönük satır kullanıcının kararını bekliyor.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi; en sonda EXP-120: `ileri120.py indir`, `ileri120.py 2026-12-20 2027-01-01` ve EXP-124: `ileri124.py indir`,
   `ileri124.py 2026-12-20 2027-01-01`; EXP-130: `ileri130.py 2026-12-20 2027-01-01`).
 

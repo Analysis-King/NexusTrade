@@ -182,7 +182,7 @@ olduğundan iyi görünür.
 | EXP-148 | Amerika hacim payı şoku: coinin Coinbase'deki hacim payı kendi 30 günlük ortalamasının üstüne çıkınca v2 içinde küçültmek; tek başına ve Upbit payıyla (K6) birlikte | Araştırma (yeni veri türü) | 2026-12-25 | Geliştirmede kaldı (birinci adım): 48 saatte +12 bps (t +0,8), beklenen işaret eksiydi; Upbit'teki etki Amerika'da yok | Kaldı |
 | EXP-149 | Coinbase - Binance fiyat farkı (coin başına, kesitte) v2'nin bilmediği bir şey söylüyor mu | Araştırma (yeni veri türü) | 2026-12-25 | Geliştirmede kesit sinyali güçlü (48 saatte +46 bps, t 4,2) ve tabana +0,046 (t 3,5) ama emir 1 saat gecikince +0,020 (t 1,5): ek şart tutmadı; dakikalık dolumla EXP-151'de ölçülecek | Kaldı |
 | EXP-150 | Coinbase'de yeni açılan, vadelisi en az 35 günlük coini açılıştan 24 saat sonra endekse karşı 14 gün short | Araştırma (olay) | 2026-12-25 | Ayrılmış dönemde dört şart da tuttu ama katkı küçük: 26 olay, net +%9,2 (t 1,6), tabana +0,009 / gün (t 1,2) | İşe yarar (küçük) |
-| EXP-151 | Coinbase - Binance fiyat farkı (F3), kapanış fiyatı yerine dakikalık gerçek dolumla | Araştırma (dolum) | 2026-12-25 | Ön kayıt; sonuç yok | Çalışıyor |
+| EXP-151 | Coinbase - Binance fiyat farkı (F3), kapanış fiyatı yerine dakikalık gerçek dolumla | Araştırma (dolum) | 2026-12-25 | Geliştirmede +0,037 (t 2,8), seçimde +0,013 (t 0,5), ayrılmış dönemde −0,003 (t −0,2): kazanç 2023'ten sonra kaybolmuş | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10483,7 +10483,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-151 · Coinbase - Binance fiyat farkı, dakikalık gerçek dolumla
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-25; F3'ün geliştirmedeki saatlik sonuçları biliniyor (EXP-149), dakikalık hiçbir sonuç hesaplanmadan yazıldı)
+- **Durum:** Kaldı (ayrılmış dönemde; ön kayıt 2026-12-25, 5f8ce94; F3'ün geliştirmedeki saatlik sonuçları biliniyor (EXP-149), dakikalık hiçbir sonuç hesaplanmadan yazıldı)
 - **Neden:** EXP-149'da kazancın çoğu ilk saatte. Bu ya gerçek ve hızlı bir düzelme ya da kapanış fiyatının alış / satış tarafında kalmasından doğan bir ölçüm yanılgısı. EXP-098'in dakikalık dolum kodu ikisini ayırır.
 - **Bu bir şartı gevşetme değil mi?** 1 saat gecikme gerçek emrin kaba bir vekiliydi; gerçek sistem emri 1. dakikada veriyor. Yerine daha doğru ölçüm konuyor, eşik (t ≥ 2) aynı kalıyor. Seçim ve ayrılmış dönem hiç açılmadığı için son söz yine onlarda.
 - **Kural:** F3 aynen (EXP-149; katsayı 0,5, üç sinyal). Dolum EXP-098'in donmuş `dolum98.py` koduyla: **P** (piyasa emri, karardan 1 dakika sonraki kapanış, 7 bps) ve **D240** (tabanın yöntemi). v2 de aynı dolumla yeniden hesaplanır.
@@ -10504,3 +10504,17 @@ ettikleri için rakamlar değişebilir.
 - **Veri düzeltmesi (ayrılmış dönem açılmadan, etkisi görülmeden seçildi):** askıya alınan kontratlarda (ICP 2022-06, AERGO 2025-03, TRU 2026-04, TON 2026-07) Binance fiyatı donuk, hacim sıfır; fark sahte ve oradaki işlem yapılamaz.
   Son 6 saatte Binance'te işlem yoksa sinyal yok sayılır. Yeniden ölçüm (D240): geliştirme +0,037 (t 2,76; yarılar +0,007 / +0,067), seçim +0,013 (t 0,53): değişmedi. IOTX (vadelisi 2021-11 → 2022-05'te %25 ucuz, gerçek) çıkınca da +0,037 (t 2,76).
   Ayrılmış dönem verisi (getirisiz): günde ~50 kapsanan coin, farkın ortancası 4 - 5 bps, eş ad diye EDGE atıldı, son 100 gün silinince değişen hücre 0. Ayrılmış dönem bu hâliyle, bir kez.
+- **Ayrılmış dönem (2024-07 → 2026-11, bir kez; denetim: D240'lı v2 taban.npz ile birebir aynı, fark < 1e-9):**
+
+  | Dolum | v2 gün (Sh) | F3 gün (Sh) | Tabanda fark (t) | Yarılar | DD (taban 33,9) |
+  |---|---|---|---|---|---|
+  | D240 | +%0,383 (3,42) | +%0,384 (3,42) | **−0,003 (−0,24)** | −0,004 / −0,003 | 32,4 |
+  | P | +%0,323 (2,96) | +%0,304 (2,82) | −0,019 (−1,42) | −0,017 / −0,022 | 33,8 |
+
+- **Karar:** **Kaldı.** Ayrılmış dönem fiyat farkı için artık görüldü; başka ayarla yeniden denenmeyecek.
+- **Dersler:**
+  - Etki 2021 - 2023'te gerçekti (dakikalık dolumla, 10 karıştırılmış denemenin hepsinden iyi) ama sönüyor: +0,037 → +0,013 → −0,003. Borsalar arası fark, arbitraj büyüdükçe kapanan türden bir sinyal.
+  - Sinyalin içinde işlem yapılan borsanın o anki fiyatı varsa dakikalık dolum ölçümü şart; saatlik sınama katkıyı ~%25 fazla gösterdi.
+  - Askıya alınan kontratların donuk fiyatı (hacim 0) borsalar arası sinyallerde maskelenmeli; vadeli kodunun el değiştirmesi (PUMP) olay listelerinde denetlenmeli.
+- **Dosyalar (EXP-148 - 151):** ana klasörde `data/experiments/EXP-148_coinbase/`: kod, deneme kayıtları, `olay150.json` ve Coinbase mumları (`ham/`, 16 MB). Panel ve 4 GB dakikalık veri silindi.
+  v2'nin ayrılmış dönem tahminleri (`EXP-142_uzun/tah_2026-12-01_0.npz`, `_8s.npz`, 40 MB; yeniden kurma 14 dakika) sonraki sınamalar için tutuldu.
