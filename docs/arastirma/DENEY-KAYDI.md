@@ -183,8 +183,9 @@ olduğundan iyi görünür.
 | EXP-149 | Coinbase - Binance fiyat farkı (coin başına, kesitte) v2'nin bilmediği bir şey söylüyor mu | Araştırma (yeni veri türü) | 2026-12-25 | Geliştirmede kesit sinyali güçlü (48 saatte +46 bps, t 4,2) ve tabana +0,046 (t 3,5) ama emir 1 saat gecikince +0,020 (t 1,5): ek şart tutmadı; dakikalık dolumla EXP-151'de ölçülecek | Kaldı |
 | EXP-150 | Coinbase'de yeni açılan, vadelisi en az 35 günlük coini açılıştan 24 saat sonra endekse karşı 14 gün short | Araştırma (olay) | 2026-12-25 | Ayrılmış dönemde dört şart da tuttu ama katkı küçük: 26 olay, net +%9,2 (t 1,6), tabana +0,009 / gün (t 1,2) | İşe yarar (küçük) |
 | EXP-151 | Coinbase - Binance fiyat farkı (F3), kapanış fiyatı yerine dakikalık gerçek dolumla | Araştırma (dolum) | 2026-12-25 | Geliştirmede +0,037 (t 2,8), seçimde +0,013 (t 0,5), ayrılmış dönemde −0,003 (t −0,2): kazanç 2023'ten sonra kaybolmuş | Kaldı |
-| EXP-152 | Genç coin modeli: v2'nin girmediği 3 - 75 günlük likit vadelilerde, yalnız kısa geçmiş isteyen özelliklerle eğitilmiş kesit modeli; endekse karşı long / short | Araştırma (kesitsel model) | 2026-12-25 | Ön kayıt; sonuç yok | Çalışıyor |
+| EXP-152 | Genç coin modeli: v2'nin girmediği 3 - 75 günlük likit vadelilerde, yalnız kısa geçmiş isteyen özelliklerle eğitilmiş kesit modeli; endekse karşı long / short | Araştırma (kesitsel model) | 2026-12-25 | Üç dönemde de kazandı (kaynak Sh 2,72 / 2,86 / 1,40; tabana +0,052 / +0,017 / +0,035) ama ayrılmış dönemde 3 şarttan 2'si tutmadı (fark t 1,26; DD %35,0) | Kaldı (en güçlü aday) |
 | EXP-153 | EXP-150'nin kuralı hiç ayar değiştirmeden Binance'in kendi spot açılışlarında (vadelisi en az 35 günlük coin; 24 saat sonra short, 14 gün) | Araştırma (olay, tekrar sınaması) | 2026-12-25 | Tekrarlanmadı: 20 olay, net −%5,2 (t −0,9); EXP-150'nin kanıtı zayıfladı | Kaldı |
+| EXP-154 | EXP-152'nin emirleri dakikalık veriyle: gerçek maliyet 10 bps'ten az mı, çok mu (piyasa ve limit dolum) | Maliyet ölçümü | 2026-12-25 | Ön kayıt; sonuç yok | Çalışıyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10523,7 +10524,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-152 · Genç coin modeli (v2'nin kör noktası)
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-25; yalnız coin sayıları ve hacimler okundu, hiçbir tahmin ya da getiri hesaplanmadan yazıldı)
+- **Durum:** Kaldı (ayrılmış dönemde 3 şarttan 1'i tuttu; ön kayıt 2026-12-25, 49bd04c; yalnız coin sayıları ve hacimler okundu, hiçbir tahmin ya da getiri hesaplanmadan yazıldı)
 - **Neden:** v2 45 günden genç coine girmiyor (ay başı hacim sırası yüzünden fiilen 45 - 75 gün); EXP-126 bu coinlerde yalnız düz short'u denedi ve sağ kuyruk yüzünden kaldı. v2'nin kısa vadeli kalıpları (kısa dönüş, alım baskısı, hacim, fonlama)
   genç coinlerde de geçerliyse yönü modelin seçtiği long / short bacak, v2 ile ortak coini olmayan bağımsız bir kaynak olur.
 - **Evren Y:** ilk mumundan 3 - 75 gün geçmiş, o an v2 evreninde olmayan, son 72 saatin ortalama günlük hacmi ≥ 10 milyon USDT olan vadeliler (delist edilenler dahil; panel ilk 400, sağkalım yanlılığı yok). Ortalama sayı:
@@ -10563,6 +10564,21 @@ ettikleri için rakamlar değişebilir.
   Yeniden ölçüm (geliştirme): kaynak Sh 2,72, tabanda fark **+0,052 (t 2,45)**, yarılar +0,080 / +0,025, DD 16,3. **Seçim dönemine bu hâliyle, bir kez gidiliyor (sonuç görülmeden yazıldı).**
 - **Seçim (2023-07 → 2024-06, bir kez):** kaynak net Sh **2,86** (t 2,63; yarılar 3,39 / 2,30), ortalama brüt 0,22, tabanla ilişki 0,19; tabanda fark **+0,017 (t 0,42)**, yarılar +0,016 / +0,019, DD 21,0 → 19,5.
   Şart (fark > 0) tuttu. Kaynak kendi başına güçlü; fark, tabanın o yılki Sharpe'ı 5,95 olduğu için küçük. **Ayrılmış döneme aynı hâliyle, bir kez gidiliyor (sonuç görülmeden yazıldı).**
+- **Ayrılmış dönem öncesi denetim (getirisiz):** 392 genç coinde kod el değişimi yok. Olgun coinlerde var (AERGO 5,8 kat, LIT 6,3 kat, PUMP 0,11 kat); boşluğun üstünden atlayan getiri koruma endeksinden çıkarıldı, geliştirme ve seçim değişmedi (+0,052, +0,017).
+  Model 2026-12'ye kadar yeniden eğitilince örtüşen 54.059 tahmin birebir aynı (geleceğe bakma yok).
+- **Ayrılmış dönem (2024-07 → 2026-11, bir kez):**
+
+  | Şart | Ölçülen | Sonuç |
+  |---|---|---|
+  | Tabanda fark > 0 | +0,035 / gün (yarılar +0,046 / +0,024) | tuttu |
+  | t ≥ 2 | 1,26 | **tutmadı** |
+  | DD ≤ %33,9 (aynı oynaklıkta) | %35,0 | **tutmadı** |
+
+  Kaynak tek başına net Sh 1,40 (t 2,13; yarılar 1,49 / 1,32), +%0,075 / gün, DD %19,2, tabanla ilişki 0,04. Ölçeklemeden toplanınca +%0,614 / gün, DD %36,9 (taban +%0,539, %33,9).
+- **Karar:** **Kaldı.** Şart sonradan gevşetilmedi. Ayrılmış dönem bu kaynak için görüldü; kesin söz ancak ileriye dönük veride.
+- **Tanı (bilgi, ayar yok):** sinyal sönmemiş: 48 saatte brüt 1 başına +78 bps (t 2,7; yarılar +62 / +93), Y içinde ortalanmış +65 (t 2,7). Emir 1 saat geç +0,032; maliyet Y 20 bps'te **+0,019**; yalnız long −0,018, yalnız short +0,047 (t 1,6).
+  388 coin, 230'u artı; en kötü gün −%5,5. Yarıyıllar (ölçekli) +12,7 / +31,5 / +9,3 / −14,0 / +29,8. Tabanın en derin düşüşü (2026-06 → 07) kaynağın kendi düşüşüyle çakıştı.
+- **Üç dönem birlikte (2021-01 → 2026-11, 2.160 gün):** tabanda fark gün ağırlıklı +0,039 / gün, t ~2,4. Dip merdiveni ve kilit short'undan sonra bulunan en güçlü bağımsız kaynak.
 
 ### EXP-153 · Binance spot açılışından sonra short (EXP-150'nin tekrarı)
 
@@ -10575,3 +10591,13 @@ ettikleri için rakamlar değişebilir.
 - **Sonuç (bir kez, 2023-11 → 2026-09):** çakışmayan 20 olay, NET **−%5,2** (medyan +0,1, isabet %50), t **−0,90**; 6'sı zarar sınırında. 24 olayın hepsi −%5,8 (t −0,95). Ayrılmış dönemde tabanda fark −0,007 (t −1,4).
 - **Karar:** **Tekrarlanmadı.** EXP-150 ile birleşik 88 olay: net +%4,8, t 1,94 (EXP-150 tek başına bütün dönem +%7,7, t 3,0). "Yeni borsada açılış sonrası geri verme" genel bir etki değil; EXP-150'nin ileriye dönük satırı eklenmedi (kullanıcı 2026-12-25'te aramaya devam dedi).
 - **Dosyalar:** `data/experiments/EXP-153_spot/` (`ilk153.py`, `olay153.py`, `s153.py`, `olay153.json`).
+
+### EXP-154 · Genç coin emirlerinin gerçek maliyeti (dakikalık)
+
+- **Durum:** Çalışıyor (ön kayıt 2026-12-25; genç coinlerde dakikalık hiçbir ölçüm yapılmadan yazıldı)
+- **Neden:** EXP-152'nin sonucu maliyete duyarlı (10 bps varsayımıyla +0,035, 20 bps'te +0,019). Taban emirlerini limitle dolduruyor (D240); genç coinlerde makas geniş, dolum bilinmiyor.
+- **Ölçüm:** EXP-152'nin değişmeyen ağırlıkları; emir emir EXP-098'in donmuş dolum kuralı (`dolum98.ay_hesap`): P (karardan 1 dakika sonra piyasa, 7 bps) ve D240 (saatlik oynaklığın dörtte biri kadar iyi fiyata limit, 4 saat sonra kalan piyasa emriyle).
+  Genç coinde makas daha geniş olabileceği için piyasa emirlerine 3 bps ek kayma da yazılır (P3, D3). Verisi olmayan emir 15 bps. Koruma endeksi 7 bps kalır.
+- **Dönemler:** üçü de; bu bir ayar seçimi değil maliyet ölçümü. EXP-152'nin kararı değişmez.
+- **Kullanım:** D3 geliştirme ve seçimde sabit 10 bps'ten ucuzsa, ileriye dönük satır (kullanıcı isterse) D240 ile ölçülür; değilse sabit maliyetle.
+- **Beklenti:** D240 ~4 - 6 bps.
