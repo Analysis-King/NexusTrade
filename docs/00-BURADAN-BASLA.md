@@ -468,7 +468,8 @@ dolmadan bırakılmamasını şart koşuyor.
   - EXP-137 / 138 (ağaca ridge ya da sinir ağı katmak): kaldı; ortalama ağacın altında. Yan denetim: 30 günlük boşlukla v2'nin ağacında sızıntı izi yok.
   - EXP-139 / 140 (her saat karar veren model): tek başına güçlü (piyasa emriyle Sharpe 3,5, limit emirle 4,3) ama bilginin çoğunu v2 zaten biliyor; tabana en iyi katkı +0,030 (t 1,3). Kaldı.
   - EXP-141 (dip merdiveninin boyunu modele göre dağıtmak): kaldı; model iyi ve kötü dolumu ayırmıyor (t 0,5).
-  - EXP-142 (5 - 14 gün ufuklu bacak) ve EXP-143 / 144 (son 1 - 4 ayla öğrenen kısa hafızalı model): kaldı. Fiyat ve hacim verisinden yeni model aranması bitti; kalan denenmemiş alan başka borsaların fiyatları.
+  - EXP-142 (5 - 14 gün ufuklu bacak) ve EXP-143 / 144 (son 1 - 4 ayla öğrenen kısa hafızalı model): kaldı. Fiyat ve hacim verisinden yeni model aranması bitti.
+  - EXP-145 / 146 / 147 (Kore borsası Upbit'in fiyat ve hacmi, 221 coin): kaldı. Fiyat farkı boş; Upbit'teki hacim payı aniden artan coin sonra geride kalıyor (48 saatte −59 bps, t −3) ama yalnız ~30 coini kapsadığı için sisteme katkısı kesin değil (+0,032, t 1,65). Kore sabahı yükselişi gerçek, maliyetin altında.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi; en sonda EXP-120: `ileri120.py indir`, `ileri120.py 2026-12-20 2027-01-01` ve EXP-124: `ileri124.py indir`,
   `ileri124.py 2026-12-20 2027-01-01`; EXP-130: `ileri130.py 2026-12-20 2027-01-01`).
 
