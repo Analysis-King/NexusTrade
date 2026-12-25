@@ -179,6 +179,7 @@ olduğundan iyi görünür.
 | EXP-145 | Kore primi: coinin Upbit (won) fiyatının Binance fiyatından farkı ve Upbit'teki hacim payı, v2'nin bilmediği bir kesit sinyali mi | Araştırma (kesitsel sinyal, başka borsa verisi) | 2026-12-25 | Geliştirmede kaldı: prim boş; hacim payı v2'den bağımsız ama bacak olarak −0,054 / −0,009, v2'ye özellik olarak +0,011 (t 0,8) (→ EXP-146, 147) | Kaldı |
 | EXP-146 | Kore hacim payı şoku (yalnız K6): Upbit'teki hacim payı 30 günlük ortalamasının üstüne çıkan coini v2 içinde küçültmek | Araştırma (kesitsel sinyal, başka borsa verisi) | 2026-12-25 | Geliştirmede kaldı: en iyi kuruluş (Y3) fark +0,032 (t 1,65; şart 2); karıştırılmış üç denemeden biri de +0,031 (t 1,66) | Kaldı |
 | EXP-147 | Kore sabahı: Kore'de en çok işlem gören 1 - 5 coini Upbit günlük sıfırlamasından önceki saatlerde tutmak (ve sonrasında tersini) | Araştırma (gün içi mevsimsellik) | 2026-12-25 | Geliştirmede kaldı: 72 hücrenin hiçbiri maliyet sonrası t ≥ 3 değil; en iyisi +30 bps (t 2,6), ikinci yarıda +4; Kore payı yüksek 3 coin ikinci yarıda −9 | Kaldı |
+| EXP-148 | Amerika hacim payı şoku: coinin Coinbase'deki hacim payı kendi 30 günlük ortalamasının üstüne çıkınca v2 içinde küçültmek; tek başına ve Upbit payıyla (K6) birlikte | Araştırma (yeni veri türü) | 2026-12-25 | Ön kayıt; sonuç yok | Çalışıyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10378,3 +10379,23 @@ ettikleri için rakamlar değişebilir.
 
 - **Karar:** **Kaldı.** Etki gerçek ama 2021'den sonra maliyetin altına indi; yarı maliyetle de ikinci yarıda sıfır dolayında.
 - **Dosyalar (EXP-145 - 147):** ana klasörde `data/experiments/EXP-145_kore/`: kod, `denemeler145.jsonl`, `denemeler146.jsonl`, `izgara147.json` ve Upbit mumları (`ham/`, 15 MB). Upbit kaldırdığı coinlerin geçmişini sildiği için mumlar tutuldu. Panel ve model dosyaları silindi.
+
+### EXP-148 · Amerika hacim payı şoku (Coinbase)
+
+- **Durum:** Çalışıyor (ön kayıt 2026-12-25; yalnız biçim denemesi yapıldı (5 istek), hiçbir pay, sinyal ya da getiri hesaplanmadan yazıldı)
+- **Neden:** EXP-146'da Upbit'teki hacim payı şoku (K6) v2'den, betadan ve Binance hacminden bağımsız çıktı (−59 bps, t −2,9) ama ~30 coini kapsadığı için v2'ye katkısı kesinleşmedi (+0,032, t 1,65).
+  Aynı ölçü başka bir bireysel yatırımcı grubunda denenir; kapsam artar.
+- **Hipotez:** Coinbase'deki hacim payı kendi 30 günlük ortalamasının üstüne çıkan coin bireysel ilginin tepesindedir ve sonraki 1 - 2 günde kesitin gerisinde kalır. **İşaret şimdiden eksi olarak sabit**; artı çıkarsa Kaldı sayılır.
+- **Veri (kullanıcı 2026-12-25'te onayladı):** `api.exchange.coinbase.com` herkese açık 6 saatlik USD mumları, 2020-06'dan 2026-11 sonuna; yalnız v2 evrenine giren coinler ve o aylar (45 gün ısınmayla); saniyede en çok 5 istek; en çok 60 MB.
+  Kaldırılmış 99 USD çifti de veriliyor; Upbit'teki sağkalım zayıflığı burada yok.
+- **Tanım (karar t; yalnız t'den önce kapanan mumlar):** C6 = ln(Coinbase 24 saatlik USD hacmi / aynı 24 saatin Binance vadeli hacmi) − bunun 30 günlük ortalaması. USD hacmi = coin hacmi x mumun ortalama fiyatı.
+  Karar saatinde son kapanan 6 saatlik mum kullanılır (08 ve 16 UTC kararlarında 2 - 4 saat eski). Farklı coin olan eş adlar (fiyat farkının ortancası > 0,3) atılır.
+  B6 = her borsada kapsanan coinler içindeki birim sıra (K6 ve C6); iki borsada da varsa ortalaması, birinde varsa o.
+- **Birinci adım (geliştirme 2021-01 → 2023-06, günlük kararlar, en az 15 kapsanan coin):** ortalama getiri regresyonu (getiri ~ sabit + beta + v2 sırası + C6 sırası). 48 saatte katsayı < 0, t ≤ −2, iki yarıda eksi. Geçmezse **Kaldı** ve ikinci adım yapılmaz.
+  Bilgi: 24 saat, Binance hacmi ve K6 sabitken, kapsam.
+- **İkinci adım (iki kuruluş, EXP-146 Y3 ile aynı kural, katsayı 0,5; başka değer denenmez):** C3: v2'nin iki modelinin puanına −0,5 x birim C6 sırası eklenir. B3: aynı, B6 ile. Kapsanmayan coin aynı kalır.
+- **Karışıklık denetimi:** her kuruluş coinler arasında karıştırılmış sinyalle 10 kez; gerçek sinyal onunun hepsinden iyi olmalı.
+- **Ölçü ve ölçütler:** geliştirmede tabana göre aynı oynaklıkta fark > 0, t ≥ 2, iki yarıda artı, DD en çok 1 puan kötü. İkisi de geçerse t'si yüksek olan alınır.
+  **Seçim (2023-07 → 2024-06, bir kez):** fark > 0. **Ayrılmış dönem (2024-07 → 2026-11, bir kez), işe yarar:** fark > 0, t ≥ 2, DD ≤ %33,9. Sonra ileriye dönük satır.
+- **Bilinenler (sızıntı):** ölçü, ufuk ve 0,5 katsayısı K6'nın geliştirme sonucundan geliyor; B3 bu yüzden geliştirmede iyimserdir. Coinbase payı bu projede hiç kullanılmadı.
+- **Beklenti:** düşük - orta. K6'nın etkisi v2'ye en çok birkaç yüzde bir puan katıyordu.
