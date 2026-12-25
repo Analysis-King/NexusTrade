@@ -189,7 +189,7 @@ olduğundan iyi görünür.
 | EXP-155 | Tek ana indikatör MOST: 400 coinde fiyatla ilişkisi, yalın robot, hata tanısı, RSI / hacim / DEMA cross ile sağlamlaştırma | Araştırma (indikatör) | 2026-12-25 | Ayrılmış dönem: +%0,091 / gün, Sharpe 1,02, DD %60,5; şartı kıl payı geçti, hedefe ulaşmadı. Kayıp küçük coinlerden; ilk 150 coinde +%0,152, Sh 1,56, DD %29,8 (sonradan bakıldı) | İşe yarar (kıl payı) |
 | EXP-156 | MOST robotu v2: aynı robot, yalnız en likit 80 coinle eğitilir ve yalnız onlarda işlem yapar | Araştırma (indikatör, ikinci tur) | 2026-12-25 | Seçimde +%0,266 (Sh 2,71), ayrılmış dönemde +%0,072 / gün, Sh 0,85, DD %35,3; iki şart tutmadı | Kaldı |
 | EXP-157 | Ana sistemi derinleştirmek (v3): betası ve ortak hareketi çıkarılmış dört hedef + 8 yeni piyasa durumu | Araştırma (ana sistem, birinci tur) | 2026-12-25 | Tabana fark: geliştirme +%0,102 (t 4,7), seçim +%0,004 (0,2), ayrılmış +%0,024 (0,9); aynı oynaklıkta DD %35,1 > %33,9 | Kaldı |
-| EXP-158 | Ana sisteme genç coin bacağı, temiz hedef ve piyasa durumuyla (EXP-152 + EXP-157 dersi) | Araştırma (ana sistem, ikinci tur) | 2026-12-25 | Ön kayıt; ölçüm yok | Çalışıyor |
+| EXP-158 | Ana sisteme genç coin bacağı, temiz hedef ve piyasa durumuyla (EXP-152 + EXP-157 dersi) | Araştırma (ana sistem, ikinci tur) | 2026-12-25 | Tabanda fark +%0,074 (t 3,9), +%0,030 (0,8), ayrılmış +%0,033 (t 1,3), DD %34,5; ayrılmışta eski modelden iyi değil | Kaldı |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10831,7 +10831,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-158 · Ana sisteme genç coin bacağı: temiz hedef ve piyasa durumuyla
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-25; bu hedef ve özelliklerle genç coinlerde hiçbir model eğitilmeden yazıldı)
+- **Durum:** Kaldı (ayrılmış dönemde t ve DD şartı tutmadı; ön kayıt 2026-12-25; bu hedef ve özelliklerle genç coinlerde hiçbir model eğitilmeden yazıldı)
 - **Neden:** v2 genç coinlere (3 - 75 gün) hiç girmiyor. EXP-152 bu bacağı kurdu: üç dönemde de artı (+0,052 / +0,017 / +0,035), ama t ve DD şartları tutmadı. EXP-157: temiz hedef eğitim verisi azken kazandırıyor. Genç coinin kendi verisi hep azdır; pozisyonu da
   beta kadar endeksle korunuyor, yani portföyün taşıdığı şey tam olarak beta çıkarılmış getiri. EXP-152'nin hedefi ise "getiri − kesit ortalaması" idi.
 - **Tek kuruluş (ayar aranmaz):** EXP-152'nin evreni, 35 özelliği, takvimi, ağacı, sepeti, koruması aynen; tek coin sınırı 0,03 (EXP-154'te risk gerekçesiyle seçildi). Değişen: 12 üye = hedef B, I x ufuk 24, 48, 72 saat x özellik (35 | 35 + 6 donmuş + 8 yeni piyasa durumu), tek tohum.
@@ -10854,3 +10854,26 @@ ettikleri için rakamlar değişebilir.
 - **Seçim (2023-07 → 2024-06, bir kez, 2026-12-25): iki şart da tuttu.** Yeni: kaynak Sh 3,24 (yarılar 4,07 / 2,35), tabanda fark **+0,030 (t 0,8;** yarılar +0,045 / +0,015). Eski model +0,025 (t 0,6). Karışık 5 kopya −0,097 … −0,002.
   Taban DD aynı oynaklıkta %21,0 → %23,2 (eski modelle %20,8): bu dönemde ek kaynağın kötü günleri tabanınkilerle çakıştı. Bilgi: yalnız durumsuz +0,021, yalnız durumlu +0,035, B +0,030, I +0,031.
   Ayrılmış döneme **aynı kuruluşla**, bir kez gidiliyor (sonuç görülmeden yazıldı).
+- **Ayrılmış dönem (2024-07 → 2026-11, bu kaynak için üçüncü bakış, 2026-12-25; örtüşen 354.588 tahmin birebir aynı):**
+
+  | | Kaynak Sharpe (yarılar) | Tabanda fark (t) | Yarılar | DD (aynı oyn.) |
+  |---|---|---|---|---|
+  | Eski model (sınır 0,03) | 1,45 (1,61 / 1,27) | +0,033 (1,3) | +0,046 / +0,020 | %34,2 |
+  | **Yeni** | 1,38 (1,59 / 1,16) | **+0,033 (1,3)** | +0,049 / +0,016 | **%34,5** |
+  | Bilgi: ikisi yarı yarıya | 1,45 | +0,041 (1,7) | +0,063 / +0,019 | %32,9 |
+  | Karışık puan, 5 kopya | −0,77 … 0,32 | −0,046 … −0,010 | | |
+
+- **Karar:** **Kaldı** (t 1,3 < 2; DD %34,5 > %33,9). Geliştirmede eski modelden belirgin iyi olan yeni model ayrılmış dönemde onunla aynı. EXP-157 ile aynı düzen: **modeli iyileştiren her şey 2024 sonrasında sönüyor.** Bacağın kendisi ise iki ayrı modelle de üç dönemde artı ve
+  karışık kopyaların hepsinden iyi.
+- **Karışım (bilgi; bütün dönemler görülmüş, kanıt değil; getiriler ölçeklenmeden toplanır, genç coin bacağı eski model, sınır 0,03, sabit maliyet):**
+
+  | v2 hedefi, dip, genç coin | Geliştirme: gün, Sh, DD | Seçim | Ayrılmış |
+  |---|---|---|---|
+  | %42, 1, yok (bugünkü ana sistem) | +0,782; 5,64; %16,1 | +0,721; 5,95; %21,0 | +0,539; 4,34; %33,9 |
+  | %42, 1, var | +0,858; 5,94; %16,6 | +0,838; 6,15; %22,2 | +0,609; 4,59; %35,9 |
+  | **%35, 1, var** | +0,769; 5,86; %13,4 | +0,776; 6,24; %19,5 | **+0,559; 4,73; %32,8** |
+  | %35, ½, var | +0,691; 6,23; %14,2 | +0,709; 5,93; %20,6 | +0,506; 4,54; %32,8 |
+  | %35, 1, yok | +0,693; 5,53; %13,0 | +0,659; 6,07; %18,3 | +0,490; 4,49; %29,5 |
+
+  v2'nin riskinin bir kısmını genç coin bacağıyla değiştirmek (%35, 1, var) Sharpe'ı ve DD'yi üç dönemde de iyileştiriyor. Tek net hesapta DD ~2 puan daha kötü olabilir (EXP-128). Ancak ileriye dönük ölçümle doğrulanabilir; satır açılmadı.
+- **Dosyalar:** `data/experiments/EXP-158_genc2/`: `g158.py`, `top158.py`, `karisim158.py`, `denemeler158.jsonl`. Tahminler ve EXP-152 paneli silindi (`kur152.py` + `g158.py egit`, ~20 dakika).

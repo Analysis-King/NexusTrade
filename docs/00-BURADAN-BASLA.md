@@ -478,6 +478,8 @@ dolmadan bırakılmamasını şart koşuyor.
   - **2026-12-25, kullanıcının yönlendirmesi:** dağınık strateji araması bitti; tek bir ana indikatör derinlemesine geliştirilir, diğerleri yardımcı olur.
   - **EXP-155 (MOST, 400 coin):** yalın hâli Sharpe 0,82; piyasa genişliği, hacim, oynaklık tavanı ve hedefle 1,65; RSI / hacimle beslenen "MOST haritası" modeliyle 3,43 (geliştirme). Ayrılmış dönemde +%0,091 / gün, Sharpe 1,02, DD %60: şartı kıl payı geçti, kullanılmaz.
   - **EXP-156 (yalnız ilk 80 coin):** ayrılmış dönemde +%0,072 / gün, Sharpe 0,85: **kaldı**. MOST gerçek ama zayıflayan bir sinyal; en iyi sisteme bir şey eklemiyor.
+  - **EXP-157 (ana sistemi derinleştirme, birinci tur):** v2'nin hedefinde gerçek bir kusur bulundu (sakin coinlerde hedefin %43'ü piyasa gürültüsü); temiz hedef + piyasa durumu geliştirmede +%0,102 / gün (t 4,7), seçimde +%0,004, ayrılmış dönemde +%0,024 (t 0,9): **kaldı**.
+  - **EXP-158 (genç coin bacağı, aynı derslerle):** ayrılmış dönemde +%0,033 (t 1,3), eski genç coin modeliyle aynı: **kaldı**. Bilgi: v2 %35 + dip + kilit + genç coin karışımı üç dönemde de ana sistemden iyi Sharpe ve DD veriyor (ayrılmış +%0,559, DD %32,8); ileriye dönük ölçülmedi.
 - **Sıradaki adım:** yeni tür veri; ocak başında aylık okumalar (2026-12-21 kaydındaki gibi; en sonda EXP-120: `ileri120.py indir`, `ileri120.py 2026-12-20 2027-01-01` ve EXP-124: `ileri124.py indir`,
   `ileri124.py 2026-12-20 2027-01-01`; EXP-130: `ileri130.py 2026-12-20 2027-01-01`).
 
