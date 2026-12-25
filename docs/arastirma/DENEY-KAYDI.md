@@ -186,7 +186,7 @@ olduğundan iyi görünür.
 | EXP-152 | Genç coin modeli: v2'nin girmediği 3 - 75 günlük likit vadelilerde, yalnız kısa geçmiş isteyen özelliklerle eğitilmiş kesit modeli; endekse karşı long / short | Araştırma (kesitsel model) | 2026-12-25 | Üç dönemde de kazandı (kaynak Sh 2,72 / 2,86 / 1,40; tabana +0,052 / +0,017 / +0,035) ama ayrılmış dönemde 3 şarttan 2'si tutmadı (fark t 1,26; DD %35,0) | Kaldı (en güçlü aday) |
 | EXP-153 | EXP-150'nin kuralı hiç ayar değiştirmeden Binance'in kendi spot açılışlarında (vadelisi en az 35 günlük coin; 24 saat sonra short, 14 gün) | Araştırma (olay, tekrar sınaması) | 2026-12-25 | Tekrarlanmadı: 20 olay, net −%5,2 (t −0,9); EXP-150'nin kanıtı zayıfladı | Kaldı |
 | EXP-154 | EXP-152'nin emirleri dakikalık veriyle: gerçek maliyet 10 bps'ten az mı, çok mu (piyasa ve limit dolum) | Maliyet ölçümü | 2026-12-25 | Limitle (D3) 9,6 / 0,8 / 2,3 bps, varsayılan 10'dan ucuz; piyasa emriyle 12 - 14 bps. EXP-152'nin kararı değişmez | Bitti |
-| EXP-155 | Tek ana indikatör MOST: 400 coinde fiyatla ilişkisi, yalın robot, hata tanısı, RSI / hacim / DEMA cross ile sağlamlaştırma | Araştırma (indikatör) | 2026-12-25 | Ön kayıt; sonuç yok | Çalışıyor |
+| EXP-155 | Tek ana indikatör MOST: 400 coinde fiyatla ilişkisi, yalın robot, hata tanısı, RSI / hacim / DEMA cross ile sağlamlaştırma | Araştırma (indikatör) | 2026-12-25 | Ayrılmış dönem: +%0,091 / gün, Sharpe 1,02, DD %60,5; şartı kıl payı geçti, hedefe ulaşmadı. Kayıp küçük coinlerden; ilk 150 coinde +%0,152, Sh 1,56, DD %29,8 (sonradan bakıldı) | İşe yarar (kıl payı) |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10622,7 +10622,7 @@ ettikleri için rakamlar değişebilir.
 
 ### EXP-155 · MOST robotu: 400 coinde inceleme ve adım adım geliştirme
 
-- **Durum:** Çalışıyor (ön kayıt 2026-12-25; MOST'la hiçbir getiri hesaplanmadan yazıldı)
+- **Durum:** İşe yarar, kıl payı; hedefe ulaşmadı (ön kayıt 2026-12-25, 3a1cc55; MOST'la hiçbir getiri hesaplanmadan yazıldı)
 - **Kaynak:** kullanıcının yönlendirmesi: strateji aramayı bırakıp tek bir ana indikatörü (MOST) derinlemesine geliştirmek; RSI, hacim ve DEMA cross yalnız yardımcı.
 - **Bilinenler (sızıntı):** EXP-012, MOST'u 50 coinde, 2026 ortasındaki 90 günde denedi (kaldı). Başka MOST ölçümü yok; fiyat verisinin kendisi başka stratejilerle 2026-11'e kadar görüldü.
 - **Tanım (Özekşi):** hareketli ortalama (EMA, DEMA ya da VAR) ve yüzdelik iz süren stop; ortalama stopu geçince yön döner. Karar mum kapanışında, işlem sonraki saatin açılışında.
@@ -10678,3 +10678,31 @@ ettikleri için rakamlar değişebilir.
 
   Çeyrekler −13 / +53 / +55 / −5 (%); en iyi 10 gün kazancın %77'si (geliştirmede %23), yani geliştirmeden belirgin zayıf. Üçü de Sharpe 1'i geçti.
   **Ayrılmış döneme aday 1, hiç değiştirilmeden, bir kez gidiyor (sonuç görülmeden yazıldı).** Şartın üçüncü ayağı için 5 karıştırılmış puan kontrolü aynı anda ölçülür; kural bacağının yönleri de zamanda kaydırılır.
+- **Ayrılmış dönem (2024-07 → 2026-11, bir kez; ortalama 353, en çok 398 coin; örtüşen 55.668 tahmin birebir aynı):**
+
+  | | Günlük | Sharpe (yarılar) | DD |
+  |---|---|---|---|
+  | **Aday 1** | **+%0,091** | **1,02** (0,58 / 1,51) | **%60,5** |
+  | Maliyet x1,5 | +%0,024 | 0,42 | %67,3 |
+  | (bilgi) 1 saat geç | +%0,055 | 0,69 | %64,0 |
+  | (bilgi) yalnız harita / yalnız kural | +%0,053 / +%0,097 | 0,68 / 0,93 | %60,0 / %51,8 |
+  | 5 karışık kontrol | −0,145 ile −0,219 | −1,6 ile −2,6 | %74 - 88 |
+
+  Çeyrekler +17 / +62 / −11 / −19 / −12 / −7 / +2 / +30 / +61 / −6 (%). 645 coinin 350'si artı.
+- **Karar:** kural gereği **İşe yarar** (Sharpe 1,02 ≥ 1; x1,5 maliyette artı; 5 kontrolün hepsinden iyi), ama kıl payı. **Hedefe ulaşmadı**: +%0,09 / gün ve %60 düşüşle bu hâli kullanılmaz.
+- **Tanı (ayrılmış dönem görüldükten sonra; kanıt değil, bilgi):** kayıp küçük coinlerden.
+
+  | Harita, işlem evreni | Seçim: günlük, Sharpe, DD | Ayrılmış: günlük, Sharpe, DD |
+  |---|---|---|
+  | İlk 80 | +%0,187; 1,95; %26,8 | +%0,123; 1,23; %30,7 |
+  | İlk 150 | +%0,188; 2,02; %26,1 | +%0,128; 1,31; %29,0 |
+  | 80 - 400 | −%0,083; −0,67; %37,8 | −%0,002; 0,18; %72,3 |
+
+  EXP-117'nin bulgusuyla aynı: kesit modelinin kazancı likit coinlerde. Seçim dönemi bunu tek başına gösteriyordu; ayrılmış döneme gitmeden bakılmalıydı.
+  Kural bacağıyla birlikte ilk 150: geliştirme +%0,356 (Sh 3,44, DD %18,4), seçim +%0,225 (2,30, %28,2), ayrılmış **+%0,152 (1,56, %29,8)**.
+- **En iyi sisteme katkısı yok:** v2 + dip + kilit ile ilişki 0,36 - 0,49. %10 - 30 risk eklenince fark geliştirmede +0,016 ile +0,028 (t 1,3 - 2,0), seçimde ve ayrılmış dönemde eksi (−0,004 ile −0,039).
+- **400 coinde ilişki, ayrılmış dönemde yeniden (planlanmıştı):** aynı tablo.
+  - Dönüşten sonra piyasadan arındırılmış getiri yine ~0 (4 saat VAR 5 / %5, 32.848 dönüş).
+  - Yalın işlem zararda: isabet %36, ortalama net −%0,42 (geliştirmede +%1,67). 5,5 günden kısa süren işlemlerin %5 - 12'si, 14 günü geçenlerin %83'ü kârlı.
+  - Coin başına en iyi ayar yine tutmuyor: ilk yarıda 1,14, ikinci yarıda −0,29; sıralama ilişkisi −0,05 (120 coin).
+  - Göreli MOST yine çoğunlukla eksi (günlük 18 ayarın 14'ü).
