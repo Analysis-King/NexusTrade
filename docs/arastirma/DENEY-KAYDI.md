@@ -10840,3 +10840,14 @@ ettikleri için rakamlar değişebilir.
 - **Geliştirme (2021-01 → 2023-06):** fark > 0, t ≥ 2, iki yarıda artı, **eski modelden iyi**, Y içinde karıştırılmış puanla 5 kopyanın hepsinden iyi.
 - **Seçim (bir kez):** fark > 0 ve eski modelden iyi. **Ayrılmış dönem (bu kaynak için üçüncü bakış), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9.
 - **Beklenti:** orta - düşük.
+- **Geliştirme (tek kuruluş, `g158.py` 6b51cf037779): bütün şartlar tuttu.**
+
+  | | Kaynak Sharpe (yarılar) | Tabanda fark (t) | Yarılar | DD (aynı oyn.) |
+  |---|---|---|---|---|
+  | Eski model (EXP-152, sınır 0,03) | 2,65 (3,76 / 1,41) | +0,045 (2,4) | +0,073 / +0,016 | %16,1 |
+  | **Yeni** | **3,37 (4,83 / 1,73)** | **+0,074 (3,9)** | +0,118 / +0,030 | %16,1 |
+  | Bilgi: yalnız durumsuz; yalnız durumlu | 2,99; 3,49 | +0,056 (3,0); +0,089 (4,3) | | |
+  | Bilgi: yalnız B; yalnız I; eskiyle yarı yarıya | 3,49; 3,30; 3,19 | +0,081; +0,068; +0,066 | | |
+  | Karışık puan, 5 kopya | 0,63 … 1,24 | −0,008 … +0,015 | | |
+
+  Seçime **aynı kuruluşla**, bir kez gidiliyor (sonuç görülmeden yazıldı).
