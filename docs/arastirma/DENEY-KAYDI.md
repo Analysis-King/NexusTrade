@@ -10342,7 +10342,8 @@ ettikleri için rakamlar değişebilir.
 - **Ölçü ve ölçütler:** geliştirmede tabana göre aynı oynaklıkta fark > 0, t ≥ 2, iki yarıda artı, DD en çok 1 puan kötü. Birden çok kuruluş geçerse t'si en yüksek olan alınır.
   **Seçim (2023-07 → 2024-06, bir kez):** fark > 0. **Ayrılmış dönem (2024-07 → 2026-11, bir kez), işe yarar:** fark > 0, t ≥ 2, DD ≤ %33,9.
 - **Bilinenler (sızıntı):** K6 geliştirmede altı sinyal ve iki ölçü arasından seçildi; geliştirme sonucu iyimserdir. Seçim ve ayrılmış dönem Kore verisiyle hiç açılmadı. Sağkalım zayıflığı EXP-145'teki gibi.
-- **Beklenti:** orta. Kapsam 80 coinin ~30'u; katkı en çok birkaç yüzde bir puan.- **Sonuç (geliştirme):** geçen yok.
+- **Beklenti:** orta. Kapsam 80 coinin ~30'u; katkı en çok birkaç yüzde bir puan.
+- **Sonuç (geliştirme):** geçen yok.
 
   | Kuruluş | v2 gün | v2 Sharpe | Devir | Tabanda fark (t) | Yarılar |
   |---|---|---|---|---|---|
