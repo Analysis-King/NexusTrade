@@ -177,6 +177,7 @@ olduğundan iyi görünür.
 | EXP-143 | Kısa hafızalı model (faktör momentumu): v2'nin özelliklerinden hangileri son 1 - 4 ayda çalıştıysa ona göre tahmin | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: en iyisi (60 günlük ridge) v2 çıkınca IC +0,019, t 2,6 (şart 3), iki yarıda artı, v2 ile ilişki 0,21 (→ EXP-144) | Kaldı |
 | EXP-144 | EXP-143'ün gürültüsü azaltılmış hâli: 8 saatlik ızgara, 3 ufuk ve 3 pencerenin ortalaması olan tek bir kısa hafızalı ridge | Araştırma (kesitsel model) | 2026-12-25 | Birinci adımda kaldı: IC +0,034 (t 4,3), v2 çıkınca +0,017 (t 2,2; şart 3); yarılar +0,011 / +0,023 | Kaldı, konu kapatıldı |
 | EXP-145 | Kore primi: coinin Upbit (won) fiyatının Binance fiyatından farkı ve Upbit'teki hacim payı, v2'nin bilmediği bir kesit sinyali mi | Araştırma (kesitsel sinyal, başka borsa verisi) | 2026-12-25 | Ön kayıt | Sürüyor |
+| EXP-146 | Kore hacim payı şoku (yalnız K6): Upbit'teki hacim payı 30 günlük ortalamasının üstüne çıkan coini v2 içinde küçültmek | Araştırma (kesitsel sinyal, başka borsa verisi) | 2026-12-25 | Ön kayıt | Sürüyor |
 
 Paper portföy sonuçları 2026-11-26 raporlarından; hepsinin planlanan süresi dolmuş ama işlem açmaya devam
 ettikleri için rakamlar değişebilir.
@@ -10316,3 +10317,26 @@ ettikleri için rakamlar değişebilir.
   Ölçü EXP-142 ile aynı: geliştirmede tabana göre aynı oynaklıkta fark > 0, t ≥ 2, iki yarıda artı, DD en çok 1 puan kötü. Karıştırılmış sinyalle fark olmamalı.
 - **Seçim (2023-07 → 2024-06, bir kez):** fark > 0. **Ayrılmış dönem (2024-07 → 2026-11, bir kez), işe yarar:** fark > 0, t ≥ 2, aynı oynaklıkta DD ≤ %33,9. Sonra ileriye dönük satır.
 - **Beklenti:** düşük - orta. EXP-123 / 124 Upbit listelemesinin fiyatı oynattığını gösterdi; sürekli primin öngörüsü bilinmiyor.
+- **İndirilen (2026-12-25):** 221 coin, 3.041 istek, 28 MB, 17 dakika; engel yok. Denetim: ima edilen kur 1.139 won (2021-01), 1.309 (2021-04, bilinen yüksek prim dönemi), 1.403 (2024-03); BTC'nin ortancadan sapması %0,0 - 0,3;
+  son 100 gün silinince önceki sinyallerde değişen hücre 0. Atılan eş ad: BTT, STRAX. Geliştirmede günde ortalama 29 kapsanan coin.
+- **Birinci adım (geliştirme, 48 saat, v2 çıkınca sıra IC'si):** K1 +0,011 (1,4), K2 +0,015 (2,1), K3 +0,011 (1,9), K4 +0,006 (0,9), **K5 −0,034 (−3,5)**, **K6 −0,044 (−5,1; yarılar −0,038 / −0,050)**. K5 ve K6 geçti; v2 ile ilişkileri −0,06 / −0,02.
+- **İkinci adım, U1 / U2 (K5 + K6): kaldı.** Bacak tek başına maliyetsiz Sh 0,60 (karıştırılmış 0,61 / 0,36); tabanda fark U1 −0,054 (t −1,5), U2 −0,009 (t −0,5); karıştırılmış U1 −0,072 / −0,101.
+- **Tanı (yalnız geliştirme):**
+  - Sıra IC'si yanıltıyor: çarpık getiri ortancayı oynatıyor, ortalamayı oynatmıyor. Ortalama getiri regresyonunda (v2 ve beta sabitken, üst - alt uç, 48 saat): K5 +25 bps (t 0,9; boş), **K6 −59 bps (t −2,9; yarılar −56 / −61)**,
+    Binance hacmi de sabitken −58 (t −3,1); K2 ve K3 boş; v2'nin kendisi +112 (t 4,9). K5 birleşik sinyali seyreltti.
+  - Günün saati: Kore payı yüksek coinler 21 → 00 UTC'de (Kore'de 06 - 09, Upbit'in günlük sayacı 00 UTC'de sıfırlanır) brüt 1 başına +10,5 bps kazanıyor (23 UTC saatinde t 7,8), sonra geri veriyor. Etki gerçek ama gidiş dönüş maliyetine (~10 - 14 bps) eşit;
+    ikinci yarıda 5 bps. Ayrı bir kural yapılmadı.
+
+### EXP-146 · Kore hacim payı şoku (yalnız K6)
+
+- **Durum:** Sürüyor (ön kayıt 2026-12-25; K6'nın tek başına hiçbir portföy sonucu hesaplanmadan yazıldı)
+- **Neden:** EXP-145'in tanısı. K6 v2'den, betadan ve Binance hacminden bağımsız, iki yarıda aynı büyüklükte.
+- **Hipotez:** Upbit'teki hacim payı kendi 30 günlük ortalamasının üstüne çıkan coin Koreli bireysel alımın tepesindedir ve sonraki 1 - 2 günde kesitin gerisinde kalır.
+- **Kuruluşlar (üçü de geliştirmede ölçülür):**
+  - Y1 / Y2: K6 sırasının tersi v2'nin yanına üçüncü bacak; eşit / yarım ağırlık, günlük karar, yumuşatma 0,4.
+  - Y3: v2'nin iki modelinin puanına kapsanan coinlerde −0,5 x birim K6 sırası eklenir (0,5, regresyondaki 59 / 112 oranından; başka değer denenmez); kapsanmayan coin aynı kalır. Ayrı bacak olmadığı için ek devir az.
+- **Karışıklık denetimi:** aynı kuruluş, coinler arasında karıştırılmış K6 ile 3 kez; gerçek sinyal hepsinden iyi olmalı.
+- **Ölçü ve ölçütler:** geliştirmede tabana göre aynı oynaklıkta fark > 0, t ≥ 2, iki yarıda artı, DD en çok 1 puan kötü. Birden çok kuruluş geçerse t'si en yüksek olan alınır.
+  **Seçim (2023-07 → 2024-06, bir kez):** fark > 0. **Ayrılmış dönem (2024-07 → 2026-11, bir kez), işe yarar:** fark > 0, t ≥ 2, DD ≤ %33,9.
+- **Bilinenler (sızıntı):** K6 geliştirmede altı sinyal ve iki ölçü arasından seçildi; geliştirme sonucu iyimserdir. Seçim ve ayrılmış dönem Kore verisiyle hiç açılmadı. Sağkalım zayıflığı EXP-145'teki gibi.
+- **Beklenti:** orta. Kapsam 80 coinin ~30'u; katkı en çok birkaç yüzde bir puan.
