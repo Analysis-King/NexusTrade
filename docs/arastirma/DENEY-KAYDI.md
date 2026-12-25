@@ -10499,3 +10499,5 @@ ettikleri için rakamlar değişebilir.
   | D240 (tabanın yöntemi) | +%0,636 (5,69) | +%0,677 (6,09) | 3,0 / 3,8 | **+0,037 (2,77)** | +0,007 / +0,067 | 14,6 |
 
   **Bütün geliştirme şartları tuttu.** Seçim dönemine F3 aynen, bir kez gidiliyor (sonuç görülmeden yazıldı).
+- **Seçim (2023-07 → 2024-06, bir kez):** D240'ta tabanda fark **+0,013 (t 0,53)**, yarılar +0,003 / +0,024, DD 21,0 → 22,4; v2 +%0,581 → +%0,597 (Sh 5,05 → 5,16). P'de fark −0,012 (t −0,5).
+  Şart (D240'ta fark > 0) tuttu ama zayıf: geliştirmenin üçte biri. Kural değiştirilmeden ayrılmış döneme bir kez gidiliyor (sonuç görülmeden yazıldı).
